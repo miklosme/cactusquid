@@ -45,6 +45,36 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/decontrologic": {
+      "name": "@cactusquid/decontrologic",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/fractal-fighter": {
+      "name": "@cactusquid/fractal-fighter",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/fuck-space": {
+      "name": "@cactusquid/fuck-space",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/gamma-iv": {
       "name": "@cactusquid/gamma-iv",
       "dependencies": {
@@ -71,6 +101,26 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/msoids": {
+      "name": "@cactusquid/msoids",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/nordic-game-jam-the-game": {
+      "name": "@cactusquid/nordic-game-jam-the-game",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/protoganda-2": {
       "name": "@cactusquid/protoganda-2",
       "dependencies": {
@@ -81,8 +131,38 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/saru-ga-daisuki": {
+      "name": "@cactusquid/saru-ga-daisuki",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/seizuredome": {
+      "name": "@cactusquid/seizuredome",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/shotgun-ninja": {
       "name": "@cactusquid/shotgun-ninja",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/stallions-in-america": {
+      "name": "@cactusquid/stallions-in-america",
       "dependencies": {
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/web": "workspace:*",
@@ -111,8 +191,28 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/the-design": {
+      "name": "@cactusquid/the-design",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/ultra-mission": {
       "name": "@cactusquid/ultra-mission",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/xwung": {
+      "name": "@cactusquid/xwung",
       "dependencies": {
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/web": "workspace:*",
@@ -152,16 +252,26 @@
         "@cactusquid/ad-nauseam-2": "workspace:*",
         "@cactusquid/burn-the-trash": "workspace:*",
         "@cactusquid/dear-agent": "workspace:*",
+        "@cactusquid/decontrologic": "workspace:*",
+        "@cactusquid/fractal-fighter": "workspace:*",
+        "@cactusquid/fuck-space": "workspace:*",
         "@cactusquid/gamma-iv": "workspace:*",
         "@cactusquid/hot-throttle": "workspace:*",
         "@cactusquid/minubeat": "workspace:*",
+        "@cactusquid/msoids": "workspace:*",
+        "@cactusquid/nordic-game-jam-the-game": "workspace:*",
         "@cactusquid/protoganda-2": "workspace:*",
         "@cactusquid/runner": "workspace:*",
+        "@cactusquid/saru-ga-daisuki": "workspace:*",
+        "@cactusquid/seizuredome": "workspace:*",
         "@cactusquid/shotgun-ninja": "workspace:*",
+        "@cactusquid/stallions-in-america": "workspace:*",
         "@cactusquid/stench-mechanics": "workspace:*",
         "@cactusquid/ted-s-wet-adventure": "workspace:*",
+        "@cactusquid/the-design": "workspace:*",
         "@cactusquid/ultra-mission": "workspace:*",
         "@cactusquid/web": "workspace:*",
+        "@cactusquid/xwung": "workspace:*",
       },
     },
   },
@@ -172,7 +282,13 @@
 
     "@cactusquid/dear-agent": ["@cactusquid/dear-agent@workspace:apps/dear-agent"],
 
+    "@cactusquid/decontrologic": ["@cactusquid/decontrologic@workspace:apps/decontrologic"],
+
     "@cactusquid/flixel": ["@cactusquid/flixel@workspace:packages/flixel"],
+
+    "@cactusquid/fractal-fighter": ["@cactusquid/fractal-fighter@workspace:apps/fractal-fighter"],
+
+    "@cactusquid/fuck-space": ["@cactusquid/fuck-space@workspace:apps/fuck-space"],
 
     "@cactusquid/gamma-iv": ["@cactusquid/gamma-iv@workspace:apps/gamma-iv"],
 
@@ -182,23 +298,37 @@
 
     "@cactusquid/minubeat": ["@cactusquid/minubeat@workspace:apps/minubeat"],
 
+    "@cactusquid/msoids": ["@cactusquid/msoids@workspace:apps/msoids"],
+
+    "@cactusquid/nordic-game-jam-the-game": ["@cactusquid/nordic-game-jam-the-game@workspace:apps/nordic-game-jam-the-game"],
+
     "@cactusquid/pack": ["@cactusquid/pack@workspace:packages/pack"],
 
     "@cactusquid/protoganda-2": ["@cactusquid/protoganda-2@workspace:apps/protoganda-2"],
 
     "@cactusquid/runner": ["@cactusquid/runner@workspace:packages/runner"],
 
+    "@cactusquid/saru-ga-daisuki": ["@cactusquid/saru-ga-daisuki@workspace:apps/saru-ga-daisuki"],
+
+    "@cactusquid/seizuredome": ["@cactusquid/seizuredome@workspace:apps/seizuredome"],
+
     "@cactusquid/shotgun-ninja": ["@cactusquid/shotgun-ninja@workspace:apps/shotgun-ninja"],
 
     "@cactusquid/site": ["@cactusquid/site@workspace:site"],
+
+    "@cactusquid/stallions-in-america": ["@cactusquid/stallions-in-america@workspace:apps/stallions-in-america"],
 
     "@cactusquid/stench-mechanics": ["@cactusquid/stench-mechanics@workspace:apps/stench-mechanics"],
 
     "@cactusquid/ted-s-wet-adventure": ["@cactusquid/ted-s-wet-adventure@workspace:apps/ted-s-wet-adventure"],
 
+    "@cactusquid/the-design": ["@cactusquid/the-design@workspace:apps/the-design"],
+
     "@cactusquid/ultra-mission": ["@cactusquid/ultra-mission@workspace:apps/ultra-mission"],
 
     "@cactusquid/web": ["@cactusquid/web@workspace:packages/web"],
+
+    "@cactusquid/xwung": ["@cactusquid/xwung@workspace:apps/xwung"],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
