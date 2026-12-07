@@ -16,7 +16,7 @@ export const functions: Record<string, Builtin> = {
   },
   screen_redraw: (g) => {
     g.drawRoom();
-    g.gfx.screenRefresh();
+    if (g.surfaces.target === null) g.gfx.screenRefresh();
     return 0;
   },
   set_automatic_draw: (g, _, a) => {

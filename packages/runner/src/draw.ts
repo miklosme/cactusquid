@@ -112,8 +112,6 @@ export class Draw {
     img: AtlasRect, x: number, y: number, l: number, t: number, r: number, b: number, angle: number,
     c0: number, c1: number, c2: number, c3: number, alpha: number,
   ): void {
-    // Skip runtime image pages when the host renderer does not implement `imageCreate` yet.
-    if (img.page < 0 && !this.g.gfx.imageCreate) return;
     const sin = Math.sin(angle * DEG);
     const cos = Math.cos(angle * DEG);
     this.g.gfx.quad(

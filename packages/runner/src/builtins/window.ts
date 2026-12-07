@@ -42,7 +42,7 @@ export const functions: Record<string, Builtin> = {
   window_set_color: (g, _f, a) => {
     const color = int(a, 0);
     g.window.color = color;
-    g.gfx.setWindowColor?.(color);
+    g.gfx.setWindowColor(color);
   },
   window_get_color: (g) => g.window.color,
 

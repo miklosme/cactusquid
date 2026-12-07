@@ -239,7 +239,7 @@ export class Game {
     }
     this.gfx.setInterpolation(this.pack.settings.interpolate);
     this.host.setCursor(this.window.cursor);
-    this.gfx.setWindowColor?.(this.window.color);
+    this.gfx.setWindowColor(this.window.color);
     this.loadRoom(first);
     this.settleScene();
   }
