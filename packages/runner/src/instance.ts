@@ -37,6 +37,18 @@ export class Instance {
   visible: boolean;
   persistent: boolean;
   alarm: number[] = new Array(12).fill(-1);
+  path_index = -1;
+  path_position = 0;
+  path_positionprevious = 0;
+  path_speed = 0;
+  path_scale = 1;
+  path_orientation = 0;
+  path_endaction = 0;
+  path_xstart = 0;
+  path_ystart = 0;
+  timeline_index = -1;
+  timeline_position = 0;
+  timeline_speed = 1;
   vars: Record<string, Slot> = Object.create(null);
 
   /** False once destroyed. A destroyed instance stays readable until the end of the step. */

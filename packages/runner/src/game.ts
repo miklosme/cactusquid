@@ -8,9 +8,11 @@ import { InputState, pointInInstance, screenToRoom } from "./input.ts";
 import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite } from "./pack.ts";
+import { PathStore } from "./paths.ts";
 import { MemoryStorage, silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort, type StoragePort } from "./ports.ts";
 import { Surfaces } from "./surfaces.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
+import { TimelineStore } from "./timelines.ts";
 import { Timing } from "./timing.ts";
 import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
 import { WindowState } from "./window.ts";
@@ -52,7 +54,7 @@ interface RoomState {
 
 type SceneChange = { kind: "room"; room: number } | { kind: "restart" } | { kind: "end" } | null;
 
-type CompiledAction = { a: PackAction; code: Code | null };
+export type CompiledAction = { a: PackAction; code: Code | null };
 
 const key = (type: number, sub: number) => type * 0x10000 + sub;
 /** A frame the display falls behind by more than this is dropped instead of being caught up. */
@@ -78,6 +80,8 @@ export class Game {
   readonly ds = new DsStore();
   readonly surfaces: Surfaces;
   readonly rooms: Rooms;
+  readonly paths: PathStore;
+  readonly timelines: TimelineStore;
   readonly timing = new Timing();
   readonly files: FileSystem;
   readonly functions: Record<string, Builtin> = functions;
@@ -155,12 +159,14 @@ export class Game {
     this.draw = new Draw(this);
     this.surfaces = new Surfaces(this);
     this.rooms = new Rooms(this);
+    this.paths = new PathStore(pack.paths ?? []);
+    this.timelines = new TimelineStore(this, pack.timelines ?? []);
     this.files = new FileSystem(options.storage ?? new MemoryStorage(), pack.includedFiles ?? []);
     this.interp = new Interp(this);
     this.window = new WindowState(pack.settings);
 
     // Resource names are constants holding the resource's index.
-    for (const list of [pack.sprites, pack.backgrounds, pack.sounds, pack.fonts, pack.scripts, pack.objects, pack.rooms]) {
+    for (const list of [pack.sprites, pack.backgrounds, pack.sounds, pack.paths ?? [], pack.fonts, pack.timelines ?? [], pack.scripts, pack.objects, pack.rooms]) {
       list.forEach((r, i) => r && this.constants.set(r.name, i));
     }
     pack.scripts.forEach((s, i) => s && this.scriptIndex.set(s.name, i));
@@ -278,8 +284,11 @@ export class Game {
       if (!i.isActive()) continue;
       i.xprevious = i.x;
       i.yprevious = i.y;
+      i.path_positionprevious = Math.max(0, Math.min(1, i.path_position));
     }
     this.runObjectEvent(EV.STEP, 1);
+    if (this.sceneChange) return;
+    this.timelines.step();
     if (this.sceneChange) return;
     this.runAlarms();
     if (this.sceneChange) return;
@@ -305,7 +314,13 @@ export class Game {
         i.setHV(i.hspeed + Math.cos(a) * i.gravity, i.vspeed - Math.sin(a) * i.gravity);
       }
     }
-    for (const i of room.all) if (i.isActive()) this.applySpeeds(i);
+    for (const i of [...room.all]) {
+      if (!i.isActive()) continue;
+      if (this.applySpeeds(i)) {
+        this.runEvent(i, EV.OTHER, EV_OTHER.END_OF_PATH);
+        if (this.sceneChange) return;
+      }
+    }
 
     this.runBoundEvents();
     if (this.sceneChange) return;
@@ -331,12 +346,13 @@ export class Game {
     this.input.endStep();
   }
 
-  private applySpeeds(i: Instance): void {
+  private applySpeeds(i: Instance): boolean {
     if (i.hspeed !== 0 || i.vspeed !== 0) {
       i.x += i.hspeed;
       i.y += i.vspeed;
       i.bboxStale = true;
     }
+    return this.paths.advance(i);
   }
 
   /** Carries out a pending room change, restart or end; a room's own events may ask for another. */
@@ -370,6 +386,9 @@ export class Game {
     this.sceneChange = null;
   }
 
+  get hasSceneChange(): boolean {
+    return this.sceneChange !== null;
+  }
   requestRoom(index: number): void {
     if (!this.pack.rooms[index]) throw new GmlError(`Room ${index} does not exist`);
     this.sceneChange = { kind: "room", room: index };
@@ -937,6 +956,7 @@ export class Game {
                 k.x = k.xprevious;
                 k.y = k.yprevious;
                 k.bboxStale = true;
+                k.path_position = k.path_positionprevious;
               }
             }
             this.runEvent(inst, EV.COLLISION, targetObject, target);
@@ -949,6 +969,7 @@ export class Game {
                   k.x = k.xprevious;
                   k.y = k.yprevious;
                   k.bboxStale = true;
+                  k.path_position = k.path_positionprevious;
                 }
               }
             }
@@ -961,14 +982,22 @@ export class Game {
 
   // ---- actions -------------------------------------------------------------------------------
 
+  compileActionList(actions: PackAction[], where: string): CompiledAction[] {
+    return actions.map((a) => {
+      const src = a.kind === 7 ? a.args[0]! : a.execType === 2 ? a.code : null;
+      return { a, code: src === null ? null : this.interp.compile(src, where) };
+    });
+  }
+
+  runActionList(list: CompiledAction[], self: Instance): void {
+    this.runActions(list, self, self);
+  }
+
   private compileActions(ev: PackEvent, owner: number): CompiledAction[] {
     let list = this.compiled.get(ev);
     if (!list) {
       const where = `${this.pack.objects[owner]?.name ?? owner}, ${eventName(ev, this.pack)} event`;
-      list = ev.actions.map((a) => {
-        const src = a.kind === 7 ? a.args[0]! : a.execType === 2 ? a.code : null;
-        return { a, code: src === null ? null : this.interp.compile(src, where) };
-      });
+      list = this.compileActionList(ev.actions, where);
       this.compiled.set(ev, list);
     }
     return list;
