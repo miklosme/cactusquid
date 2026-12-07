@@ -55,6 +55,16 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/clean-asia": {
+      "name": "@cactusquid/clean-asia",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/dear-agent": {
       "name": "@cactusquid/dear-agent",
       "dependencies": {
@@ -67,6 +77,16 @@
     },
     "apps/decontrologic": {
       "name": "@cactusquid/decontrologic",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/evac": {
+      "name": "@cactusquid/evac",
       "dependencies": {
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/web": "workspace:*",
@@ -105,10 +125,30 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/god-came-to-the-cave": {
+      "name": "@cactusquid/god-came-to-the-cave",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/hot-throttle": {
       "name": "@cactusquid/hot-throttle",
       "dependencies": {
         "@cactusquid/flixel": "workspace:*",
+      },
+    },
+    "apps/illegal-communication": {
+      "name": "@cactusquid/illegal-communication",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
       },
     },
     "apps/minubeat": {
@@ -151,8 +191,28 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/ping-pong": {
+      "name": "@cactusquid/ping-pong",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/protoganda-2": {
       "name": "@cactusquid/protoganda-2",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/psychosomnium": {
+      "name": "@cactusquid/psychosomnium",
       "dependencies": {
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/web": "workspace:*",
@@ -241,6 +301,16 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/xoldiers": {
+      "name": "@cactusquid/xoldiers",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/xwung": {
       "name": "@cactusquid/xwung",
       "dependencies": {
@@ -283,17 +353,23 @@
         "@cactusquid/burn-the-trash": "workspace:*",
         "@cactusquid/cactus-arcade": "workspace:*",
         "@cactusquid/cactus-arcade-ii": "workspace:*",
+        "@cactusquid/clean-asia": "workspace:*",
         "@cactusquid/dear-agent": "workspace:*",
         "@cactusquid/decontrologic": "workspace:*",
+        "@cactusquid/evac": "workspace:*",
         "@cactusquid/fractal-fighter": "workspace:*",
         "@cactusquid/fuck-space": "workspace:*",
         "@cactusquid/gamma-iv": "workspace:*",
+        "@cactusquid/god-came-to-the-cave": "workspace:*",
         "@cactusquid/hot-throttle": "workspace:*",
+        "@cactusquid/illegal-communication": "workspace:*",
         "@cactusquid/minubeat": "workspace:*",
         "@cactusquid/msoids": "workspace:*",
         "@cactusquid/nordic-game-jam-the-game": "workspace:*",
         "@cactusquid/norrland": "workspace:*",
+        "@cactusquid/ping-pong": "workspace:*",
         "@cactusquid/protoganda-2": "workspace:*",
+        "@cactusquid/psychosomnium": "workspace:*",
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/saru-ga-daisuki": "workspace:*",
         "@cactusquid/seizuredome": "workspace:*",
@@ -304,6 +380,7 @@
         "@cactusquid/the-design": "workspace:*",
         "@cactusquid/ultra-mission": "workspace:*",
         "@cactusquid/web": "workspace:*",
+        "@cactusquid/xoldiers": "workspace:*",
         "@cactusquid/xwung": "workspace:*",
       },
     },
@@ -317,9 +394,13 @@
 
     "@cactusquid/cactus-arcade-ii": ["@cactusquid/cactus-arcade-ii@workspace:apps/cactus-arcade-ii"],
 
+    "@cactusquid/clean-asia": ["@cactusquid/clean-asia@workspace:apps/clean-asia"],
+
     "@cactusquid/dear-agent": ["@cactusquid/dear-agent@workspace:apps/dear-agent"],
 
     "@cactusquid/decontrologic": ["@cactusquid/decontrologic@workspace:apps/decontrologic"],
+
+    "@cactusquid/evac": ["@cactusquid/evac@workspace:apps/evac"],
 
     "@cactusquid/flixel": ["@cactusquid/flixel@workspace:packages/flixel"],
 
@@ -331,7 +412,11 @@
 
     "@cactusquid/gml": ["@cactusquid/gml@workspace:packages/gml"],
 
+    "@cactusquid/god-came-to-the-cave": ["@cactusquid/god-came-to-the-cave@workspace:apps/god-came-to-the-cave"],
+
     "@cactusquid/hot-throttle": ["@cactusquid/hot-throttle@workspace:apps/hot-throttle"],
+
+    "@cactusquid/illegal-communication": ["@cactusquid/illegal-communication@workspace:apps/illegal-communication"],
 
     "@cactusquid/minubeat": ["@cactusquid/minubeat@workspace:apps/minubeat"],
 
@@ -343,7 +428,11 @@
 
     "@cactusquid/pack": ["@cactusquid/pack@workspace:packages/pack"],
 
+    "@cactusquid/ping-pong": ["@cactusquid/ping-pong@workspace:apps/ping-pong"],
+
     "@cactusquid/protoganda-2": ["@cactusquid/protoganda-2@workspace:apps/protoganda-2"],
+
+    "@cactusquid/psychosomnium": ["@cactusquid/psychosomnium@workspace:apps/psychosomnium"],
 
     "@cactusquid/runner": ["@cactusquid/runner@workspace:packages/runner"],
 
@@ -366,6 +455,8 @@
     "@cactusquid/ultra-mission": ["@cactusquid/ultra-mission@workspace:apps/ultra-mission"],
 
     "@cactusquid/web": ["@cactusquid/web@workspace:packages/web"],
+
+    "@cactusquid/xoldiers": ["@cactusquid/xoldiers@workspace:apps/xoldiers"],
 
     "@cactusquid/xwung": ["@cactusquid/xwung@workspace:apps/xwung"],
 
