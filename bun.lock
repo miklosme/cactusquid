@@ -241,6 +241,16 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/protoganda-strings": {
+      "name": "@cactusquid/protoganda-strings",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/psychosomnium": {
       "name": "@cactusquid/psychosomnium",
       "dependencies": {
@@ -412,6 +422,7 @@
         "@cactusquid/norrland": "workspace:*",
         "@cactusquid/ping-pong": "workspace:*",
         "@cactusquid/protoganda-2": "workspace:*",
+        "@cactusquid/protoganda-strings": "workspace:*",
         "@cactusquid/psychosomnium": "workspace:*",
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/saru-ga-daisuki": "workspace:*",
@@ -481,6 +492,8 @@
     "@cactusquid/ping-pong": ["@cactusquid/ping-pong@workspace:apps/ping-pong"],
 
     "@cactusquid/protoganda-2": ["@cactusquid/protoganda-2@workspace:apps/protoganda-2"],
+
+    "@cactusquid/protoganda-strings": ["@cactusquid/protoganda-strings@workspace:apps/protoganda-strings"],
 
     "@cactusquid/psychosomnium": ["@cactusquid/psychosomnium@workspace:apps/psychosomnium"],
 

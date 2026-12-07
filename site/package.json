@@ -15,6 +15,7 @@
     "@cactusquid/ad-nauseam-2": "workspace:*",
     "@cactusquid/stench-mechanics": "workspace:*",
     "@cactusquid/ping-pong": "workspace:*",
+    "@cactusquid/protoganda-strings": "workspace:*",
     "@cactusquid/protoganda-2": "workspace:*",
     "@cactusquid/shotgun-ninja": "workspace:*",
     "@cactusquid/ultra-mission": "workspace:*",

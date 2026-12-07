@@ -4,6 +4,9 @@ import type { Game } from "./game.ts";
 import type { Instance } from "./instance.ts";
 import { GmlError, gmRound, NotImplemented, truthy, type Slot, type Value } from "./values.ts";
 
+/** Game Maker's real comparison tolerance (OpenGMK math.rs:256, gml/value.rs:52-75). */
+export const CMP_EPSILON = 1e-13;
+
 /** A parsed and linked piece of GML: a script, a code action, or room creation code. */
 export interface Code {
   name: string;
@@ -386,12 +389,12 @@ export class Interp {
         case "mod":
           if (b === 0) throw new GmlError(`Division by 0 (line ${line})`);
           return a % b;
-        case "==": return a === b ? 1 : 0;
-        case "!=": return a !== b ? 1 : 0;
-        case "<": return a < b ? 1 : 0;
-        case "<=": return a <= b ? 1 : 0;
-        case ">": return a > b ? 1 : 0;
-        case ">=": return a >= b ? 1 : 0;
+        case "==": return Math.abs(a - b) < CMP_EPSILON ? 1 : 0;
+        case "!=": return Math.abs(a - b) >= CMP_EPSILON ? 1 : 0;
+        case "<": return a - b <= -CMP_EPSILON ? 1 : 0;
+        case "<=": return a - b < CMP_EPSILON ? 1 : 0;
+        case ">": return a - b >= CMP_EPSILON ? 1 : 0;
+        case ">=": return a - b > -CMP_EPSILON ? 1 : 0;
         case "&&": return a >= 0.5 && b >= 0.5 ? 1 : 0;
         case "||": return a >= 0.5 || b >= 0.5 ? 1 : 0;
         case "^^": return a >= 0.5 !== b >= 0.5 ? 1 : 0;
