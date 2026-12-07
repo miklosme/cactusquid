@@ -25,15 +25,17 @@ import { apps, buildSite, ROOT } from "./build.ts";
 const WIDTH = 960;
 const HEIGHT = 720;
 // Windows virtual key, DOM code and key, tapped in order with 400 ms between taps.
-const TAPS: [vk: number, code: string, key: string][] = [
+export const TAPS: [vk: number, code: string, key: string][] = [
   [13, "Enter", "Enter"], [32, "Space", " "], [90, "KeyZ", "z"], [88, "KeyX", "x"], [65, "KeyA", "a"], [13, "Enter", "Enter"],
   [39, "ArrowRight", "ArrowRight"], [38, "ArrowUp", "ArrowUp"], [32, "Space", " "],
 ];
 
-type KeyScriptStep =
+export type KeyScriptStep =
   | { wait: number }
   | { key: string; hold?: number; after?: number; repeat?: number }
-  | { type: string; after?: number };
+  | { type: string; after?: number }
+  | { move: [number, number]; after?: number }
+  | { click: [number, number]; button?: "left" | "right" | "middle"; hold?: number; after?: number };
 
 const NAMED_KEYS: Record<string, [vk: number, code: string, key: string, text?: string]> = {
   Enter: [13, "Enter", "Enter"],
@@ -61,10 +63,53 @@ function resolveKey(name: string): [vk: number, code: string, key: string, text?
   throw new Error(`Unknown key in shots.keys.json: ${name}`);
 }
 
-async function runKeyScript(cdp: Cdp, sessionId: string, steps: KeyScriptStep[]): Promise<void> {
+async function gameToClient(cdp: Cdp, sessionId: string, gx: number, gy: number): Promise<[number, number] | null> {
+  const res = await cdp.send(
+    "Runtime.evaluate",
+    {
+      expression: `(() => {
+        const canvases = [...document.querySelectorAll("canvas")].filter((c) => getComputedStyle(c).display !== "none");
+        const c = canvases[canvases.length - 1];
+        if (!c) return null;
+        const rect = c.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        const gm = c.__gmGame;
+        const [winW, winH] = gm ? gm.windowSize() : [c.width || rect.width, c.height || rect.height];
+        if (winW <= 0 || winH <= 0) return null;
+        const scale = Math.min(rect.width / winW, rect.height / winH);
+        const left = rect.left + (rect.width - winW * scale) / 2;
+        const top = rect.top + (rect.height - winH * scale) / 2;
+        return [left + (${gx} + 0.5) * scale, top + (${gy} + 0.5) * scale];
+      })()`,
+      returnByValue: true,
+    },
+    sessionId,
+  );
+  return (res?.result?.value as [number, number] | null) ?? null;
+}
+
+export async function runKeyScript(cdp: Cdp, sessionId: string, steps: KeyScriptStep[]): Promise<void> {
   for (const step of steps) {
     if ("wait" in step) {
       await sleep(step.wait);
+    } else if ("move" in step) {
+      const pos = await gameToClient(cdp, sessionId, step.move[0], step.move[1]);
+      if (pos) {
+        await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pos[0], y: pos[1] }, sessionId);
+      }
+      await sleep(step.after ?? 150);
+    } else if ("click" in step) {
+      const pos = await gameToClient(cdp, sessionId, step.click[0], step.click[1]);
+      if (pos) {
+        const button = step.button ?? "left";
+        const hold = step.hold ?? 80;
+        await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pos[0], y: pos[1] }, sessionId);
+        await sleep(30);
+        await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pos[0], y: pos[1], button, clickCount: 1 }, sessionId);
+        await sleep(hold);
+        await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pos[0], y: pos[1], button, clickCount: 1 }, sessionId);
+      }
+      await sleep(step.after ?? 320);
     } else if ("type" in step) {
       for (const ch of step.type) {
         const [vk, code, key, text] = resolveKey(ch);
@@ -91,7 +136,7 @@ async function runKeyScript(cdp: Cdp, sessionId: string, steps: KeyScriptStep[])
   }
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const SHEET_ROWS = 6;
 const CELL_W = 320;
@@ -148,7 +193,7 @@ function writeSheets(outDir: string, names: string[]): void {
   writeFileSync(join(sheets, "index.txt"), index.join("\n") + "\n");
 }
 
-class Cdp {
+export class Cdp {
   private next = 1;
   private readonly waiting = new Map<number, (result: any) => void>();
   readonly events: { method: string; params: any; sessionId?: string }[] = [];
@@ -285,24 +330,42 @@ async function main(): Promise<void> {
 
       const log: string[] = [];
       let errorDialogCount = 0;
+      let threw = false;
       for (const e of cdp.events) {
         if (e.sessionId !== sessionId) continue;
-        if (e.method === "Runtime.exceptionThrown") log.push(`exception: ${e.params.exceptionDetails?.exception?.description ?? e.params.exceptionDetails?.text}`);
+        if (e.method === "Runtime.exceptionThrown") {
+          threw = true;
+          log.push(`exception: ${e.params.exceptionDetails?.exception?.description ?? e.params.exceptionDetails?.text}`);
+        }
         if (e.method === "Runtime.consoleAPICalled" && (e.params.type === "error" || e.params.type === "warning")) {
           const msg = e.params.args.map((a: any) => a.description ?? a.value).join(" ");
-          if (e.params.type === "error" && msg.includes(GM_ERROR_DIALOG_PREFIX)) errorDialogCount++;
+          if (e.params.type === "error") {
+            if (msg.includes(GM_ERROR_DIALOG_PREFIX)) errorDialogCount++;
+            else threw = true;
+          }
           log.push(`console.${e.params.type}: ${msg}`);
         }
       }
       const page = await cdp.send("Runtime.evaluate", { expression: "[...document.querySelectorAll('pre, .failure')].map((e) => e.textContent).join('\\n')", returnByValue: true }, sessionId);
-      if (page.result?.value) log.push(`page: ${page.result.value}`);
-      const header = `error dialog: ${errorDialogCount > 0 ? `yes (${errorDialogCount})` : "no"}`;
+      if (page.result?.value) {
+        threw = true;
+        log.push(`page: ${page.result.value}`);
+      }
+      const header = `threw: ${threw ? "yes" : "no"}; error dialog: ${errorDialogCount > 0 ? `yes (${errorDialogCount})` : "no"}`;
       writeFileSync(join(dir, "log.txt"), [header, ...log].join("\n") + "\n");
       await cdp.send("Target.closeTarget", { targetId });
 
       const thumbnail = join(ROOT, "vendor", target.folder, thumbnails.get(target.folder) ?? "");
       if (thumbnails.get(target.folder) && existsSync(thumbnail)) copyFileSync(thumbnail, join(dir, "thumbnail.png"));
-      console.log(`${target.name}: ${log.length ? `${log.length} log lines${errorDialogCount ? ` (${errorDialogCount} error dialog)` : ""}, first: ${log[0]!.split("\n")[0]}` : "no errors"}`);
+      console.log(
+        `${target.name}: ${
+          threw
+            ? `THREW (${log.length} log lines), first: ${log[0]!.split("\n")[0]}`
+            : log.length
+              ? `${log.length} log lines${errorDialogCount ? ` (${errorDialogCount} error dialog)` : ""}, first: ${log[0]!.split("\n")[0]}`
+              : "no errors"
+        }`,
+      );
     };
     await Promise.all(
       Array.from({ length: Math.min(6, queue.length) }, async () => {
@@ -322,4 +385,6 @@ async function main(): Promise<void> {
   }
 }
 
-await main();
+if (import.meta.main) {
+  await main();
+}

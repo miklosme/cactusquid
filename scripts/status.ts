@@ -33,11 +33,19 @@ export interface DumpStatus {
   steps: number;
   error: string | null;
   ended: boolean;
+  /** Whether this dump's settings ignore runtime GML errors (`!displayErrors && !abortOnError`). */
+  ignoresErrors: boolean;
   /** Runtime GML errors silently ignored because displayErrors and abortOnError were both false. */
   ignoredErrors: number;
   /** First ignored runtime GML error message, compacted to a single line, or null. */
   firstIgnoredError: string | null;
   clean: boolean;
+}
+
+export interface FlixelSmokeResult {
+  clean: boolean;
+  frames: number;
+  error: string | null;
 }
 
 export interface StatusTotals {
@@ -93,9 +101,11 @@ export function evaluateGamePorted(params: {
   test: boolean;
   hasSource: boolean;
   dumps: readonly Pick<DumpStatus, "clean">[];
+  /** Result of running a non-Game-Maker app's smoke path (e.g. Flixel). */
+  nonGmRuns?: boolean | null;
 }): { runs: boolean | null; ported: boolean } {
-  const runs = params.dumps.length > 0 ? params.dumps.every((d) => d.clean) : null;
-  const ported = params.app && params.test && params.hasSource && (runs ?? true);
+  const runs = params.dumps.length > 0 ? params.dumps.every((d) => d.clean) : (params.nonGmRuns ?? null);
+  const ported = params.app && params.test && params.hasSource && runs === true;
   return { runs, ported };
 }
 
@@ -109,14 +119,16 @@ export function formatTotalsLine(totals: StatusTotals): string {
   );
 }
 
-function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error" | "ended" | "ignoredErrors" | "firstIgnoredError"> {
+function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error" | "ended" | "ignoresErrors" | "ignoredErrors" | "firstIgnoredError"> {
   let steps = 0;
   let unsupported: string[] = [];
   let ended = false;
+  let ignoresErrors = false;
   let game: Game | null = null;
   try {
     const { pack } = buildPack(dump);
     unsupported = pack.unsupported;
+    ignoresErrors = !pack.settings.displayErrors && !pack.settings.abortOnError;
     game = new Game(pack, { gfx: new NullGfx(), seed: 1, onEnd: () => (ended = true) });
     game.start();
     let held = -1;
@@ -150,6 +162,7 @@ function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error"
       steps,
       error: null,
       ended,
+      ignoresErrors,
       ignoredErrors: game.ignoredErrorCount,
       firstIgnoredError: compactError(game.firstIgnoredError),
     };
@@ -160,10 +173,75 @@ function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error"
       steps,
       error: message.split("\n")[0]!.slice(0, 300),
       ended,
+      ignoresErrors,
       ignoredErrors: game?.ignoredErrorCount ?? 0,
       firstIgnoredError: compactError(game?.firstIgnoredError ?? null),
     };
   }
+}
+
+/** Runs a Flixel app's headless boot and menu smoke path (as its test boots it). */
+export async function smokeFlixel(folder: string): Promise<FlixelSmokeResult> {
+  if (folder !== "hot-throttle") {
+    return { clean: false, frames: 0, error: `no Flixel smoke path for ${folder}` };
+  }
+  try {
+    const { FlxHost, MemoryStorage } = await import("../packages/flixel/src/index.ts");
+    const { loadHotThrottleAssets } = await import("../apps/hot-throttle/src/assets.ts");
+    const { BurningEnthusiasm, FlxG, GameData, MenuState, registerAllClasses } = await import(
+      "../apps/hot-throttle/src/generated/index.ts"
+    );
+    registerAllClasses();
+    GameData.fromPreloader = true;
+    GameData.skipCutscenes = false;
+    GameData.Tracks = null;
+    GameData.currentLevel = 1;
+    GameData.upgradePoints = 0;
+    GameData.legState = 0;
+    GameData.shouldersState = 0;
+    GameData.headState = 0;
+    const { assets, fonts } = loadHotThrottleAssets();
+    const host = new FlxHost(BurningEnthusiasm, {
+      width: 400,
+      height: 300,
+      zoom: 2,
+      assets,
+      fonts,
+      storage: new MemoryStorage(),
+    });
+    const tap = (vk: number) => {
+      host.keyDown(vk);
+      host.step();
+      host.keyUp(vk);
+    };
+    host.stepFrames(30);
+    if (!(FlxG.state instanceof MenuState)) {
+      return { clean: false, frames: 30, error: `expected MenuState after boot, got ${FlxG.state?.constructor?.name ?? "none"}` };
+    }
+    tap(88);
+    host.stepFrames(45);
+    tap(88);
+    host.stepFrames(35);
+    const frame = host.getFrame();
+    let nonBlack = 0;
+    for (let i = 0; i < frame.rgba.length; i += 4) {
+      if (frame.rgba[i]! | frame.rgba[i + 1]! | frame.rgba[i + 2]!) nonBlack++;
+    }
+    if (nonBlack === 0) return { clean: false, frames: 112, error: "blank frame after menu boot" };
+    return { clean: true, frames: 112, error: null };
+  } catch (error) {
+    const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    return { clean: false, frames: 0, error: message.split("\n")[0]!.slice(0, 300) };
+  }
+}
+
+async function smokeFlixelInChild(folder: string): Promise<FlixelSmokeResult> {
+  const child = Bun.spawn(["bun", import.meta.path, "--flixel", folder], { stdout: "pipe", stderr: "pipe", timeout: DUMP_TIMEOUT_MS });
+  const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+  const line = out.split("\n").find((l) => l.startsWith("{"));
+  if (code === 0 && line) return JSON.parse(line) as FlixelSmokeResult;
+  const why = code === 0 ? "no result" : child.signalCode ? `timed out after ${DUMP_TIMEOUT_MS / 1000} s` : `crashed: ${err.trim().split("\n").pop()}`;
+  return { clean: false, frames: 0, error: `Flixel smoke ${why}`.slice(0, 300) };
 }
 
 function inspect(dump: string): DumpStatus {
@@ -181,7 +259,7 @@ async function inspectInChild(dump: string): Promise<DumpStatus> {
   const why = code === 0 ? "no result" : child.signalCode ? `timed out after ${DUMP_TIMEOUT_MS / 1000} s (hung?)` : `crashed: ${err.trim().split("\n").pop()}`;
   return {
     dump: relative(DECOMPILED, dump), missingFunctions: [], missingNames: [], syntaxErrors: 0, unsupported: [],
-    steps: 0, error: `the status run ${why}`.slice(0, 300), ended: false, ignoredErrors: 0, firstIgnoredError: null, clean: false,
+    steps: 0, error: `the status run ${why}`.slice(0, 300), ended: false, ignoresErrors: false, ignoredErrors: 0, firstIgnoredError: null, clean: false,
   };
 }
 
@@ -189,6 +267,10 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args[0] === "--dump") {
     console.log(JSON.stringify(inspect(args[1]!)));
+    return;
+  }
+  if (args[0] === "--flixel") {
+    console.log(JSON.stringify(await smokeFlixel(args[1]!)));
     return;
   }
   let outDir = join(ROOT, "out", "status");
@@ -208,6 +290,17 @@ async function main(): Promise<void> {
     }),
   );
 
+  const flixelResults = new Map<string, FlixelSmokeResult>();
+  for (const g of games) {
+    if ((dumpsOf.get(g.folder)?.length ?? 0) > 0) continue;
+    const gameTs = join(ROOT, "apps", g.folder, "game.ts");
+    if (!existsSync(gameTs)) continue;
+    const src = readFileSync(gameTs, "utf8");
+    if (/\bengine\s*:\s*["']flixel["']/.test(src)) {
+      flixelResults.set(g.folder, await smokeFlixelInChild(g.folder));
+    }
+  }
+
   const lines: string[] = [];
   const site = readFileSync(join(ROOT, "site", "games.ts"), "utf8");
   const rows = games.map((g) => {
@@ -216,8 +309,15 @@ async function main(): Promise<void> {
     const app = existsSync(join(appDir, "index.html")) && site.includes(`"@cactusquid/${g.folder}"`);
     const test = existsSync(join(appDir, "game.test.ts"));
     const hasSource = hasAppSource(appDir, DECOMPILED, dumps.length);
-    const { runs, ported } = evaluateGamePorted({ app, test, hasSource, dumps });
-    return { folder: g.folder, name: g.name, app, test, runs, ported, dumps };
+    const flixel = flixelResults.get(g.folder) ?? null;
+    const { runs, ported } = evaluateGamePorted({
+      app,
+      test,
+      hasSource,
+      dumps,
+      nonGmRuns: flixel ? flixel.clean : null,
+    });
+    return { folder: g.folder, name: g.name, app, test, runs, ported, dumps, ...(flixel ? { flixel } : {}) };
   });
 
   lines.push("ported app test  missing  steps  game / dump: first error");
@@ -225,13 +325,22 @@ async function main(): Promise<void> {
     const missing = r.dumps.reduce((n, d) => n + d.missingFunctions.length + d.missingNames.length, 0);
     const steps = r.dumps.reduce((n, d) => n + d.steps, 0);
     const flag = (b: boolean) => (b ? "yes" : " no");
-    lines.push(`${flag(r.ported).padStart(6)} ${flag(r.app)} ${flag(r.test).padStart(4)} ${String(missing).padStart(8)} ${String(steps).padStart(6)}  ${r.folder}${r.dumps.length ? "" : "  (no Game Maker dump)"}`);
+    const nonGmNote = r.dumps.length
+      ? ""
+      : r.flixel
+        ? `  (Flixel smoke: ${r.flixel.clean ? `clean, ${r.flixel.frames} frames` : r.flixel.error})`
+        : "  (no Game Maker dump)";
+    lines.push(`${flag(r.ported).padStart(6)} ${flag(r.app)} ${flag(r.test).padStart(4)} ${String(missing).padStart(8)} ${String(steps).padStart(6)}  ${r.folder}${nonGmNote}`);
     for (const d of r.dumps) {
       const notes: string[] = [];
       if (d.unsupported.length) notes.push(`pack leaves out ${d.unsupported.join(", ")}`);
       if (d.syntaxErrors > 0) notes.push(`${d.syntaxErrors} syntax ${d.syntaxErrors === 1 ? "error" : "errors"}`);
-      if (d.ignoredErrors > 0) {
+      if (!d.ignoresErrors) {
+        notes.push("errors throw");
+      } else if (d.ignoredErrors > 0) {
         notes.push(`${d.ignoredErrors} ignored ${d.ignoredErrors === 1 ? "error" : "errors"}: ${d.firstIgnoredError ?? ""}`);
+      } else {
+        notes.push("ignores errors");
       }
       const baseState = d.clean ? "clean" : (d.error ?? (d.ended ? "the game ended itself" : ""));
       const suffix = notes.length ? `${baseState ? " " : ""}[${notes.join("; ")}]` : "";
@@ -256,7 +365,13 @@ async function main(): Promise<void> {
     for (const name of d.missingNames) wanted.set(name, (wanted.get(name) ?? 0) + 1);
   }
   const top = [...wanted].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const ignoreDumps = all.filter((d) => d.ignoresErrors).map((d) => d.dump);
   lines.push("", `Most wanted (dumps that use them): ${top.slice(0, 80).map(([name, n]) => `${name} ${n}`).join(", ")}`);
+  lines.push(
+    `Ignored-error policy: ${ignoreDumps.length}/${all.length} dumps ignore runtime errors` +
+      (ignoreDumps.length ? ` (${ignoreDumps.join(", ")})` : "") +
+      "; the rest throw.",
+  );
   lines.push("", formatTotalsLine(totals));
 
   mkdirSync(outDir, { recursive: true });

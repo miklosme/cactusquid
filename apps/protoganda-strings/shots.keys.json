@@ -1,0 +1,6 @@
+[
+  { "type": "abc", "after": 300 },
+  { "key": "Enter", "after": 1500 },
+  { "key": "z", "repeat": 6, "after": 250 },
+  { "key": "Enter", "after": 1500 }
+]

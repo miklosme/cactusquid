@@ -1,0 +1,7 @@
+[
+  { "move": [320, 240], "after": 200 },
+  { "click": [320, 240], "after": 1500 },
+  { "key": "Enter", "after": 2000 },
+  { "type": "abc", "after": 300 },
+  { "key": "Enter", "after": 1500 }
+]

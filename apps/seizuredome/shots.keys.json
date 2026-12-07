@@ -1,0 +1,6 @@
+[
+  { "type": "test", "after": 300 },
+  { "key": "Enter", "after": 2500 },
+  { "key": "Enter", "after": 1200 },
+  { "key": "Enter", "after": 1000 }
+]

@@ -47,17 +47,18 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const base = options.packUrl.endsWith("/") ? options.packUrl : `${options.packUrl}/`;
   const pack = (await fetchOk(`${base}game.json`).then((r) => r.json())) as GamePack;
   if (pack.format !== 1) throw new Error(`Unknown pack format ${pack.format}`);
+  const assetBase = pack.assetBase ? resolveAssetBase(base, pack.assetBase) : base;
   const [pages, audio] = await Promise.all([
     Promise.all(
       pack.atlas.map(async (page) => {
-        const blob = await fetchOk(base + page.file).then((r) => r.blob());
+        const blob = await fetchOk(assetBase + page.file).then((r) => r.blob());
         // The pixels must reach the GPU exactly as stored.
         return createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" });
       }),
     ),
-    WebAudio.load(pack.sounds, base, { soundfontUrl: options.soundfontUrl }),
+    WebAudio.load(pack.sounds, assetBase, { soundfontUrl: options.soundfontUrl }),
   ]);
-  const music = await WebMusic.load(pack.music, options.musicBaseUrl ?? base, {
+  const music = await WebMusic.load(pack.music, pack.assetBase ? assetBase : (options.musicBaseUrl ?? base), {
     context: audio.context,
     libopenmptUrl: options.libopenmptUrl,
   });
@@ -167,6 +168,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       else finishEnd();
     },
   });
+  (canvas as HTMLCanvasElement & { __gmGame?: Game }).__gmGame = game;
 
   // Keep the canvas at the screen's own resolution, so game pixels scale without blur.
   const resize = (width: number, height: number) => {
@@ -324,6 +326,11 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   };
   frame = requestAnimationFrame(tick);
   return { game, stop };
+}
+
+function resolveAssetBase(base: string, assetBase: string): string {
+  const joined = assetBase.startsWith("/") || /^[a-z]+:/i.test(assetBase) ? assetBase : base + assetBase;
+  return joined.endsWith("/") ? joined : `${joined}/`;
 }
 
 async function fetchOk(url: string): Promise<Response> {

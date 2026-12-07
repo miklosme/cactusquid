@@ -101,20 +101,49 @@ async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, ou
   writeFileSync(join(outdir, "manifest.json"), JSON.stringify(manifest));
 }
 
-async function pack(game: AppDefinition, outdir: string): Promise<void> {
+function packDigest(pack: object): string {
+  const { assetBase: _ignored, ...rest } = pack as { assetBase?: string };
+  return createHash("sha256").update(JSON.stringify(rest)).digest("hex");
+}
+
+interface PackSiteContext {
+  assetDir: string;
+  /** Maps canonical pack JSON digest (without `assetBase`) to its `games/<folder>` name. */
+  standaloneByDigest: Map<string, string>;
+}
+
+async function pack(game: AppDefinition, outdir: string, siteCtx?: PackSiteContext): Promise<void> {
   if ("engine" in game) {
     await packFlixel(game, outdir);
     return;
   }
-  const musicDir = game.programs ? join(outdir, "music") : undefined;
-  const built = writePack(join(ROOT, "decompiled", game.dump), outdir, { musicDir });
+  const assetDir = siteCtx?.assetDir;
+  const musicDir = !assetDir && game.programs ? join(outdir, "music") : undefined;
+  const built = writePack(join(ROOT, "decompiled", game.dump), outdir, { musicDir, assetDir });
   if (built.unsupported.length) console.warn(`  ${game.folder}: the pack leaves out ${built.unsupported.join(", ")}`);
+  if (siteCtx && !game.programs) {
+    siteCtx.standaloneByDigest.set(packDigest(built), game.folder);
+  }
   if (game.programs) {
     const programs: Record<string, { pack: string }> = {};
     for (const [id, entry] of Object.entries(game.programs)) {
-      const child = writePack(join(ROOT, "decompiled", entry.dump), join(outdir, "programs", id), { musicDir });
-      if (child.unsupported.length) console.warn(`  ${game.folder}/${id}: the pack leaves out ${child.unsupported.join(", ")}`);
-      programs[normalizeProgramPath(entry.path)] = { pack: `programs/${id}/` };
+      const childOut = join(outdir, "programs", id);
+      if (siteCtx) {
+        const child = writePack(join(ROOT, "decompiled", entry.dump), childOut, { assetDir, skipGameJson: true });
+        if (child.unsupported.length) console.warn(`  ${game.folder}/${id}: the pack leaves out ${child.unsupported.join(", ")}`);
+        const existing = siteCtx.standaloneByDigest.get(packDigest(child));
+        if (existing) {
+          programs[normalizeProgramPath(entry.path)] = { pack: `../${existing}/` };
+        } else {
+          mkdirSync(childOut, { recursive: true });
+          writeFileSync(join(childOut, "game.json"), JSON.stringify(child));
+          programs[normalizeProgramPath(entry.path)] = { pack: `programs/${id}/` };
+        }
+      } else {
+        const child = writePack(join(ROOT, "decompiled", entry.dump), childOut, { musicDir });
+        if (child.unsupported.length) console.warn(`  ${game.folder}/${id}: the pack leaves out ${child.unsupported.join(", ")}`);
+        programs[normalizeProgramPath(entry.path)] = { pack: `programs/${id}/` };
+      }
     }
     built.programs = programs;
     writeFileSync(join(outdir, "game.json"), JSON.stringify(built));
@@ -133,14 +162,21 @@ function copyAudioFx(outdir: string): void {
   cpSync(join(ROOT, "packages/web/vendor/audio-fx"), join(outdir, "audio-fx"), { recursive: true });
 }
 
-/** Builds the site: `index.html`, its script, `libopenmpt/` and `games/<folder>/` for every app. */
+/** Builds the site: `index.html`, its script, `libopenmpt/`, `assets/` and `games/<folder>/` for every app. */
 export async function buildSite(outdir = join(ROOT, "dist"), minify = true): Promise<void> {
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "site/index.html"), outdir, minify);
   copyLibOpenMpt(outdir);
   copySoundFont(outdir);
   copyAudioFx(outdir);
-  for (const game of await apps()) await pack(game, join(outdir, "games", game.folder));
+  const siteCtx: PackSiteContext = { assetDir: join(outdir, "assets"), standaloneByDigest: new Map() };
+  const allApps = await apps();
+  // Pack standalone games first so bundle children can reuse identical `game.json` manifests.
+  const ordered = [
+    ...allApps.filter((g) => "engine" in g || !g.programs),
+    ...allApps.filter((g) => !("engine" in g) && !!g.programs),
+  ];
+  for (const game of ordered) await pack(game, join(outdir, "games", game.folder), siteCtx);
   // GitHub Pages serves the folder as it is, without running Jekyll over it.
   writeFileSync(join(outdir, ".nojekyll"), "");
 }
