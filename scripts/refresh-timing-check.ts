@@ -33,6 +33,17 @@ function stepFrames(fps: number, count: number): void {
   }
 }
 
+// The host holds the game while a music track it has played is still arriving. That hold lasts real
+// time, which the simulated frames above do not pass: wait it out before simulated frames count.
+async function stepFramesHeld(game: any, fps: number, count: number): Promise<void> {
+  for (let i = 0; i < count; i++) {
+    for (let waited = 0; game.music.isWaiting?.() && waited < 20000; waited += 20) {
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    stepFrames(fps, 1);
+  }
+}
+
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode");
 const canvas = document.querySelector("canvas")!;
@@ -44,14 +55,14 @@ if (mode === "infinity") {
     libopenmptUrl: "/libopenmpt/",
   });
   simNow = performance.now();
-  (window as any).__run = (fps: number) => {
+  (window as any).__run = async (fps: number) => {
     const g = running.game;
     // Advance 3 s to get past rmInit into rmForest.
-    stepFrames(fps, 3 * fps);
+    await stepFramesHeld(g, fps, 3 * fps);
     const roomBefore = g.pack.rooms[g.room.index]?.name ?? "";
     const stepsBefore = g.steps;
     // Measure 4 simulated seconds in rmForest.
-    stepFrames(fps, 4 * fps);
+    await stepFramesHeld(g, fps, 4 * fps);
     return {
       roomBefore,
       roomAfter: g.pack.rooms[g.room.index]?.name ?? "",
@@ -69,10 +80,10 @@ if (mode === "infinity") {
     libopenmptUrl: "/libopenmpt/",
   });
   simNow = performance.now();
-  (window as any).__run = (fps: number) => {
+  (window as any).__run = async (fps: number) => {
     const g = running.game;
     // Settle launcher past informer.reload countdown (~2 s).
-    stepFrames(fps, 2 * fps);
+    await stepFramesHeld(g, fps, 2 * fps);
     // Move mouse over a shelf game and click it to trigger the 100-refresh launch fade.
     const [w, h] = g.windowSize();
     g.mouseMove(Math.round(w * 0.5), Math.round(h * 0.36));
@@ -200,7 +211,7 @@ async function main(): Promise<void> {
         const ready = await cdp.send("Runtime.evaluate", { expression: "typeof window.__run", returnByValue: true }, sessionId);
         if (ready.result?.value === "function") break;
       }
-      const res = await cdp.send("Runtime.evaluate", { expression: `window.__run(${fps})`, returnByValue: true }, sessionId);
+      const res = await cdp.send("Runtime.evaluate", { expression: `window.__run(${fps})`, returnByValue: true, awaitPromise: true }, sessionId);
       if (res.exceptionDetails) {
         throw new Error(res.exceptionDetails.exception?.description ?? res.exceptionDetails.text ?? "Page error");
       }

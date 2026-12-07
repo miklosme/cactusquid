@@ -300,7 +300,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     const dtMs = Math.max(0, now - last);
     last = now;
     try {
-      if (gfx.isWaiting()) {
+      if (music.isWaiting()) {
+        // Hold game and presentation while a required music track is still fetching/decoding.
+      } else if (gfx.isWaiting()) {
         const res = gfx.advancePlaybackBy(dtMs, onWait);
         if (res.sleepConsumedMs > 0) clock.consumeWait(res.sleepConsumedMs);
         const credit = Math.min(res.consumedMs, stepBudgetMs);
