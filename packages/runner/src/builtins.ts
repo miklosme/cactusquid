@@ -387,3 +387,7 @@ import * as windowBuiltins from "./builtins/window.ts";
 Object.assign(functions, windowBuiltins.functions);
 Object.assign(globalVars, windowBuiltins.globalVars);
 builtinConstants.push(...windowBuiltins.constants);
+// ---- draw ----
+import * as draw from "./builtins/draw.ts";
+Object.assign(functions, draw.functions);
+builtinConstants.push(...draw.constants);
