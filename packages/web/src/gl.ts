@@ -38,6 +38,202 @@ const PRIM_TRIANGLES = 0;
 const PRIM_LINES = 1;
 const PRIM_POINTS = 2;
 
+/**
+ * Assumed time (ms) of one un-slept `screen_refresh()` call.
+ *
+ * Assumption: all 72 dumps have display synchronization off (`use_synchronization = false`), so
+ * Game Maker 6/7 presented immediately without waiting for vblank (Direct3D 8 `Present` with
+ * `D3DPRESENT_INTERVAL_IMMEDIATE`; see OpenGMK `gml/kernel.rs:484-518`). On 2005-2008 PCs a
+ * 640x480 unsynchronized present cost ~2-3 ms (~330-500 Hz uncapped). At 2.5 ms, Cactus Arcade's
+ * 100-refresh launch fade plays in 250 ms at any display rate, and This Is Infinity's 5 refreshes
+ * per step total 12.5 ms, staying inside both its 40 Hz (25 ms) and 60 Hz (16.67 ms) room steps.
+ */
+export const UNSLEPT_REFRESH_MS = 2.5;
+
+export interface PlaybackAdvanceResult {
+  /** Whether playback is still holding (more `sleep` or un-slept `screen_refresh` time remains). */
+  waiting: boolean;
+  /** Total milliseconds consumed from `dtMs` by waits and un-slept refreshes. */
+  consumedMs: number;
+  /** Milliseconds consumed from `dtMs` specifically by explicit `sleep` waits. */
+  sleepConsumedMs: number;
+}
+
+export type PlaybackQueueItem<Ops, Snap> =
+  | { kind: "ops"; data: Ops; present: boolean; refresh: boolean }
+  | { kind: "snapshot"; data: Snap; refresh: boolean }
+  | { kind: "wait"; ms: number }
+  | { kind: "action"; fn: () => void };
+
+/**
+ * Time-based playback queue shared by `WebGLGfx` and unit tests.
+ *
+ * Explicit `sleep` waits advance by their exact millisecond duration. Consecutive un-slept
+ * `screen_refresh` bursts advance by `UNSLEPT_REFRESH_MS` per refresh, independent of the
+ * display's refresh rate, so intermediate frames that fall between browser refreshes are executed
+ * onto the backbuffer without stalling gameplay.
+ */
+export class PlaybackQueue<Ops, Snap> {
+  items: PlaybackQueueItem<Ops, Snap>[] = [];
+  refreshWaitMs = 0;
+  inRefreshBurst = false;
+
+  clear(): void {
+    this.items = [];
+    this.refreshWaitMs = 0;
+    this.inRefreshBurst = false;
+  }
+
+  /** Whether any `sleep` wait or multi-frame un-slept `screen_refresh` burst is holding playback. */
+  isWaiting(): boolean {
+    if (this.refreshWaitMs > 0) return true;
+    let seenRefresh = this.inRefreshBurst;
+    for (const item of this.items) {
+      if (item.kind === "wait") return true;
+      const isPresent = item.kind === "snapshot" || (item.kind === "ops" && item.present);
+      if (isPresent) {
+        if (seenRefresh) return true;
+        if (item.refresh) seenRefresh = true;
+      }
+    }
+    return false;
+  }
+
+  /** Total milliseconds of waits (explicit `sleep` and un-slept `screen_refresh` bursts) pending in the queue. */
+  pendingWaitMs(): number {
+    let total = this.refreshWaitMs;
+    let burstCount = this.inRefreshBurst ? 1 : 0;
+    let seenRefresh = this.inRefreshBurst;
+    for (const item of this.items) {
+      if (item.kind === "wait") {
+        total += item.ms;
+        seenRefresh = false;
+        burstCount = 0;
+      } else {
+        const isPresent = item.kind === "snapshot" || (item.kind === "ops" && item.present);
+        if (isPresent) {
+          if (seenRefresh) {
+            total += UNSLEPT_REFRESH_MS;
+            burstCount++;
+          }
+          if (item.refresh) {
+            seenRefresh = true;
+            if (burstCount === 0) burstCount = 1;
+          } else {
+            seenRefresh = false;
+            burstCount = 0;
+          }
+        }
+      }
+    }
+    if (seenRefresh && burstCount >= 2) total += UNSLEPT_REFRESH_MS;
+    return total;
+  }
+
+  private hasPresentBeforeWait(): boolean {
+    for (const item of this.items) {
+      if (item.kind === "wait") return false;
+      if (item.kind === "snapshot" || (item.kind === "ops" && item.present)) return true;
+    }
+    return false;
+  }
+
+  private hasWaitAhead(): boolean {
+    for (const item of this.items) {
+      if (item.kind === "wait") return true;
+      if (item.kind === "snapshot" || (item.kind === "ops" && item.present)) return false;
+    }
+    return false;
+  }
+
+  advance(
+    dtMs: number,
+    handlers: {
+      onOps: (data: Ops, present: boolean) => void;
+      onSnapshot: (data: Snap) => void;
+      onWait?: (stepMs: number) => void;
+    },
+  ): PlaybackAdvanceResult & { presented: boolean } {
+    let remaining = Math.max(0, dtMs);
+    let consumedMs = 0;
+    let sleepConsumedMs = 0;
+    let presented = false;
+
+    const drainRefreshWait = (): boolean => {
+      if (this.refreshWaitMs <= 0) return true;
+      if (remaining < this.refreshWaitMs) {
+        this.refreshWaitMs -= remaining;
+        consumedMs += remaining;
+        remaining = 0;
+        return false;
+      }
+      const step = this.refreshWaitMs;
+      remaining -= step;
+      consumedMs += step;
+      this.refreshWaitMs = 0;
+      return true;
+    };
+
+    const scheduleRefreshDwell = (isRefresh: boolean): void => {
+      if (!isRefresh) {
+        this.inRefreshBurst = false;
+        return;
+      }
+      if (this.hasPresentBeforeWait()) {
+        this.inRefreshBurst = true;
+        this.refreshWaitMs = UNSLEPT_REFRESH_MS;
+      } else if (this.inRefreshBurst && !this.hasWaitAhead()) {
+        this.inRefreshBurst = false;
+        this.refreshWaitMs = UNSLEPT_REFRESH_MS;
+      } else {
+        this.inRefreshBurst = false;
+      }
+    };
+
+    while (true) {
+      if (!drainRefreshWait()) {
+        return { waiting: true, consumedMs, sleepConsumedMs, presented };
+      }
+      if (this.items.length === 0) {
+        this.inRefreshBurst = false;
+        return { waiting: false, consumedMs, sleepConsumedMs, presented };
+      }
+      const head = this.items[0]!;
+      if (head.kind === "ops") {
+        this.items.shift();
+        handlers.onOps(head.data, head.present);
+        if (head.present) {
+          presented = true;
+          scheduleRefreshDwell(head.refresh);
+        }
+      } else if (head.kind === "snapshot") {
+        this.items.shift();
+        handlers.onSnapshot(head.data);
+        presented = true;
+        scheduleRefreshDwell(head.refresh);
+      } else if (head.kind === "action") {
+        this.items.shift();
+        head.fn();
+      } else {
+        this.inRefreshBurst = false;
+        if (remaining < head.ms) {
+          head.ms -= remaining;
+          consumedMs += remaining;
+          sleepConsumedMs += remaining;
+          if (remaining > 0) handlers.onWait?.(remaining);
+          return { waiting: true, consumedMs, sleepConsumedMs, presented };
+        }
+        const step = head.ms;
+        remaining -= step;
+        consumedMs += step;
+        sleepConsumedMs += step;
+        this.items.shift();
+        if (step > 0) handlers.onWait?.(step);
+      }
+    }
+  }
+}
+
 interface View {
   x: number;
   y: number;
@@ -106,11 +302,12 @@ interface BackbufferSnapshot {
   windowColor: number;
 }
 
-type QueueItem =
-  | { kind: "ops"; ops: Op[]; vertices: Uint8Array | null; present: boolean; refresh: boolean }
-  | { kind: "snapshot"; snapshot: BackbufferSnapshot; refresh: boolean }
-  | { kind: "wait"; ms: number }
-  | { kind: "action"; fn: () => void };
+interface OpsSegment {
+  ops: Op[];
+  vertices: Uint8Array | null;
+}
+
+type QueueItem = PlaybackQueueItem<OpsSegment, BackbufferSnapshot>;
 
 /**
  * Draws the runner's commands with WebGL2 through one ordered command stream.
@@ -147,7 +344,7 @@ export class WebGLGfx implements Gfx {
   private vertexCount = 0;
   private ops: Op[] = [];
   private current: Extract<Op, { kind: "draw" }> | null = null;
-  private queue: QueueItem[] = [];
+  private readonly queue = new PlaybackQueue<OpsSegment, BackbufferSnapshot>();
   private recBlend: number = BM.NORMAL;
   private recLinear = false;
   private recSurfaces = new Map<number, { width: number; height: number }>();
@@ -164,8 +361,6 @@ export class WebGLGfx implements Gfx {
   private gpuSurfaces = new Map<number, GpuSurface>();
   private gpuImages = new Map<number, GpuImage>();
   private dirty = false;
-  /** True while `advancePlayback` is pacing consecutive un-slept `screen_refresh` frames one per display refresh. */
-  private heldRefresh = false;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -239,7 +434,7 @@ export class WebGLGfx implements Gfx {
     this.backDepthRbo = gl.createRenderbuffer()!;
     this.snapshotFbo = gl.createFramebuffer()!;
     this.presentSnapshot = null;
-    this.queue = this.queue.filter((item) => item.kind !== "snapshot");
+    this.queue.items = this.queue.items.filter((item) => item.kind !== "snapshot");
     this.backW = 0;
     this.backH = 0;
     this.selfCopyTex = null;
@@ -606,38 +801,24 @@ export class WebGLGfx implements Gfx {
   wait(ms: number): void {
     if (ms <= 0) return;
     if (this.ops.length > 0) this.seal(false, false);
-    this.queue.push({ kind: "wait", ms });
+    this.queue.items.push({ kind: "wait", ms });
   }
 
-  /** Whether any `sleep` wait or multi-frame `screen_refresh` sequence is still holding playback. */
+  /** Whether any `sleep` wait or multi-frame un-slept `screen_refresh` sequence is still holding playback. */
   isWaiting(): boolean {
-    if (this.heldRefresh) return true;
-    let seenRefresh = false;
-    for (const item of this.queue) {
-      if (item.kind === "wait") return true;
-      const isPresent = item.kind === "snapshot" || (item.kind === "ops" && item.present);
-      if (isPresent) {
-        if (seenRefresh) return true;
-        if (item.refresh) seenRefresh = true;
-      }
-    }
-    return false;
+    return this.queue.isWaiting();
   }
 
-  /** Total milliseconds of `sleep` waits currently pending in the playback queue. */
+  /** Total milliseconds of waits currently pending in the playback queue. */
   pendingWaitMs(): number {
-    let total = 0;
-    for (const item of this.queue) {
-      if (item.kind === "wait") total += item.ms;
-    }
-    return total;
+    return this.queue.pendingWaitMs();
   }
 
   /** Schedules `fn` at the current point in playback if a `sleep` wait or refresh hold is ahead of it. */
   enqueue(fn: () => void): boolean {
     if (!this.isWaiting()) return false;
     if (this.ops.length > 0) this.seal(false, false);
-    this.queue.push({ kind: "action", fn });
+    this.queue.items.push({ kind: "action", fn });
     return true;
   }
 
@@ -683,7 +864,7 @@ export class WebGLGfx implements Gfx {
 
   private seal(present: boolean, refresh: boolean): void {
     const vertices = this.vertexCount > 0 ? new Uint8Array(this.buffer.slice(0, this.vertexCount * VERTEX_SIZE)) : null;
-    this.queue.push({ kind: "ops", ops: this.ops, vertices, present, refresh });
+    this.queue.items.push({ kind: "ops", data: { ops: this.ops, vertices }, present, refresh });
     this.ops = [];
     this.vertexCount = 0;
     this.current = null;
@@ -715,36 +896,36 @@ export class WebGLGfx implements Gfx {
   /** Executes all recorded GPU ops up to now so synchronous pixel readbacks see them in order. */
   private flushForRead(): void {
     if (this.ops.length > 0) this.seal(false, false);
-    if (this.queue.length === 0) return;
+    if (this.queue.items.length === 0) return;
     if (!this.isWaiting()) {
-      for (const item of this.queue) {
+      for (const item of this.queue.items) {
         if (item.kind === "ops") {
-          this.executeOps(item);
+          this.executeOps(item.data);
           if (item.present) {
             this.releasePresentSnapshot();
             this.dirty = true;
           }
         }
       }
-      this.queue = [];
+      this.queue.items = [];
       return;
     }
     // A sleep wait or multi-frame refresh is pending: snapshot each presented frame before post-hold
     // ops mutate backFbo so earlier frames stay on screen until their turn.
     const remaining: QueueItem[] = [];
-    let seenHold = this.heldRefresh;
+    let seenHold = this.queue.refreshWaitMs > 0 || this.queue.inRefreshBurst;
     let hasSnapshotBeforeHold = false;
-    for (const item of this.queue) {
+    for (const item of this.queue.items) {
       if (item.kind === "ops") {
         if (seenHold && !hasSnapshotBeforeHold && !this.presentSnapshot && this.backW > 0 && this.backH > 0) {
           const snap = this.captureBackbufferSnapshot();
           if (snap) this.presentSnapshot = snap;
         }
-        this.executeOps(item);
+        this.executeOps(item.data);
         if (item.present) {
           const snap = this.captureBackbufferSnapshot();
           if (snap) {
-            remaining.push({ kind: "snapshot", snapshot: snap, refresh: item.refresh });
+            remaining.push({ kind: "snapshot", data: snap, refresh: item.refresh });
             if (!seenHold) hasSnapshotBeforeHold = true;
           }
           if (item.refresh) seenHold = true;
@@ -758,70 +939,40 @@ export class WebGLGfx implements Gfx {
         remaining.push(item);
       }
     }
-    this.queue = remaining;
+    this.queue.items = remaining;
   }
 
   // ---- Playback & presentation -----------------------------------------------------------------
 
   /**
    * Advances recorded `screen_refresh` / `sleep` playback by `dtMs` milliseconds and blits the
+   * latest backbuffer to the canvas. Returns whether playback is still holding and how many
+   * milliseconds of `dtMs` were consumed.
+   */
+  advancePlaybackBy(dtMs: number, onWait?: (stepMs: number) => void): PlaybackAdvanceResult {
+    const res = this.queue.advance(dtMs, {
+      onOps: (seg, present) => {
+        this.executeOps(seg);
+        if (present) this.releasePresentSnapshot();
+      },
+      onSnapshot: (snap) => {
+        this.releasePresentSnapshot();
+        this.presentSnapshot = snap;
+      },
+      onWait,
+    });
+    if (res.presented || this.dirty) this.redraw();
+    return { waiting: res.waiting, consumedMs: res.consumedMs, sleepConsumedMs: res.sleepConsumedMs };
+  }
+
+  /**
+   * Advances recorded `screen_refresh` / `sleep` playback by `dtMs` milliseconds and blits the
    * latest backbuffer to the canvas. Returns true while a `sleep` or un-slept `screen_refresh`
    * sequence is still holding the game. When `onWait` is provided, it is called with each chunk
-   * of wait time consumed in order.
+   * of `sleep` wait time consumed in order.
    */
   advancePlayback(dtMs: number, onWait?: (stepMs: number) => void): boolean {
-    let remaining = Math.max(0, dtMs);
-    let presented = false;
-    let presentedRefresh = false;
-    while (this.queue.length > 0) {
-      const head = this.queue[0]!;
-      if (head.kind === "ops") {
-        // Pace consecutive screen_refresh calls without an intervening sleep to one frame per display refresh.
-        if (presentedRefresh && head.present) {
-          this.heldRefresh = true;
-          if (remaining > 0) onWait?.(remaining);
-          if (presented || this.dirty) this.redraw();
-          return true;
-        }
-        this.queue.shift();
-        this.executeOps(head);
-        if (head.present) {
-          this.releasePresentSnapshot();
-          presented = true;
-          if (head.refresh) presentedRefresh = true;
-        }
-      } else if (head.kind === "snapshot") {
-        if (presentedRefresh) {
-          this.heldRefresh = true;
-          if (remaining > 0) onWait?.(remaining);
-          if (presented || this.dirty) this.redraw();
-          return true;
-        }
-        this.queue.shift();
-        this.releasePresentSnapshot();
-        this.presentSnapshot = head.snapshot;
-        presented = true;
-        if (head.refresh) presentedRefresh = true;
-      } else if (head.kind === "action") {
-        this.queue.shift();
-        head.fn();
-      } else {
-        if (remaining < head.ms) {
-          head.ms -= remaining;
-          if (remaining > 0) onWait?.(remaining);
-          if (presented || this.dirty) this.redraw();
-          return true;
-        }
-        const step = head.ms;
-        remaining -= step;
-        this.queue.shift();
-        presentedRefresh = false;
-        if (step > 0) onWait?.(step);
-      }
-    }
-    this.heldRefresh = false;
-    if (presented || this.dirty) this.redraw();
-    return false;
+    return this.advancePlaybackBy(dtMs, onWait).waiting;
   }
 
   /** Puts the latest frame on screen if it has not been shown yet. Call once per display refresh. */
@@ -834,13 +985,12 @@ export class WebGLGfx implements Gfx {
     const lost = this.gl.isContextLost();
     this.releasePresentSnapshot();
     if (!lost) {
-      for (const item of this.queue) {
-        if (item.kind === "snapshot") this.gl.deleteTexture(item.snapshot.tex);
+      for (const item of this.queue.items) {
+        if (item.kind === "snapshot") this.gl.deleteTexture(item.data.tex);
       }
     }
-    this.queue = [];
+    this.queue.clear();
     this.ops = [];
-    this.heldRefresh = false;
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
@@ -960,7 +1110,7 @@ export class WebGLGfx implements Gfx {
     else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  private executeOps(seg: Extract<QueueItem, { kind: "ops" }>): void {
+  private executeOps(seg: OpsSegment): void {
     if (seg.ops.length === 0) return;
     const gl = this.gl;
     const lost = gl.isContextLost();

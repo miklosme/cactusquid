@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Game, NotImplemented, NullGfx, NullHost, type GamePack } from "@cactusquid/runner";
-import { GM_ERROR_DIALOG_PREFIX, gmCursorToCss, listenKeyboard, listenPointer, PointerLockTracker, showError } from "./index.ts";
+import { GM_ERROR_DIALOG_PREFIX, gmCursorToCss, listenKeyboard, listenPointer, PlaybackQueue, PointerLockTracker, showError, UNSLEPT_REFRESH_MS } from "./index.ts";
 
 class MiniTarget {
   private readonly listeners = new Map<string, Set<(e: any) => void>>();
@@ -319,5 +319,117 @@ describe("web host fixes (items 14-17)", () => {
     const game = new Game(pack, { gfx: new NullGfx(), host, errorDialog: true });
     // NotImplemented must escape errorDialog handling rather than being swallowed.
     expect(() => game.start()).toThrow(NotImplemented);
+  });
+});
+
+describe("PlaybackQueue time-based screen_refresh pacing", () => {
+  test("a single un-slept screen_refresh presents immediately without holding", () => {
+    const q = new PlaybackQueue<string, string>();
+    const shown: string[] = [];
+    q.items.push({ kind: "ops", data: "f1", present: true, refresh: true });
+    expect(q.isWaiting()).toBe(false);
+    expect(q.pendingWaitMs()).toBe(0);
+    const res = q.advance(0, { onOps: (d) => shown.push(d), onSnapshot: (d) => shown.push(d) });
+    expect(res.waiting).toBe(false);
+    expect(res.consumedMs).toBe(0);
+    expect(shown).toEqual(["f1"]);
+  });
+
+  test("a 100-refresh un-slept burst (Arcade I fade) plays in 100 * UNSLEPT_REFRESH_MS at both 60 Hz and 144 Hz", () => {
+    const runAtFps = (fps: number) => {
+      const q = new PlaybackQueue<number, number>();
+      const executed: number[] = [];
+      let shownAtTick: number[] = [];
+      let finishedAtMs = -1;
+      for (let i = 1; i <= 100; i++) {
+        q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+      }
+      let done = false;
+      q.items.push({ kind: "action", fn: () => { done = true; } });
+      expect(q.isWaiting()).toBe(true);
+      expect(q.pendingWaitMs()).toBeCloseTo(100 * UNSLEPT_REFRESH_MS, 5);
+
+      // Initial present at t = 0
+      let r = q.advance(0, { onOps: (d) => executed.push(d), onSnapshot: (d) => executed.push(d) });
+      expect(r.waiting).toBe(true);
+      shownAtTick.push(executed[executed.length - 1]!);
+
+      let clockMs = 0;
+      const dt = 1000 / fps;
+      while (r.waiting) {
+        clockMs += dt;
+        r = q.advance(dt, { onOps: (d) => executed.push(d), onSnapshot: (d) => executed.push(d) });
+        if (r.presented) shownAtTick.push(executed[executed.length - 1]!);
+        if (!r.waiting) finishedAtMs = clockMs - (dt - r.consumedMs);
+      }
+      return { executedCount: executed.length, shownTicks: shownAtTick.length, finishedAtMs, done };
+    };
+
+    const at60 = runAtFps(60);
+    const at144 = runAtFps(144);
+    expect(at60.done).toBe(true);
+    expect(at144.done).toBe(true);
+    expect(at60.executedCount).toBe(100);
+    expect(at144.executedCount).toBe(100);
+    // Exact elapsed playback duration is 100 * UNSLEPT_REFRESH_MS at both display rates.
+    expect(at60.finishedAtMs).toBeCloseTo(100 * UNSLEPT_REFRESH_MS, 5);
+    expect(at144.finishedAtMs).toBeCloseTo(100 * UNSLEPT_REFRESH_MS, 5);
+    // At 60 Hz intermediate frames are skipped on presentation; at 144 Hz more frames are shown.
+    expect(at144.shownTicks).toBeGreaterThan(at60.shownTicks);
+  });
+
+  test("slept refresh loops (both refresh-then-sleep and sleep-then-refresh) advance strictly by sleep ms", () => {
+    // Pattern 1: Norrland / Trash / Xwung (screen_refresh(); sleep(25);)
+    const q1 = new PlaybackQueue<number, number>();
+    const waited1: number[] = [];
+    for (let i = 1; i <= 10; i++) {
+      q1.items.push({ kind: "ops", data: i, present: true, refresh: true });
+      q1.items.push({ kind: "wait", ms: 25 });
+    }
+    expect(q1.pendingWaitMs()).toBe(250);
+    let total1 = 0;
+    let r1 = q1.advance(0, { onOps: () => {}, onSnapshot: () => {}, onWait: (ms) => waited1.push(ms) });
+    while (r1.waiting) {
+      r1 = q1.advance(16, { onOps: () => {}, onSnapshot: () => {}, onWait: (ms) => waited1.push(ms) });
+      total1 += r1.consumedMs;
+      expect(r1.sleepConsumedMs).toBeCloseTo(r1.consumedMs, 6);
+    }
+    expect(total1).toBeCloseTo(250, 5);
+    expect(waited1.reduce((a, b) => a + b, 0)).toBeCloseTo(250, 5);
+
+    // Pattern 2: Seizuredome (draw; sleep(10); screen_refresh();)
+    const q2 = new PlaybackQueue<number, number>();
+    const waited2: number[] = [];
+    for (let i = 1; i <= 10; i++) {
+      q2.items.push({ kind: "ops", data: i, present: false, refresh: false });
+      q2.items.push({ kind: "wait", ms: 10 });
+      q2.items.push({ kind: "ops", data: i, present: true, refresh: true });
+    }
+    expect(q2.pendingWaitMs()).toBe(100);
+    let total2 = 0;
+    let r2 = q2.advance(0, { onOps: () => {}, onSnapshot: () => {}, onWait: (ms) => waited2.push(ms) });
+    while (r2.waiting) {
+      r2 = q2.advance(7, { onOps: () => {}, onSnapshot: () => {}, onWait: (ms) => waited2.push(ms) });
+      total2 += r2.consumedMs;
+      expect(r2.sleepConsumedMs).toBeCloseTo(r2.consumedMs, 6);
+    }
+    expect(total2).toBeCloseTo(100, 5);
+    expect(waited2.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 5);
+  });
+
+  test("5 un-slept refreshes per step (This Is Infinity) fit inside 40 Hz and 60 Hz step budgets", () => {
+    expect(5 * UNSLEPT_REFRESH_MS).toBeLessThan(1000 / 60);
+    const q = new PlaybackQueue<number, number>();
+    const waited: number[] = [];
+    for (let i = 1; i <= 5; i++) {
+      q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+    }
+    let r = q.advance(0, { onOps: () => {}, onSnapshot: () => {}, onWait: (ms) => waited.push(ms) });
+    expect(r.waiting).toBe(true);
+    r = q.advance(1000 / 60, { onOps: () => {}, onSnapshot: () => {}, onWait: (ms) => waited.push(ms) });
+    expect(r.waiting).toBe(false);
+    expect(r.consumedMs).toBeCloseTo(5 * UNSLEPT_REFRESH_MS, 5);
+    expect(r.sleepConsumedMs).toBe(0);
+    expect(waited).toEqual([]);
   });
 });
