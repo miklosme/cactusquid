@@ -1677,6 +1677,69 @@ export class Portrait_ImgPortraitHurt extends BitmapAsset {
   constructor() { super("Portrait_ImgPortraitHurt"); }
 }
 EMBEDDED_ASSETS["Portrait_ImgPortraitHurt"] = { className: "Portrait_ImgPortraitHurt", charId: "242", kind: "image", path: "images/242_Portrait_ImgPortraitHurt.png" };
+export class Preloader_ImgBG extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgBG";
+  static readonly assetPath = "images/60.png";
+  static override toString(): string { return "[class Preloader_ImgBG]"; }
+  constructor() { super("Preloader_ImgBG"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgBG"] = { className: "Preloader_ImgBG", charId: "60", kind: "image", path: "images/60.png" };
+export class Preloader_ImgCrowdLeft extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgCrowdLeft";
+  static readonly assetPath = "images/45_Preloader_ImgCrowdLeft.png";
+  static override toString(): string { return "[class Preloader_ImgCrowdLeft]"; }
+  constructor() { super("Preloader_ImgCrowdLeft"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgCrowdLeft"] = { className: "Preloader_ImgCrowdLeft", charId: "45", kind: "image", path: "images/45_Preloader_ImgCrowdLeft.png" };
+export class Preloader_ImgCrowdRight extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgCrowdRight";
+  static readonly assetPath = "images/63_Preloader_ImgCrowdRight.png";
+  static override toString(): string { return "[class Preloader_ImgCrowdRight]"; }
+  constructor() { super("Preloader_ImgCrowdRight"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgCrowdRight"] = { className: "Preloader_ImgCrowdRight", charId: "63", kind: "image", path: "images/63_Preloader_ImgCrowdRight.png" };
+export class Preloader_ImgHero extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgHero";
+  static readonly assetPath = "images/55_Preloader_ImgHero.png";
+  static override toString(): string { return "[class Preloader_ImgHero]"; }
+  constructor() { super("Preloader_ImgHero"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgHero"] = { className: "Preloader_ImgHero", charId: "55", kind: "image", path: "images/55_Preloader_ImgHero.png" };
+export class Preloader_ImgHeroHead extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgHeroHead";
+  static readonly assetPath = "images/46_Preloader_ImgHeroHead.png";
+  static override toString(): string { return "[class Preloader_ImgHeroHead]"; }
+  constructor() { super("Preloader_ImgHeroHead"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgHeroHead"] = { className: "Preloader_ImgHeroHead", charId: "46", kind: "image", path: "images/46_Preloader_ImgHeroHead.png" };
+export class Preloader_ImgLoading extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgLoading";
+  static readonly assetPath = "images/52_Preloader_ImgLoading.png";
+  static override toString(): string { return "[class Preloader_ImgLoading]"; }
+  constructor() { super("Preloader_ImgLoading"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgLoading"] = { className: "Preloader_ImgLoading", charId: "52", kind: "image", path: "images/52_Preloader_ImgLoading.png" };
+export class Preloader_ImgLoadingTummy extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgLoadingTummy";
+  static readonly assetPath = "images/58_Preloader_ImgLoadingTummy.png";
+  static override toString(): string { return "[class Preloader_ImgLoadingTummy]"; }
+  constructor() { super("Preloader_ImgLoadingTummy"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgLoadingTummy"] = { className: "Preloader_ImgLoadingTummy", charId: "58", kind: "image", path: "images/58_Preloader_ImgLoadingTummy.png" };
+export class Preloader_ImgMoreGames extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgMoreGames";
+  static readonly assetPath = "images/57.png";
+  static override toString(): string { return "[class Preloader_ImgMoreGames]"; }
+  constructor() { super("Preloader_ImgMoreGames"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgMoreGames"] = { className: "Preloader_ImgMoreGames", charId: "57", kind: "image", path: "images/57.png" };
+export class Preloader_ImgPlay extends BitmapAsset {
+  static readonly assetId = "Preloader_ImgPlay";
+  static readonly assetPath = "images/62_Preloader_ImgPlay.png";
+  static override toString(): string { return "[class Preloader_ImgPlay]"; }
+  constructor() { super("Preloader_ImgPlay"); }
+}
+EMBEDDED_ASSETS["Preloader_ImgPlay"] = { className: "Preloader_ImgPlay", charId: "62", kind: "image", path: "images/62_Preloader_ImgPlay.png" };
 export class PukeBot_ImgPuke extends BitmapAsset {
   static readonly assetId = "PukeBot_ImgPuke";
   static readonly assetPath = "images/144_PukeBot_ImgPuke.png";

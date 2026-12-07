@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/FlxSprite.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { BitmapData, ColorTransform, Matrix, Point, Rectangle, as3BindIfFn, as3Int, as3String, as3Uint } from "@cactusquid/flixel";
+import { BitmapData, ColorTransform, Matrix, Point, Rectangle, as3BindIfFn, as3CoerceString, as3Int, as3String, as3Uint } from "@cactusquid/flixel";
 import { FlxAnim } from "./data/FlxAnim.ts";
 import { FlxG } from "./FlxG.ts";
 import { FlxObject } from "./FlxObject.ts";
@@ -40,9 +40,11 @@ export class FlxSprite extends FlxObject {
   public antialiasing: any = false;
   static override toString(): string { return "[class FlxSprite]"; }
   constructor(param1: any = 0, param2: any = 0, param3: any = null) {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     super();
-    this.x = param1;
-    this.y = param2;
+    this.x = Number(param1);
+    this.y = Number(param2);
     this._flashRect = new (Rectangle as any)();
     this._flashRect2 = new (Rectangle as any)();
     this._flashPointZero = new (Point as any)();
@@ -59,7 +61,7 @@ export class FlxSprite extends FlxObject {
     this.blend = null;
     this.antialiasing = false;
     this.finished = false;
-    this._facing = FlxSprite.RIGHT;
+    this._facing = as3Uint(FlxSprite.RIGHT);
     this._animations = new (Array as any)();
     this._flipped = 0;
     this._curAnim = null;
@@ -87,18 +89,25 @@ export class FlxSprite extends FlxObject {
     FlxG.buffer.draw(this._framePixels, this._mtx, null, this.blend, null, this.antialiasing);
   }
   public fill(param1: any): any {
+    param1 = as3Uint(param1);
     this._pixels.fillRect(this._flashRect2, param1);
     this.calcFrame();
   }
   public addAnimation(param1: any, param2: any, param3: any = 0, param4: any = true, param5: any = 0): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "boolean") param4 = Boolean(param4);
+    param5 = as3Int(param5);
     this._animations.push(new (FlxAnim as any)(param1, param2, param3, param4, param5));
-    return this._animations.length - 1;
+    return as3Int(this._animations.length - 1);
   }
   public override overlapsPoint(param1: any, param2: any, param3: any = false): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
     this.getScreenXY(this._point);
     if (param3) {
-      return this._framePixels.hitTest(new (Point as any)(0, 0), 255, new (Point as any)(param1 - this._point.x, param2 - this._point.y));
+      return Boolean(this._framePixels.hitTest(new (Point as any)(0, 0), 255, new (Point as any)(param1 - this._point.x, param2 - this._point.y)));
     }
     if (param1 <= this._point.x || param1 >= this._point.x + this.frameWidth || param2 <= this._point.y || param2 >= this._point.y + this.frameHeight) {
       return false;
@@ -134,10 +143,15 @@ export class FlxSprite extends FlxObject {
     this._pixels = this._framePixels = param1;
   }
   public loadGraphic(param1: any, param2: any = false, param3: any = false, param4: any = 0, param5: any = 0, param6: any = false): any {
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
+    param4 = as3Uint(param4);
+    param5 = as3Uint(param5);
+    if (typeof param6 !== "boolean") param6 = Boolean(param6);
     this._bakedRotation = 0;
     this._pixels = FlxG.addBitmap(param1, param3, param6);
     if (param3) {
-      this._flipped = this._pixels.width >> 1;
+      this._flipped = as3Uint(this._pixels.width >> 1);
     } else {
       this._flipped = 0;
     }
@@ -150,7 +164,7 @@ export class FlxSprite extends FlxObject {
         param4 = as3Uint(as3Uint(this._pixels.width));
       }
     }
-    this.width = this.frameWidth = param4;
+    this.width = Number(this.frameWidth = as3Uint(param4));
     if (param5 == 0) {
       if (param2) {
         param5 = as3Uint(this.width);
@@ -158,11 +172,13 @@ export class FlxSprite extends FlxObject {
         param5 = as3Uint(as3Uint(this._pixels.height));
       }
     }
-    this.height = this.frameHeight = param5;
+    this.height = Number(this.frameHeight = as3Uint(param5));
     this.resetHelpers();
     return this;
   }
   public setAnimationFramerate(param1: any, param2: any): any {
+    param1 = as3Uint(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     if (param1 < this._animations.length) {
       this._animations[param1].delay = 1 / param2;
       return;
@@ -172,8 +188,9 @@ export class FlxSprite extends FlxObject {
     return this._pixels;
   }
   public set facing(param1: any) {
+    param1 = as3Uint(param1);
     var _loc2_: any = this._facing != param1;
-    this._facing = param1;
+    this._facing = as3Uint(param1);
     if (_loc2_) {
       this.calcFrame();
     }
@@ -190,8 +207,8 @@ export class FlxSprite extends FlxObject {
     if (this._framePixels == null || this._framePixels.width != this.width || this._framePixels.height != this.height) {
       this._framePixels = new (BitmapData as any)(this.width, this.height);
     }
-    this.origin.x = this.frameWidth / 2;
-    this.origin.y = this.frameHeight / 2;
+    this.origin.x = Number(this.frameWidth / 2);
+    this.origin.y = Number(this.frameHeight / 2);
     this._framePixels.copyPixels(this._pixels, this._flashRect, this._flashPointZero);
     this.refreshHulls();
   }
@@ -199,11 +216,12 @@ export class FlxSprite extends FlxObject {
     if (param1 == null) {
       param1 = new (FlxPoint as any)();
     }
-    param1.x = FlxU.floor(this.x + FlxU.roundingError) + FlxU.floor(FlxG.scroll.x * this.scrollFactor.x) - this.offset.x;
-    param1.y = FlxU.floor(this.y + FlxU.roundingError) + FlxU.floor(FlxG.scroll.y * this.scrollFactor.y) - this.offset.y;
+    param1.x = Number(FlxU.floor(this.x + FlxU.roundingError) + FlxU.floor(FlxG.scroll.x * this.scrollFactor.x) - this.offset.x);
+    param1.y = Number(FlxU.floor(this.y + FlxU.roundingError) + FlxU.floor(FlxG.scroll.y * this.scrollFactor.y) - this.offset.y);
     return param1;
   }
   public set alpha(param1: any) {
+    if (typeof param1 !== "number") param1 = Number(param1);
     if (param1 > 1) {
       param1 = 1;
     }
@@ -213,7 +231,7 @@ export class FlxSprite extends FlxObject {
     if (param1 == this._alpha) {
       return;
     }
-    this._alpha = param1;
+    this._alpha = Number(param1);
     if (this._alpha != 1 || this._color != 16777215) {
       this._ct = new (ColorTransform as any)(Number(this._color >> 16) / 255, Number(this._color >> 8 & 0xFF) / 255, Number(this._color & 0xFF) / 255, this._alpha);
     } else {
@@ -225,7 +243,7 @@ export class FlxSprite extends FlxObject {
     var _loc1_: any = 0;
     if (this._bakedRotation) {
       _loc1_ = as3Uint(this._caf);
-      this._caf = this.angle % 360 / this._bakedRotation;
+      this._caf = as3Uint(this.angle % 360 / this._bakedRotation);
       if (_loc1_ != this._caf) {
         this.calcFrame();
       }
@@ -243,12 +261,14 @@ export class FlxSprite extends FlxObject {
         } else {
           ++this._curFrame;
         }
-        this._caf = this._curAnim.frames[this._curFrame];
+        this._caf = as3Uint(this._curAnim.frames[this._curFrame]);
         this.calcFrame();
       }
     }
   }
   public draw(param1: any, param2: any = 0, param3: any = 0): any {
+    param2 = as3Int(param2);
+    param3 = as3Int(param3);
     var _loc4_: any = param1._framePixels;
     if ((param1.angle == 0 || param1._bakedRotation > 0) && param1.scale.x == 1 && param1.scale.y == 1 && param1.blend == null) {
       this._flashPoint.x = param2;
@@ -272,6 +292,10 @@ export class FlxSprite extends FlxObject {
     this.calcFrame();
   }
   public loadRotatedGraphic(param1: any, param2: any = 16, param3: any = -1, param4: any = false, param5: any = false): any {
+    param2 = as3Uint(param2);
+    param3 = as3Int(param3);
+    if (typeof param4 !== "boolean") param4 = Boolean(param4);
+    if (typeof param5 !== "boolean") param5 = Boolean(param5);
     var _loc12_: any = 0;
     var _loc13_: any = 0;
     var _loc14_: any = 0;
@@ -281,23 +305,23 @@ export class FlxSprite extends FlxObject {
     var _loc6_: any = 4;
     var _loc7_: any = new (FlxSprite as any)().loadGraphic(param1, param3 >= 0);
     if (param3 >= 0) {
-      _loc7_.frame = param3;
+      _loc7_.frame = as3Uint(param3);
     }
-    _loc7_.antialiasing = param4;
+    _loc7_.antialiasing = Boolean(param4);
     var _loc8_: any = as3Uint(_loc7_.width);
     if (_loc7_.height > _loc8_) {
       _loc8_ = as3Uint(_loc7_.height);
     }
     if (param5) {
-      _loc8_ *= 1.5;
+      _loc8_ = as3Uint(_loc8_ * (1.5));
     }
     var _loc9_: any = as3Uint(Math.ceil(param2 / _loc6_));
-    this.width = _loc8_ * _loc9_;
-    this.height = _loc8_ * _loc6_;
-    var _loc10_: any = as3String(param1) + ":" + param3 + ":" + this.width + "x" + this.height;
-    var _loc11_: any = Boolean(FlxG.checkBitmapCache(_loc10_));
+    this.width = Number(_loc8_ * _loc9_);
+    this.height = Number(_loc8_ * _loc6_);
+    var _loc10_: any = as3CoerceString(as3String(param1) + ":" + param3 + ":" + this.width + "x" + this.height);
+    var _loc11_: any = Boolean(Boolean(FlxG.checkBitmapCache(_loc10_)));
     this.createGraphic(this.width, this.height, 0, true, _loc10_);
-    this._bakedRotation = 360 / param2;
+    this._bakedRotation = Number(360 / param2);
     if (!_loc11_) {
       _loc14_ = as3Uint(_loc7_.width / 2);
       _loc15_ = as3Uint(_loc7_.height / 2);
@@ -311,20 +335,21 @@ export class FlxSprite extends FlxObject {
           _loc7_.angle += this._bakedRotation;
           _loc13_++;
         }
-        _loc17_ += _loc8_;
+        _loc17_ = as3Uint(_loc17_ + (_loc8_));
         _loc12_++;
       }
     }
-    this.frameWidth = this.frameHeight = this.width = this.height = _loc8_;
+    this.frameWidth = as3Uint(this.frameHeight = as3Uint(this.width = Number(this.height = Number(_loc8_))));
     this.resetHelpers();
     return this;
   }
   public set color(param1: any) {
+    param1 = as3Uint(param1);
     param1 &= 16777215;
     if (this._color == param1) {
       return;
     }
-    this._color = param1;
+    this._color = as3Uint(param1);
     if (this._alpha != 1 || this._color != 16777215) {
       this._ct = new (ColorTransform as any)(Number(this._color >> 16) / 255, Number(this._color >> 8 & 0xFF) / 255, Number(this._color & 0xFF) / 255, this._alpha);
     } else {
@@ -333,7 +358,7 @@ export class FlxSprite extends FlxObject {
     this.calcFrame();
   }
   public override update(): any {
-    this.yHeight = this.y + this.height;
+    this.yHeight = Number(this.y + this.height);
     this.updateMotion();
     this.updateAnimation();
     this.updateFlickering();
@@ -341,16 +366,21 @@ export class FlxSprite extends FlxObject {
   public onEmit(): any {
   }
   public createGraphic(param1: any, param2: any, param3: any = 4294967295, param4: any = false, param5: any = null): any {
-    if (param5 != null && typeof param5 !== "string") param5 = as3String(param5);
+    param1 = as3Uint(param1);
+    param2 = as3Uint(param2);
+    param3 = as3Uint(param3);
+    if (typeof param4 !== "boolean") param4 = Boolean(param4);
+    if (param5 !== null && typeof param5 !== "string") param5 = as3CoerceString(param5);
     this._bakedRotation = 0;
     this._pixels = FlxG.createBitmap(param1, param2, param3, param4, param5);
-    this.width = this.frameWidth = this._pixels.width;
-    this.height = this.frameHeight = this._pixels.height;
+    this.width = Number(this.frameWidth = as3Uint(this._pixels.width));
+    this.height = Number(this.frameHeight = as3Uint(this._pixels.height));
     this.resetHelpers();
     return this;
   }
   public play(param1: any, param2: any = false): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
     if (!param2 && this._curAnim != null && param1 == this._curAnim.name) {
       return;
     }
@@ -367,7 +397,7 @@ export class FlxSprite extends FlxObject {
         } else {
           this.finished = false;
         }
-        this._caf = this._curAnim.frames[this._curFrame];
+        this._caf = as3Uint(this._curAnim.frames[this._curFrame]);
         this.calcFrame();
         return;
       }
@@ -379,30 +409,31 @@ export class FlxSprite extends FlxObject {
   }
   public set pixels(param1: any) {
     this._pixels = param1;
-    this.width = this.frameWidth = this._pixels.width;
-    this.height = this.frameHeight = this._pixels.height;
+    this.width = Number(this.frameWidth = as3Uint(this._pixels.width));
+    this.height = Number(this.frameHeight = as3Uint(this._pixels.height));
     this.resetHelpers();
   }
   public get alpha(): any {
-    return this._alpha;
+    return Number(this._alpha);
   }
   public get facing(): any {
-    return this._facing;
+    return as3Uint(this._facing);
   }
   public get color(): any {
-    return this._color;
+    return as3Uint(this._color);
   }
   public set frame(param1: any) {
+    param1 = as3Uint(param1);
     this._curAnim = null;
-    this._caf = param1;
+    this._caf = as3Uint(param1);
     this.calcFrame();
   }
   public get frame(): any {
-    return this._caf;
+    return as3Uint(this._caf);
   }
   public randomFrame(): any {
     this._curAnim = null;
-    this._caf = as3Int(FlxU.random() * (this._pixels.width / this.frameWidth));
+    this._caf = as3Uint(as3Int(FlxU.random() * (this._pixels.width / this.frameWidth)));
     this.calcFrame();
   }
 }

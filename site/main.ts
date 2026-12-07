@@ -1,8 +1,10 @@
-import { boot, type RunningGame } from "@cactusquid/web";
+import { boot } from "@cactusquid/web";
+import { bootHotThrottle } from "@cactusquid/hot-throttle/web";
 import catalogue from "../games.json";
 import { ported } from "./games.ts";
 
-const playable = new Set(ported.map((g) => g.folder));
+const playableByFolder = new Map(ported.map((g) => [g.folder, g]));
+const playable = new Set(playableByFolder.keys());
 const list = document.querySelector<HTMLElement>("#list")!;
 const player = document.querySelector<HTMLElement>("#player")!;
 const stage = document.querySelector<HTMLElement>("#stage")!;
@@ -26,7 +28,7 @@ for (const game of catalogue) {
 }
 document.querySelector("#count")!.textContent = `${playable.size} of ${catalogue.length} playable`;
 
-let running: RunningGame | null = null;
+let running: { stop(): void } | null = null;
 /** Counts route changes, so a game that finishes loading after the player left is dropped. */
 let visit = 0;
 
@@ -47,7 +49,11 @@ async function route(): Promise<void> {
   const canvas = document.createElement("canvas");
   stage.append(canvas);
   try {
-    const started = await boot({ canvas, packUrl: `games/${game.folder}/`, onEnd: () => (location.hash = "") });
+    const entry = playableByFolder.get(game.folder);
+    const started =
+      entry && "engine" in entry && entry.engine === "flixel"
+        ? await bootHotThrottle({ canvas, packUrl: `games/${game.folder}/` })
+        : await boot({ canvas, packUrl: `games/${game.folder}/`, onEnd: () => (location.hash = "") });
     if (mine === visit) running = started;
     else started.stop();
   } catch (error) {

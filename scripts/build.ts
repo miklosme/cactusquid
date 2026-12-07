@@ -2,20 +2,23 @@
 //
 //   bun run build                  the site: one page, one script, a pack per game
 //   bun run build:app <folder>     apps/<folder> on its own
-import { cpSync, existsSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { writePack } from "@cactusquid/pack";
 import type { GameDefinition } from "@cactusquid/runner";
+import type { FlixelPackManifest } from "../packages/flixel/src/web.ts";
+
+export type AppDefinition = GameDefinition | { readonly folder: string; readonly engine: "flixel"; readonly decompiled: string };
 
 export const ROOT = resolve(import.meta.dir, "..");
 
 /** The games in `apps/`: every folder there with a `game.ts`. */
-export async function apps(): Promise<GameDefinition[]> {
-  const found: GameDefinition[] = [];
+export async function apps(): Promise<AppDefinition[]> {
+  const found: AppDefinition[] = [];
   for (const folder of readdirSync(join(ROOT, "apps")).sort()) {
     const file = join(ROOT, "apps", folder, "game.ts");
     if (!existsSync(file)) continue;
-    const game: GameDefinition = (await import(file)).default;
+    const game: AppDefinition = (await import(file)).default;
     if (game.folder !== folder) throw new Error(`apps/${folder}/game.ts says its folder is "${game.folder}"`);
     found.push(game);
   }
@@ -27,7 +30,59 @@ async function bundle(page: string, outdir: string, minify: boolean): Promise<vo
   if (!result.success) throw new AggregateError(result.logs, `Bundling ${relative(ROOT, page)} failed`);
 }
 
-function pack(game: GameDefinition, outdir: string): void {
+async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, outdir: string): Promise<void> {
+  const decompiledDir = join(ROOT, "decompiled", game.decompiled);
+  const embedsMod = await import(join(ROOT, "apps", game.folder, "src/generated/embeds.ts"));
+  const embeddedAssets: Record<string, { className: string; kind: string; path: string }> = embedsMod.EMBEDDED_ASSETS;
+
+  const manifest: FlixelPackManifest = {
+    images: {},
+    binaries: {},
+    sounds: {},
+    fonts: [
+      { name: "system", path: "fonts/44_org.flixel.FlxGame_junk_system.ttf", isDefault: true },
+      { name: "Chicago_18pt_st", path: "fonts/72_Chicago_18pt_st.ttf", isDefault: false },
+      { name: "DIALOGFONT", path: "fonts/152_Assets_FontDialog_DIALOGFONT.ttf", isDefault: false },
+      { name: "DIALOG", path: "fonts/269_ScrollingText_FontDialog_DIALOG.ttf", isDefault: false },
+      { name: "Tabletron", path: "fonts/2_Tabletron.ttf", isDefault: false },
+    ],
+  };
+
+  const copied = new Set<string>();
+  const copyAsset = (relPath: string) => {
+    if (!relPath || copied.has(relPath)) return;
+    const src = join(decompiledDir, relPath);
+    if (!existsSync(src)) return;
+    const dst = join(outdir, relPath);
+    mkdirSync(dirname(dst), { recursive: true });
+    copyFileSync(src, dst);
+    copied.add(relPath);
+  };
+
+  for (const meta of Object.values(embeddedAssets)) {
+    if (!meta.path) continue;
+    if (meta.kind === "image") {
+      manifest.images[meta.className] = meta.path;
+      copyAsset(meta.path);
+    } else if (meta.kind === "binary") {
+      manifest.binaries[meta.className] = meta.path;
+      copyAsset(meta.path);
+    } else if (meta.kind === "sound") {
+      manifest.sounds[meta.className] = meta.path;
+      copyAsset(meta.path);
+    }
+  }
+  for (const f of manifest.fonts) copyAsset(f.path);
+
+  mkdirSync(outdir, { recursive: true });
+  writeFileSync(join(outdir, "manifest.json"), JSON.stringify(manifest));
+}
+
+async function pack(game: AppDefinition, outdir: string): Promise<void> {
+  if ("engine" in game) {
+    await packFlixel(game, outdir);
+    return;
+  }
   const built = writePack(join(ROOT, "decompiled", game.dump), outdir);
   if (built.unsupported.length) console.warn(`  ${game.folder}: the pack leaves out ${built.unsupported.join(", ")}`);
 }
@@ -41,7 +96,7 @@ export async function buildSite(outdir = join(ROOT, "dist"), minify = true): Pro
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "site/index.html"), outdir, minify);
   copyLibOpenMpt(outdir);
-  for (const game of await apps()) pack(game, join(outdir, "games", game.folder));
+  for (const game of await apps()) await pack(game, join(outdir, "games", game.folder));
   // GitHub Pages serves the folder as it is, without running Jekyll over it.
   writeFileSync(join(outdir, ".nojekyll"), "");
 }
@@ -54,7 +109,7 @@ export async function buildApp(folder: string, minify = true): Promise<string> {
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "apps", folder, "index.html"), outdir, minify);
   copyLibOpenMpt(outdir);
-  pack(game, join(outdir, "pack"));
+  await pack(game, join(outdir, "pack"));
   return outdir;
 }
 

@@ -1,22 +1,31 @@
 import { describe, expect, test } from "bun:test";
+import { decodePng, encodePng } from "./png.ts";
 import {
   as3As,
   as3Bind,
+  as3CoerceString,
   as3Int,
   as3Is,
   as3SortOn,
   as3String,
   as3Uint,
   AS3Array,
+  Bitmap,
   BitmapData,
   ColorTransform,
-  decodePng,
-  encodePng,
   Matrix,
   MD5,
+  MemoryAssetStore,
+  MemoryStorage,
+  NotImplemented,
   Point,
   Quad,
   Rectangle,
+  setPlatform,
+  SharedObject,
+  silentAudio,
+  Sprite,
+  TtfFontRasterizer,
   TweenLite,
 } from "./index.ts";
 
@@ -112,5 +121,82 @@ describe("TweenLite", () => {
     TweenLite.advance(0.25);
     expect(obj.y).toBe(200);
     expect(done).toBe(true);
+  });
+});
+
+describe("Graphics, DisplayObject bounds, child alpha, hitTest, and SharedObject", () => {
+  test("Graphics draws filled rects and lines, and Sprite computes width/height", () => {
+    const sp = new Sprite();
+    sp.graphics.beginFill(0xff0000, 1);
+    sp.graphics.drawRect(2, 3, 6, 4);
+    sp.graphics.endFill();
+    sp.graphics.lineStyle(1, 0x00ff00, 1);
+    sp.graphics.moveTo(0, 10);
+    sp.graphics.lineTo(10, 10);
+    expect(sp.width).toBeGreaterThanOrEqual(10);
+    expect(sp.height).toBeGreaterThanOrEqual(7);
+
+    const dst = new BitmapData(16, 16, true, 0xff000000);
+    dst.draw(sp);
+    expect(dst.getPixel32(4, 5)).toBe(0xffff0000);
+    expect((dst.getPixel32(5, 10) >>> 8) & 0xff).toBe(0xff);
+  });
+
+  test("BitmapData.draw respects child DisplayObject.alpha and scrollRect", () => {
+    const container = new Sprite();
+    const src = new BitmapData(8, 8, true, 0xffffffff);
+    src.fillRect(new Rectangle(4, 0, 4, 8), 0xff0000ff);
+    const bmp = new Bitmap(src);
+    bmp.alpha = 0.5;
+    bmp.scrollRect = new Rectangle(4, 0, 4, 8);
+    container.addChild(bmp);
+
+    const dst = new BitmapData(8, 8, true, 0xff000000);
+    dst.draw(container);
+    // Blue half-alpha over black => (0, 0, ~128)
+    const px = dst.getPixel32(1, 1);
+    expect((px >>> 16) & 0xff).toBe(0);
+    expect(px & 0xff).toBeGreaterThan(120);
+    expect(px & 0xff).toBeLessThan(135);
+    // Outside scrollRect width (x >= 4) remains black
+    expect(dst.getPixel32(5, 1)).toBe(0xff000000);
+  });
+
+  test("BitmapData.hitTest supports Point, Rectangle, BitmapData and throws NotImplemented otherwise", () => {
+    const a = new BitmapData(8, 8, true, 0x00000000);
+    a.fillRect(new Rectangle(2, 2, 3, 3), 0xffffffff);
+    expect(a.hitTest(new Point(0, 0), 128, new Point(3, 3))).toBe(true);
+    expect(a.hitTest(new Point(0, 0), 128, new Point(0, 0))).toBe(false);
+    expect(a.hitTest(new Point(0, 0), 128, new Rectangle(4, 4, 2, 2))).toBe(true);
+    expect(a.hitTest(new Point(0, 0), 128, new Rectangle(6, 6, 2, 2))).toBe(false);
+    const b = new BitmapData(4, 4, true, 0xffffffff);
+    expect(a.hitTest(new Point(0, 0), 128, b, new Point(3, 3), 128)).toBe(true);
+    expect(a.hitTest(new Point(0, 0), 128, b, new Point(5, 5), 128)).toBe(false);
+    expect(() => a.hitTest(new Point(0, 0), 128, "invalid")).toThrow(NotImplemented);
+  });
+
+  test("SharedObject.getLocal loads lazily after setPlatform and survives restart", () => {
+    // Obtain handle BEFORE platform is configured (simulates static field init at module load).
+    const so = SharedObject.getLocal("testSave");
+    const storage = new MemoryStorage();
+    const makePlatform = () => ({
+      assets: new MemoryAssetStore(),
+      audio: silentAudio,
+      storage,
+      fonts: new TtfFontRasterizer(),
+      nowMs: 0,
+      openUrl() {},
+    });
+
+    setPlatform(makePlatform());
+    expect(so.data.score).toBeUndefined();
+    so.data.score = 42;
+    so.flush();
+
+    // Simulate a fresh session/restart with the same underlying storage.
+    setPlatform(makePlatform());
+    expect(so.data.score).toBe(42);
+    expect(as3CoerceString(null)).toBe(null);
+    expect(as3CoerceString(123)).toBe("123");
   });
 });

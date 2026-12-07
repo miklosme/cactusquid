@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/FlxTilemap.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { Bitmap, BitmapData, Matrix, Rectangle, as3As, as3Int, as3String, as3Uint } from "@cactusquid/flixel";
+import { Bitmap, BitmapData, Matrix, Rectangle, as3As, as3CoerceString, as3Int, as3Uint } from "@cactusquid/flixel";
 import { FlxTilemap_ImgAuto, FlxTilemap_ImgAutoAlt } from "../../embeds.ts";
 import { FlxG } from "./FlxG.ts";
 import { FlxObject } from "./FlxObject.ts";
@@ -33,7 +33,7 @@ export class FlxTilemap extends FlxObject {
   static override toString(): string { return "[class FlxTilemap]"; }
   constructor() {
     super();
-    this.auto = FlxTilemap.OFF;
+    this.auto = as3Uint(FlxTilemap.OFF);
     this.collideIndex = 1;
     this.startingIndex = 0;
     this.drawIndex = 1;
@@ -52,6 +52,7 @@ export class FlxTilemap extends FlxObject {
     this.fixed = true;
   }
   public static arrayToCSV(param1: any, param2: any): any {
+    param2 = as3Int(param2);
     var _loc3_: any = 0;
     var _loc4_: any = 0;
     var _loc5_: any = null;
@@ -73,9 +74,11 @@ export class FlxTilemap extends FlxObject {
       }
       _loc3_++;
     }
-    return _loc5_;
+    return as3CoerceString(_loc5_);
   }
   public static pngToCSV(param1: any, param2: any = false, param3: any = 1): any {
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
+    param3 = as3Uint(param3);
     var _loc4_: any = null;
     var _loc6_: any = 0;
     var _loc7_: any = 0;
@@ -118,9 +121,12 @@ export class FlxTilemap extends FlxObject {
       }
       _loc6_++;
     }
-    return _loc9_;
+    return as3CoerceString(_loc9_);
   }
   public setTileByIndex(param1: any, param2: any, param3: any = true): any {
+    param1 = as3Uint(param1);
+    param2 = as3Uint(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
     var _loc4_: any = 0;
     this._data[param1] = param2;
     if (!param3) {
@@ -149,9 +155,13 @@ export class FlxTilemap extends FlxObject {
     }
   }
   public getTile(param1: any, param2: any): any {
-    return this.getTileByIndex(param2 * this.widthInTiles + param1);
+    param1 = as3Uint(param1);
+    param2 = as3Uint(param2);
+    return as3Uint(this.getTileByIndex(param2 * this.widthInTiles + param1));
   }
   public setCallback(param1: any, param2: any, param3: any = 1): any {
+    param1 = as3Uint(param1);
+    param3 = as3Uint(param3);
     if (param3 <= 0) {
       return;
     }
@@ -204,12 +214,14 @@ export class FlxTilemap extends FlxObject {
     return false;
   }
   public loadMap(param1: any, param2: any, param3: any = 0, param4: any = 0): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    param3 = as3Uint(param3);
+    param4 = as3Uint(param4);
     var _loc5_: any = 0;
     var _loc6_: any = null;
     var _loc9_: any = 0;
     var _loc7_: any = param1.split("\n");
-    this.heightInTiles = _loc7_.length;
+    this.heightInTiles = as3Uint(_loc7_.length);
     var _loc8_: any = 0;
     while (_loc8_ < this.heightInTiles) {
       _loc6_ = _loc7_[_loc8_].split(",");
@@ -217,7 +229,7 @@ export class FlxTilemap extends FlxObject {
         --this.heightInTiles;
       } else {
         if (this.widthInTiles == 0) {
-          this.widthInTiles = _loc6_.length;
+          this.widthInTiles = as3Uint(_loc6_.length);
         }
         _loc5_ = 0;
         while (_loc5_ < this.widthInTiles) {
@@ -227,9 +239,9 @@ export class FlxTilemap extends FlxObject {
       }
       _loc8_++;
     }
-    this.totalTiles = this.widthInTiles * this.heightInTiles;
+    this.totalTiles = as3Uint(this.widthInTiles * this.heightInTiles);
     if (this.auto > FlxTilemap.OFF) {
-      this.collideIndex = this.startingIndex = this.drawIndex = 1;
+      this.collideIndex = as3Uint(this.startingIndex = as3Uint(this.drawIndex = 1));
       _loc9_ = 0;
       while (_loc9_ < this.totalTiles) {
         this.autoTile(_loc9_);
@@ -237,56 +249,61 @@ export class FlxTilemap extends FlxObject {
       }
     }
     this._pixels = FlxG.addBitmap(param2);
-    this._tileWidth = param3;
+    this._tileWidth = as3Uint(param3);
     if (this._tileWidth == 0) {
-      this._tileWidth = this._pixels.height;
+      this._tileWidth = as3Uint(this._pixels.height);
     }
-    this._tileHeight = param4;
+    this._tileHeight = as3Uint(param4);
     if (this._tileHeight == 0) {
-      this._tileHeight = this._tileWidth;
+      this._tileHeight = as3Uint(this._tileWidth);
     }
     this._block.width = this._tileWidth;
     this._block.height = this._tileHeight;
-    this.width = this.widthInTiles * this._tileWidth;
-    this.height = this.heightInTiles * this._tileHeight;
+    this.width = Number(this.widthInTiles * this._tileWidth);
+    this.height = Number(this.heightInTiles * this._tileHeight);
     this._rects = new (Array as any)(this.totalTiles);
     _loc9_ = 0;
     while (_loc9_ < this.totalTiles) {
       this.updateTile(_loc9_);
       _loc9_++;
     }
-    this._screenRows = Math.ceil(FlxG.height / this._tileHeight) + 1;
+    this._screenRows = as3Uint(Math.ceil(FlxG.height / this._tileHeight) + 1);
     if (this._screenRows > this.heightInTiles) {
-      this._screenRows = this.heightInTiles;
+      this._screenRows = as3Uint(this.heightInTiles);
     }
-    this._screenCols = Math.ceil(FlxG.width / this._tileWidth) + 1;
+    this._screenCols = as3Uint(Math.ceil(FlxG.width / this._tileWidth) + 1);
     if (this._screenCols > this.widthInTiles) {
-      this._screenCols = this.widthInTiles;
+      this._screenCols = as3Uint(this.widthInTiles);
     }
     this.refreshHulls();
     return this;
   }
   public ray(param1: any, param2: any, param3: any, param4: any, param5: any, param6: any = 1): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
+    if (typeof param6 !== "number") param6 = Number(param6);
     var _loc16_: any = 0;
     var _loc17_: any = 0;
-    var _loc19_: any = NaN;
-    var _loc20_: any = NaN;
-    var _loc21_: any = NaN;
-    var _loc22_: any = NaN;
-    var _loc23_: any = NaN;
-    var _loc7_: any = this._tileWidth;
+    var _loc19_: any = Number(NaN);
+    var _loc20_: any = Number(NaN);
+    var _loc21_: any = Number(NaN);
+    var _loc22_: any = Number(NaN);
+    var _loc23_: any = Number(NaN);
+    var _loc7_: any = Number(this._tileWidth);
     if (this._tileHeight < this._tileWidth) {
-      _loc7_ = this._tileHeight;
+      _loc7_ = Number(this._tileHeight);
     }
     _loc7_ /= param6;
-    var _loc8_: any = param3 - param1;
-    var _loc9_: any = param4 - param2;
-    var _loc10_: any = Math.sqrt(_loc8_ * _loc8_ + _loc9_ * _loc9_);
+    var _loc8_: any = Number(param3 - param1);
+    var _loc9_: any = Number(param4 - param2);
+    var _loc10_: any = Number(Math.sqrt(_loc8_ * _loc8_ + _loc9_ * _loc9_));
     var _loc11_: any = as3Uint(Math.ceil(_loc10_ / _loc7_));
-    var _loc12_: any = _loc8_ / _loc11_;
-    var _loc13_: any = _loc9_ / _loc11_;
-    var _loc14_: any = param1 - _loc12_;
-    var _loc15_: any = param2 - _loc13_;
+    var _loc12_: any = Number(_loc8_ / _loc11_);
+    var _loc13_: any = Number(_loc9_ / _loc11_);
+    var _loc14_: any = Number(param1 - _loc12_);
+    var _loc15_: any = Number(param2 - _loc13_);
     var _loc18_: any = 0;
     while (_loc18_ < _loc11_) {
       _loc14_ += _loc12_;
@@ -295,38 +312,38 @@ export class FlxTilemap extends FlxObject {
         _loc16_ = as3Uint(_loc14_ / this._tileWidth);
         _loc17_ = as3Uint(_loc15_ / this._tileHeight);
         if (as3As(this._data[_loc17_ * this.widthInTiles + _loc16_], "uint") >= this.collideIndex) {
-          _loc16_ *= this._tileWidth;
-          _loc17_ *= this._tileHeight;
+          _loc16_ = as3Uint(_loc16_ * (this._tileWidth));
+          _loc17_ = as3Uint(_loc17_ * (this._tileHeight));
           _loc19_ = 0;
           _loc20_ = 0;
-          _loc22_ = _loc14_ - _loc12_;
-          _loc23_ = _loc15_ - _loc13_;
-          _loc21_ = _loc16_;
+          _loc22_ = Number(_loc14_ - _loc12_);
+          _loc23_ = Number(_loc15_ - _loc13_);
+          _loc21_ = Number(_loc16_);
           if (_loc8_ < 0) {
             _loc21_ += this._tileWidth;
           }
-          _loc19_ = _loc21_;
-          _loc20_ = _loc23_ + _loc13_ * ((_loc21_ - _loc22_) / _loc12_);
+          _loc19_ = Number(_loc21_);
+          _loc20_ = Number(_loc23_ + _loc13_ * ((_loc21_ - _loc22_) / _loc12_));
           if (_loc20_ > _loc17_ && _loc20_ < _loc17_ + this._tileHeight) {
             if (param5 == null) {
               param5 = new (FlxPoint as any)();
             }
-            param5.x = _loc19_;
-            param5.y = _loc20_;
+            param5.x = Number(_loc19_);
+            param5.y = Number(_loc20_);
             return true;
           }
-          _loc21_ = _loc17_;
+          _loc21_ = Number(_loc17_);
           if (_loc9_ < 0) {
             _loc21_ += this._tileHeight;
           }
-          _loc19_ = _loc22_ + _loc12_ * ((_loc21_ - _loc23_) / _loc13_);
-          _loc20_ = _loc21_;
+          _loc19_ = Number(_loc22_ + _loc12_ * ((_loc21_ - _loc23_) / _loc13_));
+          _loc20_ = Number(_loc21_);
           if (_loc19_ > _loc16_ && _loc19_ < _loc16_ + this._tileWidth) {
             if (param5 == null) {
               param5 = new (FlxPoint as any)();
             }
-            param5.x = _loc19_;
-            param5.y = _loc20_;
+            param5.x = Number(_loc19_);
+            param5.y = Number(_loc20_);
             return true;
           }
           return false;
@@ -367,6 +384,7 @@ export class FlxTilemap extends FlxObject {
     this.renderTilemap();
   }
   protected updateTile(param1: any): any {
+    param1 = as3Uint(param1);
     if (this._data[param1] < this.drawIndex) {
       this._rects[param1] = null;
       return;
@@ -382,14 +400,18 @@ export class FlxTilemap extends FlxObject {
   public override refreshHulls(): any {
     this.colHullX.x = 0;
     this.colHullX.y = 0;
-    this.colHullX.width = this._tileWidth;
-    this.colHullX.height = this._tileHeight;
+    this.colHullX.width = Number(this._tileWidth);
+    this.colHullX.height = Number(this._tileHeight);
     this.colHullY.x = 0;
     this.colHullY.y = 0;
-    this.colHullY.width = this._tileWidth;
-    this.colHullY.height = this._tileHeight;
+    this.colHullY.width = Number(this._tileWidth);
+    this.colHullY.height = Number(this._tileHeight);
   }
   public setTile(param1: any, param2: any, param3: any, param4: any = true): any {
+    param1 = as3Uint(param1);
+    param2 = as3Uint(param2);
+    param3 = as3Uint(param3);
+    if (typeof param4 !== "boolean") param4 = Boolean(param4);
     this.setTileByIndex(param2 * this.widthInTiles + param1, param3, param4);
   }
   public follow(): any {
@@ -431,13 +453,14 @@ export class FlxTilemap extends FlxObject {
         this._flashPoint.x += this._tileWidth;
         _loc5_++;
       }
-      _loc3_ += this.widthInTiles;
+      _loc3_ = as3Int(_loc3_ + (this.widthInTiles));
       this._flashPoint.x = _loc4_;
       this._flashPoint.y += this._tileHeight;
       _loc7_++;
     }
   }
   protected autoTile(param1: any): any {
+    param1 = as3Uint(param1);
     if (this._data[param1] == 0) {
       return;
     }
@@ -471,6 +494,7 @@ export class FlxTilemap extends FlxObject {
     this._data[param1] += 1;
   }
   public getTileByIndex(param1: any): any {
-    return as3As(this._data[param1], "uint");
+    param1 = as3Uint(param1);
+    return as3Uint(as3As(this._data[param1], "uint"));
   }
 }

@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/data/FlxKeyboard.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3String } from "@cactusquid/flixel";
+import { as3CoerceString, as3Uint } from "@cactusquid/flixel";
 
 export class FlxKeyboard {
   public RIGHT: any = false;
@@ -140,11 +140,11 @@ export class FlxKeyboard {
     (this as any)[_loc2_.name] = false;
   }
   public pressed(param1: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
-    return (this as any)[param1];
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    return Boolean((this as any)[param1]);
   }
   public justReleased(param1: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
     return this._map[this._lookup[param1]].current == -1;
   }
   public handleKeyDown(param1: any): any {
@@ -186,7 +186,7 @@ export class FlxKeyboard {
     return false;
   }
   public justPressed(param1: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
     return this._map[this._lookup[param1]].current == 2;
   }
   public update(): any {
@@ -206,7 +206,8 @@ export class FlxKeyboard {
     }
   }
   protected addKey(param1: any, param2: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    param2 = as3Uint(param2);
     this._lookup[param1] = param2;
     this._map[param2] = { "name": param1, "current": 0, "last": 0 };
   }

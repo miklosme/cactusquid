@@ -12,11 +12,15 @@ export class FlxTileblock extends FlxObject {
   protected _tileSize: any = 0;
   static override toString(): string { return "[class FlxTileblock]"; }
   constructor(param1: any, param2: any, param3: any, param4: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    param3 = as3Uint(param3);
+    param4 = as3Uint(param4);
     super();
-    this.x = param1;
-    this.y = param2;
-    this.width = param3;
-    this.height = param4;
+    this.x = Number(param1);
+    this.y = Number(param2);
+    this.width = Number(param3);
+    this.height = Number(param4);
     this.fixed = true;
     this.refreshHulls();
   }
@@ -24,6 +28,7 @@ export class FlxTileblock extends FlxObject {
     this.renderBlock();
   }
   public loadGraphic(param1: any, param2: any = 0): any {
+    param2 = as3Uint(param2);
     var _loc3_: any = 0;
     var _loc4_: any = 0;
     if (param1 == null) {
@@ -31,11 +36,11 @@ export class FlxTileblock extends FlxObject {
     }
     this._pixels = FlxG.addBitmap(param1);
     this._rects = new (Array as any)();
-    this._tileSize = this._pixels.height;
+    this._tileSize = as3Uint(this._pixels.height);
     _loc3_ = as3Uint(Math.ceil(this.width / this._tileSize));
     _loc4_ = as3Uint(Math.ceil(this.height / this._tileSize));
-    this.width = _loc3_ * this._tileSize;
-    this.height = _loc4_ * this._tileSize;
+    this.width = Number(_loc3_ * this._tileSize);
+    this.height = Number(_loc4_ * this._tileSize);
     var _loc5_: any = as3Uint(_loc3_ * _loc4_);
     var _loc6_: any = as3Uint(this._pixels.width / this._tileSize);
     var _loc7_: any = 0;

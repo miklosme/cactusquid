@@ -1,5 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Pickup.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
+import { as3Int } from "@cactusquid/flixel";
 import { Pickup_ImgPickup } from "./embeds.ts";
 import { Assets } from "./Assets.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
@@ -11,6 +12,8 @@ export class Pickup extends Obstacle {
   private ImgPickup: any = Pickup_ImgPickup;
   static override toString(): string { return "[class Pickup]"; }
   constructor(param1: any, param2: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgPickup, true, false, 20, 20);
     this.solid = true;

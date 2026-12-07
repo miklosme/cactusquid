@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/FlxSound.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { Event, Sound, SoundTransform, URLRequest, as3Bind, as3Global, as3String } from "@cactusquid/flixel";
+import { Event, Sound, SoundTransform, URLRequest, as3Bind, as3CoerceString, as3Global, as3Int } from "@cactusquid/flixel";
 import { FlxG } from "./FlxG.ts";
 import { FlxObject } from "./FlxObject.ts";
 import { FlxPoint } from "./FlxPoint.ts";
@@ -34,11 +34,12 @@ export class FlxSound extends FlxObject {
     this.fixed = true;
   }
   public loadStream(param1: any, param2: any = false): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
     this.stop();
     this.init();
     this._sound = new (Sound as any)(new (URLRequest as any)(param1));
-    this._looped = param2;
+    this._looped = Boolean(param2);
     this.updateTransform();
     this.active = true;
     return this;
@@ -51,16 +52,17 @@ export class FlxSound extends FlxObject {
     }
   }
   public loadEmbedded(param1: any, param2: any = false): any {
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
     this.stop();
     this.init();
     this._sound = new (param1 as any)();
-    this._looped = param2;
+    this._looped = Boolean(param2);
     this.updateTransform();
     this.active = true;
     return this;
   }
   public get volume(): any {
-    return this._volume;
+    return Number(this._volume);
   }
   public updateTransform(): any {
     this._transform.volume = FlxG.getMuteValue() * FlxG.volume * this._volume * this._volumeAdjust;
@@ -69,13 +71,16 @@ export class FlxSound extends FlxObject {
     }
   }
   public fadeOut(param1: any, param2: any = false): any {
-    this._pauseOnFadeOut = param2;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
+    this._pauseOnFadeOut = Boolean(param2);
     this._fadeInTimer = 0;
-    this._fadeOutTimer = param1;
-    this._fadeOutTotal = this._fadeOutTimer;
+    this._fadeOutTimer = Number(param1);
+    this._fadeOutTotal = Number(this._fadeOutTimer);
   }
   public set volume(param1: any) {
-    this._volume = param1;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    this._volume = Number(param1);
     if (this._volume < 0) {
       this._volume = 0;
     } else if (this._volume > 1) {
@@ -84,6 +89,8 @@ export class FlxSound extends FlxObject {
     this.updateTransform();
   }
   public play(param1: any = 76, param2: any = 9999): any {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     if (this._position < 0) {
       return;
     }
@@ -154,9 +161,9 @@ export class FlxSound extends FlxObject {
   protected updateSound(): any {
     var _loc3_: any = null;
     var _loc4_: any = null;
-    var _loc5_: any = NaN;
-    var _loc6_: any = NaN;
-    var _loc7_: any = NaN;
+    var _loc5_: any = Number(NaN);
+    var _loc6_: any = Number(NaN);
+    var _loc7_: any = Number(NaN);
     if (this._position != 0) {
       return;
     }
@@ -167,9 +174,9 @@ export class FlxSound extends FlxObject {
       _loc4_ = new (FlxPoint as any)();
       this._core.getScreenXY(_loc3_);
       this.getScreenXY(_loc4_);
-      _loc5_ = _loc3_.x - _loc4_.x;
-      _loc6_ = _loc3_.y - _loc4_.y;
-      _loc1_ = (this._radius - Math.sqrt(_loc5_ * _loc5_ + _loc6_ * _loc6_)) / this._radius;
+      _loc5_ = Number(_loc3_.x - _loc4_.x);
+      _loc6_ = Number(_loc3_.y - _loc4_.y);
+      _loc1_ = Number((this._radius - Math.sqrt(_loc5_ * _loc5_ + _loc6_ * _loc6_)) / this._radius);
       if (_loc1_ < 0) {
         _loc1_ = 0;
       }
@@ -177,7 +184,7 @@ export class FlxSound extends FlxObject {
         _loc1_ = 1;
       }
       if (this._pan) {
-        _loc7_ = -_loc5_ / this._radius;
+        _loc7_ = Number(-_loc5_ / this._radius);
         if (_loc7_ < -1) {
           _loc7_ = -1;
         } else if (_loc7_ > 1) {
@@ -195,25 +202,26 @@ export class FlxSound extends FlxObject {
           this.stop();
         }
       }
-      _loc2_ = this._fadeOutTimer / this._fadeOutTotal;
+      _loc2_ = Number(this._fadeOutTimer / this._fadeOutTotal);
       if (_loc2_ < 0) {
         _loc2_ = 0;
       }
     } else if (this._fadeInTimer > 0) {
       this._fadeInTimer -= FlxG.elapsed;
-      _loc2_ = this._fadeInTimer / this._fadeOutTotal;
+      _loc2_ = Number(this._fadeInTimer / this._fadeOutTotal);
       if (_loc2_ < 0) {
         _loc2_ = 0;
       }
-      _loc2_ = 1 - _loc2_;
+      _loc2_ = Number(1 - _loc2_);
     }
-    this._volumeAdjust = _loc1_ * _loc2_;
+    this._volumeAdjust = Number(_loc1_ * _loc2_);
     this.updateTransform();
   }
   public fadeIn(param1: any): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
     this._fadeOutTimer = 0;
-    this._fadeInTimer = param1;
-    this._fadeInTotal = this._fadeInTimer;
+    this._fadeInTimer = Number(param1);
+    this._fadeInTotal = Number(this._fadeInTimer);
     this.play();
   }
   public override update(): any {
@@ -235,7 +243,7 @@ export class FlxSound extends FlxObject {
       this._position = -1;
       return;
     }
-    this._position = this._channel.position;
+    this._position = Number(this._channel.position);
     this._channel.stop();
     if (this._looped) {
       while (this._position >= this._sound.length) {
@@ -251,11 +259,15 @@ export class FlxSound extends FlxObject {
     }
   }
   public proximity(param1: any, param2: any, param3: any, param4: any, param5: any = true): any {
-    this.x = param1;
-    this.y = param2;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param4 !== "number") param4 = Number(param4);
+    if (typeof param5 !== "boolean") param5 = Boolean(param5);
+    this.x = Number(param1);
+    this.y = Number(param2);
     this._core = param3;
-    this._radius = param4;
-    this._pan = param5;
+    this._radius = Number(param4);
+    this._pan = Boolean(param5);
     return this;
   }
 }

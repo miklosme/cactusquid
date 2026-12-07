@@ -5,6 +5,7 @@ import { Assets } from "./Assets.ts";
 import { ColorUtil } from "./ColorUtil.ts";
 import { FlxAnim } from "./org/flixel/data/FlxAnim.ts";
 import { FlxConsole } from "./org/flixel/data/FlxConsole.ts";
+import { FlxFactory } from "./org/flixel/data/FlxFactory.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxGame } from "./org/flixel/FlxGame.ts";
 import { FlxKeyboard } from "./org/flixel/data/FlxKeyboard.ts";
@@ -45,6 +46,7 @@ import { MapSelect } from "./MapSelect.ts";
 import { MenuState } from "./MenuState.ts";
 import { PlayState } from "./PlayState.ts";
 import { PodiumState } from "./PodiumState.ts";
+import { Preloader } from "./Preloader.ts";
 import { RankingState } from "./RankingState.ts";
 import { UpgradeState } from "./UpgradeState.ts";
 import { WinCutscene1 } from "./WinCutscene1.ts";
@@ -119,6 +121,8 @@ export function registerAllClasses(): void {
   registerClass("FlxAnim", FlxAnim);
   registerClass("org.flixel.data::FlxConsole", FlxConsole);
   registerClass("FlxConsole", FlxConsole);
+  registerClass("org.flixel.data::FlxFactory", FlxFactory);
+  registerClass("FlxFactory", FlxFactory);
   registerClass("org.flixel::FlxG", FlxG);
   registerClass("FlxG", FlxG);
   registerClass("org.flixel::FlxGame", FlxGame);
@@ -172,6 +176,7 @@ export function registerAllClasses(): void {
   registerClass("MenuState", MenuState);
   registerClass("PlayState", PlayState);
   registerClass("PodiumState", PodiumState);
+  registerClass("Preloader", Preloader);
   registerClass("RankingState", RankingState);
   registerClass("UpgradeState", UpgradeState);
   registerClass("WinCutscene1", WinCutscene1);
@@ -253,5 +258,5 @@ export function registerAllClasses(): void {
   registerClass("Woman", Woman);
 }
 
-export { BurningEnthusiasm, MenuState, GameData, FlxG, FlxGame, FlxState };
+export { Preloader, BurningEnthusiasm, MenuState, GameData, FlxG, FlxGame, FlxState };
 export { EMBEDDED_ASSETS } from "./embeds.ts";

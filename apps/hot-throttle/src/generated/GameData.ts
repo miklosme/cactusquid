@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/GameData.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { GlobalVarContainer, SharedObject, URLVariables, as3Int, as3String, getClassByName } from "@cactusquid/flixel";
+import { GlobalVarContainer, SharedObject, URLVariables, as3CoerceString, as3Int, getClassByName } from "@cactusquid/flixel";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
 
@@ -32,7 +32,7 @@ export class GameData {
   constructor() {
   }
   public static jumpToAdultSwim(param1: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
     var _loc2_: any = "http://games.adultswim.com";
     var _loc3_: any = "";
     var _loc4_: any = new (URLVariables as any)();
@@ -78,6 +78,10 @@ export class GameData {
     }
   }
   public static updateTrackStats(param1: any, param2: any, param3: any, param4: any): any {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
     if (GameData.Tracks != null) {
       if (param2 < GameData.Tracks[param1 - 1].bestPlace) {
         GameData.Tracks[param1 - 1].bestPlace = param2;
@@ -124,19 +128,19 @@ export class GameData {
     GameData.initContestants();
     GameData.currentLevel = 1;
     GameData.singleRace = false;
-    GameData.headState = GameData.shouldersState = GameData.legState = 0;
+    GameData.headState = as3Int(GameData.shouldersState = as3Int(GameData.legState = 0));
   }
   public static initContestants(): any {
     var _loc2_: any = null;
     var _loc1_: any = 0;
     GameData.generateNames();
     GameData.contestants = new (Array as any)();
-    GameData.score = GameData.stylePoints = GameData.bonusPoints = 0;
+    GameData.score = Number(GameData.stylePoints = as3Int(GameData.bonusPoints = 0));
     _loc1_ = 0;
     while (_loc1_ < 9) {
       _loc2_ = new ((getClassByName("RaceProfile") as any) as any)();
-      _loc2_.id = _loc1_;
-      _loc2_.name = GameData.names[_loc1_];
+      _loc2_.id = as3Int(_loc1_);
+      _loc2_.name = as3CoerceString(GameData.names[_loc1_]);
       _loc2_.totalPoints = 0;
       GameData.contestants.push(_loc2_);
       _loc1_++;

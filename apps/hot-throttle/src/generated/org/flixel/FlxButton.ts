@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/FlxButton.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { MouseEvent, as3As, as3Bind, getClassByName } from "@cactusquid/flixel";
+import { MouseEvent, as3As, as3Bind, as3Int, getClassByName } from "@cactusquid/flixel";
 import { FlxG } from "./FlxG.ts";
 import { FlxGroup } from "./FlxGroup.ts";
 import { FlxSprite } from "./FlxSprite.ts";
@@ -17,9 +17,11 @@ export class FlxButton extends FlxGroup {
   protected _sf: any = null;
   static override toString(): string { return "[class FlxButton]"; }
   constructor(param1: any, param2: any, param3: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super();
-    this.x = param1;
-    this.y = param2;
+    this.x = Number(param1);
+    this.y = Number(param2);
     this.width = 100;
     this.height = 20;
     this._off = new (FlxSprite as any)().createGraphic(this.width, this.height, 4286545791);
@@ -64,6 +66,7 @@ export class FlxButton extends FlxGroup {
     }
   }
   protected visibility(param1: any): any {
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
     if (param1) {
       this._off.visible = false;
       if (this._offT != null) {
@@ -85,7 +88,7 @@ export class FlxButton extends FlxGroup {
     }
   }
   public get on(): any {
-    return this._onToggle;
+    return Boolean(this._onToggle);
   }
   public loadGraphic(param1: any, param2: any = null): any {
     this._off = as3As(this.replace(this._off, param1), FlxSprite);
@@ -99,8 +102,8 @@ export class FlxButton extends FlxGroup {
     }
     this._off.scrollFactor = this.scrollFactor;
     this._on.scrollFactor = this.scrollFactor;
-    this.width = this._off.width;
-    this.height = this._off.height;
+    this.width = Number(this._off.width);
+    this.height = Number(this._off.height);
     this.refreshHulls();
     return this;
   }
@@ -131,6 +134,7 @@ export class FlxButton extends FlxGroup {
     }
   }
   public set on(param1: any) {
-    this._onToggle = param1;
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
+    this._onToggle = Boolean(param1);
   }
 }

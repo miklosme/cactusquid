@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/BeachObstacle.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global } from "@cactusquid/flixel";
+import { as3Global, as3Int, as3Uint } from "@cactusquid/flixel";
 import { BeachObstacle_ImgEmptySunchair, BeachObstacle_ImgGirlInSunchair, BeachObstacle_ImgParasol } from "./embeds.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
 import { Obstacle } from "./Obstacle.ts";
@@ -11,6 +11,9 @@ export class BeachObstacle extends Obstacle {
   private ImgParasol: any = BeachObstacle_ImgParasol;
   static override toString(): string { return "[class BeachObstacle]"; }
   constructor(param1: any, param2: any, param3: any = 0) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    param3 = as3Int(param3);
     super(param1, param2);
     if (param3 == 0) {
       this.loadGraphic(this.ImgEmptySunchair, false, true, 48, 32);
@@ -25,7 +28,7 @@ export class BeachObstacle extends Obstacle {
     this.alpha = 1;
     this.randomFrame();
     if (FlxU.randomInt(6) > 3) {
-      this.facing = as3Global.LEFT;
+      this.facing = as3Uint(BeachObstacle.LEFT);
     }
   }
 }

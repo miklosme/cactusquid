@@ -5,6 +5,7 @@
   "dependencies": {
     "@cactusquid/runner": "workspace:*",
     "@cactusquid/web": "workspace:*",
-    "@cactusquid/ted-s-wet-adventure": "workspace:*"
+    "@cactusquid/ted-s-wet-adventure": "workspace:*",
+    "@cactusquid/hot-throttle": "workspace:*"
   }
 }

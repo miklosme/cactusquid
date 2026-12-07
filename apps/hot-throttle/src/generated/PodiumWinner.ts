@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/PodiumWinner.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3String } from "@cactusquid/flixel";
+import { as3CoerceString, as3Int } from "@cactusquid/flixel";
 import { PodiumWinner_ImgWinner } from "./embeds.ts";
 import { FlxSprite } from "./org/flixel/FlxSprite.ts";
 import { FlxText } from "./org/flixel/FlxText.ts";
@@ -11,7 +11,9 @@ export class PodiumWinner extends FlxSprite {
   public name: any = null;
   static override toString(): string { return "[class PodiumWinner]"; }
   constructor(param1: any, param2: any, param3: any) {
-    if (param3 != null && typeof param3 !== "string") param3 = as3String(param3);
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    if (param3 !== null && typeof param3 !== "string") param3 = as3CoerceString(param3);
     super(param1, param2);
     this.loadGraphic(this.ImgWinner, false, false, 64);
     this.solid = false;

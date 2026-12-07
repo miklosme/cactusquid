@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Hatman.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3As, as3Global, getClassByName } from "@cactusquid/flixel";
+import { as3As, as3Global, as3Int, getClassByName } from "@cactusquid/flixel";
 import { Hatman_ImgHatman, Hatman_ImgHatmanAngry, Hatman_ImgHatmanFall } from "./embeds.ts";
 import { Assets } from "./Assets.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
@@ -17,6 +17,8 @@ export class Hatman extends Obstacle {
   public fell: any = false;
   static override toString(): string { return "[class Hatman]"; }
   constructor(param1: any, param2: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgHatman, false, false, 32);
     as3Global._restart = 0;

@@ -20,8 +20,8 @@ export class Inventory extends FlxObject {
     super();
     this.myLayer = param2;
     this.parent = param1;
-    this.x = this.parent.x;
-    this.y = this.parent.y;
+    this.x = Number(this.parent.x);
+    this.y = Number(this.parent.y);
     this.itemDisplay = new (Array as any)();
     this.itemDisplay.push(param2.add(new ((getClassByName("InventoryPip") as any) as any)(this.x, this.y + 40)));
     this.itemDisplay.push(param2.add(new ((getClassByName("InventoryPip") as any) as any)(this.x + 12, this.y + 40)));
@@ -61,9 +61,9 @@ export class Inventory extends FlxObject {
     (as3As(this.parent.playState.tempObstacles.getFirstAvail(), (getClassByName("TempObstacle") as any))).createBeer(this.parent.x + this.parent.racerCenter.x, this.parent.y + this.parent.racerCenter.y, this.parent.move_angle + 0.13, this.parent.move_speed + 400);
   }
   public override update(): any {
-    this.x = this.parent.x - 2;
-    this.y = this.parent.y + 40;
-    this.yHeight = this.y;
+    this.x = Number(this.parent.x - 2);
+    this.y = Number(this.parent.y + 40);
+    this.yHeight = Number(this.y);
     this.itemDisplay[0].x = this.x + 0;
     this.itemDisplay[0].y = this.y;
     this.itemDisplay[1].x = this.x + 12;
@@ -97,7 +97,7 @@ export class Inventory extends FlxObject {
       this.useKnife();
     } else {
       _loc2_ = (as3As(this.parent.playState.tempObstacles.getFirstAvail(), (getClassByName("TempObstacle") as any))).createItem(this.parent.x + this.parent.racerCenter.x, this.parent.y + this.parent.racerCenter.y, _loc1_);
-      _loc2_.angle = _loc2_.velocity.x = _loc2_.velocity.y = _loc2_.acceleration.x = _loc2_.acceleration.y = 0;
+      _loc2_.angle = Number(_loc2_.velocity.x = _loc2_.velocity.y = _loc2_.acceleration.x = _loc2_.acceleration.y = 0);
       FlxG.play(Assets.SndShit2);
     }
   }
@@ -108,7 +108,7 @@ export class Inventory extends FlxObject {
       this.itemDisplay[1].frame = this.itemDisplay[2].frame;
       this.itemDisplay[2].frame = 0;
     }
-    return _loc1_;
+    return as3Int(_loc1_);
   }
   public useFart(): any {
     var _loc1_: any = null;
@@ -131,11 +131,11 @@ export class Inventory extends FlxObject {
       _loc1_.velocity.x = _loc1_.velocity.y = 0;
       _loc1_.acceleration.x = _loc1_.acceleration.y = 0;
       TweenLite.to(_loc1_, 0.5, { "x": _loc1_.x - 40 + FlxU.randomInt(80), "y": _loc1_.y - 40 + FlxU.randomInt(80) });
-      _loc1_.angularVelocity = 65 + FlxU.randomInt(65);
+      _loc1_.angularVelocity = Number(65 + FlxU.randomInt(65));
       if (FlxU.randomInt(10) > 5) {
         _loc1_.angularVelocity *= -1;
       }
-      _loc1_.angle = FlxU.randomInt(360);
+      _loc1_.angle = Number(FlxU.randomInt(360));
       _loc1_.color = 4286078551;
       _loc2_++;
     }

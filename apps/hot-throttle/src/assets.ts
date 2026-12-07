@@ -3,7 +3,8 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { decodePng, MemoryAssetStore, TtfFontRasterizer } from "@cactusquid/flixel";
+import { MemoryAssetStore, TtfFontRasterizer } from "@cactusquid/flixel";
+import { decodePng } from "@cactusquid/flixel/node";
 import { EMBEDDED_ASSETS } from "./generated/embeds.ts";
 
 const ROOT = resolve(import.meta.dir, "../../..");

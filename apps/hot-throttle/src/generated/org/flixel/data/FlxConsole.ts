@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/data/FlxConsole.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { AntiAliasType, Bitmap, BitmapData, GridFitType, Sprite, TextField, TextFormat, as3String, as3Trace, getClassByName } from "@cactusquid/flixel";
+import { AntiAliasType, Bitmap, BitmapData, GridFitType, Sprite, TextField, TextFormat, as3CoerceString, as3Int, as3Trace, as3Uint, getClassByName } from "@cactusquid/flixel";
 
 export class FlxConsole extends Sprite {
   protected _lines: any = null;
@@ -19,12 +19,15 @@ export class FlxConsole extends Sprite {
   protected _byt: any = 0;
   static override toString(): string { return "[class FlxConsole]"; }
   constructor(param1: any, param2: any, param3: any) {
+    param1 = as3Uint(param1);
+    param2 = as3Uint(param2);
+    param3 = as3Uint(param3);
     super();
     this.visible = false;
-    this.x = param1 * param3;
-    this._by = param2 * param3;
-    this._byt = this._by - (getClassByName("FlxG") as any).height * param3;
-    this._YT = this._Y = this.y = this._byt;
+    this.x = Number(param1 * param3);
+    this._by = as3Int(param2 * param3);
+    this._byt = as3Int(this._by - (getClassByName("FlxG") as any).height * param3);
+    this._YT = Number(this._Y = Number(this.y = Number(this._byt)));
     var _loc4_: any = new (Bitmap as any)(new (BitmapData as any)((getClassByName("FlxG") as any).width * param3, (getClassByName("FlxG") as any).height * param3, true, 2130706432));
     this.addChild(_loc4_);
     this._fps = new (Array as any)(8);
@@ -53,7 +56,7 @@ export class FlxConsole extends Sprite {
     this._lines = new (Array as any)();
   }
   public log(param1: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
     var _loc2_: any = null;
     var _loc3_: any = 0;
     if (param1 == null) {
@@ -88,7 +91,7 @@ export class FlxConsole extends Sprite {
         _loc1_ = 0;
         _loc2_ = 0;
         while (_loc2_ < this._fps.length) {
-          _loc1_ += this._fps[_loc2_];
+          _loc1_ = as3Uint(_loc1_ + (this._fps[_loc2_]));
           _loc2_++;
         }
         this._fpsDisplay.text = Math.floor(_loc1_ / this._fps.length) + " fps";
@@ -100,21 +103,21 @@ export class FlxConsole extends Sprite {
       this._Y -= (getClassByName("FlxG") as any).height * 10 * (getClassByName("FlxG") as any).elapsed;
     }
     if (this._Y > this._by) {
-      this._Y = this._by;
+      this._Y = Number(this._by);
     } else if (this._Y < this._byt) {
-      this._Y = this._byt;
+      this._Y = Number(this._byt);
       this.visible = false;
     }
-    this.y = Math.floor(this._Y);
+    this.y = Number(Math.floor(this._Y));
   }
   public clear(): any {
     this._text.text = "";
   }
   public toggle(): any {
     if (this._YT == this._by) {
-      this._YT = this._byt;
+      this._YT = Number(this._byt);
     } else {
-      this._YT = this._by;
+      this._YT = Number(this._by);
       this.visible = true;
     }
   }

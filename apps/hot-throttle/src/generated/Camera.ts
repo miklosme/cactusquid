@@ -18,13 +18,15 @@ export class Camera extends FlxSprite {
   public lastcameraAngle: any = 0;
   static override toString(): string { return "[class Camera]"; }
   constructor(param1: any, param2: any, param3: any = null) {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     super(param1, param2);
     this.target = param3;
     FlxG.followBounds(0, 0, 2880, 2880);
     this.point = new (FlxPoint as any)(0, 0);
     this.exists = true;
     this.visible = false;
-    this.velocity.x = this.velocity.y = 0;
+    this.velocity.x = Number(this.velocity.y = 0);
     TweenLite.killTweensOf(this);
   }
   public override update(): any {
@@ -36,10 +38,10 @@ export class Camera extends FlxSprite {
         if (this.camSpeedMultiplier < 0) {
           this.camSpeedMultiplier = 0;
         }
-        this.targetAngle = this.target.move_angle;
+        this.targetAngle = Number(this.target.move_angle);
       } else {
-        this.targetAngle = this.target.move_angle;
-        this.lastcameraAngle = this.targetAngle;
+        this.targetAngle = Number(this.target.move_angle);
+        this.lastcameraAngle = Number(this.targetAngle);
       }
       if (as3BindIfFn(this.target, "start") == true) {
         if (this.stopped == false) {
@@ -51,10 +53,10 @@ export class Camera extends FlxSprite {
         this.point.x = this.target.x + 60;
         this.point.y = this.target.y + 40;
       }
-      this.targetAngle = Math.atan2(this.point.y - this.y, this.point.x - this.x);
-      this.camSpeed = FlxU.point_distance(this.x, this.y, this.point.x, this.point.y) * this.camSpeedMultiplier;
+      this.targetAngle = Number(Math.atan2(this.point.y - this.y, this.point.x - this.x));
+      this.camSpeed = Number(FlxU.point_distance(this.x, this.y, this.point.x, this.point.y) * this.camSpeedMultiplier);
       if (FlxU.point_distance(this.x, this.y, this.point.x, this.point.y) < 2) {
-        this.velocity.x = this.velocity.y = 0;
+        this.velocity.x = Number(this.velocity.y = 0);
       } else {
         this.x += Math.cos(this.targetAngle) * this.camSpeed * FlxG.elapsed;
         this.y += Math.sin(this.targetAngle) * this.camSpeed * FlxG.elapsed;

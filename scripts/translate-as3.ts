@@ -75,6 +75,39 @@ function tokenize(src: string, file: string): Tok[] {
       i += 2;
       continue;
     }
+    // RegExp literal (e.g. `re = /\[.*:[0-9]+\]/;`)
+    if (ch === "/") {
+      const prev = toks[toks.length - 1];
+      const canBeRegex =
+        !prev ||
+        (prev.kind === "punct" &&
+          ["=", "(", "[", ",", ":", ";", "{", "!", "?", "&&", "||", "==", "!=", "===", "!=="].includes(prev.value)) ||
+        (prev.kind === "ident" && (prev.value === "return" || prev.value === "case" || prev.value === "throw"));
+      if (canBeRegex) {
+        let val = "/";
+        i++;
+        let inClass = false;
+        while (i < n && (inClass || src[i] !== "/")) {
+          if (src[i] === "\\") {
+            val += src[i]! + (src[i + 1] ?? "");
+            i += 2;
+          } else {
+            if (src[i] === "[") inClass = true;
+            else if (src[i] === "]") inClass = false;
+            val += src[i]!;
+            i++;
+          }
+        }
+        val += "/";
+        i++;
+        while (i < n && /[gimsuy]/.test(src[i]!)) {
+          val += src[i]!;
+          i++;
+        }
+        toks.push({ kind: "string", value: val, line });
+        continue;
+      }
+    }
     // String literal
     if (ch === '"' || ch === "'") {
       const quote = ch;
@@ -832,7 +865,7 @@ class Parser {
 // Symbols provided by `@cactusquid/flixel` (hand-written platform layer).
 const PLATFORM_EXPORTS = new Set([
   // flash.display
-  "BitmapData", "Bitmap", "DisplayObject", "DisplayObjectContainer", "Sprite", "Graphics", "Stage", "BlendMode", "Loader", "StageScaleMode", "StageAlign",
+  "BitmapData", "Bitmap", "DisplayObject", "DisplayObjectContainer", "Sprite", "MovieClip", "Graphics", "Stage", "BlendMode", "Loader", "LoaderInfo", "StageScaleMode", "StageAlign",
   // flash.geom
   "Point", "Rectangle", "Matrix", "ColorTransform",
   // flash.events
@@ -842,7 +875,7 @@ const PLATFORM_EXPORTS = new Set([
   // flash.media
   "Sound", "SoundChannel", "SoundTransform",
   // flash.net
-  "SharedObject", "URLRequest", "URLVariables", "URLLoader", "URLRequestMethod", "navigateToURL",
+  "SharedObject", "SharedObjectFlushStatus", "URLRequest", "URLVariables", "URLLoader", "URLRequestMethod", "navigateToURL",
   // flash.utils
   "ByteArray", "getTimer", "getDefinitionByName", "getQualifiedClassName",
   // flash.ui
@@ -853,28 +886,57 @@ const PLATFORM_EXPORTS = new Set([
   "Security",
   // com.greensock
   "TweenLite", "Quad", "Linear",
-  // com.adultswim.Preroll
-  "GlobalVarContainer",
+  // com.adultswim.Preroll & prerollAssets
+  "GlobalVarContainer", "Preroller", "_mcPlay",
   // com.adobe.crypto
   "MD5",
   // mx.core asset base classes
   "BitmapAsset", "SoundAsset", "ByteArrayAsset", "FontAsset", "SpriteAsset",
 ]);
 
-// Known instance members on `flash.display.Sprite` (and its superclasses) so subclasses
-// like `FlxState` and `FlxGame` resolve inherited Flash properties/methods to `this.<name>`.
+// Platform exports that are functions rather than classes (so `fn(x)` is a call, not a class cast).
+const PLATFORM_FUNCTIONS = new Set([
+  "getTimer", "getDefinitionByName", "getQualifiedClassName", "navigateToURL",
+]);
+
+// Genuine undeclared identifiers in Hot Throttle's original AS3 (compiled by mxmlc with -strict=false,
+// which binds them to AVM2's dynamic global scope). Any other unresolved identifier fails translation.
+const KNOWN_UNDECLARED_GLOBALS = new Set([
+  "leftHead",                         // 14 cutscene classes assign/read undeclared `leftHead`
+  "_restart",                         // 21 BEObj subclasses assign `_restart = 0` in constructor
+  "cactus",                           // MenuState.as: undeclared FlxSprite for Cactus splash
+  "i",                                // Flame.as: undeclared loop counter
+  "camera",                           // PlayState.as: undeclared Camera instance
+  "skipCutscene",                     // BeachOutroCutscene.as: undeclared FlxText
+  "time_until_next_level_next_level", // Runner.as: original typo
+  "position",                         // org/flixel/FlxSound.as:145: original typo for `_position`
+  "bloodAnimationIndexIndex",         // ParticleGenerator.as:93: original typo for `bloodAnimationIndex`
+  "animCoutner",                      // Flower.as:68: original typo for `animCounter`
+]);
+
+// Known instance members on `flash.display.Sprite` / `MovieClip` (and superclasses) so subclasses
+// like `FlxState`, `FlxGame`, and `FlxFactory` resolve inherited Flash properties/methods to `this.<name>`.
 const SPRITE_INSTANCE_FIELDS = new Set([
   "x", "y", "width", "height", "scaleX", "scaleY", "alpha", "visible", "rotation",
   "mouseX", "mouseY", "parent", "stage", "graphics", "buttonMode", "useHandCursor",
   "tabEnabled", "mouseEnabled", "mouseChildren", "scrollRect", "mask", "name",
   "numChildren", "loaderInfo", "root", "transform", "filters", "blendMode",
 ]);
+const SPRITE_INSTANCE_FIELD_TYPES = new Map<string, string>([
+  ["x", "Number"], ["y", "Number"], ["width", "Number"], ["height", "Number"],
+  ["scaleX", "Number"], ["scaleY", "Number"], ["alpha", "Number"], ["rotation", "Number"],
+  ["mouseX", "Number"], ["mouseY", "Number"], ["visible", "Boolean"],
+  ["buttonMode", "Boolean"], ["useHandCursor", "Boolean"], ["tabEnabled", "Boolean"],
+  ["mouseEnabled", "Boolean"], ["mouseChildren", "Boolean"], ["numChildren", "int"], ["name", "String"],
+]);
 const SPRITE_INSTANCE_METHODS = new Set([
   "addChild", "addChildAt", "removeChild", "removeChildAt", "swapChildren",
   "getChildAt", "getChildIndex", "setChildIndex", "contains",
   "addEventListener", "removeEventListener", "dispatchEvent", "hasEventListener",
-  "startDrag", "stopDrag", "hitTestPoint", "hitTestObject",
+  "startDrag", "stopDrag", "hitTestPoint", "hitTestObject", "getRect",
 ]);
+const MOVIECLIP_INSTANCE_FIELDS = new Set(["framesLoaded", "totalFrames", "currentFrame"]);
+const MOVIECLIP_INSTANCE_METHODS = new Set(["stop", "play", "nextFrame", "prevFrame", "gotoAndStop", "gotoAndPlay"]);
 
 const JS_GLOBALS = new Set([
   "Math", "Array", "Object", "String", "Number", "Boolean", "Function", "Error",
@@ -930,7 +992,6 @@ function loadEmbeds(): Map<string, EmbedInfo> {
       if (!m) continue;
       const className = m[1]!;
       const baseClass = m[2]!;
-      if (className.startsWith("Preloader_")) continue;
       const pkgMatch = src.match(/^package\s*([\w.]*)/m);
       const pkg = pkgMatch?.[1] ?? "";
       const fqName = pkg ? `${pkg}.${className}` : className;
@@ -963,6 +1024,8 @@ interface ClassInfo {
   allInstanceFields: Set<string>;
   allInstanceMethods: Set<string>;
   allStaticMembers: Set<string>;
+  allInstanceFieldTypes: Map<string, string>;
+  allStaticFieldTypes: Map<string, string>;
 }
 
 function buildSymbolTable(files: FileAst[]): Map<string, ClassInfo> {
@@ -975,20 +1038,33 @@ function buildSymbolTable(files: FileAst[]): Map<string, ClassInfo> {
     const ownInstanceGetSet = new Set<string>();
     const ownStaticFields = new Set<string>();
     const ownStaticMethods = new Set<string>();
+    const allInstanceFieldTypes = new Map<string, string>();
+    const allStaticFieldTypes = new Map<string, string>();
     for (const fld of c.fields) {
-      if (fld.isStatic) ownStaticFields.add(fld.name);
-      else ownInstanceFields.add(fld.name);
+      if (fld.isStatic) {
+        ownStaticFields.add(fld.name);
+        allStaticFieldTypes.set(fld.name, fld.type);
+      } else {
+        ownInstanceFields.add(fld.name);
+        allInstanceFieldTypes.set(fld.name, fld.type);
+      }
     }
     for (const m of c.methods) {
       if (m.kind === "constructor") continue;
       if (m.isStatic) {
         if (m.kind === "method") ownStaticMethods.add(m.name);
-        else ownStaticFields.add(m.name);
+        else {
+          ownStaticFields.add(m.name);
+          const t = m.kind === "set" ? m.params[0]?.type : m.returnType;
+          if (t) allStaticFieldTypes.set(m.name, t);
+        }
       } else {
         if (m.kind === "method") ownInstanceMethods.add(m.name);
         else {
           ownInstanceFields.add(m.name);
           ownInstanceGetSet.add(m.name);
+          const t = m.kind === "set" ? m.params[0]?.type : m.returnType;
+          if (t) allInstanceFieldTypes.set(m.name, t);
         }
       }
     }
@@ -1003,10 +1079,12 @@ function buildSymbolTable(files: FileAst[]): Map<string, ClassInfo> {
       allInstanceFields: new Set(ownInstanceFields),
       allInstanceMethods: new Set(ownInstanceMethods),
       allStaticMembers: new Set([...ownStaticFields, ...ownStaticMethods]),
+      allInstanceFieldTypes,
+      allStaticFieldTypes,
     });
   }
 
-  // Propagate inherited members down the superclass chain.
+  // Propagate inherited instance and static members down the superclass chain.
   const resolved = new Set<string>();
   function resolveClass(name: string) {
     if (resolved.has(name)) return;
@@ -1015,9 +1093,16 @@ function buildSymbolTable(files: FileAst[]): Map<string, ClassInfo> {
     if (!info) return;
     const base = info.ast.cls.baseClass;
     if (!base) return;
-    if (base === "Sprite" || base === "DisplayObjectContainer" || base === "DisplayObject") {
+    if (base === "MovieClip" || base === "Sprite" || base === "DisplayObjectContainer" || base === "DisplayObject") {
       for (const f of SPRITE_INSTANCE_FIELDS) info.allInstanceFields.add(f);
       for (const m of SPRITE_INSTANCE_METHODS) info.allInstanceMethods.add(m);
+      for (const [k, t] of SPRITE_INSTANCE_FIELD_TYPES) {
+        if (!info.allInstanceFieldTypes.has(k)) info.allInstanceFieldTypes.set(k, t);
+      }
+      if (base === "MovieClip") {
+        for (const f of MOVIECLIP_INSTANCE_FIELDS) info.allInstanceFields.add(f);
+        for (const m of MOVIECLIP_INSTANCE_METHODS) info.allInstanceMethods.add(m);
+      }
       return;
     }
     const baseInfo = map.get(base);
@@ -1025,6 +1110,13 @@ function buildSymbolTable(files: FileAst[]): Map<string, ClassInfo> {
       resolveClass(base);
       for (const f of baseInfo.allInstanceFields) info.allInstanceFields.add(f);
       for (const m of baseInfo.allInstanceMethods) info.allInstanceMethods.add(m);
+      for (const s of baseInfo.allStaticMembers) info.allStaticMembers.add(s);
+      for (const [k, t] of baseInfo.allInstanceFieldTypes) {
+        if (!info.allInstanceFieldTypes.has(k)) info.allInstanceFieldTypes.set(k, t);
+      }
+      for (const [k, t] of baseInfo.allStaticFieldTypes) {
+        if (!info.allStaticFieldTypes.has(k)) info.allStaticFieldTypes.set(k, t);
+      }
     }
   }
   for (const name of map.keys()) resolveClass(name);
@@ -1125,21 +1217,114 @@ function emitClass(
     return false;
   }
 
-  function wrapIntTrunc(type: string, exprCode: string): string {
-    if (type === "int") {
+  function isNumericLit(e: Expr | undefined): boolean {
+    if (!e) return false;
+    if (e.kind === "lit") return /^(?:\d|\.\d|0x|NaN$|Infinity$)/.test(e.raw);
+    if (e.kind === "unary" && (e.op === "-" || e.op === "+")) return isNumericLit(e.arg);
+    return false;
+  }
+
+  function isIntLit(e: Expr | undefined, unsigned = false): boolean {
+    if (!e) return false;
+    if (e.kind === "lit") {
+      if (!/^(?:0x[0-9a-fA-F]+|\d+)$/.test(e.raw)) return false;
+      const v = Number(e.raw);
+      return unsigned ? v >= 0 && v <= 0xffffffff : v >= -0x80000000 && v <= 0x7fffffff;
+    }
+    if (!unsigned && e.kind === "unary" && e.op === "-") {
+      if (e.arg.kind === "lit" && /^(?:0x[0-9a-fA-F]+|\d+)$/.test(e.arg.raw)) {
+        const v = -Number(e.arg.raw);
+        return v >= -0x80000000 && v <= 0x7fffffff;
+      }
+    }
+    return false;
+  }
+
+  function isBoolExpr(e: Expr | undefined): boolean {
+    if (!e) return false;
+    if (e.kind === "lit") return e.raw === "true" || e.raw === "false";
+    if (e.kind === "unary" && e.op === "!") return true;
+    if (e.kind === "is") return true;
+    if (e.kind === "binary" && ["==", "!=", "===", "!==", "<", "<=", ">", ">="].includes(e.op)) return true;
+    return false;
+  }
+
+  function isStringOrNullLit(e: Expr | undefined): boolean {
+    if (!e) return false;
+    if (e.kind === "lit") return e.raw === "null" || e.raw.startsWith('"') || e.raw.startsWith("'");
+    return false;
+  }
+
+  function coerceExpr(asType: string | undefined, exprCode: string, exprAst?: Expr): string {
+    if (!asType) return exprCode;
+    if (asType === "int") {
+      if (isIntLit(exprAst, false)) return exprCode;
       usedHelpers.add("as3Int");
       return `as3Int(${exprCode})`;
     }
-    if (type === "uint") {
+    if (asType === "uint") {
+      if (isIntLit(exprAst, true)) return exprCode;
       usedHelpers.add("as3Uint");
       return `as3Uint(${exprCode})`;
     }
+    if (asType === "Number") {
+      if (isNumericLit(exprAst)) return exprCode;
+      return `Number(${exprCode})`;
+    }
+    if (asType === "Boolean") {
+      if (isBoolExpr(exprAst)) return exprCode;
+      return `Boolean(${exprCode})`;
+    }
+    if (asType === "String") {
+      if (isStringOrNullLit(exprAst)) return exprCode;
+      usedHelpers.add("as3CoerceString");
+      return `as3CoerceString(${exprCode})`;
+    }
     return exprCode;
+  }
+
+  function resolveLhsType(lhs: Expr, scope: Scope): string | undefined {
+    if (lhs.kind === "ident") {
+      const lt = scope.locals.get(lhs.name);
+      if (lt) return lt;
+      if (!scope.isStatic && info.allInstanceFieldTypes.has(lhs.name)) {
+        return info.allInstanceFieldTypes.get(lhs.name);
+      }
+      if (info.allStaticFieldTypes.has(lhs.name)) {
+        return info.allStaticFieldTypes.get(lhs.name);
+      }
+      return undefined;
+    }
+    if (lhs.kind === "member") {
+      if (lhs.obj.kind === "this") {
+        return info.allInstanceFieldTypes.get(lhs.prop);
+      }
+      if (lhs.obj.kind === "ident") {
+        const clsSym = symbols.get(lhs.obj.name);
+        if (clsSym) return clsSym.allStaticFieldTypes.get(lhs.prop);
+        const localType = scope.locals.get(lhs.obj.name) ?? (!scope.isStatic ? info.allInstanceFieldTypes.get(lhs.obj.name) : undefined);
+        if (localType) {
+          const objSym = symbols.get(localType);
+          if (objSym) return objSym.allInstanceFieldTypes.get(lhs.prop);
+        }
+      }
+    }
+    return undefined;
+  }
+
+  function flattenQualified(e: Expr): string[] | null {
+    if (e.kind === "ident") return [e.name];
+    if (e.kind === "member") {
+      const base = flattenQualified(e.obj);
+      if (base) return [...base, e.prop];
+    }
+    return null;
   }
 
   interface Scope {
     isStatic: boolean;
     locals: Map<string, string>; // name -> AS3 type
+    returnType?: string;
   }
 
   function emitExpr(e: Expr, scope: Scope, isCallee = false, isAssignTarget = false): string {
@@ -1177,11 +1362,14 @@ function emitClass(
       case "assign": {
         const left = emitExpr(e.left, scope, false, true);
         let right = emitExpr(e.right, scope);
-        // Preserve int/uint truncation on plain `=` assignment to typed locals.
-        if (e.op === "=" && e.left.kind === "ident") {
-          const lt = scope.locals.get(e.left.name);
-          if ((lt === "int" || lt === "uint") && e.right.kind !== "lit") {
-            right = wrapIntTrunc(lt, right);
+        const lt = resolveLhsType(e.left, scope);
+        if (e.op === "=" && lt) {
+          right = coerceExpr(lt, right, e.right);
+        } else if ((lt === "int" || lt === "uint") && (e.op === "+=" || e.op === "-=" || e.op === "*=" || e.op === "/=")) {
+          const simple = e.left.kind === "ident" || (e.left.kind === "member" && e.left.obj.kind === "this");
+          if (simple) {
+            const binOp = e.op.slice(0, -1);
+            return `${left} = ${coerceExpr(lt, `${left} ${binOp} (${right})`)}`;
           }
         }
         return `${left} ${e.op} ${right}`;
@@ -1215,14 +1403,33 @@ function emitClass(
           usedPlatform.add(name);
           return name;
         }
-        if (JS_GLOBALS.has(name) || name === "int" || name === "uint") {
+        if (JS_GLOBALS.has(name) || name === "int" || name === "uint" || name === "Class") {
           return name;
         }
-        // Undeclared global (AS3 non-strict mode, e.g. `cactus` in MenuState, `i` in Flame).
-        usedHelpers.add("as3Global");
-        return `as3Global.${name}`;
+        if (KNOWN_UNDECLARED_GLOBALS.has(name)) {
+          usedHelpers.add("as3Global");
+          return `as3Global.${name}`;
+        }
+        throw new Error(`Unresolved identifier "${name}" in ${info.ast.file} (class ${cls.name})`);
       }
       case "member": {
+        // Collapse qualified package names like `com.adultswim.Preroll.Preroller` to the class export.
+        const qual = flattenQualified(e);
+        if (qual && qual.length >= 2 && (qual[0] === "com" || qual[0] === "flash" || qual[0] === "org" || qual[0] === "prerollAssets")) {
+          const leaf = qual[qual.length - 1]!;
+          if (PLATFORM_EXPORTS.has(leaf)) {
+            usedPlatform.add(leaf);
+            return leaf;
+          }
+          if (symbols.has(leaf)) {
+            if (lazyDeps.has(leaf)) {
+              usedHelpers.add("getClassByName");
+              return `(getClassByName(${JSON.stringify(leaf)}) as any)`;
+            }
+            usedClasses.add(leaf);
+            return leaf;
+          }
+        }
         if (e.obj.kind === "ident" && e.obj.name === "Array") {
           usedHelpers.add("AS3Array");
           return `(AS3Array.${e.prop} ?? 0)`;
@@ -1255,7 +1462,12 @@ function emitClass(
           const args = e.args.map((a) => emitExpr(a, scope)).join(", ");
           return `as3SortOn(${arrCode}, ${args})`;
         }
-        // AS3 primitive casts: int(x), uint(x), Number(x), Boolean(x), String(x)
+        // `e.getStackTrace()` (Flash Error method, returns null/empty in release Flash Player)
+        if (e.callee.kind === "member" && e.callee.prop === "getStackTrace" && e.args.length === 0) {
+          const objCode = emitExpr(e.callee.obj, scope);
+          return `(${objCode}?.getStackTrace ? ${objCode}.getStackTrace() : "")`;
+        }
+        // AS3 primitive casts & class casts: int(x), uint(x), Number(x), Boolean(x), String(x), Class(x), LoaderInfo(x), ...
         if (e.callee.kind === "ident" && e.args.length === 1 && !scope.locals.has(e.callee.name)) {
           if (e.callee.name === "int") {
             usedHelpers.add("as3Int");
@@ -1274,6 +1486,13 @@ function emitClass(
           }
           if (e.callee.name === "Boolean") {
             return `Boolean(${emitExpr(e.args[0]!, scope)})`;
+          }
+          if (
+            e.callee.name === "Class" ||
+            symbols.has(e.callee.name) ||
+            (PLATFORM_EXPORTS.has(e.callee.name) && !PLATFORM_FUNCTIONS.has(e.callee.name))
+          ) {
+            return `(${emitExpr(e.args[0]!, scope)} as any)`;
           }
         }
         // `trace(...)` -> no-op or debug helper
@@ -1322,10 +1541,7 @@ function emitClass(
           // (e.g. `Array` element access, null assignments to typed locals under strictNullChecks).
           let initCode: string;
           if (d.init) {
-            initCode = emitExpr(d.init, scope);
-            if ((d.type === "int" || d.type === "uint") && d.init.kind !== "lit") {
-              initCode = wrapIntTrunc(d.type, initCode);
-            }
+            initCode = coerceExpr(d.type, emitExpr(d.init, scope), d.init);
           } else {
             initCode = defaultInitForType(d.type);
           }
@@ -1377,7 +1593,7 @@ function emitClass(
         return lines.join("\n");
       }
       case "return":
-        return s.arg ? `${indent}return ${emitExpr(s.arg, scope)};` : `${indent}return;`;
+        return s.arg ? `${indent}return ${coerceExpr(scope.returnType, emitExpr(s.arg, scope), s.arg)};` : `${indent}return;`;
       case "break":
         return s.label ? `${indent}break ${s.label};` : `${indent}break;`;
       case "continue":
@@ -1423,11 +1639,14 @@ function emitClass(
     return emitStmt(s, scope, indent);
   }
 
-  // Helper: check if an expression references `this`.
+  // Helper: check if an expression references `this` or an unqualified instance member.
   function usesThis(node: unknown): boolean {
     if (!node || typeof node !== "object") return false;
     const o = node as Record<string, unknown>;
     if (o.kind === "this") return true;
+    if (o.kind === "ident" && typeof o.name === "string" && (info.allInstanceFields.has(o.name) || info.allInstanceMethods.has(o.name))) {
+      return true;
+    }
     for (const v of Object.values(o)) {
       if (Array.isArray(v)) {
         if (v.some(usesThis)) return true;
@@ -1448,7 +1667,7 @@ function emitClass(
   for (const f of cls.fields) {
     const scope: Scope = { isStatic: f.isStatic, locals: new Map() };
     const staticKw = f.isStatic ? "static " : "";
-    const initCode = f.init ? emitExpr(f.init, scope) : defaultInitForType(f.type);
+    const initCode = f.init ? coerceExpr(f.type, emitExpr(f.init, scope), f.init) : defaultInitForType(f.type);
     // Keep fields public/protected as `any` so AS3 loose typing, nullability and dynamic
     // property access (e.g. `FlxGroup.members[i].exists`, `SaveData.data.bestLaps`) compile cleanly.
     const vis = f.visibility === "private" ? "private " : f.visibility === "protected" ? "protected " : "public ";
@@ -1462,7 +1681,7 @@ function emitClass(
 
   for (const m of cls.methods) {
     const locals = new Map<string, string>();
-    const scope: Scope = { isStatic: m.isStatic, locals };
+    const scope: Scope = { isStatic: m.isStatic, locals, returnType: m.kind === "constructor" || m.kind === "set" ? undefined : m.returnType };
     const paramParts: string[] = [];
     const paramCoercions: string[] = [];
     for (const p of m.params) {
@@ -1474,10 +1693,22 @@ function emitClass(
       } else {
         paramParts.push(`${p.name}: any`);
       }
-      // AS3 automatically coerces non-null arguments passed to `:String` parameters (e.g. `ByteArrayAsset` -> CSV string in `FlxTilemap.loadMap`).
-      if (!p.isRest && p.type === "String") {
-        usedHelpers.add("as3String");
-        paramCoercions.push(`    if (${p.name} != null && typeof ${p.name} !== "string") ${p.name} = as3String(${p.name});`);
+      // AS3 automatically coerces arguments passed to primitive-typed parameters.
+      if (!p.isRest) {
+        if (p.type === "Number") {
+          paramCoercions.push(`    if (typeof ${p.name} !== "number") ${p.name} = Number(${p.name});`);
+        } else if (p.type === "int") {
+          usedHelpers.add("as3Int");
+          paramCoercions.push(`    ${p.name} = as3Int(${p.name});`);
+        } else if (p.type === "uint") {
+          usedHelpers.add("as3Uint");
+          paramCoercions.push(`    ${p.name} = as3Uint(${p.name});`);
+        } else if (p.type === "Boolean") {
+          paramCoercions.push(`    if (typeof ${p.name} !== "boolean") ${p.name} = Boolean(${p.name});`);
+        } else if (p.type === "String") {
+          usedHelpers.add("as3CoerceString");
+          paramCoercions.push(`    if (${p.name} !== null && typeof ${p.name} !== "string") ${p.name} = as3CoerceString(${p.name});`);
+        }
       }
     }
 
@@ -1549,10 +1780,8 @@ function emitClass(
 // ---------- 7. Main driver ----------
 
 function shouldTranslate(relPath: string, src: string): boolean {
-  // Skip Flex stubs, Adult Swim preroll, GreenSock (implemented in platform), Adobe crypto (in platform).
+  // Skip Flex stubs, Adult Swim preroll (defunct FLV ad server), GreenSock & Adobe crypto (in platform).
   if (relPath.startsWith("mx/") || relPath.startsWith("com/") || relPath.startsWith("preroll")) return false;
-  // Skip preloader and FlxFactory (Adult Swim preroll ad server is defunct; game starts at BurningEnthusiasm).
-  if (relPath === "Preloader.as" || relPath === "org/flixel/data/FlxFactory.as") return false;
   // Skip Flex style/locale boilerplate.
   if (/^(_|en_US\$)/.test(relPath)) return false;
   // Skip embed wrappers (generated into embeds.ts from symbols.csv).
@@ -1685,7 +1914,7 @@ function main() {
   }
   indexLines.push(`}`);
   indexLines.push(``);
-  indexLines.push(`export { BurningEnthusiasm, MenuState, GameData, FlxG, FlxGame, FlxState };`);
+  indexLines.push(`export { Preloader, BurningEnthusiasm, MenuState, GameData, FlxG, FlxGame, FlxState };`);
   indexLines.push(`export { EMBEDDED_ASSETS } from "./embeds.ts";`);
   writeFileSync(join(OUT_DIR, "index.ts"), indexLines.join("\n") + "\n");
 

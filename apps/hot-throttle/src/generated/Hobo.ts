@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Hobo.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { TweenLite, as3As, as3Bind, as3Global, getClassByName } from "@cactusquid/flixel";
+import { TweenLite, as3As, as3Bind, as3Global, as3Int, getClassByName } from "@cactusquid/flixel";
 import { Hobo_ImgHobo, Hobo_ImgHoboVomit } from "./embeds.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
 import { GameData } from "./GameData.ts";
@@ -14,6 +14,8 @@ export class Hobo extends Obstacle {
   public vomitTime: any = 0;
   static override toString(): string { return "[class Hobo]"; }
   constructor(param1: any, param2: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgHobo, false, false, 32, 48);
     as3Global._restart = 0;

@@ -180,7 +180,7 @@ export class MenuState extends FlxState {
     }
     this.nextFlameEmit -= FlxG.elapsed;
     if (this.nextFlameEmit <= 0) {
-      this.nextFlameEmit = 0.1 + FlxU.random() * 0.4;
+      this.nextFlameEmit = Number(0.1 + FlxU.random() * 0.4);
       _loc1_ = 0;
       while (_loc1_ < 14) {
         if (this.flames.members[_loc1_].exists == false) {

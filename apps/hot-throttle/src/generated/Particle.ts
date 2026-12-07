@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Particle.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Bind, as3String } from "@cactusquid/flixel";
+import { as3Bind, as3CoerceString, as3Uint } from "@cactusquid/flixel";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxSprite } from "./org/flixel/FlxSprite.ts";
 import { ParticleType } from "./ParticleType.ts";
@@ -20,6 +20,7 @@ export class Particle extends FlxSprite {
     this.addAnimationCallback(as3Bind(this, "animationChanged"));
   }
   public override hurt(param1: any): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
     if (this.dead) {
       return;
     }
@@ -57,7 +58,9 @@ export class Particle extends FlxSprite {
     super.update();
   }
   public animationChanged(param1: any = "anim", param2: any = 12, param3: any = 2): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    param2 = as3Uint(param2);
+    param3 = as3Uint(param3);
     if (this.finished) {
       if (param1 != "blood") {
         if (param1 == "poof") {

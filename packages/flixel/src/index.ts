@@ -1,6 +1,5 @@
 export * from "./as3.ts";
 export * from "./ports.ts";
-export * from "./png.ts";
 export * from "./ttf.ts";
 export * from "./host.ts";
 export * from "./greensock.ts";

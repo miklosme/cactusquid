@@ -1,5 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/data/FlxFade.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
+import { as3Uint } from "@cactusquid/flixel";
 import { FlxG } from "../FlxG.ts";
 import { FlxSprite } from "../FlxSprite.ts";
 
@@ -24,11 +25,14 @@ export class FlxFade extends FlxSprite {
     }
   }
   public start(param1: any = 4278190080, param2: any = 1, param3: any = null, param4: any = false): any {
+    param1 = as3Uint(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param4 !== "boolean") param4 = Boolean(param4);
     if (!param4 && this.exists) {
       return;
     }
     this.fill(param1);
-    this._delay = param2;
+    this._delay = Number(param2);
     this._complete = param3;
     this.alpha = 0;
     this.exists = true;

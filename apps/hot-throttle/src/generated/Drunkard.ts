@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Drunkard.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global } from "@cactusquid/flixel";
+import { as3Global, as3Int } from "@cactusquid/flixel";
 import { Drunkard_ImgDrunkard, Drunkard_ImgDrunkardThrow } from "./embeds.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
@@ -15,6 +15,8 @@ export class Drunkard extends Obstacle {
   public idle: any = false;
   static override toString(): string { return "[class Drunkard]"; }
   constructor(param1: any, param2: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgDrunkard, false, false, 33, 38);
     as3Global._restart = 0;
@@ -33,7 +35,7 @@ export class Drunkard extends Obstacle {
     if (this.finished && this.nextAnimation <= 0) {
       this.play("idle");
       this.finished = false;
-      this.nextAnimation = FlxU.random() * 0.4;
+      this.nextAnimation = Number(FlxU.random() * 0.4);
       this.idle = true;
       if (this.justThrew) {
         GameData.playstate.tempObstacles.getFirstAvail().createBottle(this.x + 16, this.y + 5);
