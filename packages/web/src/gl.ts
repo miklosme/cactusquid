@@ -51,6 +51,11 @@ type Op =
   | { kind: "draw"; view: View; page: number; blend: number; linear: boolean; first: number; count: number }
   | { kind: "clear"; view: View; color: number; alpha: number };
 
+type QueueItem =
+  | { kind: "present"; windowW: number; windowH: number; ops: Op[]; vertices: Uint8Array | null }
+  | { kind: "wait"; ms: number }
+  | { kind: "action"; fn: () => void };
+
 /**
  * Draws the runner's quads with WebGL2. A frame is recorded as a list of batches and executed at
  * `frameEnd`, so it can be drawn again after the canvas is resized without re-running game code.
@@ -65,6 +70,10 @@ export class WebGLGfx implements Gfx {
   private white!: WebGLTexture;
   private nearest!: WebGLSampler;
   private linearSampler!: WebGLSampler;
+  private backFbo!: WebGLFramebuffer;
+  private backTex!: WebGLTexture;
+  private backW = 0;
+  private backH = 0;
 
   private buffer = new ArrayBuffer(VERTEX_SIZE * 6 * 1024);
   private floats = new Float32Array(this.buffer);
@@ -72,12 +81,12 @@ export class WebGLGfx implements Gfx {
   private vertexCount = 0;
   private ops: Op[] = [];
   private current: Extract<Op, { kind: "draw" }> | null = null;
+  private queue: QueueItem[] = [];
   private view: View = { x: 0, y: 0, w: 1, h: 1, portX: 0, portY: 0, portW: 1, portH: 1, angle: 0 };
   private blend: number = BM.NORMAL;
   private linear = false;
   private windowW = 1;
   private windowH = 1;
-  private uploaded = false;
   private dirty = false;
   private surfaces = new Map<number, Surface>();
   private activeSurface: Surface | null = null;
@@ -167,16 +176,15 @@ export class WebGLGfx implements Gfx {
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, VERTEX_SIZE, 8);
     gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, VERTEX_SIZE, 16);
     gl.bindVertexArray(null);
-    this.uploaded = false;
+    this.backFbo = gl.createFramebuffer()!;
+    this.backTex = gl.createTexture()!;
+    this.backW = 0;
+    this.backH = 0;
   }
 
   frameBegin(windowWidth: number, windowHeight: number): void {
     this.windowW = windowWidth;
     this.windowH = windowHeight;
-    this.vertexCount = 0;
-    this.ops = [];
-    this.current = null;
-    this.blend = BM.NORMAL;
   }
 
   setView(x: number, y: number, w: number, h: number, portX: number, portY: number, portW: number, portH: number, angle: number): void {
@@ -271,56 +279,129 @@ export class WebGLGfx implements Gfx {
     this.words = new Uint32Array(next);
   }
 
-  frameEnd(): void {
-    this.uploaded = false;
+  private sealPresent(): void {
+    const vertices = this.vertexCount > 0 ? new Uint8Array(this.buffer.slice(0, this.vertexCount * VERTEX_SIZE)) : null;
+    this.queue.push({ kind: "present", windowW: this.windowW, windowH: this.windowH, ops: this.ops, vertices });
+    this.ops = [];
+    this.vertexCount = 0;
+    this.current = null;
     this.dirty = true;
+  }
+
+  frameEnd(): void {
+    this.sealPresent();
+  }
+
+  screenRefresh(): void {
+    this.sealPresent();
+  }
+
+  wait(ms: number): void {
+    if (ms > 0) this.queue.push({ kind: "wait", ms });
+  }
+
+  /** Whether any `sleep` wait is still pending in the playback queue. */
+  isWaiting(): boolean {
+    return this.queue.some((item) => item.kind === "wait");
+  }
+
+  /** Schedules `fn` at the current point in playback if a `sleep` wait is ahead of it. */
+  enqueue(fn: () => void): boolean {
+    if (!this.isWaiting()) return false;
+    this.queue.push({ kind: "action", fn });
+    return true;
+  }
+
+  /**
+   * Advances recorded `screen_refresh` / `sleep` playback by `dtMs` milliseconds and blits the
+   * latest backbuffer to the canvas. Returns true while a `sleep` is still holding the game.
+   */
+  advancePlayback(dtMs: number): boolean {
+    let remaining = Math.max(0, dtMs);
+    let drew = false;
+    while (this.queue.length > 0) {
+      const head = this.queue[0]!;
+      if (head.kind === "present") {
+        this.queue.shift();
+        this.renderToBackbuffer(head);
+        drew = true;
+      } else if (head.kind === "action") {
+        this.queue.shift();
+        head.fn();
+      } else {
+        if (remaining < head.ms) {
+          head.ms -= remaining;
+          if (drew || this.dirty) this.redraw();
+          return true;
+        }
+        remaining -= head.ms;
+        this.queue.shift();
+      }
+    }
+    if (drew || this.dirty) this.redraw();
+    return false;
   }
 
   /** Puts the latest frame on screen if it has not been shown yet. Call once per display refresh. */
   present(): void {
-    if (this.dirty) this.redraw();
+    this.advancePlayback(0);
   }
 
   /** Frees the GPU resources. The canvas cannot be drawn to again. */
   dispose(): void {
+    this.queue = [];
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
-  /** Draws the last recorded frame again, for example after the canvas changed size. */
-  redraw(): void {
-    this.dirty = false;
+  private ensureBackbuffer(w: number, h: number): void {
+    const bw = Math.max(1, Math.round(w));
+    const bh = Math.max(1, Math.round(h));
+    if (this.backW === bw && this.backH === bh) return;
     const gl = this.gl;
-    if (gl.isContextLost()) return;
-    const cw = this.canvas.width;
-    const ch = this.canvas.height;
-    gl.useProgram(this.program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-    if (!this.uploaded) {
-      gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(this.buffer, 0, this.vertexCount * VERTEX_SIZE), gl.DYNAMIC_DRAW);
-      this.uploaded = true;
-    }
+    this.backW = bw;
+    this.backH = bh;
+    gl.bindTexture(gl.TEXTURE_2D, this.backTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bw, bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.backFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.backTex, 0);
     gl.disable(gl.SCISSOR_TEST);
-    gl.viewport(0, 0, cw, ch);
+    gl.viewport(0, 0, bw, bh);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  private renderToBackbuffer(seg: Extract<QueueItem, { kind: "present" }>): void {
+    const gl = this.gl;
+    if (gl.isContextLost()) return;
+    this.ensureBackbuffer(seg.windowW, seg.windowH);
+    if (seg.ops.length === 0) return;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.backFbo);
+    gl.useProgram(this.program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+    if (seg.vertices) {
+      gl.bufferData(gl.ARRAY_BUFFER, seg.vertices, gl.DYNAMIC_DRAW);
+    }
     gl.enable(gl.SCISSOR_TEST);
     gl.enable(gl.BLEND);
     gl.activeTexture(gl.TEXTURE0);
 
-    // Fit the game window into the canvas, keeping its shape.
-    const scale = Math.min(cw / this.windowW, ch / this.windowH);
-    const left = (cw - this.windowW * scale) / 2;
-    const top = (ch - this.windowH * scale) / 2;
+    const bh = this.backH;
     let view: View | null = null;
-    for (const op of this.ops) {
+    for (const op of seg.ops) {
       if (op.view !== view) {
         view = op.view;
-        const px = Math.round(left + view.portX * scale);
-        const py = Math.round(top + view.portY * scale);
-        const pw = Math.round(view.portW * scale);
-        const ph = Math.round(view.portH * scale);
-        gl.viewport(px, ch - py - ph, pw, ph);
-        gl.scissor(px, ch - py - ph, pw, ph);
+        const px = Math.round(view.portX);
+        const py = Math.round(view.portY);
+        const pw = Math.round(view.portW);
+        const ph = Math.round(view.portH);
+        gl.viewport(px, bh - py - ph, pw, ph);
+        gl.scissor(px, bh - py - ph, pw, ph);
         // Room coordinates to clip space: centre on the view, turn it, then scale; y points down.
         const cos = Math.cos((view.angle * Math.PI) / 180);
         const sin = Math.sin((view.angle * Math.PI) / 180);
@@ -355,6 +436,31 @@ export class WebGLGfx implements Gfx {
       gl.bindSampler(0, op.linear ? this.linearSampler : this.nearest);
       gl.drawArrays(gl.TRIANGLES, op.first, op.count);
     }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** Blits the persistent backbuffer to the canvas, letterboxed with nearest-neighbour scaling. */
+  redraw(): void {
+    this.dirty = false;
+    const gl = this.gl;
+    if (gl.isContextLost() || this.backW === 0 || this.backH === 0) return;
+    const cw = this.canvas.width;
+    const ch = this.canvas.height;
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.viewport(0, 0, cw, ch);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    const scale = Math.min(cw / this.backW, ch / this.backH);
+    const dstW = Math.round(this.backW * scale);
+    const dstH = Math.round(this.backH * scale);
+    const dstX = Math.round((cw - dstW) / 2);
+    const dstY = Math.round((ch - dstH) / 2);
+
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.backFbo);
+    gl.blitFramebuffer(0, 0, this.backW, this.backH, dstX, dstY, dstX + dstW, dstY + dstH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
   }
 
   // ---- surfaces --------------------------------------------------------------------------------

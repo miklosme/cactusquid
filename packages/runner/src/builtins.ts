@@ -364,3 +364,6 @@ Object.assign(functions, surface.functions);
 import * as rooms from "./builtins/rooms.ts";
 Object.assign(functions, rooms.functions);
 Object.assign(globalVars, rooms.globalVars);
+// ---- timing ----
+import * as timing from "./builtins/timing.ts";
+Object.assign(functions, timing.functions);

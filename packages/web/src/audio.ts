@@ -20,6 +20,8 @@ export class WebAudio implements AudioPort {
   private readonly gains: (GainNode | null)[] = [];
   private readonly voices: Voice[][] = [];
   private readonly warned = new Set<number>();
+  private readonly pendingPlay = new Set<number>();
+  private defer: ((fn: () => void) => boolean) | null = null;
   private readonly detach: () => void;
 
   private constructor(private readonly sounds: (PackSound | null)[]) {
@@ -70,15 +72,33 @@ export class WebAudio implements AudioPort {
     return audio;
   }
 
+  /** Hooks audio actions into a presentation queue so sounds after `sleep` fire at the right time. */
+  setDefer(fn: ((action: () => void) => boolean) | null): void {
+    this.defer = fn;
+  }
+
   play(sound: number, loop: boolean): void {
+    if (
+      this.defer?.(() => {
+        this.pendingPlay.delete(sound);
+        this.playNow(sound, loop);
+      })
+    ) {
+      this.pendingPlay.add(sound);
+      return;
+    }
+    this.playNow(sound, loop);
+  }
+
+  private playNow(sound: number, loop: boolean): void {
     const def = this.sounds[sound];
     const buffer = this.buffers[sound];
     if (!def) return;
     if (def.kind === KIND_BACKGROUND) {
-      this.sounds.forEach((s, i) => s?.kind === KIND_BACKGROUND && this.stop(i));
+      this.sounds.forEach((s, i) => s?.kind === KIND_BACKGROUND && this.stopNow(i));
     } else if (loop) {
       // Looping a sound that already loops restarts it instead of stacking a second copy.
-      this.stop(sound);
+      this.stopNow(sound);
     }
     if (!buffer) {
       if (!this.warned.has(sound)) {
@@ -102,6 +122,14 @@ export class WebAudio implements AudioPort {
   }
 
   stop(sound: number): void {
+    if (this.defer?.(() => this.stopNow(sound))) {
+      this.pendingPlay.delete(sound);
+      return;
+    }
+    this.stopNow(sound);
+  }
+
+  private stopNow(sound: number): void {
     const voices = this.voices[sound];
     if (!voices) return;
     for (const v of voices.splice(0)) {
@@ -111,21 +139,36 @@ export class WebAudio implements AudioPort {
   }
 
   stopAll(): void {
-    this.voices.forEach((_, i) => this.stop(i));
+    if (this.defer?.(() => this.stopAllNow())) {
+      this.pendingPlay.clear();
+      return;
+    }
+    this.stopAllNow();
+  }
+
+  private stopAllNow(): void {
+    this.voices.forEach((_, i) => this.stopNow(i));
   }
 
   isPlaying(sound: number): boolean {
-    return (this.voices[sound]?.length ?? 0) > 0;
+    return (this.voices[sound]?.length ?? 0) > 0 || this.pendingPlay.has(sound);
   }
 
   setVolume(sound: number, volume: number): void {
+    if (this.defer?.(() => this.setVolumeNow(sound, volume))) return;
+    this.setVolumeNow(sound, volume);
+  }
+
+  private setVolumeNow(sound: number, volume: number): void {
     const gain = this.gains[sound];
     if (gain) gain.gain.value = Math.max(0, Math.min(1, volume));
   }
 
   /** Stops everything and releases the audio device. */
   close(): void {
-    this.stopAll();
+    this.defer = null;
+    this.pendingPlay.clear();
+    this.stopAllNow();
     this.detach();
     void this.context.close();
   }

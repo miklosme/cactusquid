@@ -493,10 +493,12 @@ describe("views and view events", () => {
     expect(g.rooms.viewCurrent).toBe(0);
     expect(gfx.windowW).toBe(400);
     expect(gfx.windowH).toBe(200);
-    expect(gfx.views.length).toBe(2);
+    // The two visible views, then the whole window again for whatever draws outside the draw event.
+    expect(gfx.views.length).toBe(3);
     expect(gfx.views[0]!.angle).toBe(0);
     expect(gfx.views[1]!.angle).toBe(30);
     expect(gfx.views[1]!.portX).toBe(200);
+    expect(gfx.views[2]).toMatchObject({ x: 0, y: 0, w: 400, h: 200, portX: 0, portY: 0, portW: 400, portH: 200, angle: 0 });
   });
 
   test("outside-view (40..47) and view-boundary (50..57) events fire in order including views 6 and 7", () => {

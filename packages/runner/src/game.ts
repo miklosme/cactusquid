@@ -8,6 +8,7 @@ import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type Pack
 import { silentAudio, type AudioPort, type Gfx } from "./ports.ts";
 import { Surfaces } from "./surfaces.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
+import { Timing } from "./timing.ts";
 import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
 
 export interface GameOptions {
@@ -69,6 +70,7 @@ export class Game {
   readonly ds = new DsStore();
   readonly surfaces: Surfaces;
   readonly rooms: Rooms;
+  readonly timing = new Timing();
   readonly functions: Record<string, Builtin> = functions;
   readonly instVars: Record<string, InstVar> = instVars;
   readonly globalVars: Record<string, GlobalVar> = globalVars;
@@ -249,7 +251,7 @@ export class Game {
     if (this.sceneChange) return;
 
     this.removeDeleted();
-    this.drawFrame();
+    if (this.timing.autoDraw) this.drawRoom();
     this.rooms.scrollBackgrounds();
 
     for (const i of [...room.all]) {
@@ -261,6 +263,7 @@ export class Game {
         this.runEvent(i, EV.OTHER, EV_OTHER.ANIMATION_END);
       }
     }
+    if (this.timing.autoDraw && !this.sceneChange) this.gfx.frameEnd();
     this.keysPressed.clear();
     this.keysReleased.clear();
   }
@@ -368,6 +371,9 @@ export class Game {
     this.room = next;
     this.keysPressed.clear();
     this.keysReleased.clear();
+    const [w, h] = this.windowSize();
+    this.gfx.frameBegin(w, h);
+    this.gfx.setView(0, 0, w, h, 0, 0, w, h, 0);
 
     const created: { inst: Instance; code: string }[] = [];
     if (!isStored) {
@@ -407,7 +413,10 @@ export class Game {
     this.runOtherEvent(EV_OTHER.ROOM_START);
     if (!this.sceneChange) {
       this.removeDeleted();
-      this.drawFrame();
+      if (this.timing.autoDraw) {
+        this.drawRoom();
+        this.gfx.frameEnd();
+      }
     }
   }
 
@@ -951,8 +960,8 @@ export class Game {
     return w > 0 && h > 0 ? [w, h] : [r.width, r.height];
   }
 
-  /** Draws the room. Draw events run here, once per step, because game code in them has side effects. */
-  private drawFrame(): void {
+  /** Draws the room into the backbuffer. Draw events run here because game code in them has side effects. */
+  drawRoom(): void {
     const r = this.room;
     if (r.viewsEnabled) this.rooms.updateViews();
     const [w, h] = this.windowSize();
@@ -972,7 +981,7 @@ export class Game {
       this.rooms.viewCurrent = 0;
       this.drawView(0, 0, r.width, r.height, 0, 0, r.width, r.height, 0);
     }
-    this.gfx.frameEnd();
+    this.gfx.setView(0, 0, w, h, 0, 0, w, h, 0);
   }
 
   private drawView(x: number, y: number, w: number, h: number, px: number, py: number, pw: number, ph: number, angle: number): void {
