@@ -13,6 +13,10 @@ import {
   Bitmap,
   BitmapData,
   ColorTransform,
+  Event,
+  FlxHost,
+  IOErrorEvent,
+  Loader,
   Matrix,
   MD5,
   MemoryAssetStore,
@@ -25,8 +29,11 @@ import {
   SharedObject,
   silentAudio,
   Sprite,
+  StageQuality,
+  StageScaleMode,
   TtfFontRasterizer,
   TweenLite,
+  URLRequest,
 } from "./index.ts";
 
 describe("AS3 runtime helpers", () => {
@@ -198,5 +205,44 @@ describe("Graphics, DisplayObject bounds, child alpha, hitTest, and SharedObject
     expect(so.data.score).toBe(42);
     expect(as3CoerceString(null)).toBe(null);
     expect(as3CoerceString(123)).toBe("123");
+  });
+
+  test("Stage defaults, SWF_META frameRate/color, FlxHost.steps, and Loader offline IOErrorEvent", () => {
+    class Doc extends Sprite {
+      static readonly SWF_META = { width: 800, height: 600, backgroundColor: 0x123456, frameRate: 30 };
+    }
+    const host = new FlxHost(Doc);
+    expect(host.stage.stageWidth).toBe(800);
+    expect(host.stage.stageHeight).toBe(600);
+    expect(host.stage.frameRate).toBe(30);
+    expect(host.stage.color).toBe(0x123456);
+    expect(host.stage.scaleMode).toBe(StageScaleMode.SHOW_ALL);
+    expect(host.stage.align).toBe("");
+    expect(host.stage.quality).toBe(StageQuality.HIGH);
+    expect(host.steps).toBe(0);
+
+    // Preloader frame background follows SWF backgroundColor.
+    expect(host.getFrame().getPixel(0, 0)).toBe(0x123456);
+
+    // Without a wall-clock, step() advances 1 / stage.frameRate seconds and increments steps.
+    host.stepFrames(30);
+    expect(host.steps).toBe(30);
+    expect(host.platform.nowMs).toBeCloseTo(1000, 3);
+
+    host.stage.frameRate = 60;
+    host.stepFrames(60);
+    expect(host.steps).toBe(90);
+    expect(host.platform.nowMs).toBeCloseTo(2000, 3);
+
+    // Offline Loader.load dispatches IO_ERROR, never COMPLETE, leaving content null.
+    const loader = new Loader();
+    let ioErrors = 0;
+    let completes = 0;
+    loader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR, () => ioErrors++);
+    loader.contentLoaderInfo.addEventListener(Event.COMPLETE, () => completes++);
+    loader.load(new URLRequest("http://www.kongregate.com/flash/API_AS3_Local.swf"));
+    expect(ioErrors).toBe(1);
+    expect(completes).toBe(0);
+    expect(loader.content).toBeNull();
   });
 });

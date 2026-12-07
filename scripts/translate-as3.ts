@@ -26,7 +26,7 @@ import { dirname, join, relative, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "..");
 const DECOMPILED = join(ROOT, "decompiled/hot-throttle");
-const SCRIPTS_DIR = join(DECOMPILED, "scripts");
+export const SCRIPTS_DIR = join(DECOMPILED, "scripts");
 const OUT_DIR = join(ROOT, "apps/hot-throttle/src/generated");
 
 // ---------- 1. Lexer ----------
@@ -45,7 +45,7 @@ const MULTI_PUNCT = [
   "<<", ">>", "::",
 ];
 
-function tokenize(src: string, file: string): Tok[] {
+export function tokenize(src: string, file: string): Tok[] {
   const toks: Tok[] = [];
   let i = 0;
   let line = 1;
@@ -180,22 +180,30 @@ function tokenize(src: string, file: string): Tok[] {
 
 // ---------- 2. AST ----------
 
-interface FileAst {
+export interface FileAst {
   file: string;
   pkg: string;
   imports: string[];
   cls: ClassAst;
 }
 
-interface ClassAst {
+export interface SwfMeta {
+  width?: number;
+  height?: number;
+  backgroundColor?: number;
+  frameRate?: number;
+}
+
+export interface ClassAst {
   name: string;
   pkg: string;
   baseClass: string | null;
+  swfMeta?: SwfMeta;
   fields: FieldAst[];
   methods: MethodAst[];
 }
 
-interface FieldAst {
+export interface FieldAst {
   visibility: string;
   isStatic: boolean;
   isConst: boolean;
@@ -204,14 +212,14 @@ interface FieldAst {
   init: Expr | null;
 }
 
-interface ParamAst {
+export interface ParamAst {
   name: string;
   type: string;
   defaultVal: Expr | null;
   isRest: boolean;
 }
 
-interface MethodAst {
+export interface MethodAst {
   visibility: string;
   isStatic: boolean;
   isOverride: boolean;
@@ -222,7 +230,7 @@ interface MethodAst {
   body: Stmt[];
 }
 
-type Stmt =
+export type Stmt =
   | { kind: "block"; stmts: Stmt[] }
   | { kind: "var"; isConst: boolean; decls: { name: string; type: string; init: Expr | null }[] }
   | { kind: "if"; test: Expr; cons: Stmt; alt: Stmt | null }
@@ -238,7 +246,7 @@ type Stmt =
   | { kind: "expr"; expr: Expr }
   | { kind: "empty" };
 
-type Expr =
+export type Expr =
   | { kind: "lit"; raw: string; litKind: "number" | "string" | "bool" | "null" | "undefined" }
   | { kind: "ident"; name: string }
   | { kind: "this" }
@@ -260,7 +268,7 @@ type Expr =
 
 // ---------- 3. Parser ----------
 
-class Parser {
+export class Parser {
   private pos = 0;
   constructor(private toks: Tok[], private file: string) {}
 
@@ -305,6 +313,7 @@ class Parser {
     this.expect("{");
     const imports: string[] = [];
     let cls: ClassAst | null = null;
+    let pendingSwfMeta: SwfMeta | undefined;
 
     while (!this.at("}") && this.peek().kind !== "eof") {
       if (this.match("import")) {
@@ -328,11 +337,16 @@ class Parser {
         continue;
       }
       if (this.at("[")) {
-        // Metadata like [Embed(...)]
-        this.skipMetadata();
+        // Metadata like [SWF(...)] or [Embed(...)]
+        const meta = this.parseMetadata();
+        if (meta) pendingSwfMeta = meta;
         continue;
       }
       cls = this.parseClass(pkg);
+      if (pendingSwfMeta) {
+        cls.swfMeta = pendingSwfMeta;
+        pendingSwfMeta = undefined;
+      }
     }
     this.expect("}");
     // Trailing package-external declarations like `namespace namespace1 = "...";`
@@ -349,14 +363,38 @@ class Parser {
     return { file: this.file, pkg, imports, cls };
   }
 
-  private skipMetadata(): void {
+  private parseMetadata(): SwfMeta | null {
     this.expect("[");
+    const tokens: Tok[] = [];
     let depth = 1;
     while (depth > 0 && this.peek().kind !== "eof") {
       const t = this.next();
       if (t.value === "[") depth++;
       else if (t.value === "]") depth--;
+      if (depth > 0) tokens.push(t);
     }
+    if (tokens[0]?.kind !== "ident" || tokens[0].value !== "SWF") return null;
+    const meta: SwfMeta = {};
+    for (let i = 1; i + 2 < tokens.length; i++) {
+      const key = tokens[i]!;
+      const eq = tokens[i + 1]!;
+      const val = tokens[i + 2]!;
+      if (key.kind === "ident" && eq.value === "=") {
+        const raw = val.kind === "string" ? val.value.slice(1, -1) : val.value;
+        if (key.value === "width") meta.width = Number(raw);
+        else if (key.value === "height") meta.height = Number(raw);
+        else if (key.value === "frameRate") meta.frameRate = Number(raw);
+        else if (key.value === "backgroundColor") {
+          const hex = raw.replace(/^#|^0x/i, "");
+          meta.backgroundColor = parseInt(hex, 16) & 0xffffff;
+        }
+      }
+    }
+    return meta;
+  }
+
+  private skipMetadata(): void {
+    this.parseMetadata();
   }
 
   private parseClass(pkg: string): ClassAst {
@@ -1015,7 +1053,7 @@ function loadEmbeds(): Map<string, EmbedInfo> {
 
 // ---------- 5. Whole-program symbol table ----------
 
-interface ClassInfo {
+export interface ClassInfo {
   ast: FileAst;
   outRel: string; // relative to OUT_DIR, e.g. "MenuState.ts" or "org/flixel/FlxSprite.ts"
   ownInstanceFields: Set<string>;
@@ -1030,7 +1068,7 @@ interface ClassInfo {
   allStaticFieldTypes: Map<string, string>;
 }
 
-function buildSymbolTable(files: FileAst[]): Map<string, ClassInfo> {
+export function buildSymbolTable(files: FileAst[]): Map<string, ClassInfo> {
   const map = new Map<string, ClassInfo>();
   for (const f of files) {
     const c = f.cls;
@@ -1666,6 +1704,10 @@ function emitClass(
   // Emit class body
   const bodyLines: string[] = [];
 
+  if (cls.swfMeta) {
+    bodyLines.push(`  static readonly SWF_META = ${JSON.stringify(cls.swfMeta)};`);
+  }
+
   for (const f of cls.fields) {
     const scope: Scope = { isStatic: f.isStatic, locals: new Map() };
     const staticKw = f.isStatic ? "static " : "";
@@ -1781,7 +1823,7 @@ function emitClass(
 
 // ---------- 7. Main driver ----------
 
-function shouldTranslate(relPath: string, src: string): boolean {
+export function shouldTranslate(relPath: string, src: string): boolean {
   // Skip Flex stubs, Adult Swim preroll (defunct FLV ad server), GreenSock & Adobe crypto (in platform).
   if (relPath.startsWith("mx/") || relPath.startsWith("com/") || relPath.startsWith("preroll")) return false;
   // Skip Flex style/locale boilerplate.
@@ -1791,7 +1833,7 @@ function shouldTranslate(relPath: string, src: string): boolean {
   return true;
 }
 
-function collectFiles(dir: string, out: string[] = []): string[] {
+export function collectFiles(dir: string, out: string[] = []): string[] {
   for (const f of readdirSync(dir).sort()) {
     const p = join(dir, f);
     if (statSync(p).isDirectory()) collectFiles(p, out);
@@ -1923,4 +1965,6 @@ function main() {
   console.log(`Translated ${symbols.size} AS3 classes and ${embeds.size} embedded asset classes into ${relative(ROOT, OUT_DIR)}/`);
 }
 
-main();
+if (import.meta.main) {
+  main();
+}

@@ -18,6 +18,8 @@ export async function bootHotThrottle(opts: BootHotThrottleOptions): Promise<Run
     width: 400,
     height: 300,
     zoom: 2,
+    frameRate: Preloader.SWF_META.frameRate,
+    backgroundColor: Preloader.SWF_META.backgroundColor,
     storagePrefix: "cactusquid:hot-throttle",
   });
 }

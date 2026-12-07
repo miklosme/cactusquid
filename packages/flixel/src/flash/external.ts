@@ -6,7 +6,9 @@ export class ExternalInterface {
     // External browser/Adult Swim JS bridge does not exist offline/standalone.
     return null;
   }
-  static addCallback(_name: string, _fn: (...args: any[]) => any): void {}
+  static addCallback(_name: string, _fn: (...args: any[]) => any): void {
+    // External browser/Adult Swim JS bridge does not exist offline/standalone; no-op.
+  }
 }
 
 export class Security {

@@ -6,6 +6,7 @@ import { ColorUtil } from "./ColorUtil.ts";
 import { FlxFactory } from "./org/flixel/data/FlxFactory.ts";
 
 export class Preloader extends FlxFactory {
+  static readonly SWF_META = {"width":800,"height":600,"backgroundColor":16777215,"frameRate":30};
   private heroHead: any = null;
   private animOffset: any = 0;
   private playButton: any = null;
