@@ -60,18 +60,77 @@ export interface RoomTile {
   alpha: number;
 }
 
+function defaultPackRoom(name: string): PackRoom {
+  return {
+    name,
+    caption: "",
+    width: 640,
+    height: 480,
+    speed: 30,
+    persistent: false,
+    bgColor: 0xc0c0c0,
+    drawBgColor: true,
+    creationCode: "",
+    enableViews: false,
+    views: Array.from({ length: 8 }, () => ({
+      visible: false,
+      x: 0,
+      y: 0,
+      w: 640,
+      h: 480,
+      portX: 0,
+      portY: 0,
+      portW: 640,
+      portH: 480,
+      hborder: 32,
+      vborder: 32,
+      hspeed: -1,
+      vspeed: -1,
+      follow: -1,
+    })),
+    backgrounds: Array.from({ length: 8 }, () => ({
+      visible: false,
+      foreground: false,
+      background: -1,
+      x: 0,
+      y: 0,
+      tileH: true,
+      tileV: true,
+      hspeed: 0,
+      vspeed: 0,
+      stretch: false,
+    })),
+    instances: [],
+    tileCount: 0,
+  };
+}
+
+function clonePackRoom(src: PackRoom, name = src.name): PackRoom {
+  return {
+    ...src,
+    name,
+    views: src.views.map((v) => ({ ...v })),
+    backgrounds: src.backgrounds.map((b) => ({ ...b })),
+    instances: src.instances.map((i) => ({ ...i })),
+    tiles: src.tiles?.map((t) => ({ ...t })),
+  };
+}
+
 /**
- * Runtime state and helpers for room backgrounds, tiles and views.
- * Per-room arrays live on `RoomState` so persistent rooms keep them across room switches.
+ * Runtime state and helpers for room resources, backgrounds, tiles and views.
+ * Keeps a private mutable copy of `pack.rooms` so `room_set_*` / `room_add` never leak across
+ * games sharing one `GamePack`. Per-room live arrays stay on `RoomState` for persistence.
  */
 export class Rooms {
   /** Index of the view currently being drawn (`view_current`), 0 outside multi-view drawing. */
   viewCurrent = 0;
+  private readonly entries: (PackRoom | null)[];
   private nextTileId: number;
 
   constructor(private readonly g: Game) {
+    this.entries = g.pack.rooms.map((r) => (r ? clonePackRoom(r) : null));
     let maxTileId = 10_000_000;
-    for (const r of g.pack.rooms) {
+    for (const r of this.entries) {
       for (const t of r?.tiles ?? []) {
         if (t.id > maxTileId) maxTileId = t.id;
       }
@@ -85,6 +144,30 @@ export class Rooms {
 
   setNextTileId(id: number): void {
     this.nextTileId = id;
+  }
+
+  get(index: number): PackRoom | null {
+    return this.entries[index] ?? null;
+  }
+
+  add(): number {
+    const id = this.entries.length;
+    this.entries.push(defaultPackRoom(`__newroom${id}`));
+    return id;
+  }
+
+  duplicate(srcIndex: number): number {
+    const src = this.entries[srcIndex];
+    if (!src) throw new GmlError(`room_duplicate: room ${srcIndex} does not exist`);
+    const id = this.entries.length;
+    this.entries.push(clonePackRoom(src, `__newroom${id}`));
+    return id;
+  }
+
+  assign(dstIndex: number, srcIndex: number): void {
+    const dst = this.entries[dstIndex];
+    const src = this.entries[srcIndex];
+    if (dst && src) this.entries[dstIndex] = clonePackRoom(src, dst.name);
   }
 
   initBackgrounds(r: PackRoom): RoomBackground[] {

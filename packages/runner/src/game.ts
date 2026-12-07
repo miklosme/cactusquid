@@ -532,11 +532,12 @@ export class Game {
         loadGame(this, change.filename);
       } else if (change.kind === "restart") {
         this.runGameEndEvents();
-        // A restart drops every instance, persistent ones included, and every parked room.
+        // Match GM 6/7/8 (OpenGMK game.rs:1838-1852): drop every instance (including persistent),
+        // parked rooms and globals, then reload the first room. Dynamic resources (sprites, rooms,
+        // fonts, paths, timelines), surfaces and 3D state are kept across game_restart().
         this.prune(this.room, () => false);
         this.stored = [];
         for (const k of Object.keys(this.globals)) delete this.globals[k];
-        this.sprites.reset();
         this.errorOccurred = false;
         this.errorLast = "";
         this.gameStart = true;
@@ -562,7 +563,7 @@ export class Game {
     return this.sceneChange !== null;
   }
   requestRoom(index: number): void {
-    if (!this.pack.rooms[index]) throw new GmlError(`Room ${index} does not exist`);
+    if (!this.rooms.get(index)) throw new GmlError(`Room ${index} does not exist`);
     this.sceneChange = { kind: "room", room: index };
   }
   requestRestart(): void {
@@ -600,7 +601,7 @@ export class Game {
   // ---- rooms ---------------------------------------------------------------------------------
 
   private newRoomState(index: number): RoomState {
-    const r = this.pack.rooms[index];
+    const r = this.rooms.get(index);
     if (!r) throw new GmlError(`Room ${index} does not exist`);
     const { tiles, tilesById } = this.rooms.initTiles(r);
     return {
@@ -629,7 +630,7 @@ export class Game {
    * restarting a persistent room parks the current state and builds (or restores) another one.
    */
   private loadRoom(index: number): void {
-    const def = this.pack.rooms[index];
+    const def = this.rooms.get(index);
     if (!def) throw new GmlError(`Room ${index} does not exist`);
     const storedAt = this.stored.findIndex((s) => s.index === index);
     const isStored = storedAt >= 0;

@@ -360,13 +360,17 @@ describe("dynamic sprites and screen capture", () => {
     expect(pack.sprites[0]!.width).toBe(16);
     expect(pack.sprites.length).toBe(1);
 
-    // Restart frees all runtime images and restores sprBase (step has not run yet after restart).
+    // GM 6/7/8 keeps dynamic sprites across game_restart() (OpenGMK game.rs:1838-1852).
     g.requestRestart();
     g.step();
-    expect(gfx.createdImages.size).toBe(0);
-    expect(g.sprites.get(0)!.originX).toBe(2);
-    expect(g.sprites.get(0)!.width).toBe(16);
-    expect(g.sprites.exists(1)).toBe(false);
+    expect(g.sprites.get(0)!.width).toBe(8);
+    expect(g.sprites.exists(2)).toBe(true);
+
+    // A fresh Game sharing the same pack sees the untouched original pack sprites.
+    const g2 = new Game(pack, { gfx: new FramebufferGfx(16, 16), seed: 1 });
+    expect(g2.sprites.get(0)!.originX).toBe(2);
+    expect(g2.sprites.get(0)!.width).toBe(16);
+    expect(g2.sprites.exists(1)).toBe(false);
   });
 
   test("draw_getpixel reads BGR pixel from screen via screenRead", () => {

@@ -217,14 +217,15 @@ export class PathStore {
       inst.path_positionprevious = inst.path_position;
       inst.path_scale = 1;
       inst.path_orientation = 0;
-      const anchor = forwards ? path.start : path.end;
       if (absolute) {
+        const anchor = forwards ? path.start : path.end;
         inst.x = anchor.x;
         inst.y = anchor.y;
         inst.bboxStale = true;
       }
-      inst.path_xstart = inst.x - (anchor.x - path.start.x);
-      inst.path_ystart = inst.y - (anchor.y - path.start.y);
+      // OpenGMK gml/kernel.rs:4832-4833 stores instance x/y directly in both directions.
+      inst.path_xstart = inst.x;
+      inst.path_ystart = inst.y;
     } else {
       inst.path_index = Math.min(pathId, -1);
     }
@@ -254,7 +255,7 @@ export class PathStore {
 
     let runEvent = false;
     if (newPos <= 0 || newPos >= 1) {
-      const reversed = newPos <= 0;
+      const reversed = newPos < 0;
       const oppositePos = reversed ? newPos + 1 : newPos - 1;
       switch (inst.path_endaction) {
         case 1:
@@ -282,8 +283,8 @@ export class PathStore {
           inst.path_speed = reversed ? Math.abs(inst.path_speed) : -Math.abs(inst.path_speed);
           break;
         default:
-          // Stop
-          inst.path_position = reversed ? 0 : 1;
+          // Stop (OpenGMK game/movement.rs:109 sets path_position to 1 even when reversed).
+          inst.path_position = 1;
           inst.path_index = -1;
           break;
       }

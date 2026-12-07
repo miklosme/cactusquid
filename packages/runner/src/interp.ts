@@ -1,4 +1,5 @@
 import { parse, parseExpression, type AssignOp, type BinaryOp, type Expr, type Stmt } from "@cactusquid/gml";
+import { GM_BUILTIN_INST_VARS, GM_BUILTIN_VARS } from "./builtins/known-vars.ts";
 import type { Game } from "./game.ts";
 import type { Instance } from "./instance.ts";
 import { GmlError, gmRound, NotImplemented, truthy, type Slot, type Value } from "./values.ts";
@@ -49,6 +50,7 @@ type Ref =
   | { k: "const"; v: Value }
   | { k: "gvar"; d: GlobalVar }
   | { k: "ivar"; d: InstVar }
+  | { k: "unimpl" }
   | { k: "field" };
 type CallRef = { fn: Builtin } | { script: number } | null;
 
@@ -173,7 +175,7 @@ export class Interp {
       case "dot": {
         this.linkExpr(e.obj, locals);
         const d = this.g.instVars[e.name];
-        (e as { r?: Ref }).r = d ? { k: "ivar", d } : { k: "field" };
+        (e as { r?: Ref }).r = d ? { k: "ivar", d } : GM_BUILTIN_INST_VARS.has(e.name) ? { k: "unimpl" } : { k: "field" };
         break;
       }
       case "index":
@@ -207,6 +209,7 @@ export class Interp {
     if (gv) return { k: "gvar", d: gv };
     const iv = this.g.instVars[name];
     if (iv) return { k: "ivar", d: iv };
+    if (GM_BUILTIN_VARS.has(name)) return { k: "unimpl" };
     return { k: "field" };
   }
 
@@ -441,6 +444,8 @@ export class Interp {
           return r.d.get(this.g, f, idx);
         case "ivar":
           return r.d.get(f.self, this.g, idx);
+        case "unimpl":
+          throw new NotImplemented(`Built-in variable: ${e.name} (line ${e.line})`);
         case "field":
           if (this.g.globalNames.has(e.name)) return readSlot(this.g.globals, e.name, idx, e.line, zeroUninit);
           return readSlot(f.self.vars, e.name, idx, e.line, zeroUninit);
@@ -454,6 +459,7 @@ export class Interp {
       if (zeroUninit) return 0;
       throw new GmlError(`Unknown variable ${e.name}: no instance of ${this.g.describeTarget(t)} exists (line ${e.line})`);
     }
+    if (r.k === "unimpl") throw new NotImplemented(`Built-in variable: ${e.name} (line ${e.line})`);
     return r.k === "ivar" ? r.d.get(inst, this.g, idx) : readSlot(inst.vars, e.name, idx, e.line, zeroUninit);
   }
 
@@ -470,6 +476,8 @@ export class Interp {
           return r.d.set(this.g, op === "=" ? v : this.compound(op, r.d.get(this.g, f, idx), v, line), f, idx);
         case "ivar":
           return this.storeInst(f.self, e.name, r.d, idx, op, v, line);
+        case "unimpl":
+          throw new NotImplemented(`Built-in variable: ${e.name} (line ${line})`);
         case "field":
           if (this.g.globalNames.has(e.name)) return this.store(this.g.globals, e.name, idx, op, v, line);
           return this.store(f.self.vars, e.name, idx, op, v, line);
@@ -478,6 +486,7 @@ export class Interp {
     const t = this.num(this.eval(e.obj, f), "an instance or object before the dot");
     if (t === GLOBAL) return this.store(this.g.globals, e.name, idx, op, v, line);
     if (t === LOCAL) return this.store(f.ctx.locals, e.name, idx, op, v, line);
+    if (r.k === "unimpl") throw new NotImplemented(`Built-in variable: ${e.name} (line ${line})`);
     // Assigning through an object name sets the variable in every instance of it.
     for (const inst of this.g.targets(t, f)) {
       if (r.k === "ivar") this.storeInst(inst, e.name, r.d, idx, op, v, line);

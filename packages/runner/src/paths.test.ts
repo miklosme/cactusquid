@@ -334,11 +334,12 @@ describe("paths: movement, end actions and collision rollback", () => {
     expect(rel.y).toBeCloseTo(275, 8);
     expect(rel.direction).toBeCloseTo(90, 8);
 
-    // back: offset = -0.25 -> pos = 0.75 -> x = 85, y = 20
+    // back: OpenGMK gml/kernel.rs:4832-4833 stores path_xstart = path.end.x (110), then
+    // game/movement.rs:122-136 adds (pt.x - path.start.x) = (85 - 10) = 75 -> x = 185, dir = 0.
     expect(back.path_position).toBeCloseTo(0.75, 8);
-    expect(back.x).toBeCloseTo(85, 8);
+    expect(back.x).toBeCloseTo(185, 8);
     expect(back.y).toBeCloseTo(20, 8);
-    expect(back.direction).toBeCloseTo(180, 8);
+    expect(back.direction).toBeCloseTo(0, 8);
   });
 
   test("solid collision rolls back path_position to path_positionprevious", () => {

@@ -728,7 +728,7 @@ export class SystemClock implements ClockPort {
   }
 }
 
-/** Host window / browser integration: cursor, visibility, pointer lock, debug output and child programs. */
+/** Host window / browser integration: cursor, visibility, pointer lock, fullscreen, debug output and child programs. */
 export interface HostPort {
   setCursor(cursor: number): void;
   setVisible(visible: boolean): void;
@@ -740,12 +740,15 @@ export interface HostPort {
    * the child finishes); returns `false` if `prog` maps to nothing.
    */
   executeProgram(prog: string, arg: string, wait: boolean, onDone: () => void): boolean;
+  setFullscreen(fullscreen: boolean): void;
+  isFullscreen(): boolean;
 }
 
 /** Headless default `HostPort` that records host calls without touching any browser API. */
 export class NullHost implements HostPort {
   cursor = 0;
   visible = true;
+  fullscreen = false;
   pointerLockRequested = false;
   debugMessages: string[] = [];
   executedPrograms: { prog: string; arg: string; wait: boolean }[] = [];
@@ -769,5 +772,13 @@ export class NullHost implements HostPort {
   executeProgram(prog: string, arg: string, wait: boolean, _onDone: () => void): boolean {
     this.executedPrograms.push({ prog, arg, wait });
     return false;
+  }
+
+  setFullscreen(fullscreen: boolean): void {
+    this.fullscreen = fullscreen;
+  }
+
+  isFullscreen(): boolean {
+    return this.fullscreen;
   }
 }

@@ -167,7 +167,8 @@ void main() {
   vColor = (uHasTexture != 0 && uTexBlend == 0) ? vec4(1.0) : aColor;
 
   if (uLighting != 0) {
-    vec3 worldNormal = (uModel * vec4(0.0, 0.0, 1.0, 0.0)).xyz;
+    // OpenGMK gives 2D primitives a (0,0,0) normal (render/opengl.rs:1895), so they receive ambient light only.
+    vec3 worldNormal = (uModel * vec4(0.0, 0.0, 0.0, 0.0)).xyz;
     vec3 lightCol = evalLights(worldPos.xyz, worldNormal);
     if (uGouraud != 0) {
       vColor.rgb = vColor.rgb * lightCol + uAmbient;
@@ -364,6 +365,7 @@ export class GL3D {
 
   private vao3d!: WebGLVertexArrayObject;
   private vbo3d!: WebGLBuffer;
+  private flatScratch = new Float32Array(0);
 
   init(gl: WebGL2RenderingContext): void {
     this.prog3d = compileProgram(gl, VERT_3D, FRAG_3D, [
@@ -400,8 +402,25 @@ export class GL3D {
     gl.bindVertexArray(null);
   }
 
+  private isModelIdentity(): boolean {
+    const m = this.modelMatrix;
+    return (
+      m[0] === 1 && m[1] === 0 && m[2] === 0 && m[3] === 0 &&
+      m[4] === 0 && m[5] === 1 && m[6] === 0 && m[7] === 0 &&
+      m[8] === 0 && m[9] === 0 && m[10] === 1 && m[11] === 0 &&
+      m[12] === 0 && m[13] === 0 && m[14] === 0 && m[15] === 1
+    );
+  }
+
   needs3dPipeline(): boolean {
-    return this.active || this.fogEnabled;
+    return (
+      this.active ||
+      this.fogEnabled ||
+      this.lighting ||
+      this.culling ||
+      !this.textureBlend ||
+      !this.isModelIdentity()
+    );
   }
 
   setActive(on: boolean): void {
@@ -481,7 +500,9 @@ export class GL3D {
     if (this.culling) {
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
-      // Direct3D/GM front faces are CW in screen coords (+y up); surface FBO flips Y so they become CCW.
+      // Direct3D/GM front faces are CW in clip space (+Y up). OpenGMK multiplies every viewproj
+      // by diag(1,-1,1,1) (render/opengl.rs:155-165), flipping CW to GL's default CCW. Here we
+      // only flip Y (uFlipY = -1) on surfaces, so front faces are CW on screen and CCW on surfaces.
       gl.frontFace(isSurface ? gl.CCW : gl.CW);
     } else {
       gl.disable(gl.CULL_FACE);
@@ -566,9 +587,39 @@ export class GL3D {
     gl.uniform1i(this.uTexRepeat, this.textureRepeat ? 1 : 0);
     gl.uniform1i(this.uTexLerp, linear ? 1 : 0);
 
+    // WebGL2 always uses LAST_VERTEX_CONVENTION for `flat` varyings, whereas D3D/OpenGMK use
+    // FIRST_VERTEX_CONVENTION (render/opengl.rs:485). Cyclically rotating each triangle
+    // (v0,v1,v2) -> (v1,v2,v0) puts v0 in the provoking last slot while preserving winding.
+    let upload = vertices;
+    if (this.lighting && !this.gouraud && (mode === gl.TRIANGLES || mode === gl.LINES)) {
+      const need = vertCount * 12;
+      if (this.flatScratch.length < need) this.flatScratch = new Float32Array(need);
+      const out = this.flatScratch.subarray(0, need);
+      if (mode === gl.TRIANGLES) {
+        const triCount = Math.floor(vertCount / 3);
+        for (let t = 0; t < triCount; t++) {
+          const b = t * 36;
+          out.set(vertices.subarray(b + 12, b + 36), b);
+          out.set(vertices.subarray(b, b + 12), b + 24);
+        }
+        const rem = triCount * 36;
+        if (rem < need) out.set(vertices.subarray(rem, need), rem);
+      } else {
+        const lineCount = Math.floor(vertCount / 2);
+        for (let l = 0; l < lineCount; l++) {
+          const b = l * 24;
+          out.set(vertices.subarray(b + 12, b + 24), b);
+          out.set(vertices.subarray(b, b + 12), b + 12);
+        }
+        const rem = lineCount * 24;
+        if (rem < need) out.set(vertices.subarray(rem, need), rem);
+      }
+      upload = out;
+    }
+
     gl.bindVertexArray(this.vao3d);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo3d);
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STREAM_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, upload, gl.STREAM_DRAW);
     gl.drawArrays(mode, 0, vertCount);
     gl.bindVertexArray(null);
   }
