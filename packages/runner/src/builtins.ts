@@ -3,7 +3,7 @@ import type { Instance } from "./instance.ts";
 import { ALL, CMP_EPSILON, GLOBAL, LOCAL, NOONE, OTHER, SELF, type Builtin, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV } from "./pack.ts";
 import { setterBool, setterInt, setterReal, setterRoomSpeed, setterString } from "./setters.ts";
-import { GmlError, gmRound, gmString, toInt, toNumber, type Value } from "./values.ts";
+import { argInt as int, argNum as num, argStr as str, coerceNum, GmlError, gmRound, gmString, toInt, toNumber, type Value } from "./values.ts";
 
 /**
  * The built-in functions, variables and constants of Game Maker 6/7 that the runner has so far.
@@ -12,15 +12,23 @@ import { GmlError, gmRound, gmString, toInt, toNumber, type Value } from "./valu
  */
 
 const DEG = Math.PI / 180;
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const str = (a: Value[], i: number): string => {
-  const v = a[i] ?? "";
-  if (typeof v !== "string") throw new GmlError(`Expected a string, got ${v}`);
-  return v;
-};
 const bool = (b: boolean): number => (b ? 1 : 0);
 const wrap360 = (d: number) => ((d % 360) + 360) % 360;
+
+/** OpenGMK `Value::min` / `Value::max` (`gml/value.rs:78-132`). */
+function gmMin(a: Value, b: Value): Value {
+  if (typeof a === "number" && typeof b === "number") return a > b ? b : a;
+  if (typeof a === "string" && typeof b === "string") return a > b ? b : a;
+  if (typeof a === "number") return a > 0 ? b : a;
+  return b;
+}
+
+function gmMax(a: Value, b: Value): Value {
+  if (typeof a === "number" && typeof b === "number") return a > b ? a : b;
+  if (typeof a === "string" && typeof b === "string") return a > b ? a : b;
+  if (typeof a === "number") return a < 0 ? b : a;
+  return a;
+}
 
 /** Game Maker colours are BGR integers. */
 const rgb = (r: number, g: number, b: number): number => (r & 255) | ((g & 255) << 8) | ((b & 255) << 16);
@@ -69,9 +77,9 @@ export const functions: Record<string, Builtin> = {
   arctan2: (_g, _f, a) => Math.atan2(num(a, 0), num(a, 1)),
   degtorad: (_g, _f, a) => num(a, 0) * DEG,
   radtodeg: (_g, _f, a) => num(a, 0) / DEG,
-  min: (_g, _f, a) => Math.min(...a.map((v) => toNumber(v))),
-  max: (_g, _f, a) => Math.max(...a.map((v) => toNumber(v))),
-  mean: (_g, _f, a) => a.reduce<number>((s, v) => s + toNumber(v), 0) / Math.max(1, a.length),
+  min: (_g, _f, a) => (a.length === 0 ? 0 : a.reduce(gmMin)),
+  max: (_g, _f, a) => (a.length === 0 ? 0 : a.reduce(gmMax)),
+  mean: (_g, _f, a) => a.reduce<number>((s, v) => s + coerceNum(v), 0) / Math.max(1, a.length),
   random: (g, _f, a) => g.rng.next() * num(a, 0),
   choose: (g, _f, a) => a[Math.floor(g.rng.next() * a.length)] ?? 0,
   is_real: (_g, _f, a) => bool(typeof a[0] === "number"),

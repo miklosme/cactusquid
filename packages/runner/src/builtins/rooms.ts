@@ -2,10 +2,8 @@ import type { Game } from "../game.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
 import type { RoomBackground, RoomView } from "../rooms.ts";
 import { setterBool, setterInt, setterReal } from "../setters.ts";
-import { GmlError, toInt, toNumber, truthy, type Value } from "../values.ts";
+import { argInt as int, argNum as num, GmlError, toInt, toNumber, truthy, type Value } from "../values.ts";
 
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
 const bool = (b: boolean): number => (b ? 1 : 0);
 
 const bgLayer = (g: Game, idx: number): RoomBackground => g.room.backgrounds[idx] ?? g.room.backgrounds[0]!;

@@ -1,15 +1,10 @@
 import type { Builtin, GlobalVar } from "../interp.ts";
 import { setterBool, setterString } from "../setters.ts";
-import { gmString, toInt, toNumber, truthy, type Value } from "../values.ts";
-
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const flag = (a: Value[], i: number): boolean => truthy(a[i] ?? 0);
-const str = (a: Value[], i: number): string => gmString(a[i] ?? "");
+import { argFlag as flag, argInt as int, argNum as num, argStr as str, gmString, truthy } from "../values.ts";
 
 export const functions: Record<string, Builtin> = {
   show_message: (g, _f, a) => {
-    g.dialogs.openMessage(str(a, 0));
+    g.dialogs.openMessage(gmString(a[0] ?? ""));
   },
   show_error: (g, _f, a) => {
     g.dialogs.openError(str(a, 0), flag(a, 1));

@@ -8,11 +8,7 @@ import {
   mat4Scaling,
   mat4Translation,
 } from "../d3d.ts";
-import { toInt, toNumber, truthy, type Value } from "../values.ts";
-
-const num = (args: Value[], i: number) => toNumber(args[i] ?? 0);
-const int = (args: Value[], i: number) => toInt(args[i] ?? 0);
-const flag = (args: Value[], i: number) => truthy(args[i] ?? 0);
+import { argFlag as flag, argInt as int, argNum as num, type Value } from "../values.ts";
 
 export const functions: Record<string, Builtin> = {
   // ---- Mode & State ----

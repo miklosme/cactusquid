@@ -30,6 +30,7 @@ import msoids from "@cactusquid/msoids";
 import nordicGameJamTheGame from "@cactusquid/nordic-game-jam-the-game";
 import tedsWetAdventure from "@cactusquid/ted-s-wet-adventure";
 import xwung from "@cactusquid/xwung";
+import krebswelte from "@cactusquid/krebswelte";
 import decontrologic from "@cactusquid/decontrologic";
 import theDesign from "@cactusquid/the-design";
 import godCameToTheCave from "@cactusquid/god-came-to-the-cave";
@@ -72,6 +73,7 @@ export const ported: SiteGame[] = [
   nordicGameJamTheGame,
   tedsWetAdventure,
   xwung,
+  krebswelte,
   decontrologic,
   theDesign,
   godCameToTheCave,

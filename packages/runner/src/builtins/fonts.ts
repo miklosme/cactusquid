@@ -1,9 +1,6 @@
 import type { Builtin } from "../interp.ts";
-import { gmString, toInt, truthy, type Value } from "../values.ts";
+import { argFlag as flag, argInt as int, argStr as str } from "../values.ts";
 
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const flag = (a: Value[], i: number): boolean => truthy(a[i] ?? 0);
-const str = (a: Value[], i: number): string => gmString(a[i] ?? "");
 const bool = (b: boolean): number => (b ? 1 : 0);
 
 export const functions: Record<string, Builtin> = {

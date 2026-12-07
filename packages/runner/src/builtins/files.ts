@@ -1,13 +1,6 @@
 import type { Builtin, GlobalVar } from "../interp.ts";
-import { GmlError, toInt, toNumber, type Value } from "../values.ts";
+import { argInt as int, argNum as num, argStr as str, type Value } from "../values.ts";
 
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const str = (a: Value[], i: number): string => {
-  const v = a[i] ?? "";
-  if (typeof v !== "string") throw new GmlError(`Expected a string, got ${v}`);
-  return v;
-};
 const bool = (b: boolean): number => (b ? 1 : 0);
 
 const lastSep = (p: string): number => Math.max(p.lastIndexOf("\\"), p.lastIndexOf("/"));

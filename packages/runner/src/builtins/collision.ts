@@ -1,12 +1,9 @@
 import type { Game } from "../game.ts";
 import type { Instance } from "../instance.ts";
 import { ALL, NOONE, OTHER, SELF, type Builtin, type GlobalVar } from "../interp.ts";
-import { gmRound, toInt, toNumber, truthy, type Value } from "../values.ts";
+import { argFlag as flag, argInt as int, argNum as num, gmRound, type Value } from "../values.ts";
 
 const DEG = Math.PI / 180;
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const flag = (a: Value[], i: number): boolean => truthy(a[i] ?? 0);
 const bool = (b: boolean): number => (b ? 1 : 0);
 const wrap360 = (d: number) => ((d % 360) + 360) % 360;
 

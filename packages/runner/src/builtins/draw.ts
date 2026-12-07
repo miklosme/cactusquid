@@ -1,10 +1,6 @@
 import { PR } from "../draw.ts";
 import type { Builtin } from "../interp.ts";
-import { gmRound, gmString, toInt, toNumber, truthy, type Value } from "../values.ts";
-
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const flag = (a: Value[], i: number): boolean => truthy(a[i] ?? 0);
+import { argFlag as flag, argInt as int, argNum as num, argStr as str, gmRound, gmString, type Value } from "../values.ts";
 
 /** Converts a Game Maker BGR colour to `[h, s, v]` in `0..255`, matching GM 6/7/8. */
 function rgbToHsv(color: number): [number, number, number] {
@@ -147,10 +143,10 @@ export const functions: Record<string, Builtin> = {
     g.draw.text(num(a, 0), num(a, 1), gmString(a[2] ?? ""), -1, -1, num(a, 3), num(a, 4), num(a, 5), [int(a, 6), int(a, 7), int(a, 8), int(a, 9)], num(a, 10)),
   draw_text_ext_transformed_color: (g, _f, a) =>
     g.draw.text(num(a, 0), num(a, 1), gmString(a[2] ?? ""), int(a, 3), int(a, 4), num(a, 5), num(a, 6), num(a, 7), [int(a, 8), int(a, 9), int(a, 10), int(a, 11)], num(a, 12)),
-  string_width: (g, _f, a) => g.draw.stringSize(gmString(a[0] ?? ""), -1, -1).width,
-  string_height: (g, _f, a) => g.draw.stringSize(gmString(a[0] ?? ""), -1, -1).height,
-  string_width_ext: (g, _f, a) => g.draw.stringSize(gmString(a[0] ?? ""), int(a, 1), int(a, 2)).width,
-  string_height_ext: (g, _f, a) => g.draw.stringSize(gmString(a[0] ?? ""), int(a, 1), int(a, 2)).height,
+  string_width: (g, _f, a) => g.draw.stringSize(str(a, 0), -1, -1).width,
+  string_height: (g, _f, a) => g.draw.stringSize(str(a, 0), -1, -1).height,
+  string_width_ext: (g, _f, a) => g.draw.stringSize(str(a, 0), int(a, 1), int(a, 2)).width,
+  string_height_ext: (g, _f, a) => g.draw.stringSize(str(a, 0), int(a, 1), int(a, 2)).height,
 
   // ---- colour getters --------------------------------------------------------------------------
   color_get_hue: (_g, _f, a) => rgbToHsv(int(a, 0))[0],

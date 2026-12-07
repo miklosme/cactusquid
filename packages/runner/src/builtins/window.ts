@@ -1,10 +1,7 @@
 import type { Builtin, GlobalVar } from "../interp.ts";
 import { setterInt } from "../setters.ts";
-import { gmString, toInt, toNumber, type Value } from "../values.ts";
+import { argFlag as flag, argInt as int, argNum as num, argStr as str, toInt, type Value } from "../values.ts";
 
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const flag = (a: Value[], i: number): boolean => toNumber(a[i] ?? 0) >= 0.5;
 const bool = (b: boolean): number => (b ? 1 : 0);
 
 /**
@@ -36,7 +33,7 @@ export const functions: Record<string, Builtin> = {
   window_get_stayontop: (g) => bool(g.window.stayOnTop),
   window_set_sizeable: (g, _f, a) => void (g.window.sizeable = flag(a, 0)),
   window_get_sizeable: (g) => bool(g.window.sizeable),
-  window_set_caption: (g, _f, a) => void (g.window.caption = gmString(a[0] ?? "")),
+  window_set_caption: (g, _f, a) => void (g.window.caption = str(a, 0)),
   window_get_caption: (g) => g.window.caption,
   window_set_cursor: (g, _f, a) => {
     const cursor = int(a, 0);

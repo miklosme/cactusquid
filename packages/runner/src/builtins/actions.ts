@@ -1,11 +1,9 @@
 import type { Game } from "../game.ts";
 import { type Builtin } from "../interp.ts";
-import { GmlError, toInt, toNumber, truthy, type Value } from "../values.ts";
+import { argInt as int, argNum as num, argStr as str, GmlError, toNumber, truthy, type Value } from "../values.ts";
 import { moveBounce, moveContact, moveSnap } from "./collision.ts";
 
 const DEG = Math.PI / 180;
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
 const bool = (b: boolean): number => (b ? 1 : 0);
 const wrap360 = (d: number) => ((d % 360) + 360) % 360;
 
@@ -36,7 +34,7 @@ function roomStep(g: Game, step: number): number {
 export const functions: Record<string, Builtin> = {
   // ---- motion actions --------------------------------------------------------------------------
   action_move: (g, f, a) => {
-    const dirs = String(a[0] ?? "");
+    const dirs = str(a, 0);
     const speed = num(a, 1);
     if (dirs.length !== 9) throw new GmlError(`Invalid argument to action_move: ${dirs}`);
     const choices: number[] = [];

@@ -1,30 +1,24 @@
 import type { Builtin } from "../interp.ts";
-import { GmlError, gmRound, toInt, type Value } from "../values.ts";
-
-const str = (a: Value[], i: number): string => {
-  const v = a[i] ?? "";
-  if (typeof v !== "string") throw new GmlError(`Expected a string, got ${v}`);
-  return v;
-};
+import { argInt as int, argStr as str, coerceInt, GmlError, type Value } from "../values.ts";
 
 export const functions: Record<string, Builtin> = {
   external_define: (g, _f, a) => {
     if (a.length < 5) throw new GmlError(`external_define expects at least 5 arguments, got ${a.length}`);
     const dll = str(a, 0);
     const fn = str(a, 1);
-    const callConv = gmRound(toInt(a[2] ?? 0));
-    const resType = gmRound(toInt(a[3] ?? 0));
-    const argCount = gmRound(toInt(a[4] ?? 0));
+    const callConv = int(a, 2);
+    const resType = int(a, 3);
+    const argCount = int(a, 4);
     if (a.length !== 5 + argCount) {
       throw new GmlError(`external_define(${dll}, ${fn}) expects ${5 + argCount} arguments, got ${a.length}`);
     }
-    const argTypes = a.slice(5).map((v) => gmRound(toInt(v)));
+    const argTypes = a.slice(5).map((v) => coerceInt(v));
     return g.externals.define(dll, fn, callConv, resType, argTypes);
   },
 
   external_call: (g, _f, a) => {
     if (a.length < 1) return 0;
-    const id = toInt(a[0] ?? 0);
+    const id = int(a, 0);
     return g.externals.call(id, a.slice(1));
   },
 
