@@ -10,7 +10,9 @@ interface QuadCall {
   alpha: number;
 }
 
-class RecordingGfx implements Gfx {
+// Whatever this recorder does not define falls through to NullGfx, so the port can grow.
+interface RecordingGfx extends Gfx {}
+class RecordingGfx {
   private readonly inner = new NullGfx();
   readonly log: string[] = [];
   readonly surfaceQuadCalls: QuadCall[] = [];
@@ -87,6 +89,7 @@ class RecordingGfx implements Gfx {
     return this.inner.surfaceGetPixel(id, x, y);
   }
 }
+Object.setPrototypeOf(RecordingGfx.prototype, NullGfx.prototype);
 
 describe("surfaces", () => {
   test("lifecycle: create, exists, dimensions, free, invalid ids", () => {
@@ -140,7 +143,9 @@ describe("surfaces", () => {
     g.start();
     expect(g.surfaces.target).toBeNull();
     expect(gfx.surfaceTarget).toBeNull();
+    // Each draw of the room ends by mapping the whole window again, hence the first and last line.
     expect(gfx.log).toEqual([
+      "view(0,0,320,240)",
       "create(0,200,100)",
       "setTarget(0)",
       `clear(${0x0000ff},0.5,target=0)`,
@@ -152,6 +157,7 @@ describe("surfaces", () => {
       "free(0)",
       "view(0,0,320,240)",
       "clear(0,1,target=null)",
+      "view(0,0,320,240)",
     ]);
   });
 

@@ -42,7 +42,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   ]);
 
   const gfx = new WebGLGfx(canvas, pages);
+  audio.setDefer((fn) => gfx.enqueue(fn));
   let stopped = false;
+  let pendingEnd = false;
   let frame = 0;
   const cleanup: (() => void)[] = [];
   const stop = () => {
@@ -52,6 +54,10 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     for (const f of cleanup) f();
     audio.close();
     gfx.dispose();
+  };
+  const finishEnd = () => {
+    stop();
+    options.onEnd?.();
   };
   const fail = (error: unknown) => {
     stop();
@@ -63,8 +69,8 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     gfx,
     audio,
     onEnd: () => {
-      stop();
-      options.onEnd?.();
+      if (gfx.isWaiting()) pendingEnd = true;
+      else finishEnd();
     },
   });
 
@@ -95,7 +101,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
 
   try {
     game.start();
-    gfx.present();
+    if (!gfx.advancePlayback(0) && pendingEnd) finishEnd();
   } catch (error) {
     fail(error);
     return { game, stop };
@@ -104,10 +110,15 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const tick = (now: number) => {
     if (stopped) return;
     frame = requestAnimationFrame(tick);
+    const dtMs = now - last;
+    last = now;
     try {
-      game.advance((now - last) / 1000);
-      last = now;
-      gfx.present();
+      if (gfx.isWaiting()) {
+        if (!gfx.advancePlayback(dtMs) && pendingEnd) finishEnd();
+      } else {
+        game.advance(dtMs / 1000);
+        if (!gfx.advancePlayback(0) && pendingEnd) finishEnd();
+      }
     } catch (error) {
       fail(error);
     }

@@ -50,6 +50,10 @@ export interface Gfx {
   surfaceCopy(dstId: number, dx: number, dy: number, srcId: number, sx: number, sy: number, w: number, h: number): void;
   /** Reads pixel `(x, y)` of surface `id` as a Game Maker BGR integer. */
   surfaceGetPixel(id: number, x: number, y: number): number;
+  /** Presents the backbuffer as it stands (`screen_refresh` and `screen_redraw`). */
+  screenRefresh(): void;
+  /** Holds presentation for `ms` milliseconds (`sleep`). */
+  wait(ms: number): void;
 }
 
 /** What the runner needs from a sound device. Sounds are named by resource index. */
@@ -76,6 +80,8 @@ export class NullGfx implements Gfx {
   surfaces = new Map<number, { width: number; height: number; clearColor: number }>();
   surfaceTarget: number | null = null;
   surfaceQuads = 0;
+  refreshes = 0;
+  waitedMs = 0;
   frameBegin(): void {
     this.quads = 0;
     this.surfaceQuads = 0;
@@ -121,5 +127,11 @@ export class NullGfx implements Gfx {
     const s = this.surfaces.get(id);
     if (!s || x < 0 || y < 0 || x >= s.width || y >= s.height) return 0;
     return s.clearColor;
+  }
+  screenRefresh(): void {
+    this.refreshes++;
+  }
+  wait(ms: number): void {
+    if (ms > 0) this.waitedMs += ms;
   }
 }
