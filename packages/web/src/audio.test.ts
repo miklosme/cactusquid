@@ -5,6 +5,8 @@ import {
   buildEffectChain,
   createReverbImpulse,
   DSFX_DEFAULTS,
+  HARD_CLIP_CURVE,
+  hardClip16,
   SE_CHORUS,
   SE_ECHO,
   SE_FLANGER,
@@ -17,11 +19,14 @@ import {
   type FxDelayNode,
   type FxGainNode,
   type FxOscillatorNode,
+  type FxWaveShaperNode,
   type FxWorkletNode,
 } from "./audio-fx.ts";
+import { createVoiceEffectRoute } from "./audio.ts";
 import {
   parseMidi,
   parseSoundFont,
+  renderMidiLoopToPcm,
   renderMidiToPcm,
   sf2ConcaveAttenCb,
   sf2ConcaveGain,
@@ -364,6 +369,75 @@ describe("MIDI parser, SoundFont coverage, and SF2 synth", () => {
       expect(loopPcm.left[i]!).toBeGreaterThanOrEqual(-1e-6);
     }
   });
+
+  it("carries releases and effect sends seamlessly across the loop wrap for the three Nordic MIDIs", () => {
+    const sr = 44100;
+    const cases = [
+      // Previously: single-pass loopEnd=duration had jumps of 0.087 (sndTitle), 0.120 (sndEat), 0.075 (sndGreg)
+      // and 0.000 energy at pass 2 start on sndTitle & sndGreg.
+      { path: "decompiled/nordic-game-jam-the-game/dump/sounds/sndTitle.mid", maxJump: 0.04, cleanPass1: true },
+      { path: "decompiled/nordic-game-jam-the-game/dump/sounds/sndEat.mid", maxJump: 0.02, cleanPass1: false },
+      { path: "decompiled/nordic-game-jam-the-game/dump/sounds/sndGreg.mid", maxJump: 0.02, cleanPass1: true },
+    ] as const;
+
+    const rms = (buf: Float32Array) => {
+      let sq = 0;
+      for (let i = 0; i < buf.length; i++) sq += buf[i]! * buf[i]!;
+      return Math.sqrt(sq / Math.max(1, buf.length));
+    };
+
+    for (const c of cases) {
+      const parsed = parseMidi(new Uint8Array(readFileSync(join(ROOT, c.path))));
+      const loopPcm = renderMidiLoopToPcm(parsed, sf, sr);
+      const idx = loopPcm.loopStartFrame;
+      expect(loopPcm.loopEndFrame).toBe(idx * 2);
+      expect(loopPcm.left.length).toBe(idx * 2);
+
+      const jumpL = Math.abs(loopPcm.left[idx - 1]! - loopPcm.left[idx]!);
+      const jumpR = Math.abs(loopPcm.right[idx - 1]! - loopPcm.right[idx]!);
+      expect(Math.max(jumpL, jumpR)).toBeLessThan(c.maxJump);
+
+      const win = Math.floor(0.05 * sr);
+      const pass1StartRms = rms(loopPcm.left.subarray(0, win));
+      const pass2StartRms = rms(loopPcm.left.subarray(idx, idx + win));
+      if (c.cleanPass1) {
+        // First pass has no carried tail; later passes carry release/reverb tail across the wrap
+        expect(pass1StartRms).toBeLessThan(1e-4);
+        expect(pass2StartRms).toBeGreaterThan(0.01);
+      } else {
+        expect(pass2StartRms).toBeGreaterThan(pass1StartRms);
+      }
+    }
+  }, 15_000);
+
+  it("increases volume on positive Mod LFO excursion for positive modLfoToVolume (SF2.01 §8.1.2 gen 13)", () => {
+    const sr = 22050;
+    const dc = new Float32Array(sr).fill(0.5);
+    // +60 cB (+6 dB) at 2 Hz: positive LFO peak at t=0.125s (~2x), negative trough at t=0.375s (~0.5x)
+    const synthSf = makeSyntheticSf(dc, {
+      attackSec: 0.001,
+      decaySec: 10,
+      sustainCb: 0,
+      sustainLevel: 1,
+      releaseSec: 0.05,
+      modLfoDelaySec: 0,
+      modLfoFreqHz: 2,
+      modLfoToVolume: 60,
+    });
+    const midi = parseMidi(
+      makeSyntheticMidi(480, 500_000, [
+        { delta: 0, bytes: [0xb0, 7, 127] },
+        { delta: 0, bytes: [0xb0, 91, 0] },
+        { delta: 0, bytes: [0x90, 69, 127] },
+        { delta: 480, bytes: [0x80, 69, 0] }, // 0.5 s note
+      ]),
+    );
+    const pcm = renderMidiToPcm(midi, synthSf, sr, 0);
+    const atPosPeak = Math.abs(pcm.left[Math.floor(0.125 * sr)]!);
+    const atNegTrough = Math.abs(pcm.left[Math.floor(0.375 * sr)]!);
+    // Positive excursion must be louder than negative excursion (~12 dB = ~4x ratio)
+    expect(atPosPeak).toBeGreaterThan(atNegTrough * 3.0);
+  });
 });
 
 describe("FlangerDsp worklet delay line (plain code under Bun)", () => {
@@ -450,6 +524,52 @@ describe("FlangerDsp worklet delay line (plain code under Bun)", () => {
     }
     expect(tailPeak).toBeGreaterThan(0.01);
   });
+
+  it("hard-clips per-buffer output to 16-bit full scale [-1, 1] without altering quiet signals", () => {
+    const bytes = new Uint8Array(readFileSync(join(ROOT, "decompiled/mondo-agency/dump/sounds/whitenoise.wav")));
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let p = 12, sr = 22050, ch = 1, bits = 16, dataOff = 0, dataSize = 0;
+    while (p + 8 <= bytes.length) {
+      const id = String.fromCharCode(bytes[p]!, bytes[p + 1]!, bytes[p + 2]!, bytes[p + 3]!);
+      const sz = dv.getUint32(p + 4, true);
+      if (id === "fmt ") { ch = dv.getUint16(p + 10, true); sr = dv.getUint32(p + 12, true); bits = dv.getUint16(p + 22, true); }
+      else if (id === "data") { dataOff = p + 8; dataSize = sz; }
+      p += 8 + sz + (sz & 1);
+    }
+    const bps = bits >> 3;
+    const frames = Math.floor(dataSize / (ch * bps));
+    const inL = new Float32Array(frames);
+    const inR = new Float32Array(frames);
+    for (let i = 0; i < frames; i++) {
+      const s = bits === 8 ? (bytes[dataOff + i * ch]! - 128) / 128 : dv.getInt16(dataOff + i * ch * 2, true) / 32768;
+      inL[i] = s;
+      inR[i] = s;
+    }
+    const outL = new Float32Array(frames);
+    const outR = new Float32Array(frames);
+    const fl = DSFX_DEFAULTS.flanger;
+    const dsp = new FlangerDsp(sr, {
+      wetDryMix: fl.wetDryMix, delaySec: fl.delaySec, depthSec: fl.depthSec,
+      feedback: fl.feedback, frequencyHz: fl.frequencyHz, phaseRad: 0,
+    });
+    dsp.processBlock(inL, inR, outL, outR);
+
+    let peak = 0;
+    let aboveOne = 0;
+    for (let i = 0; i < frames; i++) {
+      peak = Math.max(peak, Math.abs(outL[i]!), Math.abs(outR[i]!));
+      if (Math.abs(outL[i]!) > 1 || Math.abs(outR[i]!) > 1) aboveOne++;
+    }
+    expect(peak).toBeLessThanOrEqual(1.0);
+    expect(peak).toBeCloseTo(1.0, 4);
+    expect(aboveOne).toBe(0);
+
+    // hardClip16 is transparent in [-1, 1] and hard-clips outside [-1, 1]
+    expect(hardClip16(0.5)).toBe(0.5);
+    expect(hardClip16(-0.99)).toBe(-0.99);
+    expect(hardClip16(1.363)).toBe(1.0);
+    expect(hardClip16(-1.316)).toBe(-1.0);
+  });
 });
 
 // ---- Mock Web Audio graph for DirectSound effect chain unit tests ----
@@ -457,28 +577,52 @@ describe("FlangerDsp worklet delay line (plain code under Bun)", () => {
 interface MockNode extends FxAudioNode {
   kind: string;
   connections: (FxAudioNode | FxAudioParam)[];
+  disconnected?: boolean;
+}
+
+interface MockParam extends FxAudioParam {
+  scheduled: { value: number; time: number }[];
+  cancelled: boolean;
 }
 
 class MockFxContext implements FxAudioContext {
   readonly sampleRate = 44100;
   readonly currentTime = 0;
-  readonly gains: (FxGainNode & MockNode)[] = [];
+  readonly gains: (FxGainNode & MockNode & { gain: MockParam })[] = [];
   readonly delays: (FxDelayNode & MockNode & { maxDelayTime: number })[] = [];
   readonly oscs: (FxOscillatorNode & MockNode & { started: boolean; stopped: boolean; periodicWave: unknown })[] = [];
   readonly convolvers: (FxConvolverNode & MockNode)[] = [];
   readonly splitters: MockNode[] = [];
   readonly mergers: MockNode[] = [];
   readonly worklets: (FxWorkletNode & MockNode & { name: string; options?: AudioWorkletNodeOptions; messages: unknown[] })[] = [];
+  readonly waveShapers: (FxWaveShaperNode & MockNode)[] = [];
   readonly periodicWaves: { real: Float32Array; imag: Float32Array }[] = [];
 
   createGain(): FxGainNode {
-    const node: FxGainNode & MockNode = {
+    const param: MockParam = {
+      value: 1,
+      scheduled: [],
+      cancelled: false,
+      setValueAtTime(value: number, startTime: number) {
+        this.scheduled.push({ value, time: startTime });
+        return this;
+      },
+      cancelScheduledValues() {
+        this.cancelled = true;
+        return this;
+      },
+    };
+    const node: FxGainNode & MockNode & { gain: MockParam } = {
       kind: "gain",
-      gain: { value: 1 },
+      gain: param,
       connections: [],
+      disconnected: false,
       connect(dest) {
         this.connections.push(dest);
         return dest as FxAudioNode;
+      },
+      disconnect() {
+        this.disconnected = true;
       },
     };
     this.gains.push(node);
@@ -589,6 +733,21 @@ class MockFxContext implements FxAudioContext {
       },
     };
     this.worklets.push(node);
+    return node;
+  }
+
+  createWaveShaper(): FxWaveShaperNode {
+    const node: FxWaveShaperNode & MockNode = {
+      kind: "waveshaper",
+      curve: null,
+      oversample: "none",
+      connections: [],
+      connect(dest) {
+        this.connections.push(dest);
+        return dest as FxAudioNode;
+      },
+    };
+    this.waveShapers.push(node);
     return node;
   }
 
@@ -725,8 +884,62 @@ describe("DirectSound Web Audio effect chains", () => {
     expect(ctx.worklets.length).toBe(1);
     expect(ctx.convolvers.length).toBe(1);
     expect(ctx.oscs.every((o) => o.started)).toBe(true);
+    // Per-buffer 16-bit hard-clip WaveShaper at chain output (no limiter, no gain change)
+    expect(ctx.waveShapers.length).toBe(1);
+    expect(ctx.waveShapers[0]!.curve).toBe(HARD_CLIP_CURVE);
+    expect(ctx.waveShapers[0]!.oversample).toBe("none");
+    expect(chain.output).toBe(ctx.waveShapers[0]!);
     chain.dispose();
     expect(ctx.oscs.every((o) => o.stopped)).toBe(true);
     expect(ctx.worklets[0]!.messages).toEqual(["stop"]);
+  });
+
+  it("cuts DirectSound effect output at buffer end for one-shots and immediately on stop()", () => {
+    const ctx = new MockFxContext();
+    const source = ctx.createGain();
+    const dest = ctx.createGain();
+    const route = createVoiceEffectRoute(
+      ctx,
+      SE_REVERB | SE_ECHO | SE_FLANGER,
+      createReverbImpulse(ctx),
+      source,
+      dest,
+      false,
+      1.25,
+      0.75,
+    )!;
+    expect(route).not.toBeNull();
+    const gate = route.gate as FxGainNode & MockNode & { gain: MockParam };
+    expect(gate.gain.value).toBe(1);
+    // One-shot schedules sample-accurate cut to 0 at startTime + duration (no tail past buffer end)
+    expect(gate.gain.scheduled).toEqual([{ value: 0, time: 2.0 }]);
+    expect(gate.disconnected).toBe(false);
+
+    // Calling stop() immediately silences, disconnects, and disposes the effect chain
+    route.stop();
+    expect(gate.gain.cancelled).toBe(true);
+    expect(gate.gain.value).toBe(0);
+    expect(gate.disconnected).toBe(true);
+    expect(ctx.worklets[0]!.messages).toEqual(["stop"]);
+
+    // Looping voice keeps gate open (no buffer-end cut) until stop() is called
+    const ctxLoop = new MockFxContext();
+    const loopRoute = createVoiceEffectRoute(
+      ctxLoop,
+      SE_CHORUS,
+      undefined,
+      ctxLoop.createGain(),
+      ctxLoop.createGain(),
+      true,
+      0.5,
+      2.0,
+    )!;
+    const loopGate = loopRoute.gate as FxGainNode & MockNode & { gain: MockParam };
+    expect(loopGate.gain.scheduled).toEqual([]);
+    expect(ctxLoop.oscs.every((o) => !o.stopped)).toBe(true);
+    loopRoute.stop();
+    expect(loopGate.gain.value).toBe(0);
+    expect(loopGate.disconnected).toBe(true);
+    expect(ctxLoop.oscs.every((o) => o.stopped)).toBe(true);
   });
 });

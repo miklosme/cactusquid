@@ -58,9 +58,12 @@ export const DSFX_DEFAULTS = {
 /** Minimal Web Audio context subset needed to build effect chains (allows headless unit testing). */
 export interface FxAudioParam {
   value: number;
+  setValueAtTime?(value: number, startTime: number): FxAudioParam | void;
+  cancelScheduledValues?(cancelTime: number): FxAudioParam | void;
 }
 export interface FxAudioNode {
   connect(dest: FxAudioNode | FxAudioParam, outputIndex?: number, inputIndex?: number): FxAudioNode | void;
+  disconnect?(): void;
 }
 export interface FxGainNode extends FxAudioNode {
   readonly gain: FxAudioParam;
@@ -85,6 +88,10 @@ export interface FxConvolverNode extends FxAudioNode {
 export interface FxWorkletNode extends FxAudioNode {
   readonly port?: { postMessage(message: unknown): void };
 }
+export interface FxWaveShaperNode extends FxAudioNode {
+  curve: Float32Array | null;
+  oversample?: OverSampleType;
+}
 export interface FxAudioContext {
   readonly sampleRate: number;
   readonly currentTime?: number;
@@ -97,7 +104,22 @@ export interface FxAudioContext {
   createChannelMerger?(numberOfInputs?: number): FxAudioNode;
   createPeriodicWave?(real: Float32Array, imag: Float32Array): PeriodicWave;
   createWorkletNode?(name: string, options?: AudioWorkletNodeOptions): FxWorkletNode;
+  createWaveShaper?(): FxWaveShaperNode;
 }
+
+/**
+ * Hard-clips a sample to 16-bit full scale `[-1, 1]`, matching DirectSound's in-place
+ * 16-bit PCM saturation after DMO effect processing (`IMediaObjectInPlace::Process`).
+ */
+export function hardClip16(x: number): number {
+  return x < -1 ? -1 : x > 1 ? 1 : x;
+}
+
+/**
+ * 2-point WaveShaper curve `[-1, 1]`: bit-exact pass-through inside `[-1, 1]` and hard clip
+ * outside `[-1, 1]` (no soft limiter or gain trim), matching DirectSound 16-bit buffer saturation.
+ */
+export const HARD_CLIP_CURVE = new Float32Array([-1, 1]);
 
 export interface EffectChain {
   input: FxAudioNode;
@@ -460,9 +482,20 @@ export function buildEffectChain(
     stages[i]!.output.connect(stages[i + 1]!.input);
   }
 
+  // DirectSound secondary buffers are 16-bit PCM: DMO effects run in-place on each buffer
+  // and saturate to [-1, 1] per buffer after effects, before SetVolume/SetPan/mixing.
+  let output: FxAudioNode = stages[stages.length - 1]!.output;
+  if (ctx.createWaveShaper) {
+    const clipper = ctx.createWaveShaper();
+    clipper.curve = HARD_CLIP_CURVE;
+    clipper.oversample = "none";
+    output.connect(clipper);
+    output = clipper;
+  }
+
   return {
     input: stages[0]!.input,
-    output: stages[stages.length - 1]!.output,
+    output,
     dispose() {
       for (const osc of oscs) {
         try {
