@@ -1,4 +1,6 @@
 import type { GameDefinition } from "@cactusquid/runner";
+import cactusArcade from "@cactusquid/cactus-arcade";
+import cactusArcadeIi from "@cactusquid/cactus-arcade-ii";
 import norrland from "@cactusquid/norrland";
 import adNauseam2 from "@cactusquid/ad-nauseam-2";
 import stenchMechanics from "@cactusquid/stench-mechanics";
@@ -26,6 +28,8 @@ export type SiteGame = GameDefinition | typeof hotThrottle;
 
 /** The games that are playable on the site, in the order of `games.json`. Add each new app in `apps/` here. */
 export const ported: SiteGame[] = [
+  cactusArcade,
+  cactusArcadeIi,
   norrland,
   adNauseam2,
   stenchMechanics,

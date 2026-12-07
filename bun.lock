@@ -35,6 +35,26 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/cactus-arcade": {
+      "name": "@cactusquid/cactus-arcade",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/cactus-arcade-ii": {
+      "name": "@cactusquid/cactus-arcade-ii",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/dear-agent": {
       "name": "@cactusquid/dear-agent",
       "dependencies": {
@@ -261,6 +281,8 @@
       "dependencies": {
         "@cactusquid/ad-nauseam-2": "workspace:*",
         "@cactusquid/burn-the-trash": "workspace:*",
+        "@cactusquid/cactus-arcade": "workspace:*",
+        "@cactusquid/cactus-arcade-ii": "workspace:*",
         "@cactusquid/dear-agent": "workspace:*",
         "@cactusquid/decontrologic": "workspace:*",
         "@cactusquid/fractal-fighter": "workspace:*",
@@ -290,6 +312,10 @@
     "@cactusquid/ad-nauseam-2": ["@cactusquid/ad-nauseam-2@workspace:apps/ad-nauseam-2"],
 
     "@cactusquid/burn-the-trash": ["@cactusquid/burn-the-trash@workspace:apps/burn-the-trash"],
+
+    "@cactusquid/cactus-arcade": ["@cactusquid/cactus-arcade@workspace:apps/cactus-arcade"],
+
+    "@cactusquid/cactus-arcade-ii": ["@cactusquid/cactus-arcade-ii@workspace:apps/cactus-arcade-ii"],
 
     "@cactusquid/dear-agent": ["@cactusquid/dear-agent@workspace:apps/dear-agent"],
 

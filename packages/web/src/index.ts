@@ -1,4 +1,4 @@
-import { Game, SystemClock, type GamePack, type HostPort } from "@cactusquid/runner";
+import { Game, normalizeProgramPath, SystemClock, type GamePack, type HostPort } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
 import { WebGLGfx } from "./gl.ts";
 import { listenKeyboard, listenPointer } from "./input.ts";
@@ -18,6 +18,8 @@ export interface BootOptions {
   canvas: HTMLCanvasElement;
   /** URL of the folder that holds the pack: `game.json`, the atlas pages, `sounds/` and `music/`. */
   packUrl: string;
+  /** Optional base URL whose `music/` folder holds this pack's music (used by bundle children to share music). */
+  musicBaseUrl?: string;
   /** URL of the folder holding `libopenmpt.js` and `libopenmpt.wasm` (defaults to `"./libopenmpt/"`). */
   libopenmptUrl?: string;
   /** URL of the General MIDI SoundFont `.sf2` file (defaults to `"./soundfont/gm-subset.sf2"`). */
@@ -52,7 +54,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     ),
     WebAudio.load(pack.sounds, base, { soundfontUrl: options.soundfontUrl }),
   ]);
-  const music = await WebMusic.load(pack.music, base, {
+  const music = await WebMusic.load(pack.music, options.musicBaseUrl ?? base, {
     context: audio.context,
     libopenmptUrl: options.libopenmptUrl,
   });
@@ -67,11 +69,25 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   let stopped = false;
   let pendingEnd = false;
   let frame = 0;
+  let activeChild: RunningGame | null = null;
+  let activeChildCanvas: HTMLCanvasElement | null = null;
+  let pendingLaunch: { pack: string; wait: boolean; onDone: () => void } | null = null;
+  let unlistenInput: (() => void)[] = [];
   const cleanup: (() => void)[] = [];
+  const stopInput = () => {
+    for (const f of unlistenInput) f();
+    unlistenInput = [];
+  };
   const stop = () => {
     if (stopped) return;
     stopped = true;
     cancelAnimationFrame(frame);
+    pendingLaunch = null;
+    activeChild?.stop();
+    activeChild = null;
+    activeChildCanvas?.remove();
+    activeChildCanvas = null;
+    stopInput();
     for (const f of cleanup) f();
     music.close();
     audio.close();
@@ -87,7 +103,8 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     if (options.onError) options.onError(error);
     else showError(canvas, error);
   };
-  const storage = new BrowserStorage(options.storageKey ?? storageKeyFor(base));
+  const baseStorageKey = options.storageKey ?? storageKeyFor(base);
+  const storage = new BrowserStorage(baseStorageKey);
   const clock = new SystemClock();
   let wantsPointerLock = false;
   const host: HostPort = {
@@ -102,6 +119,12 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     },
     debugMessage: (message) => {
       console.log(message);
+    },
+    executeProgram: (prog, _arg, wait, onDone) => {
+      const target = pack.programs?.[normalizeProgramPath(prog)];
+      if (!target) return false;
+      pendingLaunch = { pack: target.pack, wait, onDone };
+      return true;
     },
   };
   const game = new Game(pack, {
@@ -139,17 +162,81 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const box = canvas.getBoundingClientRect();
   resize(Math.max(1, Math.round(box.width * devicePixelRatio)), Math.max(1, Math.round(box.height * devicePixelRatio)));
 
-  cleanup.push(listenKeyboard(game));
-  cleanup.push(listenPointer(canvas, game, () => wantsPointerLock));
+  const startInput = () => {
+    stopInput();
+    unlistenInput = [
+      listenKeyboard(game),
+      listenPointer(canvas, game, () => wantsPointerLock),
+    ];
+  };
+  startInput();
+
+  let last = performance.now();
+  const launchChild = (launch: { pack: string; wait: boolean; onDone: () => void }) => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    stopInput();
+    game.clearInput();
+    const childCanvas = document.createElement("canvas");
+    activeChildCanvas = childCanvas;
+    canvas.style.display = "none";
+    canvas.after(childCanvas);
+    const childPackUrl = base + launch.pack;
+    const resume = () => {
+      activeChild = null;
+      childCanvas.remove();
+      if (activeChildCanvas === childCanvas) activeChildCanvas = null;
+      canvas.style.display = "";
+      if (document.pointerLockElement === childCanvas) document.exitPointerLock?.();
+      if (stopped) return;
+      startInput();
+      launch.onDone();
+      gfx.redraw();
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    void boot({
+      canvas: childCanvas,
+      packUrl: childPackUrl,
+      musicBaseUrl: base,
+      libopenmptUrl: options.libopenmptUrl,
+      soundfontUrl: options.soundfontUrl,
+      storageKey: `${baseStorageKey}:${launch.pack}`,
+      onEnd: resume,
+      onError: options.onError,
+    }).then(
+      (running) => {
+        if (stopped) {
+          running.stop();
+          childCanvas.remove();
+          return;
+        }
+        activeChild = running;
+      },
+      (error) => {
+        childCanvas.remove();
+        if (activeChildCanvas === childCanvas) activeChildCanvas = null;
+        canvas.style.display = "";
+        if (!stopped) fail(error);
+      },
+    );
+  };
 
   try {
     game.start();
-    if (!gfx.advancePlayback(0, onWait) && pendingEnd) finishEnd();
+    if (!gfx.advancePlayback(0, onWait)) {
+      if (pendingEnd) finishEnd();
+      else if (pendingLaunch) {
+        const launch = pendingLaunch;
+        pendingLaunch = null;
+        launchChild(launch);
+        return { game, stop };
+      }
+    }
   } catch (error) {
     fail(error);
     return { game, stop };
   }
-  let last = performance.now();
   const tick = (now: number) => {
     if (stopped) return;
     frame = requestAnimationFrame(tick);
@@ -158,10 +245,24 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     try {
       if (gfx.isWaiting()) {
         clock.consumeWait(dtMs);
-        if (!gfx.advancePlayback(dtMs, onWait) && pendingEnd) finishEnd();
+        if (!gfx.advancePlayback(dtMs, onWait)) {
+          if (pendingEnd) finishEnd();
+          else if (pendingLaunch) {
+            const launch = pendingLaunch;
+            pendingLaunch = null;
+            launchChild(launch);
+          }
+        }
       } else {
         game.advance(dtMs / 1000);
-        if (!gfx.advancePlayback(0, onWait) && pendingEnd) finishEnd();
+        if (!gfx.advancePlayback(0, onWait)) {
+          if (pendingEnd) finishEnd();
+          else if (pendingLaunch) {
+            const launch = pendingLaunch;
+            pendingLaunch = null;
+            launchChild(launch);
+          }
+        }
       }
     } catch (error) {
       fail(error);

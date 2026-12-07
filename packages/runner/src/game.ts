@@ -125,6 +125,7 @@ export class Game {
 
   room!: RoomState;
   ended = false;
+  waitingForProgram = false;
   score = 0;
   lives = -1;
   health = 100;
@@ -265,7 +266,7 @@ export class Game {
     if (Math.abs(seconds - nominal) < nominal * STEP_SNAP) seconds = nominal;
     this.accumulator += Math.min(seconds, MAX_CATCH_UP);
     let ran = 0;
-    while (!this.ended) {
+    while (!this.ended && !this.waitingForProgram) {
       const stepTime = 1 / Math.max(1, this.room.speed);
       // The tolerance keeps accumulated rounding from deferring a step that is due.
       if (this.accumulator < stepTime - 1e-9) break;
@@ -278,7 +279,7 @@ export class Game {
 
   /** Runs one step: every event phase in the original order, then the draw. */
   step(): void {
-    if (this.ended) return;
+    if (this.ended || this.waitingForProgram) return;
     if (this.dialogs.isOpen) {
       if (this.dialogs.needsDraw) this.drawModalOverlay();
       return;
@@ -291,6 +292,36 @@ export class Game {
     this.frame();
     if (this.dialogs.isOpen && this.dialogs.needsDraw) this.drawModalOverlay();
     this.settleScene();
+  }
+
+  /** Requests that the host launch a child program (`execute_program`). */
+  requestProgram(prog: string, arg: string, wait: boolean): boolean {
+    if (!prog.trim()) return false;
+    if (!wait) {
+      return this.host.executeProgram(prog, arg, false, () => {});
+    }
+    this.waitingForProgram = true;
+    let done = false;
+    const ok = this.host.executeProgram(prog, arg, true, () => {
+      if (done) return;
+      done = true;
+      this.onProgramEnded();
+    });
+    if (!ok) {
+      this.waitingForProgram = false;
+      return false;
+    }
+    if (!done) {
+      this.input.clearInput();
+    }
+    return true;
+  }
+
+  /** Called by the host when a blocking child program finishes and the launcher should resume. */
+  onProgramEnded(): void {
+    this.waitingForProgram = false;
+    this.accumulator = 0;
+    this.input.clearInput();
   }
 
   /** Draws only the active modal dialog on top of the frozen frame. */
@@ -313,6 +344,7 @@ export class Game {
   }
 
   keyDown(vk: number, char?: string): void {
+    if (this.waitingForProgram) return;
     if (this.dialogs.isOpen) {
       this.dialogs.onKeyDown(vk);
       return;
@@ -321,16 +353,17 @@ export class Game {
   }
 
   keyType(vk: number, char?: string): void {
-    if (this.dialogs.isOpen) return;
+    if (this.waitingForProgram || this.dialogs.isOpen) return;
     this.input.keyType(vk, char);
   }
 
   keyUp(vk: number): void {
-    if (this.dialogs.isOpen) return;
+    if (this.waitingForProgram || this.dialogs.isOpen) return;
     this.input.keyUp(vk);
   }
 
   mouseMove(x: number, y: number): void {
+    if (this.waitingForProgram) return;
     if (this.dialogs.isOpen) {
       this.dialogs.onMouseMove(x, y);
       return;
@@ -339,6 +372,7 @@ export class Game {
   }
 
   mouseMoveDelta(dx: number, dy: number): void {
+    if (this.waitingForProgram) return;
     if (this.dialogs.isOpen) {
       this.dialogs.onMouseMove(this.dialogs.mouseX + dx, this.dialogs.mouseY + dy);
       return;
@@ -347,6 +381,7 @@ export class Game {
   }
 
   mouseDown(button: number): void {
+    if (this.waitingForProgram) return;
     if (this.dialogs.isOpen) {
       this.dialogs.onMouseDown(button);
       return;
@@ -355,6 +390,7 @@ export class Game {
   }
 
   mouseUp(button: number): void {
+    if (this.waitingForProgram) return;
     if (this.dialogs.isOpen) {
       this.dialogs.onMouseUp(button);
       return;
@@ -363,12 +399,12 @@ export class Game {
   }
 
   mouseWheelUp(): void {
-    if (this.dialogs.isOpen) return;
+    if (this.waitingForProgram || this.dialogs.isOpen) return;
     this.input.mouseWheelUp();
   }
 
   mouseWheelDown(): void {
-    if (this.dialogs.isOpen) return;
+    if (this.waitingForProgram || this.dialogs.isOpen) return;
     this.input.mouseWheelDown();
   }
 
@@ -383,7 +419,15 @@ export class Game {
   }
 
   private frame(): void {
+    if (this.pack.settings.escCloseGame && this.keysPressed.has(27)) {
+      this.sceneChange = { kind: "end" };
+      return;
+    }
     const room = this.room;
+    const stopFrame = () => {
+      if (this.waitingForProgram) this.input.endStep();
+      return !!(this.sceneChange || this.waitingForProgram);
+    };
     for (const i of room.all) {
       if (!i.isActive()) continue;
       i.xprevious = i.x;
@@ -391,21 +435,21 @@ export class Game {
       i.path_positionprevious = Math.max(0, Math.min(1, i.path_position));
     }
     this.runObjectEvent(EV.STEP, 1);
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.timelines.step();
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runAlarms();
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runKeyEvents(EV.KEYBOARD, this.keysDown);
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runKeyEvents(EV.KEYPRESS, this.keysPressed);
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runKeyEvents(EV.KEYRELEASE, this.input.keysReleased);
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runMouseEvents();
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runObjectEvent(EV.STEP, 0);
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
 
     for (const i of room.all) {
       if (!i.isActive()) continue;
@@ -422,16 +466,16 @@ export class Game {
       if (!i.isActive()) continue;
       if (this.applySpeeds(i)) {
         this.runEvent(i, EV.OTHER, EV_OTHER.END_OF_PATH);
-        if (this.sceneChange) return;
+        if (stopFrame()) return;
       }
     }
 
     this.runBoundEvents();
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runCollisions();
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
     this.runObjectEvent(EV.STEP, 2);
-    if (this.sceneChange) return;
+    if (stopFrame()) return;
 
     this.removeDeleted();
     if (this.timing.autoDraw) this.drawRoom();
