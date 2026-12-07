@@ -1,6 +1,6 @@
 import { Game, normalizeProgramPath, NotImplemented, SystemClock, type GamePack, type HostPort } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
-import { WebGLGfx } from "./gl.ts";
+import { FrameLoop, WebGLGfx } from "./gl.ts";
 import { listenKeyboard, listenPointer, PointerLockTracker } from "./input.ts";
 import { WebMusic } from "./music.ts";
 import { BrowserStorage, storageKeyFor } from "./storage.ts";
@@ -8,7 +8,7 @@ import { BrowserStorage, storageKeyFor } from "./storage.ts";
 export { WebAudio } from "./audio.ts";
 export { buildEffectChain, createReverbImpulse, DSFX_DEFAULTS, SE_CHORUS, SE_ECHO, SE_FLANGER, SE_GARGLE, SE_REVERB } from "./audio-fx.ts";
 export { parseMidi, parseSoundFont, renderMidiToPcm } from "./midi.ts";
-export { PlaybackQueue, UNSLEPT_REFRESH_MS, WebGLGfx, type PlaybackAdvanceResult, type PlaybackQueueItem } from "./gl.ts";
+export { FrameLoop, PlaybackQueue, UNSLEPT_REFRESH_MS, WebGLGfx, type FrameLoopHooks, type PlaybackAdvanceResult, type PlaybackQueueItem } from "./gl.ts";
 export { listenKeyboard, listenPointer, PointerLockTracker, virtualKey } from "./input.ts";
 export { initLibOpenMpt, LibOpenMpt, OpenMptModule, WebMusic } from "./music.ts";
 export { BrowserStorage } from "./storage.ts";
@@ -221,7 +221,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   };
   startInput();
 
-  let last = performance.now();
+  let last = -1;
   const launchChild = (launch: { pack: string; wait: boolean; onDone: () => void }) => {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -242,7 +242,8 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       startInput();
       launch.onDone();
       gfx.redraw();
-      last = performance.now();
+      frameLoop.reset();
+      last = -1;
       frame = requestAnimationFrame(tick);
     };
     const onChildError = (error: unknown, alreadyLogged: boolean) => {
@@ -274,10 +275,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     );
   };
 
-  // When a step emits un-slept `screen_refresh` calls (or `sleep`), playback overlaps with the
-  // step's own `1000 / room_speed` ms budget so a step lasts `max(stepTime, playbackTime)`.
-  let stepBudgetMs = 0;
-  let creditedMs = 0;
+  const frameLoop = new FrameLoop();
   const finishIfDone = (): boolean => {
     if (pendingEnd) {
       finishEnd();
@@ -291,20 +289,20 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     }
     return false;
   };
-  const stepGame = (advanceMs: number, now: number): void => {
-    if (pointerLock.onTick(now) && document.pointerLockElement === canvas) {
-      document.exitPointerLock?.();
-    }
-    const ran = game.advance(advanceMs / 1000);
-    const waiting = gfx.advancePlayback(0, onWait);
-    if (!waiting) {
-      stepBudgetMs = 0;
-      creditedMs = 0;
-      finishIfDone();
-    } else if (ran > 0) {
-      stepBudgetMs = ran * (1000 / Math.max(1, game.room.speed));
-      creditedMs = 0;
-    }
+  const loopHooks = {
+    roomSpeed: () => game.room.speed,
+    isStopped: () => stopped,
+    isBlocked: () => stopped || game.ended || game.waitingForProgram,
+    step: () => game.step(),
+    isPlaybackWaiting: () => gfx.isWaiting(),
+    advancePlayback: (ms: number) => gfx.advancePlaybackBy(ms, onWait),
+    onSleepConsumed: (ms: number) => clock.consumeWait(ms),
+    onPlaybackIdle: () => finishIfDone(),
+    onBeforeStep: () => {
+      if (pointerLock.onTick(last) && document.pointerLockElement === canvas) {
+        document.exitPointerLock?.();
+      }
+    },
   };
 
   try {
@@ -319,26 +317,17 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const tick = (now: number) => {
     if (stopped) return;
     frame = requestAnimationFrame(tick);
+    if (last < 0) {
+      last = now;
+      return;
+    }
     const dtMs = Math.max(0, now - last);
     last = now;
     try {
       if (music.isWaiting()) {
         // Hold game and presentation while a required music track is still fetching/decoding.
-      } else if (gfx.isWaiting()) {
-        const res = gfx.advancePlaybackBy(dtMs, onWait);
-        if (res.sleepConsumedMs > 0) clock.consumeWait(res.sleepConsumedMs);
-        const credit = Math.min(res.consumedMs, stepBudgetMs);
-        stepBudgetMs -= credit;
-        creditedMs += credit;
-        if (!res.waiting) {
-          if (finishIfDone()) return;
-          const resumeMs = creditedMs + (dtMs - res.consumedMs);
-          stepBudgetMs = 0;
-          creditedMs = 0;
-          if (resumeMs > 0) stepGame(resumeMs, now);
-        }
       } else {
-        stepGame(dtMs, now);
+        frameLoop.tick(dtMs, loopHooks);
       }
     } catch (error) {
       fail(error);

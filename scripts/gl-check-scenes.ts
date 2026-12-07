@@ -1,5 +1,5 @@
 import { mat4LookAt, mat4PerspectiveExt } from "@cactusquid/runner";
-import { UNSLEPT_REFRESH_MS, WebGLGfx } from "@cactusquid/web";
+import { FrameLoop, UNSLEPT_REFRESH_MS, WebGLGfx } from "@cactusquid/web";
 
 export interface SceneResult {
   name: string;
@@ -788,6 +788,55 @@ async function runAll(): Promise<SceneResult[]> {
         assert(gfx.advancePlayback(16) === false, "slept loop with 10ms total wait should finish in one 16ms tick");
         const p4 = readCanvasRgb(gl, canvas, 8, 8);
         assert(eqRgb(p4, [255, 255, 0]), `slept loop should reach YELLOW in one 16ms tick, got ${rgbStr(p4)}`);
+
+        // Part E: FrameLoop + WebGLGfx pixel verification for a 5-refresh burst per step
+        // (RED, GREEN, BLUE, YELLOW, MAGENTA): frame 5 (MAGENTA) stays on screen for the rest of each step.
+        const burstColors = [RED, GREEN, BLUE, YELLOW, MAGENTA];
+        const measurePixels = (roomSpeed: number, displayFps: number, frames: number) => {
+          const loop = new FrameLoop();
+          let steps = 0;
+          let magenta = 0;
+          let red = 0;
+          const dt = 1000 / displayFps;
+          const hooks = {
+            roomSpeed: () => roomSpeed,
+            isStopped: () => false,
+            isBlocked: () => false,
+            step: () => {
+              steps++;
+              for (const c of burstColors) {
+                gfx.clear(c, 1);
+                gfx.screenRefresh();
+              }
+            },
+            isPlaybackWaiting: () => gfx.isWaiting(),
+            advancePlayback: (ms: number) => gfx.advancePlaybackBy(ms),
+          };
+          for (let f = 0; f < frames; f++) {
+            loop.tick(dt, hooks);
+            const px = readCanvasRgb(gl, canvas, 8, 8);
+            if (eqRgb(px, [255, 0, 255])) magenta++;
+            if (eqRgb(px, [255, 0, 0])) red++;
+          }
+          // Drain any leftover wait before the next measurement.
+          gfx.advancePlayback(50);
+          return { steps, magenta, red, share5: magenta / frames, share1: red / frames };
+        };
+
+        // 40 Hz room @ 60 Hz (30 frames = 0.5 s -> 20 steps, 2/3 MAGENTA, 0 RED)
+        const m40_60 = measurePixels(40, 60, 30);
+        assert(m40_60.steps === 20, `40Hz@60Hz steps: got ${m40_60.steps}, want 20`);
+        assert(m40_60.share5 >= 0.6 && m40_60.red === 0, `40Hz@60Hz pixel mix: share5=${m40_60.share5}, red=${m40_60.red}`);
+
+        // 60 Hz room @ 60 Hz (30 frames = 0.5 s -> 30 steps, 100% MAGENTA, 0 RED)
+        const m60_60 = measurePixels(60, 60, 30);
+        assert(m60_60.steps === 30, `60Hz@60Hz steps: got ${m60_60.steps}, want 30`);
+        assert(m60_60.magenta === 30 && m60_60.red === 0, `60Hz@60Hz pixel mix: magenta=${m60_60.magenta}/30, red=${m60_60.red}`);
+
+        // 60 Hz room @ 144 Hz (72 frames = 0.5 s -> 30 steps, 5/12 = 41.7% MAGENTA, >= 25% idle floor)
+        const m60_144 = measurePixels(60, 144, 72);
+        assert(m60_144.steps === 30, `60Hz@144Hz steps: got ${m60_144.steps}, want 30`);
+        assert(m60_144.share5 >= 0.35 && m60_144.share5 <= 0.5, `60Hz@144Hz pixel mix: share5=${m60_144.share5}`);
       } finally {
         gfx.dispose();
         canvas.remove();

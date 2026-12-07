@@ -44,25 +44,122 @@ async function stepFramesHeld(game: any, fps: number, count: number): Promise<vo
   }
 }
 
+/**
+ * Instruments the game's step + WebGL playback queue to tag each \`screen_refresh()\` in a step
+ * with its 1-based burst index (1..5 for This Is Infinity) and track which tagged frame was last
+ * presented to the canvas at each display frame.
+ */
+function instrumentBurstFrames(game: any): { getShown: () => number; reset: () => void } {
+  const gfx = game.gfx;
+  let burstIdx = 0;
+  let shownFrame = 0;
+  const origStep = game.step.bind(game);
+  game.step = function () {
+    burstIdx = 0;
+    return origStep();
+  };
+  const origRefresh = gfx.screenRefresh.bind(gfx);
+  gfx.screenRefresh = function () {
+    origRefresh();
+    const items = gfx.queue.items;
+    const last = items[items.length - 1];
+    if (last && last.data) last.data.__burstIdx = ++burstIdx;
+  };
+  const origAdvance = gfx.queue.advance.bind(gfx.queue);
+  gfx.queue.advance = function (dt: number, handlers: any) {
+    return origAdvance(dt, {
+      ...handlers,
+      onOps: (data: any, present: boolean) => {
+        handlers.onOps(data, present);
+        if (present && typeof data.__burstIdx === "number") shownFrame = data.__burstIdx;
+      },
+      onSnapshot: (snap: any) => {
+        handlers.onSnapshot(snap);
+        if (typeof snap.__burstIdx === "number") shownFrame = snap.__burstIdx;
+      },
+    });
+  };
+  return {
+    getShown: () => shownFrame,
+    reset: () => {
+      shownFrame = 0;
+    },
+  };
+}
+
+/** Walks objCamera in rmForest by pure input into objPortal2 (80, 192) to enter 60 Hz rmLevel2. */
+async function walkIntoPortal2(game: any): Promise<void> {
+  const VK_W = 87;
+  const VK_D = 68;
+  const roomName = () => game.pack.rooms[game.room.index]?.name ?? "";
+  const findObj = (name: string) => game.room.all.find((i: any) => game.pack.objects[i.object]?.name === name);
+  for (let i = 0; i < 900 && roomName() === "rmForest"; i++) {
+    const cam = findObj("objCamera");
+    const portal = findObj("objPortal2");
+    if (!cam) break;
+    if (portal && Math.hypot(portal.x - cam.x, portal.y - cam.y) >= 2) {
+      const px = cam.x;
+      const py = cam.y;
+      const desired = ((Math.atan2(cam.y - portal.y, portal.x - cam.x) * 180) / Math.PI + 360) % 360;
+      const cur = ((Number(cam.vars.dir) % 360) + 360) % 360;
+      let diff = desired - cur;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      const dx = Math.max(-100, Math.min(100, -diff * 20));
+      game.mouseMoveDelta(dx, 0);
+      game.keyDown(VK_W);
+      await stepFramesHeld(game, 40, 1);
+      game.keyUp(VK_W);
+      if (Math.abs(diff) < 10 && Math.hypot(cam.x - px, cam.y - py) < 0.2) {
+        game.keyDown(VK_D);
+        for (let k = 0; k < 12 && roomName() === "rmForest"; k++) await stepFramesHeld(game, 40, 1);
+        game.keyUp(VK_D);
+      }
+    } else {
+      await stepFramesHeld(game, 40, 1);
+    }
+  }
+  game.keyUp(VK_W);
+  game.keyUp(VK_D);
+  // Let the portal fade-out finish transitioning into rmLevel2.
+  for (let i = 0; i < 120 && roomName() === "rmForest"; i++) {
+    await stepFramesHeld(game, 40, 1);
+  }
+}
+
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode");
 const canvas = document.querySelector("canvas")!;
 
-if (mode === "infinity") {
+if (mode === "infinity" || mode === "infinity60") {
   const running = await boot({
     canvas,
     packUrl: "/games/this-is-infinity/",
     libopenmptUrl: "/libopenmpt/",
   });
   simNow = performance.now();
+  const tracker = instrumentBurstFrames(running.game);
   (window as any).__run = async (fps: number) => {
     const g = running.game;
     // Advance 3 s to get past rmInit into rmForest.
     await stepFramesHeld(g, fps, 3 * fps);
+    if (mode === "infinity60") {
+      await walkIntoPortal2(g);
+      // Settle for 1 s at the test display rate in rmLevel2 (60 Hz) before sampling.
+      await stepFramesHeld(g, fps, fps);
+    }
     const roomBefore = g.pack.rooms[g.room.index]?.name ?? "";
     const stepsBefore = g.steps;
-    // Measure 4 simulated seconds in rmForest.
-    await stepFramesHeld(g, fps, 4 * fps);
+    const hist: Record<number, number> = {};
+    const totalFrames = 4 * fps;
+    for (let i = 0; i < totalFrames; i++) {
+      await stepFramesHeld(g, fps, 1);
+      const idx = tracker.getShown();
+      hist[idx] = (hist[idx] ?? 0) + 1;
+    }
+    const stepTimeMs = 1000 / Math.max(1, g.room.speed);
+    const share5 = (hist[5] ?? 0) / totalFrames;
+    const share1 = (hist[1] ?? 0) / totalFrames;
     return {
       roomBefore,
       roomAfter: g.pack.rooms[g.room.index]?.name ?? "",
@@ -71,6 +168,12 @@ if (mode === "infinity") {
       expected: g.room.speed * 4,
       ignored: g.ignoredErrorCount,
       refreshMs: UNSLEPT_REFRESH_MS,
+      totalFrames,
+      hist,
+      share1: Math.round(share1 * 1000) / 1000,
+      share5: Math.round(share5 * 1000) / 1000,
+      idleShare: Math.round(((stepTimeMs - 5 * UNSLEPT_REFRESH_MS) / stepTimeMs) * 1000) / 1000,
+      expectedShare5: Math.round(((stepTimeMs - 4 * UNSLEPT_REFRESH_MS) / stepTimeMs) * 1000) / 1000,
     };
   };
 } else if (mode === "arcade") {
@@ -93,9 +196,12 @@ if (mode === "infinity") {
     let frames = 0;
     let fadeMs = -1;
     // Run up to 3 simulated seconds waiting for the child canvas to be created.
+    // Hold the mouse button for ~33 ms (2 launcher steps at 60 Hz) since Cactus Arcade uses the
+    // continuous left_button event rather than left_pressed.
+    const releaseAt = Math.ceil(fps / 30);
     for (let i = 0; i < 3 * fps; i++) {
       stepFrames(fps, 1);
-      if (i === 1) g.mouseUp(1);
+      if (i === releaseAt) g.mouseUp(1);
       frames++;
       if (document.querySelectorAll("canvas").length >= 2) {
         fadeMs = Math.round(frames * dt * 10) / 10;
@@ -204,7 +310,7 @@ async function main(): Promise<void> {
     await cdp.send("Runtime.enable", {}, sessionId);
     await cdp.send("Page.enable", {}, sessionId);
 
-    const runCase = async (mode: "infinity" | "arcade", fps: number) => {
+    const runCase = async (mode: "infinity" | "infinity60" | "arcade", fps: number) => {
       await cdp.send("Page.navigate", { url: `http://localhost:${server.port}/run?mode=${mode}` }, sessionId);
       for (let i = 0; i < 200; i++) {
         await Bun.sleep(50);
@@ -218,26 +324,79 @@ async function main(): Promise<void> {
       return res.result.value;
     };
 
-    // 1. This Is Infinity at 60 Hz and 144 Hz
+    const checkFrameMix = (label: string, fps: number, r: any) => {
+      // In a 5-refresh un-slept burst, frames 1..4 each occupy UNSLEPT_REFRESH_MS (2.5 ms) and
+      // frame 5 occupies its own UNSLEPT_REFRESH_MS plus the remaining (stepTime - 5 * cost) idle
+      // until the next step, giving continuous share expectedShare5 = (stepTime - 4 * cost) / stepTime
+      // (and strict post-burst idle floor idleShare = (stepTime - 5 * cost) / stepTime).
+      // - At 1:1 display/room rate (60 Hz in a 60 Hz room), every display frame samples one
+      //   completed step, so frame 5 is shown on >= 95% of frames (100% in lockstep) and frame 1 never locks.
+      // - At asynchronous rates (60 Hz @ 40 Hz: 3-frame beat; 144 Hz @ 40/60 Hz: 18/12 phase bins),
+      //   frame 5 must meet the (stepTime - 5 * cost) / stepTime floor and match expectedShare5 within ±0.10.
+      if (fps === r.roomSpeed) {
+        assert(
+          r.share5 >= 0.95 && r.share1 === 0,
+          `${label}: 1:1 rate should show frame 5 on completed steps (got share5=${r.share5}, share1=${r.share1}, hist=${JSON.stringify(r.hist)})`,
+        );
+      } else {
+        assert(
+          r.share5 >= r.idleShare && Math.abs(r.share5 - r.expectedShare5) <= 0.1,
+          `${label}: frame 5 share ${r.share5} must be >= ${r.idleShare} and within ±0.10 of ${r.expectedShare5} (hist=${JSON.stringify(r.hist)})`,
+        );
+      }
+    };
+
+    const failures: string[] = [];
+    const check = (fn: () => void) => {
+      try {
+        fn();
+      } catch (err) {
+        failures.push(err instanceof Error ? err.message : String(err));
+      }
+    };
+
+    // 1. This Is Infinity (40 Hz rmForest) at 60 Hz and 144 Hz
     for (const fps of [60, 144]) {
       const r = await runCase("infinity", fps);
-      console.log(`infinity @ ${fps} Hz:`, JSON.stringify(r));
-      assert(r.roomBefore === "rmForest" && r.roomAfter === "rmForest", `expected rmForest, got ${r.roomBefore}->${r.roomAfter}`);
-      assert(Math.abs(r.steps - r.expected) <= 4, `infinity @ ${fps} Hz: got ${r.steps} steps, expected ${r.expected} (±4)`);
-      assert(r.ignored === 0, `infinity @ ${fps} Hz: ignored errors = ${r.ignored}`);
+      console.log(`infinity (40 Hz) @ ${fps} Hz:`, JSON.stringify(r));
+      check(() => {
+        assert(r.roomBefore === "rmForest" && r.roomAfter === "rmForest", `expected rmForest, got ${r.roomBefore}->${r.roomAfter}`);
+        assert(Math.abs(r.steps - r.expected) <= 4, `infinity @ ${fps} Hz: got ${r.steps} steps, expected ${r.expected} (±4)`);
+        assert(r.ignored === 0, `infinity @ ${fps} Hz: ignored errors = ${r.ignored}`);
+        checkFrameMix(`infinity rmForest @ ${fps} Hz`, fps, r);
+      });
     }
 
-    // 2. Cactus Arcade I hand-over fade at 60 Hz and 144 Hz
+    // 2. This Is Infinity (60 Hz rmLevel2 via objPortal2) at 60 Hz and 144 Hz
+    for (const fps of [60, 144]) {
+      const r = await runCase("infinity60", fps);
+      console.log(`infinity60 (60 Hz) @ ${fps} Hz:`, JSON.stringify(r));
+      check(() => {
+        assert(r.roomBefore === "rmLevel2" && r.roomAfter === "rmLevel2", `expected rmLevel2, got ${r.roomBefore}->${r.roomAfter}`);
+        assert(r.roomSpeed === 60, `expected rmLevel2 speed 60, got ${r.roomSpeed}`);
+        assert(Math.abs(r.steps - r.expected) <= 4, `infinity60 @ ${fps} Hz: got ${r.steps} steps, expected ${r.expected} (±4)`);
+        assert(r.ignored === 0, `infinity60 @ ${fps} Hz: ignored errors = ${r.ignored}`);
+        checkFrameMix(`infinity rmLevel2 @ ${fps} Hz`, fps, r);
+      });
+    }
+
+    // 3. Cactus Arcade I hand-over fade at 60 Hz and 144 Hz
     const arcade60 = await runCase("arcade", 60);
     const arcade144 = await runCase("arcade", 144);
     console.log("arcade @ 60 Hz:", JSON.stringify(arcade60));
     console.log("arcade @ 144 Hz:", JSON.stringify(arcade144));
-    assert(arcade60.childCanvases >= 2 && arcade60.fadeMs > 0, `arcade @ 60 Hz did not launch child: ${JSON.stringify(arcade60)}`);
-    assert(arcade144.childCanvases >= 2 && arcade144.fadeMs > 0, `arcade @ 144 Hz did not launch child: ${JSON.stringify(arcade144)}`);
-    // Both should match 100 * UNSLEPT_REFRESH_MS within ~2 frames (~40 ms), and agree with each other.
-    assert(Math.abs(arcade60.fadeMs - arcade60.expectedMs) <= 40, `arcade @ 60 Hz fade ${arcade60.fadeMs}ms vs expected ${arcade60.expectedMs}ms`);
-    assert(Math.abs(arcade144.fadeMs - arcade144.expectedMs) <= 40, `arcade @ 144 Hz fade ${arcade144.fadeMs}ms vs expected ${arcade144.expectedMs}ms`);
-    assert(Math.abs(arcade60.fadeMs - arcade144.fadeMs) <= 35, `arcade fade differed by rate: 60Hz=${arcade60.fadeMs}ms, 144Hz=${arcade144.fadeMs}ms`);
+    check(() => {
+      assert(arcade60.childCanvases >= 2 && arcade60.fadeMs > 0, `arcade @ 60 Hz did not launch child: ${JSON.stringify(arcade60)}`);
+      assert(arcade144.childCanvases >= 2 && arcade144.fadeMs > 0, `arcade @ 144 Hz did not launch child: ${JSON.stringify(arcade144)}`);
+      // Both should match 100 * UNSLEPT_REFRESH_MS within ~2 frames (~40 ms), and agree with each other.
+      assert(Math.abs(arcade60.fadeMs - arcade60.expectedMs) <= 40, `arcade @ 60 Hz fade ${arcade60.fadeMs}ms vs expected ${arcade60.expectedMs}ms`);
+      assert(Math.abs(arcade144.fadeMs - arcade144.expectedMs) <= 40, `arcade @ 144 Hz fade ${arcade144.fadeMs}ms vs expected ${arcade144.expectedMs}ms`);
+      assert(Math.abs(arcade60.fadeMs - arcade144.fadeMs) <= 35, `arcade fade differed by rate: 60Hz=${arcade60.fadeMs}ms, 144Hz=${arcade144.fadeMs}ms`);
+    });
+
+    if (failures.length > 0) {
+      throw new Error(`refresh-timing-check failed (${failures.length}):\n- ${failures.join("\n- ")}`);
+    }
 
     console.log("PASS refresh-timing-check");
     await cdp.send("Target.closeTarget", { targetId });
