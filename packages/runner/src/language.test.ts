@@ -230,9 +230,9 @@ describe("dynamic objects, rooms, scripts, and instances", () => {
     });
     expect(global(g, "rname")).toBe("r2");
     expect(global(g, "rex")).toBe(1);
-    expect(g.pack.rooms[1]!.persistent).toBe(true);
-    expect(g.pack.rooms[1]!.enableViews).toBe(true);
-    expect(g.pack.rooms[1]!.views[0]!.w).toBe(320);
+    expect(g.rooms.get(1)!.persistent).toBe(true);
+    expect(g.rooms.get(1)!.enableViews).toBe(true);
+    expect(g.rooms.get(1)!.views[0]!.w).toBe(320);
   });
 
   test("script_execute, instance_copy, and instance_change", () => {

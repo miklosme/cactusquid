@@ -1,7 +1,7 @@
 import { Game, normalizeProgramPath, SystemClock, type GamePack, type HostPort } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
 import { WebGLGfx } from "./gl.ts";
-import { listenKeyboard, listenPointer } from "./input.ts";
+import { listenKeyboard, listenPointer, PointerLockTracker } from "./input.ts";
 import { WebMusic } from "./music.ts";
 import { BrowserStorage, storageKeyFor } from "./storage.ts";
 
@@ -9,7 +9,7 @@ export { WebAudio } from "./audio.ts";
 export { buildEffectChain, createReverbImpulse, DSFX_DEFAULTS, SE_CHORUS, SE_ECHO, SE_FLANGER, SE_GARGLE, SE_REVERB } from "./audio-fx.ts";
 export { parseMidi, parseSoundFont, renderMidiToPcm } from "./midi.ts";
 export { WebGLGfx } from "./gl.ts";
-export { listenKeyboard, listenPointer, virtualKey } from "./input.ts";
+export { listenKeyboard, listenPointer, PointerLockTracker, virtualKey } from "./input.ts";
 export { initLibOpenMpt, LibOpenMpt, OpenMptModule, WebMusic } from "./music.ts";
 export { BrowserStorage } from "./storage.ts";
 
@@ -89,6 +89,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     activeChildCanvas = null;
     stopInput();
     for (const f of cleanup) f();
+    if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     music.close();
     audio.close();
     gfx.dispose();
@@ -106,7 +107,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const baseStorageKey = options.storageKey ?? storageKeyFor(base);
   const storage = new BrowserStorage(baseStorageKey);
   const clock = new SystemClock();
-  let wantsPointerLock = false;
+  const pointerLock = new PointerLockTracker();
   const host: HostPort = {
     setCursor: (cursor) => {
       canvas.style.cursor = gmCursorToCss(cursor);
@@ -115,7 +116,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       canvas.style.visibility = visible ? "" : "hidden";
     },
     requestPointerLock: () => {
-      wantsPointerLock = true;
+      pointerLock.onWarp(performance.now());
     },
     debugMessage: (message) => {
       console.log(message);
@@ -126,6 +127,23 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       pendingLaunch = { pack: target.pack, wait, onDone };
       return true;
     },
+    setFullscreen: (fullscreen) => {
+      try {
+        if (fullscreen) {
+          if (!document.fullscreenElement) {
+            const target = canvas.parentElement ?? canvas;
+            const res = target.requestFullscreen?.() as unknown as Promise<void> | undefined;
+            res?.catch?.(() => {});
+          }
+        } else if (document.fullscreenElement) {
+          const res = document.exitFullscreen?.() as unknown as Promise<void> | undefined;
+          res?.catch?.(() => {});
+        }
+      } catch {
+        // Ignore browser rejections (e.g. outside a user gesture).
+      }
+    },
+    isFullscreen: () => Boolean(document.fullscreenElement),
   };
   const game = new Game(pack, {
     gfx,
@@ -167,7 +185,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     stopInput();
     unlistenInput = [
       listenKeyboard(game),
-      listenPointer(canvas, game, () => wantsPointerLock),
+      listenPointer(canvas, game, () => pointerLock.wantsLock(performance.now())),
     ];
   };
   startInput();
@@ -255,6 +273,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
           }
         }
       } else {
+        if (pointerLock.onTick(now) && document.pointerLockElement === canvas) {
+          document.exitPointerLock?.();
+        }
         game.advance(dtMs / 1000);
         if (!gfx.advancePlayback(0, onWait)) {
           if (pendingEnd) finishEnd();

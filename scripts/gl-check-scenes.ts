@@ -568,6 +568,139 @@ async function runAll(): Promise<SceneResult[]> {
     }),
   );
 
+  // 16. 3D culling winding: mondo-medicals floor & ceiling (d3d_draw_floor) on screen and surface.
+  results.push(
+    await runScene("d3d-culling-winding-mondo", () => {
+      const { canvas, gl, gfx } = makeGfx(32, 32);
+      try {
+        // Matches D3D.drawFloor (and OpenGMK game/model.rs:432-435) TRIANGLEFAN expansion:
+        // (x1,y1,z1), (x1,y2,z1), (x2,y2,z2) and (x1,y1,z1), (x2,y2,z2), (x2,y1,z2).
+        const makeFloor = (
+          x1: number, y1: number, z1: number,
+          x2: number, y2: number, z2: number,
+          cr: number, cg: number, cb: number,
+        ): Float32Array => {
+          const v = (x: number, y: number, z: number) => [x, y, z, 0, 0, 1, 0, 0, cr, cg, cb, 1];
+          return new Float32Array([
+            ...v(x1, y1, z1), ...v(x1, y2, z1), ...v(x2, y2, z2),
+            ...v(x1, y1, z1), ...v(x2, y2, z2), ...v(x2, y1, z2),
+          ]);
+        };
+
+        // Camera from mondo-medicals player_obj.gml:192: eye=(0,0,8), at=(2,0,8), up=(0,0,1).
+        const view = mat4LookAt(0, 0, 8, 2, 0, 8, 0, 0, 1);
+        const proj = mat4PerspectiveExt(60, 1, 1, 200);
+        // Floor (y1=+40, y2=-40 at z=0) is front-facing; ceiling (y1=-40, y2=+40 at z=16) is front-facing;
+        // reversed floor (y1=-40, y2=+40 at z=0.5, closer to camera) must be culled!
+        const floor = makeFloor(1, 40, 0, 80, -40, 0, 0, 1, 0);
+        const ceiling = makeFloor(1, -40, 16, 80, 40, 16, 0, 0, 1);
+        const reversedFloor = makeFloor(1, -40, 0.5, 80, 40, 0.5, 1, 0, 0);
+
+        gfx.surfaceCreate(0, 32, 32);
+        gfx.frameBegin(32, 32);
+        gfx.setView(0, 0, 32, 32, 0, 0, 32, 32, 0);
+        gfx.d3dSetActive(true);
+        gfx.d3dSetCulling(true);
+        gfx.d3dSetProjection(view, proj);
+        gfx.clear(BLACK, 1);
+        gfx.d3dDraw(null, 0, floor);
+        gfx.d3dDraw(null, 0, ceiling);
+        gfx.d3dDraw(null, 0, reversedFloor);
+
+        // Same draws into a surface (Y-flipped FBO, gl.CCW frontFace).
+        gfx.surfaceSetTarget(0);
+        gfx.clear(BLACK, 1);
+        gfx.d3dSetProjection(view, proj);
+        gfx.d3dDraw(null, 0, floor);
+        gfx.d3dDraw(null, 0, ceiling);
+        gfx.d3dDraw(null, 0, reversedFloor);
+        const surfTop = gfx.surfaceGetPixel(0, 16, 4);
+        const surfBot = gfx.surfaceGetPixel(0, 16, 28);
+        gfx.surfaceResetTarget();
+
+        gfx.frameEnd();
+        gfx.advancePlayback(0);
+
+        const screenTop = readCanvasRgb(gl, canvas, 16, 4);
+        const screenBot = readCanvasRgb(gl, canvas, 16, 28);
+        assert(eqRgb(screenTop, [0, 0, 255]), `screen ceiling: got ${rgbStr(screenTop)}, want (0,0,255)`);
+        assert(eqRgb(screenBot, [0, 255, 0]), `screen floor (reversed red culled): got ${rgbStr(screenBot)}, want (0,255,0)`);
+        assert(surfTop === BLUE, `surface ceiling: got ${bgrHex(surfTop)}, want ${bgrHex(BLUE)}`);
+        assert(surfBot === GREEN, `surface floor (reversed red culled): got ${bgrHex(surfBot)}, want ${bgrHex(GREEN)}`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
+  // 17. Flat shading uses FIRST vertex (OpenGMK/D3D FIRST_VERTEX_CONVENTION), not WebGL's last vertex.
+  results.push(
+    await runScene("d3d-flat-shading-first-vertex", () => {
+      const { canvas, gl, gfx } = makeGfx(32, 32);
+      try {
+        gfx.frameBegin(32, 32);
+        gfx.setView(0, 0, 32, 32, 0, 0, 32, 32, 0);
+        gfx.d3dSetActive(true);
+        gfx.d3dSetPerspective(false);
+        gfx.setView(0, 0, 32, 32, 0, 0, 32, 32, 0);
+        gfx.clear(BLACK, 1);
+        gfx.d3dSetLighting(true);
+        gfx.d3dSetShading(false); // flat shading
+        gfx.d3dSetAmbient(BLACK);
+        // Directional light ray (0,0,-1); evalLights uses dot(ray, -normal), so normal (0,0,+1) is lit, (0,0,-1) is dark.
+        gfx.d3dSetLight(0, false, 0, 0, -1, 0, WHITE);
+        gfx.d3dSetLightEnable(0, true);
+
+        // Single triangle covering the canvas: v0 has lit normal (0,0,+1), v1 & v2 have dark normal (0,0,-1).
+        const tri = new Float32Array([
+          0, 0, 0,   0, 0, 1,  0, 0, 1, 1, 1, 1,
+          32, 0, 0,  0, 0, -1, 0, 0, 1, 1, 1, 1,
+          0, 32, 0,  0, 0, -1, 0, 0, 1, 1, 1, 1,
+        ]);
+        gfx.d3dDraw(null, 0, tri);
+        gfx.frameEnd();
+        gfx.advancePlayback(0);
+
+        const px = readCanvasRgb(gl, canvas, 6, 6);
+        assert(eqRgb(px, [255, 255, 255]), `flat-shaded triangle should use v0 (white): got ${rgbStr(px)}`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
+  // 18. 2D drawing without d3d_start() still applies model transform and ambient-only lighting (normal (0,0,0)).
+  results.push(
+    await runScene("d3d-2d-transform-and-lighting-no-start", () => {
+      const { canvas, gl, gfx } = makeGfx(32, 16);
+      try {
+        gfx.frameBegin(32, 16);
+        gfx.setView(0, 0, 32, 16, 0, 0, 32, 16, 0);
+        gfx.clear(BLACK, 1);
+        // Do NOT call d3dSetActive(true).
+        gfx.d3dSetModelMatrix(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 16, 0, 0, 1]));
+        gfx.d3dSetLighting(true);
+        gfx.d3dSetAmbient(0x004000); // BGR green = 64
+        // Bright red directional light along (0,0,-1): with 2D normal (0,0,0), diffuse contribution must be 0.
+        gfx.d3dSetLight(0, false, 0, 0, -1, 0, RED);
+        gfx.d3dSetLightEnable(0, true);
+        gfx.quad(null, 0, 0, 16, 0, 16, 16, 0, 16, WHITE, WHITE, WHITE, WHITE, 1);
+        gfx.frameEnd();
+        gfx.advancePlayback(0);
+
+        const left = readCanvasRgb(gl, canvas, 8, 8);
+        const right = readCanvasRgb(gl, canvas, 24, 8);
+        assert(eqRgb(left, [0, 0, 0]), `untranslated left half should be black: got ${rgbStr(left)}`);
+        assert(eqRgb(right, [0, 64, 0]), `translated right half should be ambient green only (normal 0,0,0): got ${rgbStr(right)}`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
   return results;
 }
 

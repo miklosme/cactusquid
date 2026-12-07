@@ -1,6 +1,5 @@
 import { DS_TYPE, dsCmp, dsEq } from "../ds.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
-import type { PackRoom } from "../pack.ts";
 import { GmlError, gmString, toInt, toNumber, truthy, type Slot, type Value } from "../values.ts";
 
 const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
@@ -40,61 +39,6 @@ function writeSlotSafe(vars: Record<string, Slot>, name: string, idx: number, v:
 function array2Index(i1: number, i2: number): number {
   if (i1 < 0 || i1 >= MAX_ARRAY || i2 < 0 || i2 >= MAX_ARRAY) return -2;
   return i1 * MAX_ARRAY + i2;
-}
-
-function defaultRoom(name: string): PackRoom {
-  return {
-    name,
-    caption: "",
-    width: 640,
-    height: 480,
-    speed: 30,
-    persistent: false,
-    bgColor: 0xc0c0c0,
-    drawBgColor: true,
-    creationCode: "",
-    enableViews: false,
-    views: Array.from({ length: 8 }, () => ({
-      visible: false,
-      x: 0,
-      y: 0,
-      w: 640,
-      h: 480,
-      portX: 0,
-      portY: 0,
-      portW: 640,
-      portH: 480,
-      hborder: 32,
-      vborder: 32,
-      hspeed: -1,
-      vspeed: -1,
-      follow: -1,
-    })),
-    backgrounds: Array.from({ length: 8 }, () => ({
-      visible: false,
-      foreground: false,
-      background: -1,
-      x: 0,
-      y: 0,
-      tileH: true,
-      tileV: true,
-      hspeed: 0,
-      vspeed: 0,
-      stretch: false,
-    })),
-    instances: [],
-    tileCount: 0,
-  };
-}
-
-function cloneRoom(src: PackRoom, name: string): PackRoom {
-  return {
-    ...src,
-    name,
-    views: src.views.map((v) => ({ ...v })),
-    backgrounds: src.backgrounds.map((b) => ({ ...b })),
-    instances: src.instances.map((i) => ({ ...i })),
-  };
 }
 
 export const functions: Record<string, Builtin> = {
@@ -249,41 +193,41 @@ export const functions: Record<string, Builtin> = {
   },
 
   // ---- room resources --------------------------------------------------------------------------
-  room_exists: (g, _f, a) => bool(!!g.pack.rooms[int(a, 0)]),
-  room_get_name: (g, _f, a) => g.pack.rooms[int(a, 0)]?.name ?? "<undefined>",
+  room_exists: (g, _f, a) => bool(!!g.rooms.get(int(a, 0))),
+  room_get_name: (g, _f, a) => g.rooms.get(int(a, 0))?.name ?? "<undefined>",
   room_set_width: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) r.width = int(a, 1);
   },
   room_set_height: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) r.height = int(a, 1);
   },
   room_set_caption: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) r.caption = str(a, 1);
   },
   room_set_persistent: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) r.persistent = truthy(a[1] ?? 0);
   },
   room_set_code: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) r.creationCode = str(a, 1);
   },
   room_set_background_color: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) {
       r.bgColor = int(a, 1);
       r.drawBgColor = truthy(a[2] ?? 0);
     }
   },
   room_set_view_enabled: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) r.enableViews = truthy(a[1] ?? 0);
   },
   room_set_view: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     const vind = int(a, 1);
     if (!r || vind < 0 || vind >= 8) return;
     while (r.views.length <= vind) {
@@ -309,32 +253,18 @@ export const functions: Record<string, Builtin> = {
       follow: int(a, 15),
     };
   },
-  room_add: (g) => {
-    const id = g.pack.rooms.length;
-    g.pack.rooms.push(defaultRoom(`__newroom${id}`));
-    return id;
-  },
-  room_duplicate: (g, _f, a) => {
-    const src = g.pack.rooms[int(a, 0)];
-    if (!src) throw new GmlError(`room_duplicate: room ${int(a, 0)} does not exist`);
-    const id = g.pack.rooms.length;
-    g.pack.rooms.push(cloneRoom(src, `__newroom${id}`));
-    return id;
-  },
-  room_assign: (g, _f, a) => {
-    const dst = int(a, 0);
-    const src = g.pack.rooms[int(a, 1)];
-    if (g.pack.rooms[dst] && src) g.pack.rooms[dst] = cloneRoom(src, g.pack.rooms[dst]!.name);
-  },
+  room_add: (g) => g.rooms.add(),
+  room_duplicate: (g, _f, a) => g.rooms.duplicate(int(a, 0)),
+  room_assign: (g, _f, a) => g.rooms.assign(int(a, 0), int(a, 1)),
   room_instance_add: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (!r) return -1;
     const id = 100001 + r.instances.length;
     r.instances.push({ id, x: num(a, 1), y: num(a, 2), object: int(a, 3), creationCode: "" });
     return id;
   },
   room_instance_clear: (g, _f, a) => {
-    const r = g.pack.rooms[int(a, 0)];
+    const r = g.rooms.get(int(a, 0));
     if (r) r.instances.length = 0;
   },
 

@@ -618,6 +618,15 @@ function computeBboxAndMasks(
   return { bbox, masks };
 }
 
+function orBase64Masks(a: string, b: string): string {
+  const ba = Uint8Array.from(atob(a), (c) => c.charCodeAt(0));
+  const bb = Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+  const len = Math.max(ba.length, bb.length);
+  const out = new Uint8Array(len);
+  for (let i = 0; i < len; i++) out[i] = (ba[i] ?? 0) | (bb[i] ?? 0);
+  return bytesToBase64(out);
+}
+
 function clonePackSprite(s: PackSprite): RuntimeSprite {
   return {
     name: s.name,
@@ -696,6 +705,8 @@ export class Sprites {
   }
 
   private readClampedScreen(rawX: number, rawY: number, rawW: number, rawH: number): { width: number; height: number; rgba: Uint8Array } | null {
+    // Matches OpenGMK gml/kernel.rs:536-539,8318-8321,8362-8365,8869-8872:
+    // clamp origin to 0 first, then cap size at (window - clampedOrigin) without shrinking by -rawX/-rawY.
     const [winW, winH] = this.g.windowSize();
     const x = Math.max(0, rawX);
     const y = Math.max(0, rawY);
@@ -822,7 +833,7 @@ export class Sprites {
       sprite.bbox = bbox;
       sprite.masks = masks;
     } else {
-      const { bbox } = computeBboxAndMasks(sprite.width, sprite.height, [scaled], sprite.precise);
+      const { bbox, masks: newMasks } = computeBboxAndMasks(sprite.width, sprite.height, [scaled], sprite.precise);
       if (bbox.right >= bbox.left && bbox.bottom >= bbox.top) {
         sprite.bbox = {
           left: Math.min(sprite.bbox.left, bbox.left),
@@ -830,6 +841,17 @@ export class Sprites {
           top: Math.min(sprite.bbox.top, bbox.top),
           bottom: Math.max(sprite.bbox.bottom, bbox.bottom),
         };
+      }
+      if (sprite.precise && newMasks.length > 0) {
+        if (sprite.masks.length === sprite.frames.length - 1) {
+          // Packed precise sprite with one mask per frame: append the new frame's mask.
+          sprite.masks.push(newMasks[0]!);
+        } else if (sprite.masks.length === 1) {
+          // Shared single mask across all frames: OR the new frame's solid pixels into it.
+          sprite.masks[0] = orBase64Masks(sprite.masks[0]!, newMasks[0]!);
+        } else if (sprite.masks.length === 0) {
+          sprite.masks = newMasks;
+        }
       }
     }
     this.masks[ind] = new Mask(sprite);
@@ -1014,6 +1036,24 @@ export class Sprites {
       const { bbox, masks } = computeBboxAndMasks(dst.width, dst.height, dst.frameRgba, dst.precise);
       dst.bbox = bbox;
       dst.masks = masks;
+    } else {
+      if (src.bbox.right >= src.bbox.left && src.bbox.bottom >= src.bbox.top) {
+        dst.bbox = {
+          left: Math.min(dst.bbox.left, src.bbox.left),
+          right: Math.max(dst.bbox.right, src.bbox.right),
+          top: Math.min(dst.bbox.top, src.bbox.top),
+          bottom: Math.max(dst.bbox.bottom, src.bbox.bottom),
+        };
+      }
+      if (dst.precise && src.masks.length > 0 && dst.width === src.width && dst.height === src.height) {
+        if (dst.masks.length === dst.frames.length - src.frames.length) {
+          for (let i = 0; i < src.frames.length; i++) {
+            dst.masks.push(src.masks[i % src.masks.length]!);
+          }
+        } else if (dst.masks.length === 1) {
+          for (const m of src.masks) dst.masks[0] = orBase64Masks(dst.masks[0]!, m);
+        }
+      }
     }
     this.masks[dstInd] = new Mask(dst);
     this.invalidateBboxes(dstInd);

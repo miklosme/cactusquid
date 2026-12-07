@@ -21,8 +21,12 @@ export const functions: Record<string, Builtin> = {
     g.host.setVisible(visible);
   },
   window_get_visible: (g) => bool(g.window.visible),
-  window_set_fullscreen: (g, _f, a) => void (g.window.fullscreen = flag(a, 0)),
-  window_get_fullscreen: (g) => bool(g.window.fullscreen),
+  window_set_fullscreen: (g, _f, a) => {
+    const fs = flag(a, 0);
+    g.window.fullscreen = fs;
+    g.host.setFullscreen(fs);
+  },
+  window_get_fullscreen: (g) => bool(g.host.isFullscreen()),
   window_set_showborder: (g, _f, a) => void (g.window.showBorder = flag(a, 0)),
   window_get_showborder: (g) => bool(g.window.showBorder),
   window_set_showicons: (g, _f, a) => void (g.window.showIcons = flag(a, 0)),

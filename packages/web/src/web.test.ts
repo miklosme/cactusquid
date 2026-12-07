@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { gmCursorToCss, listenKeyboard, listenPointer, showError } from "./index.ts";
+import { gmCursorToCss, listenKeyboard, listenPointer, PointerLockTracker, showError } from "./index.ts";
 
 class MiniTarget {
   private readonly listeners = new Map<string, Set<(e: any) => void>>();
@@ -138,5 +138,36 @@ describe("web host fixes (items 14-17)", () => {
     expect(inserted[0].style.cssText).not.toContain("position:absolute");
     expect(parent.style.display).toBe("flex");
     expect(parent.style.flexDirection).toBe("column");
+  });
+
+  test("T9-8. PointerLockTracker ignores one-off warps, locks on continuous warps, and releases when warps stop", () => {
+    const tracker = new PointerLockTracker(250);
+
+    // One-off warp (e.g. Xwung spawn recenter) does not take pointer lock.
+    tracker.onTick(0);
+    tracker.onWarp(0);
+    expect(tracker.wantsLock(10)).toBe(false);
+    // Even a second warp in the same tick does not count as continuous.
+    tracker.onWarp(10);
+    expect(tracker.wantsLock(20)).toBe(false);
+
+    // Another one-off warp much later (> 250ms) still does not lock.
+    tracker.onTick(500);
+    tracker.onWarp(500);
+    expect(tracker.wantsLock(510)).toBe(false);
+
+    // Continuous per-step warps across distinct ticks enable pointer lock.
+    tracker.onTick(516);
+    tracker.onWarp(516);
+    expect(tracker.wantsLock(520)).toBe(true);
+    expect(tracker.onTick(532)).toBe(false);
+    tracker.onWarp(532);
+    expect(tracker.wantsLock(540)).toBe(true);
+
+    // Stopping warps for > 250ms drops wantsLock and signals release on the next active tick.
+    expect(tracker.wantsLock(800)).toBe(false);
+    expect(tracker.onTick(800)).toBe(true);
+    // Subsequent ticks do not re-signal release.
+    expect(tracker.onTick(816)).toBe(false);
   });
 });

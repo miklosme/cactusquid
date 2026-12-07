@@ -96,6 +96,45 @@ function gmMouseButton(button: number): number {
 }
 
 /**
+ * Distinguishes continuous per-step cursor recentering (FPS mouselook such as This Is Infinity)
+ * from one-off warps (such as Xwung's spawn recenter). Pointer Lock is only wanted once the game
+ * warps across at least two distinct ticks within `graceMs`, and is released once `graceMs`
+ * passes without a warp (outside `sleep` waits).
+ */
+export class PointerLockTracker {
+  private lastWarpTick = -1;
+  private lastWarpMs = -1;
+  private continuous = false;
+  private tick = 0;
+
+  constructor(private readonly graceMs = 250) {}
+
+  /** Records a cursor warp request from the game at `nowMs`. */
+  onWarp(nowMs: number): void {
+    if (this.lastWarpTick >= 0 && this.tick !== this.lastWarpTick && nowMs - this.lastWarpMs <= this.graceMs) {
+      this.continuous = true;
+    }
+    this.lastWarpTick = this.tick;
+    this.lastWarpMs = nowMs;
+  }
+
+  /** Advances one active (non-waiting) host frame; returns `true` when Pointer Lock should be released. */
+  onTick(nowMs: number): boolean {
+    this.tick++;
+    if (this.continuous && nowMs - this.lastWarpMs > this.graceMs) {
+      this.continuous = false;
+      return true;
+    }
+    return false;
+  }
+
+  /** Whether a canvas click at `nowMs` should take Pointer Lock. */
+  wantsLock(nowMs: number): boolean {
+    return this.continuous && nowMs - this.lastWarpMs <= this.graceMs;
+  }
+}
+
+/**
  * Feeds pointer and wheel events on `canvas` to a game, mapping CSS pixels through the canvas's
  * aspect-preserving letterbox into game window pixels. Returns a function that stops listening.
  * When `wantsPointerLock` returns true, the next click on `canvas` requests Pointer Lock so games
