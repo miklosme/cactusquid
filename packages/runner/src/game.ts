@@ -4,9 +4,10 @@ import { Draw } from "./draw.ts";
 import { DsStore } from "./ds.ts";
 import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
-import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite, type PackView } from "./pack.ts";
+import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite } from "./pack.ts";
 import { silentAudio, type AudioPort, type Gfx } from "./ports.ts";
 import { Surfaces } from "./surfaces.ts";
+import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
 import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
 
 export interface GameOptions {
@@ -29,7 +30,10 @@ interface RoomState {
   showColor: boolean;
   caption: string;
   viewsEnabled: boolean;
-  views: PackView[];
+  views: RoomView[];
+  backgrounds: RoomBackground[];
+  tiles: RoomTile[];
+  tilesById: Map<number, RoomTile>;
   /** Every instance, in draw order: sorted by depth at each draw, new ones appended. */
   all: Instance[];
   /** Instances by exact object, in creation order. */
@@ -64,6 +68,7 @@ export class Game {
   readonly draw: Draw;
   readonly ds = new DsStore();
   readonly surfaces: Surfaces;
+  readonly rooms: Rooms;
   readonly functions: Record<string, Builtin> = functions;
   readonly instVars: Record<string, InstVar> = instVars;
   readonly globalVars: Record<string, GlobalVar> = globalVars;
@@ -118,6 +123,7 @@ export class Game {
     this.onEnd = options.onEnd;
     this.draw = new Draw(this);
     this.surfaces = new Surfaces(this);
+    this.rooms = new Rooms(this);
     this.interp = new Interp(this);
 
     // Resource names are constants holding the resource's index.
@@ -244,6 +250,7 @@ export class Game {
 
     this.removeDeleted();
     this.drawFrame();
+    this.rooms.scrollBackgrounds();
 
     for (const i of [...room.all]) {
       if (!i.isActive()) continue;
@@ -313,8 +320,7 @@ export class Game {
   private newRoomState(index: number): RoomState {
     const r = this.pack.rooms[index];
     if (!r) throw new GmlError(`Room ${index} does not exist`);
-    if (r.tileCount > 0) throw new NotImplemented(`room tiles (room ${r.name})`);
-    if (r.backgrounds.some((b) => b.visible && b.background >= 0)) throw new NotImplemented(`room backgrounds (room ${r.name})`);
+    const { tiles, tilesById } = this.rooms.initTiles(r);
     return {
       index,
       width: r.width,
@@ -325,7 +331,10 @@ export class Game {
       showColor: r.drawBgColor,
       caption: r.caption,
       viewsEnabled: r.enableViews,
-      views: r.views.map((v) => ({ ...v })),
+      views: this.rooms.initViews(r),
+      backgrounds: this.rooms.initBackgrounds(r),
+      tiles,
+      tilesById,
       all: [],
       byObject: new Map(),
       byFamily: new Map(),
@@ -648,8 +657,38 @@ export class Game {
         }
       }
     }
-    for (let sub = 40; sub < 56; sub++) {
-      if (map.has(sub)) throw new NotImplemented("outside-view and view-boundary events");
+    for (const [base, outside] of [
+      [40, true],
+      [50, false],
+    ] as const) {
+      for (let v = 0; v < 8; v++) {
+        const sub = base + v;
+        const objects = map.get(sub);
+        if (!objects) continue;
+        const view = this.room.views[v]!;
+        const left = view.x;
+        const top = view.y;
+        const right = view.x + view.w;
+        const bottom = view.y + view.h;
+        for (const o of objects) {
+          const list = this.room.byObject.get(o);
+          if (!list) continue;
+          for (let i = 0, n = list.length; i < n; i++) {
+            const inst = list[i]!;
+            if (!inst.exists) continue;
+            let hit: boolean;
+            if (this.maskSprite(inst)) {
+              this.refreshBbox(inst);
+              hit = outside
+                ? inst.bboxRight < left || inst.bboxBottom < top || inst.bboxLeft > right || inst.bboxTop > bottom
+                : inst.bboxLeft < left || inst.bboxTop < top || inst.bboxRight > right || inst.bboxBottom > bottom;
+            } else {
+              hit = Math.floor(inst.x) < left || Math.floor(inst.y) < top || Math.ceil(inst.x) > right || Math.ceil(inst.y) > bottom;
+            }
+            if (hit) this.runEvent(inst, EV.OTHER, sub);
+          }
+        }
+      }
     }
   }
 
@@ -915,34 +954,51 @@ export class Game {
   /** Draws the room. Draw events run here, once per step, because game code in them has side effects. */
   private drawFrame(): void {
     const r = this.room;
+    if (r.viewsEnabled) this.rooms.updateViews();
     const [w, h] = this.windowSize();
     this.gfx.frameBegin(w, h);
-    // A stable sort keeps creation order among instances of equal depth.
+    // A stable sort keeps creation order among instances and tiles of equal depth.
     r.all.sort((a, b) => b.depth - a.depth);
+    r.tiles.sort((a, b) => b.depth - a.depth);
     if (r.viewsEnabled) {
-      for (const v of r.views) {
+      for (let i = 0; i < r.views.length; i++) {
+        const v = r.views[i]!;
         if (!v.visible) continue;
-        if (v.follow >= 0) throw new NotImplemented("views that follow an object");
-        this.drawView(v.x, v.y, v.w, v.h, v.portX, v.portY, v.portW, v.portH);
+        this.rooms.viewCurrent = i;
+        this.drawView(v.x, v.y, v.w, v.h, v.portX, v.portY, v.portW, v.portH, v.angle);
       }
+      this.rooms.viewCurrent = 0;
     } else {
-      this.drawView(0, 0, r.width, r.height, 0, 0, r.width, r.height);
+      this.rooms.viewCurrent = 0;
+      this.drawView(0, 0, r.width, r.height, 0, 0, r.width, r.height, 0);
     }
     this.gfx.frameEnd();
   }
 
-  private drawView(x: number, y: number, w: number, h: number, px: number, py: number, pw: number, ph: number): void {
-    this.gfx.setView(x, y, w, h, px, py, pw, ph, 0);
+  private drawView(x: number, y: number, w: number, h: number, px: number, py: number, pw: number, ph: number, angle: number): void {
+    this.gfx.setView(x, y, w, h, px, py, pw, ph, angle);
     if (this.room.showColor) this.gfx.clear(this.room.bgColor, 1);
+    this.rooms.drawRoomBackgrounds(false, x, y, w, h, angle);
     const custom = this.holders.get(EV.DRAW)?.get(0);
-    for (const inst of [...this.room.all]) {
-      if (!inst.isActive() || !inst.visible) continue;
-      if (custom?.includes(inst.object)) {
-        this.runEvent(inst, EV.DRAW, 0);
+    const insts = [...this.room.all];
+    const tiles = [...this.room.tiles];
+    let ii = 0;
+    let ti = 0;
+    while (ii < insts.length || ti < tiles.length) {
+      if (ti < tiles.length && (ii >= insts.length || tiles[ti]!.depth > insts[ii]!.depth)) {
+        const tile = tiles[ti++]!;
+        if (this.room.tilesById.has(tile.id)) this.rooms.drawTile(tile);
       } else {
-        this.draw.sprite(inst.sprite_index, inst.image_index, inst.x, inst.y, inst.image_xscale, inst.image_yscale, inst.image_angle, inst.image_blend, inst.image_alpha);
+        const inst = insts[ii++]!;
+        if (!inst.isActive() || !inst.visible) continue;
+        if (custom?.includes(inst.object)) {
+          this.runEvent(inst, EV.DRAW, 0);
+        } else {
+          this.draw.sprite(inst.sprite_index, inst.image_index, inst.x, inst.y, inst.image_xscale, inst.image_yscale, inst.image_angle, inst.image_blend, inst.image_alpha);
+        }
       }
     }
+    this.rooms.drawRoomBackgrounds(true, x, y, w, h, angle);
   }
 
   // ---- dynamic objects and instances ---------------------------------------------------------

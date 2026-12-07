@@ -216,6 +216,17 @@ export function buildPack(dump: string): BuiltPack {
     })),
     instances: (j.instances as any[]).map((i) => ({ id: i.id, x: i.x, y: i.y, object: i.object, creationCode: i.creation_code ?? "" })),
     tileCount: (j.tiles as any[]).length,
+    tiles: (j.tiles as any[]).map((t) => ({
+      id: t.id,
+      x: t.x,
+      y: t.y,
+      background: t.background,
+      tileX: t.tile_x,
+      tileY: t.tile_y,
+      width: t.width,
+      height: t.height,
+      depth: t.depth,
+    })),
   }));
 
   atlas.build();

@@ -142,6 +142,19 @@ export interface PackRoom {
   backgrounds: PackRoomBackground[];
   instances: { id: number; x: number; y: number; object: number; creationCode: string }[];
   tileCount: number;
+  tiles?: PackTile[];
+}
+
+export interface PackTile {
+  id: number;
+  x: number;
+  y: number;
+  background: number;
+  tileX: number;
+  tileY: number;
+  width: number;
+  height: number;
+  depth: number;
 }
 
 export interface PackView {
