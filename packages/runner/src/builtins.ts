@@ -371,3 +371,8 @@ Object.assign(functions, timing.functions);
 import * as external from "./builtins/external.ts";
 Object.assign(functions, external.functions);
 builtinConstants.push(...external.constants);
+// ---- files ----
+import * as files from "./builtins/files.ts";
+Object.assign(functions, files.functions);
+Object.assign(globalVars, files.globalVars);
+builtinConstants.push(...files.constants);

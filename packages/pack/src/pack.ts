@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import type { AtlasRect, GamePack, PackAction, PackFont, PackObject, PackRoom, PackSprite } from "@cactusquid/runner";
+import type { AtlasRect, GamePack, PackAction, PackFont, PackIncludedFile, PackObject, PackRoom, PackSprite } from "@cactusquid/runner";
 import { decodePng, encodePng, type Image } from "./png.ts";
 import { resolveResourceStems } from "./names.ts";
 
@@ -257,6 +257,25 @@ export function buildPack(dump: string): BuiltPack {
     })),
   }));
 
+  const includedDir = join(dump, "included");
+  const binaryIncludedExts = new Set([".dll", ".xm", ".mod", ".it", ".s3m", ".mp3", ".ogg", ".wav", ".mid"]);
+  const includedFiles: PackIncludedFile[] = [];
+  for (const inc of (game.included_files as any[]) ?? []) {
+    if (!inc.extracted && !inc.meta?.stored) continue;
+    const name = String(inc.name);
+    const ext = extname(name).toLowerCase();
+    const filePath = join(includedDir, name);
+    const content = !binaryIncludedExts.has(ext) && existsSync(filePath) ? readFileSync(filePath, "latin1") : undefined;
+    includedFiles.push({
+      name,
+      exportKind: inc.meta?.export_kind ?? 2,
+      exportFolder: inc.meta?.export_folder ?? "",
+      overwrite: !!inc.meta?.overwrite,
+      removeAtEnd: !!inc.meta?.remove_at_end,
+      ...(content !== undefined ? { content } : {}),
+    });
+  }
+
   atlas.build();
   const music = collectMusic(dump);
   // The first settings integer is a format version; the next few have the same meaning in 6.x and 7.0.
@@ -278,6 +297,7 @@ export function buildPack(dump: string): BuiltPack {
     objects,
     rooms,
     music: music.map((m) => ({ name: m.file, file: m.file })),
+    includedFiles,
     unsupported: ["paths", "timelines"].filter((kind) => (game.resources?.[kind] ?? []).length > 0),
   };
   return { pack, pages: atlas.pages, sounds, music };
