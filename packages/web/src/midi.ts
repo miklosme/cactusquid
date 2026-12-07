@@ -185,6 +185,46 @@ export function parseMidi(bytes: Uint8Array): ParsedMidi {
   return { format, ticksPerQuarter, duration, events };
 }
 
+// ---- SoundFont 2 (.sf2) curves & helpers ----
+
+/** Maximum attenuation floor in centibels (SF2.01 §8.1.2 / FluidSynth FLUID_PEAK_ATTENUATION). */
+const SF2_MAX_ATTEN_CB = 960;
+
+/**
+ * SoundFont 2.01 §9.5.3 concave attenuation curve for unipolar negative modulators
+ * (Note-On velocity, CC7 Volume, CC11 Expression), mapping MIDI 0..127 to 960..0 cB.
+ */
+export function sf2ConcaveAttenCb(val: number): number {
+  if (val <= 0) return SF2_MAX_ATTEN_CB;
+  if (val >= 127) return 0;
+  const cb = -400 * Math.log10(val / 127);
+  return Math.min(SF2_MAX_ATTEN_CB, Math.max(0, cb));
+}
+
+/** Linear amplitude gain for SF2.01 concave attenuation (0 at val=0, 1 at val=127). */
+export function sf2ConcaveGain(val: number): number {
+  if (val <= 0) return 0;
+  if (val >= 127) return 1;
+  return Math.pow(10, -sf2ConcaveAttenCb(val) / 200);
+}
+
+/**
+ * C1-continuous soft-knee limiter. Transparent for |x| <= 0.85, then smoothly
+ * compresses into (-1, 1) with unit slope at the knee (no discontinuity).
+ */
+export function softLimit(x: number): number {
+  const T = 0.85;
+  const ax = Math.abs(x);
+  if (ax <= T) return x;
+  const limited = T + (1 - T) * Math.tanh((ax - T) / (1 - T));
+  return x < 0 ? -limited : limited;
+}
+
+const timecentsToSec = (tc: number): number => (tc <= -11900 ? 0 : Math.pow(2, tc / 1200));
+const centsToHz = (c: number): number => 8.175798915643707 * Math.pow(2, c / 1200);
+const centibelsToGain = (cb: number): number => (cb <= 0 ? 1 : cb >= SF2_MAX_ATTEN_CB ? 0 : Math.pow(10, -cb / 200));
+const signed16 = (u: number): number => (u >= 0x8000 ? u - 0x10000 : u);
+
 // ---- SoundFont 2 (.sf2) loader ----
 
 export interface Sf2Zone {
@@ -204,12 +244,40 @@ export interface Sf2Zone {
   sampleModes: number;
   attenuationGain: number;
   pan: number;
+  // Volume envelope (decay & release are linear in dB per SF2.01)
   delaySec: number;
   attackSec: number;
   holdSec: number;
   decaySec: number;
+  sustainCb: number;
   sustainLevel: number;
   releaseSec: number;
+  keynumToVolEnvHold: number;
+  keynumToVolEnvDecay: number;
+  // Low-pass filter
+  initialFilterFc: number;
+  initialFilterQ: number;
+  // Modulation envelope
+  modEnvDelaySec: number;
+  modEnvAttackSec: number;
+  modEnvHoldSec: number;
+  modEnvDecaySec: number;
+  modEnvSustain: number;
+  modEnvReleaseSec: number;
+  modEnvToPitch: number;
+  modEnvToFilterFc: number;
+  // Vibrato & modulation LFOs
+  vibLfoDelaySec: number;
+  vibLfoFreqHz: number;
+  vibLfoToPitch: number;
+  modLfoDelaySec: number;
+  modLfoFreqHz: number;
+  modLfoToPitch: number;
+  modLfoToFilterFc: number;
+  modLfoToVolume: number;
+  // Effects sends (0..1)
+  reverbSend: number;
+  chorusSend: number;
   exclusiveClass: number;
 }
 
@@ -219,10 +287,6 @@ export interface SoundFont {
   /** Keyed by `(bank << 7) | preset`. */
   presets: Map<number, Sf2Zone[]>;
 }
-
-const timecentsToSec = (tc: number): number => (tc <= -11900 ? 0 : Math.pow(2, tc / 1200));
-const centibelsToGain = (cb: number): number => (cb <= 0 ? 1 : cb >= 1440 ? 0 : Math.pow(10, -cb / 200));
-const signed16 = (u: number): number => (u >= 0x8000 ? u - 0x10000 : u);
 
 function fourCC(b: Uint8Array, off: number): string {
   return String.fromCharCode(b[off]!, b[off + 1]!, b[off + 2]!, b[off + 3]!);
@@ -395,10 +459,12 @@ export function parseSoundFont(bytes: Uint8Array): SoundFont {
         const attackSec = Math.max(0.001, timecentsToSec(addSigned(34, -12000)));
         const holdSec = timecentsToSec(addSigned(35, -12000));
         const decaySec = Math.max(0.001, timecentsToSec(addSigned(36, -12000)));
-        const sustainCb = Math.max(0, Math.min(1440, addSigned(37, 0)));
+        const sustainCb = Math.max(0, Math.min(SF2_MAX_ATTEN_CB, addSigned(37, 0)));
         const releaseSec = Math.max(0.005, timecentsToSec(addSigned(38, -12000)));
         const attenCb = Math.max(0, addSigned(48, 0));
         const panRaw = Math.max(-500, Math.min(500, addSigned(17, 0)));
+
+        const modEnvSustainDecrease = Math.max(0, Math.min(1000, addSigned(29, 0)));
 
         zones.push({
           keyLo,
@@ -422,8 +488,31 @@ export function parseSoundFont(bytes: Uint8Array): SoundFont {
           attackSec,
           holdSec,
           decaySec,
+          sustainCb,
           sustainLevel: centibelsToGain(sustainCb),
           releaseSec,
+          keynumToVolEnvHold: addSigned(39, 0),
+          keynumToVolEnvDecay: addSigned(40, 0),
+          initialFilterFc: Math.max(1500, Math.min(13500, addSigned(8, 13500))),
+          initialFilterQ: Math.max(0, Math.min(960, addSigned(9, 0))),
+          modEnvDelaySec: timecentsToSec(addSigned(25, -12000)),
+          modEnvAttackSec: Math.max(0.001, timecentsToSec(addSigned(26, -12000))),
+          modEnvHoldSec: timecentsToSec(addSigned(27, -12000)),
+          modEnvDecaySec: Math.max(0.001, timecentsToSec(addSigned(28, -12000))),
+          modEnvSustain: 1 - modEnvSustainDecrease / 1000,
+          modEnvReleaseSec: Math.max(0.005, timecentsToSec(addSigned(30, -12000))),
+          modEnvToPitch: addSigned(7, 0),
+          modEnvToFilterFc: addSigned(11, 0),
+          vibLfoDelaySec: timecentsToSec(addSigned(23, -12000)),
+          vibLfoFreqHz: centsToHz(Math.max(-16000, Math.min(4500, addSigned(24, 0)))),
+          vibLfoToPitch: addSigned(6, 0),
+          modLfoDelaySec: timecentsToSec(addSigned(21, -12000)),
+          modLfoFreqHz: centsToHz(Math.max(-16000, Math.min(4500, addSigned(22, 0)))),
+          modLfoToPitch: addSigned(5, 0),
+          modLfoToFilterFc: addSigned(10, 0),
+          modLfoToVolume: addSigned(13, 0),
+          reverbSend: Math.max(0, Math.min(1, addSigned(16, 0) / 1000)),
+          chorusSend: Math.max(0, Math.min(1, addSigned(15, 0) / 1000)),
           exclusiveClass: iMap.get(57) ?? 0,
         });
       }
@@ -442,9 +531,12 @@ export function parseSoundFont(bytes: Uint8Array): SoundFont {
 interface ChannelState {
   program: number;
   bank: number;
-  volume: number;     // CC 7 (0..1)
-  expression: number; // CC 11 (0..1)
+  volume: number;     // CC 7 gain (SF2 concave curve)
+  expression: number; // CC 11 gain (SF2 concave curve)
   pan: number;        // CC 10 (-1..1)
+  modWheel: number;   // CC 1 (0..127)
+  reverbSend: number; // CC 91 (0..127, GS default 40)
+  chorusSend: number; // CC 93 (0..127, GS default 0)
   sustain: boolean;   // CC 64
   pitchBend: number;  // semitones (-2..+2)
 }
@@ -455,10 +547,24 @@ interface SynthVoice {
   zone: Sf2Zone;
   pos: number;
   velocityGain: number;
+  // Volume envelope (attack linear in amplitude; decay/release linear in dB)
   envStage: number; // 0=delay, 1=attack, 2=hold, 3=decay, 4=sustain, 5=release, 6=done
   envTime: number;
   envLevel: number;
-  releaseStartLevel: number;
+  envCb: number;
+  holdSec: number;
+  decaySec: number;
+  // Modulation envelope (linear in 0..1)
+  modEnvStage: number;
+  modEnvTime: number;
+  modEnvLevel: number;
+  // LFO state
+  voiceTime: number;
+  vibPhase: number;
+  modPhase: number;
+  // 2-pole resonant low-pass filter state
+  z1: number;
+  z2: number;
   sustained: boolean;
   released: boolean;
 }
@@ -471,10 +577,125 @@ export interface RenderedPcm {
 }
 
 const MAX_VOICES = 64;
+const TWO_PI = Math.PI * 2;
+
+/** Stereo chorus send processor (two 90°-phased modulated delay lines). */
+function applyStereoChorusSend(
+  inL: Float32Array,
+  inR: Float32Array,
+  outL: Float32Array,
+  outR: Float32Array,
+  sampleRate: number,
+): void {
+  const n = inL.length;
+  const maxDelay = Math.ceil(sampleRate * 0.035) + 4;
+  const bufL = new Float32Array(maxDelay);
+  const bufR = new Float32Array(maxDelay);
+  const baseDelay = 0.012 * sampleRate;
+  const depth = 0.002 * sampleRate;
+  const lfoInc = (TWO_PI * 0.8) / sampleRate;
+  const wetGain = 0.45;
+  let w = 0;
+  let phase = 0;
+
+  for (let i = 0; i < n; i++) {
+    bufL[w] = inL[i]!;
+    bufR[w] = inR[i]!;
+    const dL = baseDelay + depth * Math.sin(phase);
+    const dR = baseDelay + depth * Math.cos(phase); // 90° stereo phase
+
+    let rL = w - dL;
+    if (rL < 0) rL += maxDelay;
+    const iL0 = Math.floor(rL);
+    const fL = rL - iL0;
+    const sL = bufL[iL0]! + (bufL[(iL0 + 1) % maxDelay]! - bufL[iL0]!) * fL;
+
+    let rR = w - dR;
+    if (rR < 0) rR += maxDelay;
+    const iR0 = Math.floor(rR);
+    const fR = rR - iR0;
+    const sR = bufR[iR0]! + (bufR[(iR0 + 1) % maxDelay]! - bufR[iR0]!) * fR;
+
+    outL[i]! += sL * wetGain;
+    outR[i]! += sR * wetGain;
+    w = (w + 1) % maxDelay;
+    phase += lfoInc;
+  }
+}
+
+/** Stereo Schroeder/Freeverb-style reverb send processor (4 damped combs + 2 allpasses per channel). */
+function applyStereoReverbSend(
+  inL: Float32Array,
+  inR: Float32Array,
+  outL: Float32Array,
+  outR: Float32Array,
+  sampleRate: number,
+): void {
+  const n = inL.length;
+  const scale = sampleRate / 44100;
+  const combBase = [1116, 1188, 1277, 1356];
+  const allpassBase = [556, 441];
+  const stereoSpread = 23;
+  const feedback = 0.82;
+  const damp = 0.25;
+  const wetGain = 0.32;
+
+  const makeChannel = (spread: number) => ({
+    combs: combBase.map((len) => ({
+      buf: new Float32Array(Math.max(16, Math.round((len + spread) * scale))),
+      idx: 0,
+      store: 0,
+    })),
+    allpasses: allpassBase.map((len) => ({
+      buf: new Float32Array(Math.max(16, Math.round((len + spread) * scale))),
+      idx: 0,
+    })),
+  });
+
+  const chL = makeChannel(0);
+  const chR = makeChannel(stereoSpread);
+
+  for (let i = 0; i < n; i++) {
+    const monoIn = (inL[i]! + inR[i]!) * 0.5;
+    let sumL = 0;
+    for (const c of chL.combs) {
+      const y = c.buf[c.idx]!;
+      c.store = y * (1 - damp) + c.store * damp;
+      c.buf[c.idx] = monoIn + c.store * feedback;
+      c.idx = (c.idx + 1) % c.buf.length;
+      sumL += y;
+    }
+    for (const a of chL.allpasses) {
+      const b = a.buf[a.idx]!;
+      const y = -sumL + b;
+      a.buf[a.idx] = sumL + b * 0.5;
+      a.idx = (a.idx + 1) % a.buf.length;
+      sumL = y;
+    }
+
+    let sumR = 0;
+    for (const c of chR.combs) {
+      const y = c.buf[c.idx]!;
+      c.store = y * (1 - damp) + c.store * damp;
+      c.buf[c.idx] = monoIn + c.store * feedback;
+      c.idx = (c.idx + 1) % c.buf.length;
+      sumR += y;
+    }
+    for (const a of chR.allpasses) {
+      const b = a.buf[a.idx]!;
+      const y = -sumR + b;
+      a.buf[a.idx] = sumR + b * 0.5;
+      a.idx = (a.idx + 1) % a.buf.length;
+      sumR = y;
+    }
+
+    outL[i]! += sumL * 0.25 * wetGain;
+    outR[i]! += sumR * 0.25 * wetGain;
+  }
+}
 
 /**
  * Renders a parsed MIDI sequence to stereo float PCM using the given SoundFont.
- * `maxDurationSec` optionally caps output length; by default renders the full MIDI duration.
  */
 export function renderMidiToPcm(
   midi: ParsedMidi,
@@ -486,13 +707,22 @@ export function renderMidiToPcm(
   const totalFrames = Math.max(1, Math.ceil((duration + tailSec) * sampleRate));
   const left = new Float32Array(totalFrames);
   const right = new Float32Array(totalFrames);
+  const revBusL = new Float32Array(totalFrames);
+  const revBusR = new Float32Array(totalFrames);
+  const choBusL = new Float32Array(totalFrames);
+  const choBusR = new Float32Array(totalFrames);
+  let hasReverbSend = false;
+  let hasChorusSend = false;
 
   const channels: ChannelState[] = Array.from({ length: 16 }, (_, i) => ({
     program: 0,
     bank: i === 9 ? 128 : 0,
-    volume: 100 / 127,
-    expression: 1,
+    volume: sf2ConcaveGain(100),
+    expression: sf2ConcaveGain(127),
     pan: 0,
+    modWheel: 0,
+    reverbSend: 40, // GS default CC91 = 40
+    chorusSend: 0,  // GS default CC93 = 0
     sustain: false,
     pitchBend: 0,
   }));
@@ -511,33 +741,58 @@ export function renderMidiToPcm(
     );
     if (matched.length > 0) return matched;
     // Fallback to nearest key zone if out of range
-    return presetZones.length > 0 ? [presetZones[0]!] : [];
+    let best = presetZones[0];
+    let bestDist = Infinity;
+    for (const z of presetZones) {
+      const dist = note < z.keyLo ? z.keyLo - note : note > z.keyHi ? note - z.keyHi : 0;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = z;
+      }
+    }
+    return best ? [best] : [];
+  };
+
+  const releaseVoice = (v: SynthVoice) => {
+    v.released = true;
+    if (v.envStage === 0) {
+      v.envStage = 6;
+    } else if (v.envStage === 1) {
+      v.envCb = v.envLevel > 1e-5 ? Math.min(SF2_MAX_ATTEN_CB, -200 * Math.log10(v.envLevel)) : SF2_MAX_ATTEN_CB;
+      v.envStage = 5;
+      v.envTime = 0;
+    } else if (v.envStage < 5) {
+      v.envStage = 5;
+      v.envTime = 0;
+    }
+    if (v.modEnvStage < 5) {
+      v.modEnvStage = 5;
+      v.modEnvTime = 0;
+    }
   };
 
   const triggerNoteOn = (chIdx: number, note: number, vel: number) => {
     const ch = channels[chIdx]!;
     const zones = findZones(ch.bank, ch.program, note, vel);
-    // SF2 convex velocity curve: (vel / 127)^2
-    const velNorm = vel / 127;
-    const velocityGain = velNorm * velNorm;
+    const velocityGain = sf2ConcaveGain(vel);
 
     for (const zone of zones) {
       if (zone.exclusiveClass > 0) {
         for (const v of voices) {
           if (v.channel === chIdx && v.zone.exclusiveClass === zone.exclusiveClass && !v.released) {
-            v.released = true;
-            v.envStage = 5;
-            v.envTime = 0;
-            v.releaseStartLevel = v.envLevel;
+            releaseVoice(v);
           }
         }
       }
       if (voices.length >= MAX_VOICES) {
-        // Steal oldest released voice, or oldest voice
         let stealIdx = voices.findIndex((v) => v.released);
         if (stealIdx < 0) stealIdx = 0;
         voices.splice(stealIdx, 1);
       }
+      const keyDelta = 60 - note;
+      const holdSec = zone.holdSec > 0 ? zone.holdSec * Math.pow(2, (zone.keynumToVolEnvHold * keyDelta) / 1200) : 0;
+      const decaySec = Math.max(0.001, zone.decaySec * Math.pow(2, (zone.keynumToVolEnvDecay * keyDelta) / 1200));
+
       voices.push({
         channel: chIdx,
         note,
@@ -547,7 +802,17 @@ export function renderMidiToPcm(
         envStage: zone.delaySec > 0 ? 0 : 1,
         envTime: 0,
         envLevel: 0,
-        releaseStartLevel: 0,
+        envCb: 0,
+        holdSec,
+        decaySec,
+        modEnvStage: zone.modEnvDelaySec > 0 ? 0 : 1,
+        modEnvTime: 0,
+        modEnvLevel: 0,
+        voiceTime: 0,
+        vibPhase: 0,
+        modPhase: 0,
+        z1: 0,
+        z2: 0,
         sustained: false,
         released: false,
       });
@@ -561,10 +826,7 @@ export function renderMidiToPcm(
         if (ch.sustain) {
           v.sustained = true;
         } else {
-          v.released = true;
-          v.envStage = 5;
-          v.envTime = 0;
-          v.releaseStartLevel = v.envLevel;
+          releaseVoice(v);
         }
       }
     }
@@ -590,50 +852,52 @@ export function renderMidiToPcm(
           case 0: // Bank Select MSB
             if (ev.channel !== 9) ch.bank = ev.data2 & 0x7f;
             break;
-          case 7: // Volume
-            ch.volume = ev.data2 / 127;
+          case 1: // Modulation Wheel
+            ch.modWheel = ev.data2 & 0x7f;
+            break;
+          case 7: // Volume (SF2 concave curve)
+            ch.volume = sf2ConcaveGain(ev.data2 & 0x7f);
             break;
           case 10: // Pan
             ch.pan = (ev.data2 - 64) / 64;
             break;
-          case 11: // Expression
-            ch.expression = ev.data2 / 127;
+          case 11: // Expression (SF2 concave curve)
+            ch.expression = sf2ConcaveGain(ev.data2 & 0x7f);
             break;
           case 64: { // Sustain pedal
             const on = ev.data2 >= 64;
             if (ch.sustain && !on) {
               for (const v of voices) {
                 if (v.channel === ev.channel && v.sustained && !v.released) {
-                  v.released = true;
                   v.sustained = false;
-                  v.envStage = 5;
-                  v.envTime = 0;
-                  v.releaseStartLevel = v.envLevel;
+                  releaseVoice(v);
                 }
               }
             }
             ch.sustain = on;
             break;
           }
+          case 91: // Effects 1 Depth (Reverb Send)
+            ch.reverbSend = ev.data2 & 0x7f;
+            break;
+          case 93: // Effects 3 Depth (Chorus Send)
+            ch.chorusSend = ev.data2 & 0x7f;
+            break;
           case 120: // All Sound Off
             for (let i = voices.length - 1; i >= 0; i--) {
               if (voices[i]!.channel === ev.channel) voices.splice(i, 1);
             }
             break;
           case 121: // Reset All Controllers
-            ch.volume = 100 / 127;
             ch.expression = 1;
-            ch.pan = 0;
+            ch.modWheel = 0;
             ch.sustain = false;
             ch.pitchBend = 0;
             break;
           case 123: // All Notes Off
             for (const v of voices) {
               if (v.channel === ev.channel && !v.released) {
-                v.released = true;
-                v.envStage = 5;
-                v.envTime = 0;
-                v.releaseStartLevel = v.envLevel;
+                releaseVoice(v);
               }
             }
             break;
@@ -646,7 +910,8 @@ export function renderMidiToPcm(
   const BLOCK = 64;
   let evIdx = 0;
   const evCount = midi.events.length;
-  const masterGain = 0.55;
+  const masterGain = 0.45;
+  const maxFcHz = sampleRate * 0.44;
 
   for (let frame = 0; frame < totalFrames; ) {
     const nextEvFrame =
@@ -656,33 +921,107 @@ export function renderMidiToPcm(
     }
     const blockEnd = Math.min(totalFrames, nextEvFrame > frame ? Math.min(frame + BLOCK, nextEvFrame) : frame + BLOCK);
     const n = blockEnd - frame;
+    const blockDt = n * dt;
 
     for (let vi = voices.length - 1; vi >= 0; vi--) {
       const v = voices[vi]!;
       const z = v.zone;
       const ch = channels[v.channel]!;
+
+      // Advance Modulation Envelope once per block
+      if (v.modEnvStage === 0) {
+        v.modEnvTime += blockDt;
+        v.modEnvLevel = 0;
+        if (v.modEnvTime >= z.modEnvDelaySec) { v.modEnvStage = 1; v.modEnvTime = 0; }
+      } else if (v.modEnvStage === 1) {
+        v.modEnvTime += blockDt;
+        v.modEnvLevel = Math.min(1, v.modEnvTime / z.modEnvAttackSec);
+        if (v.modEnvTime >= z.modEnvAttackSec) { v.modEnvStage = z.modEnvHoldSec > 0 ? 2 : 3; v.modEnvTime = 0; }
+      } else if (v.modEnvStage === 2) {
+        v.modEnvTime += blockDt;
+        v.modEnvLevel = 1;
+        if (v.modEnvTime >= z.modEnvHoldSec) { v.modEnvStage = 3; v.modEnvTime = 0; }
+      } else if (v.modEnvStage === 3) {
+        v.modEnvLevel = Math.max(z.modEnvSustain, v.modEnvLevel - blockDt / z.modEnvDecaySec);
+        if (v.modEnvLevel <= z.modEnvSustain) { v.modEnvStage = 4; }
+      } else if (v.modEnvStage === 5) {
+        v.modEnvLevel = Math.max(0, v.modEnvLevel - blockDt / z.modEnvReleaseSec);
+        if (v.modEnvLevel <= 0) { v.modEnvStage = 6; }
+      }
+
+      // Advance Vibrato & Modulation LFOs once per block
+      v.voiceTime += blockDt;
+      let vibVal = 0;
+      if (v.voiceTime >= z.vibLfoDelaySec) {
+        vibVal = Math.sin(v.vibPhase);
+        v.vibPhase = (v.vibPhase + TWO_PI * z.vibLfoFreqHz * blockDt) % TWO_PI;
+      }
+      let modLfoVal = 0;
+      if (v.voiceTime >= z.modLfoDelaySec) {
+        modLfoVal = Math.sin(v.modPhase);
+        v.modPhase = (v.modPhase + TWO_PI * z.modLfoFreqHz * blockDt) % TWO_PI;
+      }
+
+      // Pitch modulation (SF2 default modulator: CC1 adds up to 50 cents to vibLfoToPitch)
+      const vibPitchCents = vibVal * (z.vibLfoToPitch + (ch.modWheel / 127) * 50);
+      const modPitchCents = modLfoVal * z.modLfoToPitch + v.modEnvLevel * z.modEnvToPitch;
       const semitones =
         (v.note - z.rootKey) * (z.scaleTuning / 100) +
         z.coarseTune +
-        z.fineTune / 100 +
+        (z.fineTune + vibPitchCents + modPitchCents) / 100 +
         (v.channel === 9 ? 0 : ch.pitchBend);
       const step = (z.sampleRate / sampleRate) * Math.pow(2, semitones / 12);
-      const chGain = ch.volume * ch.expression * v.velocityGain * z.attenuationGain * masterGain;
+
+      // Volume modulation
+      const modVolGain = z.modLfoToVolume !== 0 ? Math.pow(10, -(modLfoVal * z.modLfoToVolume) / 200) : 1;
+      const chGain = ch.volume * ch.expression * v.velocityGain * z.attenuationGain * modVolGain * masterGain;
       const pan = Math.max(-1, Math.min(1, ch.pan + z.pan));
       const panAngle = (pan + 1) * (Math.PI * 0.25);
       const gainL = chGain * Math.cos(panAngle);
       const gainR = chGain * Math.sin(panAngle);
+
+      const revSend = Math.min(1, ch.reverbSend / 127 + z.reverbSend);
+      const choSend = Math.min(1, ch.chorusSend / 127 + z.chorusSend);
+      if (revSend > 0.001) hasReverbSend = true;
+      if (choSend > 0.001) hasChorusSend = true;
+
+      // Low-pass filter (2-pole biquad, bypassed when fully open and unresonant)
+      const fcCents = Math.max(1500, Math.min(13500, z.initialFilterFc + v.modEnvLevel * z.modEnvToFilterFc + modLfoVal * z.modLfoToFilterFc));
+      const fcHz = Math.min(maxFcHz, centsToHz(fcCents));
+      const filterActive = fcHz < maxFcHz - 10 || z.initialFilterQ > 5;
+      let b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
+      if (filterActive) {
+        const w0 = (TWO_PI * fcHz) / sampleRate;
+        const cosW0 = Math.cos(w0);
+        const sinW0 = Math.sin(w0);
+        // SF2 initialFilterQ is resonance in cB above 0.707 (-3 dB Butterworth)
+        const qLin = Math.pow(10, Math.min(240, z.initialFilterQ) / 200) * Math.SQRT1_2;
+        const alpha = sinW0 / (2 * Math.max(0.5, qLin));
+        const a0Inv = 1 / (1 + alpha);
+        b0 = ((1 - cosW0) * 0.5) * a0Inv;
+        b1 = (1 - cosW0) * a0Inv;
+        b2 = b0;
+        a1 = (-2 * cosW0) * a0Inv;
+        a2 = (1 - alpha) * a0Inv;
+      }
+
       const loopActive =
         (z.sampleModes === 1 || (z.sampleModes === 3 && !v.released)) && z.endLoop > z.startLoop + 1;
       const loopLen = z.endLoop - z.startLoop;
+      const decayCbPerSample = (SF2_MAX_ATTEN_CB / v.decaySec) * dt;
+      const releaseCbPerSample = (SF2_MAX_ATTEN_CB / z.releaseSec) * dt;
 
       let pos = v.pos;
       let stage = v.envStage;
       let envTime = v.envTime;
       let envLevel = v.envLevel;
+      let envCb = v.envCb;
+      let z1 = v.z1;
+      let z2 = v.z2;
 
       for (let i = 0; i < n; i++) {
-        // Advance AHDSR envelope
+        // Advance SF2 AHDSR volume envelope:
+        // Attack is linear in amplitude; decay & release are linear in dB (centibels).
         if (stage === 0) {
           envTime += dt;
           envLevel = 0;
@@ -690,24 +1029,34 @@ export function renderMidiToPcm(
         } else if (stage === 1) {
           envTime += dt;
           envLevel = Math.min(1, envTime / z.attackSec);
-          if (envTime >= z.attackSec) { stage = z.holdSec > 0 ? 2 : 3; envTime = 0; }
+          if (envTime >= z.attackSec) {
+            envLevel = 1;
+            envCb = 0;
+            stage = v.holdSec > 0 ? 2 : 3;
+            envTime = 0;
+          }
         } else if (stage === 2) {
           envTime += dt;
           envLevel = 1;
-          if (envTime >= z.holdSec) { stage = 3; envTime = 0; }
+          if (envTime >= v.holdSec) { stage = 3; envTime = 0; envCb = 0; }
         } else if (stage === 3) {
-          envTime += dt;
-          const frac = Math.min(1, envTime / z.decaySec);
-          envLevel = 1 - (1 - z.sustainLevel) * frac;
-          if (frac >= 1) { stage = 4; envTime = 0; }
+          envCb += decayCbPerSample;
+          if (envCb >= z.sustainCb) {
+            envCb = z.sustainCb;
+            stage = 4;
+          }
+          envLevel = envCb >= SF2_MAX_ATTEN_CB ? 0 : Math.pow(10, -envCb / 200);
         } else if (stage === 4) {
           envLevel = z.sustainLevel;
-          if (envLevel <= 0.0005) { stage = 6; break; }
+          if (z.sustainCb >= SF2_MAX_ATTEN_CB) { stage = 6; break; }
         } else if (stage === 5) {
-          envTime += dt;
-          const frac = Math.min(1, envTime / z.releaseSec);
-          envLevel = v.releaseStartLevel * (1 - frac);
-          if (frac >= 1 || envLevel <= 0.0005) { stage = 6; break; }
+          envCb += releaseCbPerSample;
+          if (envCb >= SF2_MAX_ATTEN_CB) {
+            envLevel = 0;
+            stage = 6;
+            break;
+          }
+          envLevel = Math.pow(10, -envCb / 200);
         } else {
           break;
         }
@@ -716,16 +1065,35 @@ export function renderMidiToPcm(
           pos = z.startLoop + ((pos - z.startLoop) % loopLen);
         }
         const i0 = Math.floor(pos);
-        if (i0 >= z.sampleEnd - 1) {
+        if (!loopActive && i0 >= z.sampleEnd - 1) {
           stage = 6;
           break;
         }
+        const i1 = loopActive && i0 + 1 >= z.endLoop ? z.startLoop : i0 + 1;
         const frac = pos - i0;
         const s0 = samples[i0]!;
-        const s1 = samples[i0 + 1]!;
-        const sample = (s0 + (s1 - s0) * frac) * envLevel;
-        left[frame + i]! += sample * gainL;
-        right[frame + i]! += sample * gainR;
+        const s1 = samples[i1]!;
+        let raw = s0 + (s1 - s0) * frac;
+        if (filterActive) {
+          const y = b0 * raw + z1;
+          z1 = b1 * raw - a1 * y + z2;
+          z2 = b2 * raw - a2 * y;
+          raw = y;
+        }
+        const sample = raw * envLevel;
+        const outL = sample * gainL;
+        const outR = sample * gainR;
+        const idx = frame + i;
+        left[idx]! += outL;
+        right[idx]! += outR;
+        if (revSend > 0.001) {
+          revBusL[idx]! += outL * revSend;
+          revBusR[idx]! += outR * revSend;
+        }
+        if (choSend > 0.001) {
+          choBusL[idx]! += outL * choSend;
+          choBusR[idx]! += outR * choSend;
+        }
         pos += step;
       }
 
@@ -733,18 +1101,26 @@ export function renderMidiToPcm(
       v.envStage = stage;
       v.envTime = envTime;
       v.envLevel = envLevel;
+      v.envCb = envCb;
+      v.z1 = z1;
+      v.z2 = z2;
       if (stage === 6) voices.splice(vi, 1);
     }
 
     frame = blockEnd;
   }
 
-  // Soft limiter to prevent hard clipping on loud chords
+  if (hasChorusSend) {
+    applyStereoChorusSend(choBusL, choBusR, left, right, sampleRate);
+  }
+  if (hasReverbSend) {
+    applyStereoReverbSend(revBusL, revBusR, left, right, sampleRate);
+  }
+
+  // Continuous soft-knee limiter to prevent hard clipping on loud chords
   for (let i = 0; i < totalFrames; i++) {
-    const l = left[i]!;
-    const r = right[i]!;
-    if (l > 0.95 || l < -0.95) left[i] = Math.tanh(l);
-    if (r > 0.95 || r < -0.95) right[i] = Math.tanh(r);
+    left[i] = softLimit(left[i]!);
+    right[i] = softLimit(right[i]!);
   }
 
   return { left, right, sampleRate, duration };

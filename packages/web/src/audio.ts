@@ -1,9 +1,18 @@
 import type { AudioPort, PackSound } from "@cactusquid/runner";
-import { buildEffectChain, createReverbImpulse, SE_REVERB, type EffectChain } from "./audio-fx.ts";
+import {
+  buildEffectChain,
+  createReverbImpulse,
+  SE_FLANGER,
+  SE_REVERB,
+  type EffectChain,
+  type FxAudioContext,
+} from "./audio-fx.ts";
 import { parseMidi, parseSoundFont, renderMidiToPcm, type SoundFont } from "./midi.ts";
 
 /** Sound kind 1 in Game Maker: background music, of which only one plays at a time. */
 const KIND_BACKGROUND = 1;
+/** Extra tail rendered past a MIDI file's last event so note releases and reverb ring out. */
+const MIDI_TAIL_SEC = 2.0;
 
 interface Voice {
   source: AudioBufferSourceNode;
@@ -13,6 +22,8 @@ interface Voice {
 export interface WebAudioOptions {
   /** URL of the General MIDI SoundFont (.sf2) used to synthesize `.mid` sounds (defaults to `"./soundfont/gm-subset.sf2"`). */
   soundfontUrl?: string;
+  /** URL of the DirectSound flanger AudioWorklet module (defaults to `"./audio-fx/flanger-worklet.js"`). */
+  flangerWorkletUrl?: string;
 }
 
 const soundfontCache = new Map<string, Promise<SoundFont>>();
@@ -44,6 +55,7 @@ export class WebAudio implements AudioPort {
   readonly context: AudioContext;
   private readonly master: GainNode;
   private readonly buffers: (AudioBuffer | null)[] = [];
+  private readonly midiLoopEnds: (number | undefined)[] = [];
   private readonly gains: (GainNode | null)[] = [];
   private readonly fxChains: EffectChain[] = [];
   private readonly voices: Voice[][] = [];
@@ -57,33 +69,11 @@ export class WebAudio implements AudioPort {
     this.master = this.context.createGain();
     this.master.connect(this.context.destination);
 
-    let reverbImpulse: AudioBuffer | undefined;
-    sounds.forEach((s, i) => {
+    sounds.forEach((_, i) => {
       this.voices[i] = [];
       this.buffers[i] = null;
-      if (!s) return void (this.gains[i] = null);
-      const gain = this.context.createGain();
-      gain.gain.value = s.volume;
-      const pan = this.context.createStereoPanner();
-      pan.pan.value = s.pan;
-      const effects = s.effects & 31;
-      if (effects !== 0) {
-        if ((effects & SE_REVERB) && !reverbImpulse) {
-          reverbImpulse = createReverbImpulse(this.context);
-        }
-        const chain = buildEffectChain(this.context, effects, reverbImpulse);
-        if (chain) {
-          gain.connect(chain.input as AudioNode);
-          chain.output.connect(pan);
-          pan.connect(this.master);
-          this.fxChains.push(chain);
-        } else {
-          gain.connect(pan).connect(this.master);
-        }
-      } else {
-        gain.connect(pan).connect(this.master);
-      }
-      this.gains[i] = gain;
+      this.midiLoopEnds[i] = undefined;
+      this.gains[i] = null;
     });
 
     // Browsers keep audio suspended until the player interacts with the page.
@@ -99,9 +89,68 @@ export class WebAudio implements AudioPort {
     };
   }
 
+  private initEffects(workletReady: boolean): void {
+    const ctx = this.context;
+    const fxCtx: FxAudioContext = workletReady
+      ? {
+          get sampleRate() { return ctx.sampleRate; },
+          get currentTime() { return ctx.currentTime; },
+          createGain: () => ctx.createGain(),
+          createDelay: (max) => ctx.createDelay(max),
+          createOscillator: () => ctx.createOscillator(),
+          createConvolver: () => ctx.createConvolver(),
+          createBuffer: (ch, len, sr) => ctx.createBuffer(ch, len, sr),
+          createChannelSplitter: (n) => ctx.createChannelSplitter(n),
+          createChannelMerger: (n) => ctx.createChannelMerger(n),
+          createPeriodicWave: (r, im) => ctx.createPeriodicWave(r, im),
+          createWorkletNode: (name, opts) => new AudioWorkletNode(ctx, name, opts),
+        }
+      : ctx;
+
+    let reverbImpulse: AudioBuffer | undefined;
+    this.sounds.forEach((s, i) => {
+      if (!s) return void (this.gains[i] = null);
+      const gain = ctx.createGain();
+      gain.gain.value = s.volume;
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = s.pan;
+      const effects = s.effects & 31;
+      if (effects !== 0) {
+        if ((effects & SE_REVERB) && !reverbImpulse) {
+          reverbImpulse = createReverbImpulse(fxCtx);
+        }
+        const chain = buildEffectChain(fxCtx, effects, reverbImpulse);
+        if (chain) {
+          gain.connect(chain.input as AudioNode);
+          chain.output.connect(pan);
+          pan.connect(this.master);
+          this.fxChains.push(chain);
+        } else {
+          gain.connect(pan).connect(this.master);
+        }
+      } else {
+        gain.connect(pan).connect(this.master);
+      }
+      this.gains[i] = gain;
+    });
+  }
+
   /** Fetches and decodes every sound of a pack found under `baseUrl`. */
   static async load(sounds: (PackSound | null)[], baseUrl: string, options?: WebAudioOptions): Promise<WebAudio> {
     const audio = new WebAudio(sounds);
+    const hasFlanger = sounds.some((s) => s && (s.effects & SE_FLANGER) !== 0);
+    let workletReady = false;
+    if (hasFlanger && audio.context.audioWorklet) {
+      const workletUrl = options?.flangerWorkletUrl ?? "./audio-fx/flanger-worklet.js";
+      try {
+        await audio.context.audioWorklet.addModule(workletUrl);
+        workletReady = true;
+      } catch (error) {
+        console.warn(`Flanger AudioWorklet (${workletUrl}) could not be loaded; using feedforward fallback:`, error);
+      }
+    }
+    audio.initEffects(workletReady);
+
     const hasMidi = sounds.some((s) => s?.file && /\.midi?$/i.test(s.file));
     const sfPromise = hasMidi
       ? loadSoundFont(options?.soundfontUrl ?? "./soundfont/gm-subset.sf2").catch((error) => {
@@ -120,11 +169,12 @@ export class WebAudio implements AudioPort {
             if (!sf) return;
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const parsed = parseMidi(new Uint8Array(await response.arrayBuffer()));
-            const pcm = renderMidiToPcm(parsed, sf, audio.context.sampleRate, 0);
+            const pcm = renderMidiToPcm(parsed, sf, audio.context.sampleRate, MIDI_TAIL_SEC);
             const buffer = audio.context.createBuffer(2, pcm.left.length, pcm.sampleRate);
             buffer.getChannelData(0).set(pcm.left);
             buffer.getChannelData(1).set(pcm.right);
             audio.buffers[i] = buffer;
+            audio.midiLoopEnds[i] = parsed.duration;
           } catch (error) {
             console.warn(`MIDI sound ${s.name} (${s.file}) could not be loaded:`, error);
             audio.warned.add(i);
@@ -183,6 +233,13 @@ export class WebAudio implements AudioPort {
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     source.loop = loop;
+    // Loop MIDI seamlessly at its exact musical duration while allowing one-shot plays
+    // to ring through their full release + reverb tail.
+    const midiLoopEnd = this.midiLoopEnds[sound];
+    if (loop && midiLoopEnd !== undefined && midiLoopEnd > 0 && midiLoopEnd < buffer.duration) {
+      source.loopStart = 0;
+      source.loopEnd = midiLoopEnd;
+    }
     source.connect(this.gains[sound]!);
     const voice: Voice = { source, loop };
     const voices = this.voices[sound]!;

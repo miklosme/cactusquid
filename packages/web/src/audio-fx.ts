@@ -25,6 +25,7 @@ export const DSFX_DEFAULTS = {
     frequencyHz: 1.1,     // 1.1 Hz
     waveform: "sine" as OscillatorType, // DSFXCHORUS_WAVE_SIN (1)
     delaySec: 0.016,      // 16.0 ms
+    phaseDeg: 90,         // DSFXCHORUS_PHASE_90 (3)
   },
   echo: {
     wetDryMix: 0.5,       // 50%
@@ -35,11 +36,12 @@ export const DSFX_DEFAULTS = {
   },
   flanger: {
     wetDryMix: 0.5,       // 50%
-    depthSec: 0.0018,     // ~100% of 2 ms base delay (kept > 0.2 ms)
+    depthSec: 0.0019,     // ~100% of 2 ms base delay (sweeps 0.1..3.9 ms in worklet)
     feedback: -0.5,       // -50%
     frequencyHz: 0.25,    // 0.25 Hz
     waveform: "sine" as OscillatorType, // DSFXFLANGER_WAVE_SIN (1)
     delaySec: 0.002,      // 2.0 ms
+    phaseDeg: 0,          // DSFXFLANGER_PHASE_ZERO (2)
   },
   gargle: {
     rateHz: 20,           // 20 Hz
@@ -58,10 +60,13 @@ export interface FxAudioParam {
   value: number;
 }
 export interface FxAudioNode {
-  connect(dest: FxAudioNode | FxAudioParam): FxAudioNode | void;
+  connect(dest: FxAudioNode | FxAudioParam, outputIndex?: number, inputIndex?: number): FxAudioNode | void;
 }
 export interface FxGainNode extends FxAudioNode {
   readonly gain: FxAudioParam;
+  channelCount?: number;
+  channelCountMode?: ChannelCountMode;
+  channelInterpretation?: ChannelInterpretation;
 }
 export interface FxDelayNode extends FxAudioNode {
   readonly delayTime: FxAudioParam;
@@ -69,19 +74,29 @@ export interface FxDelayNode extends FxAudioNode {
 export interface FxOscillatorNode extends FxAudioNode {
   type: OscillatorType;
   readonly frequency: FxAudioParam;
+  setPeriodicWave?(wave: PeriodicWave): void;
   start(when?: number): void;
   stop(when?: number): void;
 }
 export interface FxConvolverNode extends FxAudioNode {
   buffer: AudioBuffer | null;
+  normalize?: boolean;
+}
+export interface FxWorkletNode extends FxAudioNode {
+  readonly port?: { postMessage(message: unknown): void };
 }
 export interface FxAudioContext {
   readonly sampleRate: number;
+  readonly currentTime?: number;
   createGain(): FxGainNode;
   createDelay(maxDelayTime?: number): FxDelayNode;
   createOscillator(): FxOscillatorNode;
   createConvolver(): FxConvolverNode;
   createBuffer(numberOfChannels: number, length: number, sampleRate: number): AudioBuffer;
+  createChannelSplitter?(numberOfOutputs?: number): FxAudioNode;
+  createChannelMerger?(numberOfInputs?: number): FxAudioNode;
+  createPeriodicWave?(real: Float32Array, imag: Float32Array): PeriodicWave;
+  createWorkletNode?(name: string, options?: AudioWorkletNodeOptions): FxWorkletNode;
 }
 
 export interface EffectChain {
@@ -90,54 +105,186 @@ export interface EffectChain {
   dispose(): void;
 }
 
+const dbToLinear = (db: number): number => Math.pow(10, db / 20);
+
 /**
- * Generates a deterministic stereo impulse response for DSFXWavesReverb
- * (RT60 = 1000 ms, strong high-frequency damping per `fHighFreqRTRatio = 0.001`).
+ * Generates a deterministic stereo impulse response approximating DSFXWavesReverb
+ * from its four documented parameters (`fInGain`, `fReverbMix`, `fReverbTime = 1000 ms`,
+ * `fHighFreqRTRatio = 0.001`).
+ *
+ * Uses a two-band frequency-dependent decay: early reflections stay bright while the
+ * diffuse tail splits into a low-frequency band decaying at `reverbTimeSec` (RT60 = 1.0 s)
+ * and a high-frequency band decaying at `max(15 ms, reverbTimeSec * highFreqRTRatio)`,
+ * capturing the steep high-frequency damping of `fHighFreqRTRatio = 0.001`.
+ *
+ * Note: The proprietary Waves Audio internal tap delays and crossover topology are
+ * undocumented, so the room diffusion density and exact crossover slope remain approximate.
  */
 export function createReverbImpulse(ctx: FxAudioContext): AudioBuffer {
   const sr = ctx.sampleRate || 44100;
-  const duration = DSFX_DEFAULTS.reverb.reverbTimeSec;
+  const p = DSFX_DEFAULTS.reverb;
+  const duration = p.reverbTimeSec;
   const length = Math.max(1, Math.round(sr * duration));
   const buffer = ctx.createBuffer(2, length, sr);
-  // RT60 decay constant: e^(-6.9078 * t / T60) = 0.001 at t = T60
-  const decayRate = 6.907755278982137 / duration;
-  // Low-pass filter coefficient reflecting strong high-frequency damping (fHighFreqRTRatio = 0.001)
-  const lpAlpha = 0.18;
+
+  // RT60 decay rates: e^(-ln(1000) * t / T60) = 0.001 (-60 dB) at t = T60
+  const LN1000 = 6.907755278982137;
+  const lowDecayRate = LN1000 / duration;
+  const highRt60 = Math.max(0.015, duration * p.highFreqRTRatio);
+  const highDecayRate = LN1000 / highRt60;
+
+  // 1-pole crossover at ~1.5 kHz separating low-RT60 and high-RT60 bands
+  const crossoverHz = 1500;
+  const lpAlpha = 1 - Math.exp((-2 * Math.PI * crossoverHz) / sr);
+
+  // Early reflection tap times (seconds) and amplitudes per channel
+  const earlyTaps: [number, number][][] = [
+    [
+      [0.0047, 0.22],
+      [0.0113, -0.17],
+      [0.0189, 0.13],
+      [0.0263, -0.09],
+    ],
+    [
+      [0.0053, -0.22],
+      [0.0127, 0.17],
+      [0.0199, -0.13],
+      [0.0281, 0.09],
+    ],
+  ];
+
+  let energySum = 0;
 
   for (let ch = 0; ch < 2; ch++) {
     const data = buffer.getChannelData(ch);
     let seed = ch === 0 ? 0x12345678 : 0x9abcdef1;
-    let prev = 0;
+    let lpState = 0;
     for (let i = 0; i < length; i++) {
-      // Deterministic xorshift32 noise in [-1, 1]
       seed ^= seed << 13;
       seed ^= seed >>> 17;
       seed ^= seed << 5;
-      const white = ((seed >>> 0) / 0x80000000) - 1;
-      // 1-pole low-pass for damped reverb tail
-      prev += lpAlpha * (white - prev);
+      const white = (seed >>> 0) / 0x80000000 - 1;
+
+      lpState += lpAlpha * (white - lpState);
+      const lowBand = lpState;
+      const highBand = white - lpState;
+
       const t = i / sr;
-      // Exponential envelope scaled to prevent clipping on wet+dry sum
-      data[i] = prev * Math.exp(-decayRate * t) * 0.45;
+      // Short 3 ms fade-in so late diffuse tail blooms behind the direct signal
+      const bloom = t < 0.003 ? t / 0.003 : 1;
+      const sample = bloom * (lowBand * Math.exp(-lowDecayRate * t) + highBand * Math.exp(-highDecayRate * t));
+      data[i] = sample;
+    }
+
+    for (const [tapSec, amp] of earlyTaps[ch]!) {
+      const idx = Math.round(tapSec * sr);
+      if (idx >= 0 && idx < length) data[idx]! += amp;
+    }
+
+    for (let i = 0; i < length; i++) {
+      energySum += data[i]! * data[i]!;
+    }
+  }
+
+  // Calibrate IR energy so convolver.normalize = false with 0 dB dry + 0 dB wet matches
+  // a natural 0 dB reverb mix without altering the dry 0 dB gain.
+  const rmsPerChannel = Math.sqrt(energySum / 2);
+  const scale = rmsPerChannel > 1e-6 ? 0.55 / rmsPerChannel : 1;
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buffer.getChannelData(ch);
+    for (let i = 0; i < length; i++) {
+      data[i]! *= scale;
     }
   }
   return buffer;
 }
 
+/**
+ * DirectSound DSFXChorus with 90° stereo LFO phase between left and right channels
+ * (`DSFXCHORUS_PHASE_90`). Base delay is 16 ms (±1.6 ms), well above Web Audio's
+ * 128-sample feedback-cycle floor (~2.9 ms at 44.1 kHz).
+ */
 function buildChorus(ctx: FxAudioContext, oscs: FxOscillatorNode[]): { input: FxAudioNode; output: FxAudioNode } {
   const p = DSFX_DEFAULTS.chorus;
   const input = ctx.createGain();
+  // Upmix mono sources to stereo before splitting so both L and R receive the signal.
+  input.channelCount = 2;
+  input.channelCountMode = "explicit";
+  input.channelInterpretation = "speakers";
+
   const output = ctx.createGain();
   const dry = ctx.createGain();
   const wet = ctx.createGain();
   dry.gain.value = 1 - p.wetDryMix;
   wet.gain.value = p.wetDryMix;
 
+  input.connect(dry);
+  dry.connect(output);
+
+  const startTime = ctx.currentTime ?? 0;
+
+  if (ctx.createChannelSplitter && ctx.createChannelMerger) {
+    const splitter = ctx.createChannelSplitter(2);
+    const merger = ctx.createChannelMerger(2);
+    input.connect(splitter);
+
+    // Left channel: sine LFO (0° phase)
+    const delayL = ctx.createDelay(0.05);
+    delayL.delayTime.value = p.delaySec;
+    const fbL = ctx.createGain();
+    fbL.gain.value = p.feedback;
+    const lfoL = ctx.createOscillator();
+    lfoL.type = p.waveform;
+    lfoL.frequency.value = p.frequencyHz;
+    const depthL = ctx.createGain();
+    depthL.gain.value = p.depthSec;
+    lfoL.connect(depthL);
+    depthL.connect(delayL.delayTime);
+
+    // Right channel: cosine LFO (90° phase shift via PeriodicWave)
+    const delayR = ctx.createDelay(0.05);
+    delayR.delayTime.value = p.delaySec;
+    const fbR = ctx.createGain();
+    fbR.gain.value = p.feedback;
+    const lfoR = ctx.createOscillator();
+    lfoR.frequency.value = p.frequencyHz;
+    if (ctx.createPeriodicWave && lfoR.setPeriodicWave) {
+      const phaseRad = (p.phaseDeg * Math.PI) / 180;
+      const real = new Float32Array([0, Math.sin(phaseRad)]);
+      const imag = new Float32Array([0, Math.cos(phaseRad)]);
+      lfoR.setPeriodicWave(ctx.createPeriodicWave(real, imag));
+    } else {
+      lfoR.type = p.waveform;
+    }
+    const depthR = ctx.createGain();
+    depthR.gain.value = p.depthSec;
+    lfoR.connect(depthR);
+    depthR.connect(delayR.delayTime);
+
+    lfoL.start(startTime);
+    lfoR.start(startTime);
+    oscs.push(lfoL, lfoR);
+
+    splitter.connect(delayL, 0);
+    delayL.connect(fbL);
+    fbL.connect(delayL);
+    delayL.connect(merger, 0, 0);
+
+    splitter.connect(delayR, 1);
+    delayR.connect(fbR);
+    fbR.connect(delayR);
+    delayR.connect(merger, 0, 1);
+
+    merger.connect(wet);
+    wet.connect(output);
+    return { input, output };
+  }
+
+  // Fallback for minimal mock contexts without channel splitter/merger
   const delay = ctx.createDelay(0.05);
   delay.delayTime.value = p.delaySec;
   const feedback = ctx.createGain();
   feedback.gain.value = p.feedback;
-
   const lfo = ctx.createOscillator();
   lfo.type = p.waveform;
   lfo.frequency.value = p.frequencyHz;
@@ -145,11 +292,9 @@ function buildChorus(ctx: FxAudioContext, oscs: FxOscillatorNode[]): { input: Fx
   depth.gain.value = p.depthSec;
   lfo.connect(depth);
   depth.connect(delay.delayTime);
-  lfo.start();
+  lfo.start(startTime);
   oscs.push(lfo);
 
-  input.connect(dry);
-  dry.connect(output);
   input.connect(delay);
   delay.connect(feedback);
   feedback.connect(delay);
@@ -182,19 +327,47 @@ function buildEcho(ctx: FxAudioContext): { input: FxAudioNode; output: FxAudioNo
   return { input, output };
 }
 
-function buildFlanger(ctx: FxAudioContext, oscs: FxOscillatorNode[]): { input: FxAudioNode; output: FxAudioNode } {
+/**
+ * DirectSound DSFXFlanger (2 ms ± 1.9 ms sweep, -50% feedback, 0.25 Hz sine).
+ * Uses an AudioWorkletNode (`dsfx-flanger`) with its own circular delay buffer so
+ * Web Audio's 128-sample feedback-cycle clamp (~2.9 ms) does not flatten the sweep.
+ * If AudioWorklet is unavailable, falls back to a feedforward comb (no cycle clamp).
+ */
+function buildFlanger(
+  ctx: FxAudioContext,
+  oscs: FxOscillatorNode[],
+  worklets: FxWorkletNode[],
+): { input: FxAudioNode; output: FxAudioNode } {
   const p = DSFX_DEFAULTS.flanger;
+  if (ctx.createWorkletNode) {
+    const node = ctx.createWorkletNode("dsfx-flanger", {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+      outputChannelCount: [2],
+      processorOptions: {
+        wetDryMix: p.wetDryMix,
+        delaySec: p.delaySec,
+        depthSec: p.depthSec,
+        feedback: p.feedback,
+        frequencyHz: p.frequencyHz,
+        phaseRad: (p.phaseDeg * Math.PI) / 180,
+      },
+    });
+    worklets.push(node);
+    return { input: node, output: node };
+  }
+
+  // Feedforward fallback when AudioWorklet is unavailable (never creates a feedback cycle
+  // around DelayNode, so the 0.1..3.9 ms sweep is still unclamped).
   const input = ctx.createGain();
   const output = ctx.createGain();
   const dry = ctx.createGain();
   const wet = ctx.createGain();
   dry.gain.value = 1 - p.wetDryMix;
-  wet.gain.value = p.wetDryMix;
+  wet.gain.value = -p.wetDryMix; // negative polarity approximates negative feedback notch
 
   const delay = ctx.createDelay(0.02);
   delay.delayTime.value = p.delaySec;
-  const feedback = ctx.createGain();
-  feedback.gain.value = p.feedback;
 
   const lfo = ctx.createOscillator();
   lfo.type = p.waveform;
@@ -203,14 +376,12 @@ function buildFlanger(ctx: FxAudioContext, oscs: FxOscillatorNode[]): { input: F
   depth.gain.value = p.depthSec;
   lfo.connect(depth);
   depth.connect(delay.delayTime);
-  lfo.start();
+  lfo.start(ctx.currentTime ?? 0);
   oscs.push(lfo);
 
   input.connect(dry);
   dry.connect(output);
   input.connect(delay);
-  delay.connect(feedback);
-  feedback.connect(delay);
   delay.connect(wet);
   wet.connect(output);
   return { input, output };
@@ -229,7 +400,7 @@ function buildGargle(ctx: FxAudioContext, oscs: FxOscillatorNode[]): { input: Fx
   lfoScale.gain.value = 0.5;
   lfo.connect(lfoScale);
   lfoScale.connect(amGain.gain);
-  lfo.start();
+  lfo.start(ctx.currentTime ?? 0);
   oscs.push(lfo);
 
   return { input: amGain, output: amGain };
@@ -239,15 +410,17 @@ function buildReverb(
   ctx: FxAudioContext,
   sharedImpulse: AudioBuffer,
 ): { input: FxAudioNode; output: FxAudioNode } {
+  const p = DSFX_DEFAULTS.reverb;
   const input = ctx.createGain();
+  input.gain.value = dbToLinear(p.inGainDb); // fInGain = 0 dB -> 1.0
   const output = ctx.createGain();
   const dry = ctx.createGain();
   const wet = ctx.createGain();
-  // fReverbMix = 0 dB: equal dry + wet, normalized to avoid clipping
-  dry.gain.value = 0.7;
-  wet.gain.value = 0.7;
+  dry.gain.value = 1.0; // 0 dB dry pass-through
+  wet.gain.value = dbToLinear(p.reverbMixDb); // fReverbMix = 0 dB -> 1.0
 
   const convolver = ctx.createConvolver();
+  convolver.normalize = false;
   convolver.buffer = sharedImpulse;
 
   input.connect(dry);
@@ -271,11 +444,12 @@ export function buildEffectChain(
   if (mask === 0) return null;
 
   const oscs: FxOscillatorNode[] = [];
+  const worklets: FxWorkletNode[] = [];
   const stages: { input: FxAudioNode; output: FxAudioNode }[] = [];
 
   if (mask & SE_CHORUS) stages.push(buildChorus(ctx, oscs));
   if (mask & SE_ECHO) stages.push(buildEcho(ctx));
-  if (mask & SE_FLANGER) stages.push(buildFlanger(ctx, oscs));
+  if (mask & SE_FLANGER) stages.push(buildFlanger(ctx, oscs, worklets));
   if (mask & SE_GARGLE) stages.push(buildGargle(ctx, oscs));
   if (mask & SE_REVERB) {
     const ir = reverbImpulse ?? createReverbImpulse(ctx);
@@ -298,6 +472,14 @@ export function buildEffectChain(
         }
       }
       oscs.length = 0;
+      for (const w of worklets) {
+        try {
+          w.port?.postMessage("stop");
+        } catch {
+          // Already closed
+        }
+      }
+      worklets.length = 0;
     },
   };
 }

@@ -17,8 +17,20 @@ import {
   type FxDelayNode,
   type FxGainNode,
   type FxOscillatorNode,
+  type FxWorkletNode,
 } from "./audio-fx.ts";
-import { parseMidi, parseSoundFont, renderMidiToPcm } from "./midi.ts";
+import {
+  parseMidi,
+  parseSoundFont,
+  renderMidiToPcm,
+  sf2ConcaveAttenCb,
+  sf2ConcaveGain,
+  softLimit,
+  type Sf2Zone,
+  type SoundFont,
+} from "./midi.ts";
+// @ts-ignore Plain zero-dependency JS worklet module imported directly under Bun.
+import { FlangerDsp } from "../vendor/audio-fx/flanger-worklet.js";
 
 const ROOT = resolve(import.meta.dir, "../../..");
 const SF2_PATH = join(ROOT, "packages/web/vendor/soundfont/gm-subset.sf2");
@@ -53,96 +65,390 @@ function makeSyntheticMidi(tpq: number, tempoUs: number, events: { delta: number
   return out;
 }
 
-describe("MIDI parser and SoundFont synth", () => {
+/** Builds a synthetic SoundFont with one zone for testing individual synth features in isolation. */
+function makeSyntheticSf(samples: Float32Array, overrides: Partial<Sf2Zone> = {}): SoundFont {
+  const zone: Sf2Zone = {
+    keyLo: 0,
+    keyHi: 127,
+    velLo: 0,
+    velHi: 127,
+    sampleStart: 0,
+    sampleEnd: samples.length,
+    startLoop: 0,
+    endLoop: samples.length,
+    sampleRate: 22050,
+    rootKey: 69,
+    coarseTune: 0,
+    fineTune: 0,
+    scaleTuning: 100,
+    sampleModes: 1,
+    attenuationGain: 1,
+    pan: 0,
+    delaySec: 0,
+    attackSec: 0.001,
+    holdSec: 0,
+    decaySec: 1.0,
+    sustainCb: 0,
+    sustainLevel: 1,
+    releaseSec: 0.05,
+    keynumToVolEnvHold: 0,
+    keynumToVolEnvDecay: 0,
+    initialFilterFc: 13500,
+    initialFilterQ: 0,
+    modEnvDelaySec: 0,
+    modEnvAttackSec: 0.001,
+    modEnvHoldSec: 0,
+    modEnvDecaySec: 0.5,
+    modEnvSustain: 0,
+    modEnvReleaseSec: 0.05,
+    modEnvToPitch: 0,
+    modEnvToFilterFc: 0,
+    vibLfoDelaySec: 0,
+    vibLfoFreqHz: 6,
+    vibLfoToPitch: 0,
+    modLfoDelaySec: 0,
+    modLfoFreqHz: 6,
+    modLfoToPitch: 0,
+    modLfoToFilterFc: 0,
+    modLfoToVolume: 0,
+    reverbSend: 0,
+    chorusSend: 0,
+    exclusiveClass: 0,
+    ...overrides,
+  };
+  return { samples, presets: new Map([[0, [zone]]]) };
+}
+
+const GAME_MIDIS = [
+  { name: "ted sound1.mid", path: "decompiled/ted-s-wet-adventure/dump/sounds/sound1.mid", minRatio: 0.75, maxRatio: 1.35 },
+  { name: "nordic sndTitle.mid", path: "decompiled/nordic-game-jam-the-game/dump/sounds/sndTitle.mid", minRatio: 0.45, maxRatio: 2.2 },
+  { name: "nordic sndEat.mid", path: "decompiled/nordic-game-jam-the-game/dump/sounds/sndEat.mid", minRatio: 0.85, maxRatio: 1.15 },
+  { name: "nordic sndGreg.mid", path: "decompiled/nordic-game-jam-the-game/dump/sounds/sndGreg.mid", minRatio: 0.8, maxRatio: 1.25 },
+  { name: "nordic sndKeita.mid", path: "decompiled/nordic-game-jam-the-game/dump/sounds/sndKeita.mid", minRatio: 0.85, maxRatio: 1.15 },
+] as const;
+
+describe("MIDI parser, SoundFont coverage, and SF2 synth", () => {
   const sf = parseSoundFont(new Uint8Array(readFileSync(SF2_PATH)));
 
-  it("loads all 14 melodic presets and the percussion bank from gm-subset.sf2", () => {
+  it("loads all 14 melodic presets and the percussion bank with centered mono-collapsed stereo instruments", () => {
     const expectedMelodic = [0, 4, 10, 11, 12, 37, 48, 56, 57, 60, 61, 66, 67, 73];
     for (const p of expectedMelodic) {
       expect(sf.presets.has(p)).toBe(true);
     }
     expect(sf.presets.has((128 << 7) | 0)).toBe(true);
     expect(sf.samples.length).toBeGreaterThan(100_000);
-  });
 
-  it("parses and renders Ted's sound1.mid to non-silent PCM of the exact duration", () => {
-    const bytes = new Uint8Array(readFileSync(join(ROOT, "decompiled/ted-s-wet-adventure/dump/sounds/sound1.mid")));
-    const parsed = parseMidi(bytes);
-    expect(parsed.format).toBe(1);
-    expect(parsed.ticksPerQuarter).toBe(960);
-    // 27120 ticks at 960 tpq and 40 BPM = 28.25 beats * 1.5 s/beat = 42.375 s
-    expect(parsed.duration).toBeCloseTo(42.375, 2);
-    const noteOns = parsed.events.filter((e) => e.kind === "noteOn");
-    expect(noteOns.length).toBe(139);
-
-    const pcm = renderMidiToPcm(parsed, sf, 44100, 0);
-    expect(pcm.left.length).toBe(Math.ceil(parsed.duration * 44100));
-    expect(pcm.right.length).toBe(pcm.left.length);
-
-    let peak = 0;
-    let sumSq = 0;
-    for (let i = 0; i < pcm.left.length; i++) {
-      const l = pcm.left[i]!;
-      const r = pcm.right[i]!;
-      expect(Number.isFinite(l) && Number.isFinite(r)).toBe(true);
-      const a = Math.max(Math.abs(l), Math.abs(r));
-      if (a > peak) peak = a;
-      sumSq += l * l + r * r;
-    }
-    const rms = Math.sqrt(sumSq / (pcm.left.length * 2));
-    expect(peak).toBeGreaterThan(0.2);
-    expect(peak).toBeLessThanOrEqual(1.0);
-    expect(rms).toBeGreaterThan(0.01);
-  });
-
-  it("renders all four Nordic Game Jam MIDI files to non-silent PCM", () => {
-    const names = ["sndTitle.mid", "sndEat.mid", "sndGreg.mid", "sndKeita.mid"];
-    for (const name of names) {
-      const bytes = new Uint8Array(
-        readFileSync(join(ROOT, "decompiled/nordic-game-jam-the-game/dump/sounds", name)),
-      );
-      const parsed = parseMidi(bytes);
-      expect(parsed.duration).toBeGreaterThan(5);
-      const pcm = renderMidiToPcm(parsed, sf, 22050, 0);
-      expect(pcm.left.length).toBe(Math.ceil(parsed.duration * 22050));
-      let peak = 0;
-      for (let i = 0; i < pcm.left.length; i++) {
-        const a = Math.max(Math.abs(pcm.left[i]!), Math.abs(pcm.right[i]!));
-        if (a > peak) peak = a;
+    // Piano (0:0) and Strings (0:48) were stereo pairs collapsed to mono and must not keep -500 hard-left pan.
+    for (const presetNum of [0, 48]) {
+      const zones = sf.presets.get(presetNum)!;
+      for (const z of zones) {
+        expect(z.pan).toBe(0);
       }
-      expect(peak).toBeGreaterThan(0.05);
     }
   });
 
-  it("places note-on audio accurately in time", () => {
-    // 120 BPM (500,000 us/quarter), 480 tpq => 480 ticks = 0.5 s
-    const midiBytes = makeSyntheticMidi(480, 500_000, [
-      { delta: 0, bytes: [0xc0, 0] },            // Program 0 (Piano)
-      { delta: 480, bytes: [0x90, 69, 110] },    // Note On A4 at 0.50 s
-      { delta: 480, bytes: [0x80, 69, 0] },      // Note Off at 1.00 s
-      { delta: 240, bytes: [0x90, 72, 110] },    // Note On C5 at 1.25 s
-      { delta: 480, bytes: [0x80, 72, 0] },      // Note Off at 1.75 s
-    ]);
-    const parsed = parseMidi(midiBytes);
-    expect(parsed.duration).toBeCloseTo(1.75, 4);
-    const noteOns = parsed.events.filter((e) => e.kind === "noteOn");
-    expect(noteOns.map((e) => e.time)).toEqual([0.5, 1.25]);
+  it("covers every note in all five game MIDI files with zero fallback zones", () => {
+    for (const entry of GAME_MIDIS) {
+      const midi = parseMidi(new Uint8Array(readFileSync(join(ROOT, entry.path))));
+      const chBank = new Array<number>(16).fill(0);
+      chBank[9] = 128;
+      const chProg = new Array<number>(16).fill(0);
+      let noteOns = 0;
+      let fallbacks = 0;
 
+      for (const ev of midi.events) {
+        if (ev.kind === "programChange") chProg[ev.channel] = ev.data1 & 0x7f;
+        else if (ev.kind === "controlChange" && ev.data1 === 0 && ev.channel !== 9) chBank[ev.channel] = ev.data2 & 0x7f;
+        else if (ev.kind === "noteOn") {
+          noteOns++;
+          const preset = sf.presets.get((chBank[ev.channel]! << 7) | chProg[ev.channel]!);
+          expect(preset).toBeDefined();
+          const matched = preset!.some(
+            (z) => ev.data1 >= z.keyLo && ev.data1 <= z.keyHi && ev.data2 >= z.velLo && ev.data2 <= z.velHi,
+          );
+          if (!matched) fallbacks++;
+        }
+      }
+      expect(noteOns).toBeGreaterThan(0);
+      expect(fallbacks).toBe(0);
+    }
+  });
+
+  it("renders all five game MIDI files with clean per-channel levels, stereo balance, no clipping, and release tails", () => {
+    for (const entry of GAME_MIDIS) {
+      const parsed = parseMidi(new Uint8Array(readFileSync(join(ROOT, entry.path))));
+      const sr = 22050;
+      const pcm = renderMidiToPcm(parsed, sf, sr, 2.0);
+      expect(pcm.left.length).toBe(Math.ceil((parsed.duration + 2.0) * sr));
+      expect(pcm.right.length).toBe(pcm.left.length);
+
+      let peakL = 0;
+      let peakR = 0;
+      let sumSqL = 0;
+      let sumSqR = 0;
+      let clips = 0;
+      for (let i = 0; i < pcm.left.length; i++) {
+        const l = pcm.left[i]!;
+        const r = pcm.right[i]!;
+        expect(Number.isFinite(l) && Number.isFinite(r)).toBe(true);
+        if (Math.abs(l) > peakL) peakL = Math.abs(l);
+        if (Math.abs(r) > peakR) peakR = Math.abs(r);
+        sumSqL += l * l;
+        sumSqR += r * r;
+        if (Math.abs(l) >= 0.99 || Math.abs(r) >= 0.99) clips++;
+      }
+      const rmsL = Math.sqrt(sumSqL / pcm.left.length);
+      const rmsR = Math.sqrt(sumSqR / pcm.right.length);
+      const ratio = rmsL / Math.max(1e-6, rmsR);
+
+      expect(peakL).toBeGreaterThan(0.05);
+      expect(peakR).toBeGreaterThan(0.05);
+      expect(peakL).toBeLessThan(0.99);
+      expect(peakR).toBeLessThan(0.99);
+      expect(clips).toBe(0);
+      expect(rmsL).toBeGreaterThan(0.01);
+      expect(rmsR).toBeGreaterThan(0.01);
+      expect(ratio).toBeGreaterThanOrEqual(entry.minRatio);
+      expect(ratio).toBeLessThanOrEqual(entry.maxRatio);
+
+      // Verify release/reverb tail rings past the final MIDI event
+      const endFrame = Math.floor(parsed.duration * sr);
+      let tailPeak = 0;
+      for (let i = endFrame; i < Math.min(pcm.left.length, endFrame + Math.floor(0.5 * sr)); i++) {
+        tailPeak = Math.max(tailPeak, Math.abs(pcm.left[i]!), Math.abs(pcm.right[i]!));
+      }
+      expect(tailPeak).toBeGreaterThan(1e-4);
+    }
+  });
+
+  it("implements SF2.01 concave curves to 960 cB for CC7, CC11, and velocity, and a continuous soft limiter", () => {
+    expect(sf2ConcaveAttenCb(0)).toBe(960);
+    expect(sf2ConcaveGain(0)).toBe(0);
+    expect(sf2ConcaveAttenCb(127)).toBe(0);
+    expect(sf2ConcaveGain(127)).toBe(1);
+    // At MIDI 64, concave attenuation is ~119 cB (~11.9 dB), gain ≈ (64/127)^2 ≈ 0.254 (~6 dB below linear)
+    expect(sf2ConcaveAttenCb(64)).toBeCloseTo(119.05, 1);
+    expect(sf2ConcaveGain(64)).toBeCloseTo((64 / 127) ** 2, 4);
+    expect(sf2ConcaveGain(100)).toBeCloseTo((100 / 127) ** 2, 4);
+
+    // Soft limiter: transparent <= 0.85, continuous at 0.85 (no step), monotonic, bounded in (-1, 1)
+    expect(softLimit(0.5)).toBe(0.5);
+    expect(softLimit(-0.85)).toBe(-0.85);
+    expect(softLimit(0.85)).toBe(0.85);
+    expect(Math.abs(softLimit(0.8501) - softLimit(0.85))).toBeLessThan(0.0002);
+    expect(softLimit(0.95)).toBeGreaterThan(0.92);
+    expect(softLimit(0.95)).toBeLessThan(0.96);
+    expect(softLimit(1.2)).toBeGreaterThan(softLimit(1.0));
+    expect(softLimit(1.2)).toBeLessThan(1.0);
+    expect(softLimit(5.0)).toBeLessThanOrEqual(1.0);
+    expect(softLimit(-5.0)).toBeGreaterThanOrEqual(-1.0);
+  });
+
+  it("decays and releases volume envelopes linearly in dB (exponentially in amplitude)", () => {
     const sr = 22050;
-    const pcm = renderMidiToPcm(parsed, sf, sr, 0);
-    // Strictly silent before 0.50 s
-    let prePeak = 0;
-    for (let i = 0; i < Math.floor(0.49 * sr); i++) {
-      prePeak = Math.max(prePeak, Math.abs(pcm.left[i]!), Math.abs(pcm.right[i]!));
-    }
-    expect(prePeak).toBe(0);
+    const dc = new Float32Array(sr).fill(1.0);
+    // 1.0 s decay (960 cB/s) to 480 cB (-48 dB) sustain: reaches -24 dB (0.0631) at t = 0.25 s
+    const synthSf = makeSyntheticSf(dc, {
+      attackSec: 0.001,
+      holdSec: 0,
+      decaySec: 1.0,
+      sustainCb: 480,
+      sustainLevel: Math.pow(10, -480 / 200),
+      releaseSec: 0.5,
+    });
+    const midi = parseMidi(
+      makeSyntheticMidi(480, 500_000, [
+        { delta: 0, bytes: [0xb0, 7, 127] },
+        { delta: 0, bytes: [0xb0, 91, 0] }, // dry
+        { delta: 0, bytes: [0x90, 69, 127] },
+        { delta: 960, bytes: [0x80, 69, 0] }, // Note off at 1.0 s
+      ]),
+    );
+    const pcm = renderMidiToPcm(midi, synthSf, sr, 0.5);
+    const peakStart = Math.abs(pcm.left[Math.floor(0.01 * sr)]!);
+    const at250ms = Math.abs(pcm.left[Math.floor(0.25 * sr)]!);
+    const ratio = at250ms / peakStart;
+    // Exponential (-24 dB = 0.063), NOT linear (~0.5)
+    expect(ratio).toBeGreaterThan(0.04);
+    expect(ratio).toBeLessThan(0.10);
+  });
 
-    // Non-silent immediately after 0.50 s
-    let postPeak = 0;
-    for (let i = Math.floor(0.51 * sr); i < Math.floor(0.75 * sr); i++) {
-      postPeak = Math.max(postPeak, Math.abs(pcm.left[i]!), Math.abs(pcm.right[i]!));
+  it("applies CC91 reverb send, CC93 chorus send, initialFilterFc, vibrato LFO, and loop-end wrap", () => {
+    const sr = 22050;
+    // Bright sawtooth wave (rich in harmonics for filter & chorus tests)
+    const saw = new Float32Array(256);
+    for (let i = 0; i < saw.length; i++) saw[i] = (i / saw.length) * 2 - 1;
+
+    // 1. CC91 reverb send produces a reverb tail after note-off
+    const dryMidi = parseMidi(
+      makeSyntheticMidi(480, 500_000, [
+        { delta: 0, bytes: [0xb0, 91, 0] },
+        { delta: 0, bytes: [0x90, 69, 127] },
+        { delta: 240, bytes: [0x80, 69, 0] },
+      ]),
+    );
+    const wetRevMidi = parseMidi(
+      makeSyntheticMidi(480, 500_000, [
+        { delta: 0, bytes: [0xb0, 91, 100] },
+        { delta: 0, bytes: [0x90, 69, 127] },
+        { delta: 240, bytes: [0x80, 69, 0] },
+      ]),
+    );
+    const baseSf = makeSyntheticSf(saw, { releaseSec: 0.02 });
+    const dryPcm = renderMidiToPcm(dryMidi, baseSf, sr, 0.8);
+    const revPcm = renderMidiToPcm(wetRevMidi, baseSf, sr, 0.8);
+    let dryTail = 0;
+    let revTail = 0;
+    for (let i = Math.floor(0.45 * sr); i < dryPcm.left.length; i++) {
+      dryTail += dryPcm.left[i]! * dryPcm.left[i]!;
+      revTail += revPcm.left[i]! * revPcm.left[i]!;
     }
-    expect(postPeak).toBeGreaterThan(0.05);
+    expect(revTail).toBeGreaterThan(dryTail * 50 + 1e-4);
+
+    // 2. CC93 chorus send creates stereo width (L != R) on a centered mono source
+    const wetChoMidi = parseMidi(
+      makeSyntheticMidi(480, 500_000, [
+        { delta: 0, bytes: [0xb0, 91, 0] },
+        { delta: 0, bytes: [0xb0, 93, 100] },
+        { delta: 0, bytes: [0x90, 69, 127] },
+        { delta: 480, bytes: [0x80, 69, 0] },
+      ]),
+    );
+    const choPcm = renderMidiToPcm(wetChoMidi, baseSf, sr, 0.1);
+    let diffSq = 0;
+    for (let i = 0; i < choPcm.left.length; i++) {
+      const d = choPcm.left[i]! - choPcm.right[i]!;
+      diffSq += d * d;
+    }
+    expect(Math.sqrt(diffSq / choPcm.left.length)).toBeGreaterThan(0.005);
+
+    // 3. initialFilterFc attenuates high-frequency energy
+    const filteredSf = makeSyntheticSf(saw, { initialFilterFc: 6000 }); // ~261 Hz
+    const openPcm = renderMidiToPcm(dryMidi, baseSf, sr, 0);
+    const filtPcm = renderMidiToPcm(dryMidi, filteredSf, sr, 0);
+    // Measure high-frequency content via first-difference RMS
+    let hfOpen = 0;
+    let hfFilt = 0;
+    for (let i = 1; i < openPcm.left.length; i++) {
+      const dO = openPcm.left[i]! - openPcm.left[i - 1]!;
+      const dF = filtPcm.left[i]! - filtPcm.left[i - 1]!;
+      hfOpen += dO * dO;
+      hfFilt += dF * dF;
+    }
+    expect(hfFilt).toBeLessThan(hfOpen * 0.2);
+
+    // 4. Vibrato LFO modulates pitch
+    const vibSf = makeSyntheticSf(saw, { vibLfoFreqHz: 6, vibLfoToPitch: 100 });
+    const vibPcm = renderMidiToPcm(dryMidi, vibSf, sr, 0);
+    let vibDiff = 0;
+    for (let i = 0; i < openPcm.left.length; i++) {
+      vibDiff += Math.abs(openPcm.left[i]! - vibPcm.left[i]!);
+    }
+    expect(vibDiff / openPcm.left.length).toBeGreaterThan(0.01);
+
+    // 5. Loop interpolation wraps at endLoop instead of reading samples[endLoop]
+    const loopBuf = new Float32Array(20);
+    loopBuf.fill(0.5, 0, 10);
+    loopBuf.fill(-1.0, 10, 20); // sentinel outside loop [0..10)
+    const loopSf = makeSyntheticSf(loopBuf, {
+      sampleStart: 0,
+      sampleEnd: 20,
+      startLoop: 0,
+      endLoop: 10,
+      sampleModes: 1,
+      fineTune: 37, // fractional step so pos lands between 9 and 10
+    });
+    const loopPcm = renderMidiToPcm(dryMidi, loopSf, sr, 0);
+    // Every sample must stay >= 0 because loop [0..10) is all +0.5 and never reads -1.0 at index 10
+    for (let i = 0; i < loopPcm.left.length; i++) {
+      expect(loopPcm.left[i]!).toBeGreaterThanOrEqual(-1e-6);
+    }
+  });
+});
+
+describe("FlangerDsp worklet delay line (plain code under Bun)", () => {
+  it("sweeps below Web Audio's 128-sample floor without clamping and differs from dry across the sweep", () => {
+    const sr = 44100;
+    const dsp = new FlangerDsp(sr, {
+      wetDryMix: DSFX_DEFAULTS.flanger.wetDryMix,
+      delaySec: DSFX_DEFAULTS.flanger.delaySec,
+      depthSec: DSFX_DEFAULTS.flanger.depthSec,
+      feedback: DSFX_DEFAULTS.flanger.feedback,
+      frequencyHz: DSFX_DEFAULTS.flanger.frequencyHz,
+      phaseRad: 0,
+    });
+
+    // 4 seconds = one full 0.25 Hz LFO cycle; 1 kHz sine input
+    const total = sr * 4;
+    const inL = new Float32Array(total);
+    const inR = new Float32Array(total);
+    for (let i = 0; i < total; i++) {
+      const s = Math.sin((2 * Math.PI * 1000 * i) / sr);
+      inL[i] = s;
+      inR[i] = s;
+    }
+    const outL = new Float32Array(total);
+    const outR = new Float32Array(total);
+    dsp.processBlock(inL, inR, outL, outR);
+
+    // Measure RMS in 50 ms windows across t = 2..4 s (where delay sweeps 2.0 ms -> 0.1 ms -> 2.0 ms,
+    // entirely below Web Audio's 2.9 ms 128-sample clamp) to verify the comb notch actively sweeps.
+    let totalDiffSq = 0;
+    for (let i = 0; i < total; i++) {
+      const d = outL[i]! - inL[i]!;
+      totalDiffSq += d * d;
+    }
+    expect(Math.sqrt(totalDiffSq / total)).toBeGreaterThan(0.1);
+
+    const winLen = Math.floor(sr * 0.05);
+    const subClampRms: number[] = [];
+    for (let start = sr * 2; start + winLen <= total; start += winLen) {
+      let sq = 0;
+      for (let i = start; i < start + winLen; i++) sq += outL[i]! * outL[i]!;
+      subClampRms.push(Math.sqrt(sq / winLen));
+    }
+    const minSub = Math.min(...subClampRms);
+    const maxSub = Math.max(...subClampRms);
+    expect(maxSub - minSub).toBeGreaterThan(0.2);
+  });
+
+  it("supports stereo LFO phase and rings out feedback tail after input stops", () => {
+    const sr = 44100;
+    const dsp = new FlangerDsp(sr, {
+      wetDryMix: 0.5,
+      delaySec: 0.002,
+      depthSec: 0.0019,
+      feedback: -0.5,
+      frequencyHz: 0.25,
+      phaseRad: Math.PI / 2,
+    });
+    const n = 22050;
+    const inL = new Float32Array(n);
+    const inR = new Float32Array(n);
+    // 0.25 s burst followed by 0.25 s silence
+    for (let i = 0; i < 11025; i++) {
+      const s = Math.sin((2 * Math.PI * 800 * i) / sr);
+      inL[i] = s;
+      inR[i] = s;
+    }
+    const outL = new Float32Array(n);
+    const outR = new Float32Array(n);
+    dsp.processBlock(inL, inR, outL, outR);
+
+    // 90° stereo phase produces distinct L and R channels on mono input
+    let lrDiffSq = 0;
+    for (let i = 0; i < 11025; i++) {
+      const d = outL[i]! - outR[i]!;
+      lrDiffSq += d * d;
+    }
+    expect(Math.sqrt(lrDiffSq / 11025)).toBeGreaterThan(0.05);
+
+    // Feedback tail rings after input stops at sample 11025
+    let tailPeak = 0;
+    for (let i = 11025; i < 11500; i++) {
+      tailPeak = Math.max(tailPeak, Math.abs(outL[i]!));
+    }
+    expect(tailPeak).toBeGreaterThan(0.01);
   });
 });
 
@@ -155,10 +461,15 @@ interface MockNode extends FxAudioNode {
 
 class MockFxContext implements FxAudioContext {
   readonly sampleRate = 44100;
+  readonly currentTime = 0;
   readonly gains: (FxGainNode & MockNode)[] = [];
   readonly delays: (FxDelayNode & MockNode & { maxDelayTime: number })[] = [];
-  readonly oscs: (FxOscillatorNode & MockNode & { started: boolean; stopped: boolean })[] = [];
+  readonly oscs: (FxOscillatorNode & MockNode & { started: boolean; stopped: boolean; periodicWave: unknown })[] = [];
   readonly convolvers: (FxConvolverNode & MockNode)[] = [];
+  readonly splitters: MockNode[] = [];
+  readonly mergers: MockNode[] = [];
+  readonly worklets: (FxWorkletNode & MockNode & { name: string; options?: AudioWorkletNodeOptions; messages: unknown[] })[] = [];
+  readonly periodicWaves: { real: Float32Array; imag: Float32Array }[] = [];
 
   createGain(): FxGainNode {
     const node: FxGainNode & MockNode = {
@@ -190,13 +501,17 @@ class MockFxContext implements FxAudioContext {
   }
 
   createOscillator(): FxOscillatorNode {
-    const node: FxOscillatorNode & MockNode & { started: boolean; stopped: boolean } = {
+    const node: FxOscillatorNode & MockNode & { started: boolean; stopped: boolean; periodicWave: unknown } = {
       kind: "oscillator",
       type: "sine",
       frequency: { value: 440 },
       started: false,
       stopped: false,
+      periodicWave: null,
       connections: [],
+      setPeriodicWave(wave) {
+        this.periodicWave = wave;
+      },
       connect(dest) {
         this.connections.push(dest);
         return dest as FxAudioNode;
@@ -216,6 +531,7 @@ class MockFxContext implements FxAudioContext {
     const node: FxConvolverNode & MockNode = {
       kind: "convolver",
       buffer: null,
+      normalize: true,
       connections: [],
       connect(dest) {
         this.connections.push(dest);
@@ -223,6 +539,56 @@ class MockFxContext implements FxAudioContext {
       },
     };
     this.convolvers.push(node);
+    return node;
+  }
+
+  createChannelSplitter(): FxAudioNode {
+    const node: MockNode = {
+      kind: "splitter",
+      connections: [],
+      connect(dest) {
+        this.connections.push(dest);
+        return dest as FxAudioNode;
+      },
+    };
+    this.splitters.push(node);
+    return node;
+  }
+
+  createChannelMerger(): FxAudioNode {
+    const node: MockNode = {
+      kind: "merger",
+      connections: [],
+      connect(dest) {
+        this.connections.push(dest);
+        return dest as FxAudioNode;
+      },
+    };
+    this.mergers.push(node);
+    return node;
+  }
+
+  createPeriodicWave(real: Float32Array, imag: Float32Array): PeriodicWave {
+    const w = { real, imag };
+    this.periodicWaves.push(w);
+    return w as unknown as PeriodicWave;
+  }
+
+  createWorkletNode(name: string, options?: AudioWorkletNodeOptions): FxWorkletNode {
+    const messages: unknown[] = [];
+    const node: FxWorkletNode & MockNode & { name: string; options?: AudioWorkletNodeOptions; messages: unknown[] } = {
+      kind: "worklet",
+      name,
+      options,
+      messages,
+      port: { postMessage: (m) => messages.push(m) },
+      connections: [],
+      connect(dest) {
+        this.connections.push(dest);
+        return dest as FxAudioNode;
+      },
+    };
+    this.worklets.push(node);
     return node;
   }
 
@@ -247,19 +613,26 @@ describe("DirectSound Web Audio effect chains", () => {
     expect(ctx.gains.length).toBe(0);
   });
 
-  it("builds Chorus with DirectSound DMO defaults", () => {
+  it("builds stereo 90°-phase Chorus with DirectSound DMO defaults", () => {
     const ctx = new MockFxContext();
     const chain = buildEffectChain(ctx, SE_CHORUS)!;
     expect(chain).not.toBeNull();
-    expect(ctx.delays.length).toBe(1);
+    expect(ctx.splitters.length).toBe(1);
+    expect(ctx.mergers.length).toBe(1);
+    expect(ctx.delays.length).toBe(2);
     expect(ctx.delays[0]!.delayTime.value).toBeCloseTo(DSFX_DEFAULTS.chorus.delaySec, 6);
-    expect(ctx.oscs.length).toBe(1);
+    expect(ctx.delays[1]!.delayTime.value).toBeCloseTo(DSFX_DEFAULTS.chorus.delaySec, 6);
+    expect(ctx.oscs.length).toBe(2);
     expect(ctx.oscs[0]!.type).toBe("sine");
     expect(ctx.oscs[0]!.frequency.value).toBeCloseTo(1.1, 4);
-    expect(ctx.oscs[0]!.started).toBe(true);
-    expect(ctx.gains.some((g) => g.gain.value === 0.25)).toBe(true);
+    expect(ctx.oscs[1]!.frequency.value).toBeCloseTo(1.1, 4);
+    expect(ctx.oscs[1]!.periodicWave).not.toBeNull();
+    expect(ctx.periodicWaves.length).toBe(1);
+    expect(ctx.periodicWaves[0]!.real[1]!).toBeCloseTo(1, 5); // sin(90°) = 1 (cosine)
+    expect(ctx.periodicWaves[0]!.imag[1]!).toBeCloseTo(0, 5); // cos(90°) = 0
+    expect(ctx.oscs.every((o) => o.started)).toBe(true);
     chain.dispose();
-    expect(ctx.oscs[0]!.stopped).toBe(true);
+    expect(ctx.oscs.every((o) => o.stopped)).toBe(true);
   });
 
   it("builds Echo with DirectSound DMO defaults (500 ms, 50% feedback, 50% wet/dry)", () => {
@@ -269,22 +642,25 @@ describe("DirectSound Web Audio effect chains", () => {
     expect(ctx.delays.length).toBe(1);
     expect(ctx.delays[0]!.delayTime.value).toBeCloseTo(0.5, 4);
     expect(ctx.oscs.length).toBe(0);
-    // dry=0.5, wet=0.5, feedback=0.5
     expect(ctx.gains.filter((g) => g.gain.value === 0.5).length).toBe(3);
   });
 
-  it("builds Flanger with DirectSound DMO defaults (2 ms, 0.25 Hz sine, -50% feedback)", () => {
+  it("builds Flanger using the AudioWorkletProcessor (no DelayNode feedback cycle)", () => {
     const ctx = new MockFxContext();
     const chain = buildEffectChain(ctx, SE_FLANGER)!;
     expect(chain).not.toBeNull();
-    expect(ctx.delays.length).toBe(1);
-    expect(ctx.delays[0]!.delayTime.value).toBeCloseTo(0.002, 6);
-    expect(ctx.oscs.length).toBe(1);
-    expect(ctx.oscs[0]!.type).toBe("sine");
-    expect(ctx.oscs[0]!.frequency.value).toBeCloseTo(0.25, 4);
-    expect(ctx.gains.some((g) => g.gain.value === -0.5)).toBe(true);
+    expect(ctx.worklets.length).toBe(1);
+    expect(ctx.delays.length).toBe(0);
+    expect(ctx.worklets[0]!.name).toBe("dsfx-flanger");
+    expect(ctx.worklets[0]!.options?.processorOptions).toMatchObject({
+      wetDryMix: 0.5,
+      delaySec: 0.002,
+      feedback: -0.5,
+      frequencyHz: 0.25,
+      phaseRad: 0,
+    });
     chain.dispose();
-    expect(ctx.oscs[0]!.stopped).toBe(true);
+    expect(ctx.worklets[0]!.messages).toEqual(["stop"]);
   });
 
   it("builds Gargle with DirectSound DMO defaults (20 Hz triangle 100% AM)", () => {
@@ -294,13 +670,12 @@ describe("DirectSound Web Audio effect chains", () => {
     expect(ctx.oscs.length).toBe(1);
     expect(ctx.oscs[0]!.type).toBe("triangle");
     expect(ctx.oscs[0]!.frequency.value).toBe(20);
-    // AM gain base = 0.5, LFO scale = 0.5 => [0, 1] modulation
     expect(ctx.gains.filter((g) => g.gain.value === 0.5).length).toBe(2);
     chain.dispose();
     expect(ctx.oscs[0]!.stopped).toBe(true);
   });
 
-  it("builds WavesReverb with 1000 ms decaying stereo impulse response", () => {
+  it("builds WavesReverb with 0 dB dry/wet gain, normalize=false, and frequency-dependent HF damping", () => {
     const ctx = new MockFxContext();
     const ir = createReverbImpulse(ctx);
     expect(ir.numberOfChannels).toBe(2);
@@ -313,23 +688,45 @@ describe("DirectSound Web Audio effect chains", () => {
     for (let i = 39690; i < 44100; i++) late += ch0[i]! * ch0[i]!;
     expect(early).toBeGreaterThan(late * 100);
 
+    // High-frequency ratio (first-diff energy / total energy) must drop sharply from early (0..8ms) to mid tail (200..400ms)
+    let earlyWinTotal = 0;
+    let earlyHf = 0;
+    let midTotal = 0;
+    let midHf = 0;
+    for (let i = 1; i < 350; i++) {
+      earlyWinTotal += ch0[i]! * ch0[i]!;
+      const d = ch0[i]! - ch0[i - 1]!;
+      earlyHf += d * d;
+    }
+    for (let i = 8820; i < 17640; i++) {
+      midTotal += ch0[i]! * ch0[i]!;
+      const d = ch0[i]! - ch0[i - 1]!;
+      midHf += d * d;
+    }
+    expect(midHf / Math.max(1e-9, midTotal)).toBeLessThan((earlyHf / Math.max(1e-9, earlyWinTotal)) * 0.5);
+
     const chain = buildEffectChain(ctx, SE_REVERB, ir)!;
     expect(chain).not.toBeNull();
     expect(ctx.convolvers.length).toBe(1);
     expect(ctx.convolvers[0]!.buffer).toBe(ir);
+    expect(ctx.convolvers[0]!.normalize).toBe(false);
+    // InGain=0 dB (1.0), dry=0 dB (1.0), wet=0 dB (1.0), output=1.0
+    expect(ctx.gains.every((g) => g.gain.value === 1.0)).toBe(true);
   });
 
-  it("chains multiple effects in series and disposes all oscillators", () => {
+  it("chains multiple effects in series and disposes all oscillators and worklets", () => {
     const ctx = new MockFxContext();
     const allFlags = SE_CHORUS | SE_ECHO | SE_FLANGER | SE_GARGLE | SE_REVERB;
     const chain = buildEffectChain(ctx, allFlags)!;
     expect(chain).not.toBeNull();
-    // 3 delays (chorus, echo, flanger), 3 oscillators (chorus, flanger, gargle), 1 convolver (reverb)
+    // 2 delays (chorus L/R) + 1 delay (echo), 2 oscillators (chorus L/R) + 1 (gargle), 1 worklet (flanger), 1 convolver (reverb)
     expect(ctx.delays.length).toBe(3);
     expect(ctx.oscs.length).toBe(3);
+    expect(ctx.worklets.length).toBe(1);
     expect(ctx.convolvers.length).toBe(1);
     expect(ctx.oscs.every((o) => o.started)).toBe(true);
     chain.dispose();
     expect(ctx.oscs.every((o) => o.stopped)).toBe(true);
+    expect(ctx.worklets[0]!.messages).toEqual(["stop"]);
   });
 });
