@@ -1,6 +1,6 @@
 import type { Game } from "./game.ts";
 import type { Instance } from "./instance.ts";
-import { ALL, GLOBAL, LOCAL, NOONE, OTHER, SELF, type Builtin, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
+import { ALL, CMP_EPSILON, GLOBAL, LOCAL, NOONE, OTHER, SELF, type Builtin, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV } from "./pack.ts";
 import { GmlError, gmRound, gmString, toInt, toNumber, type Value } from "./values.ts";
 
@@ -44,7 +44,10 @@ function existsTarget(g: Game, f: Frame, t: number): boolean {
 export const functions: Record<string, Builtin> = {
   // ---- maths -----------------------------------------------------------------------------------
   abs: (_g, _f, a) => Math.abs(num(a, 0)),
-  sign: (_g, _f, a) => Math.sign(num(a, 0)),
+  sign: (_g, _f, a) => {
+    const x = num(a, 0);
+    return x >= CMP_EPSILON ? 1 : x <= -CMP_EPSILON ? -1 : 0;
+  },
   round: (_g, _f, a) => gmRound(num(a, 0)),
   floor: (_g, _f, a) => Math.floor(num(a, 0)),
   ceil: (_g, _f, a) => Math.ceil(num(a, 0)),

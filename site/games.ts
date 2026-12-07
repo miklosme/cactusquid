@@ -9,6 +9,7 @@ import akuchizoku from "@cactusquid/akuchizoku";
 import adNauseam2 from "@cactusquid/ad-nauseam-2";
 import stenchMechanics from "@cactusquid/stench-mechanics";
 import pingPong from "@cactusquid/ping-pong";
+import protogandaStrings from "@cactusquid/protoganda-strings";
 import protoganda2 from "@cactusquid/protoganda-2";
 import shotgunNinja from "@cactusquid/shotgun-ninja";
 import ultraMission from "@cactusquid/ultra-mission";
@@ -49,6 +50,7 @@ export const ported: SiteGame[] = [
   adNauseam2,
   stenchMechanics,
   pingPong,
+  protogandaStrings,
   protoganda2,
   shotgunNinja,
   ultraMission,

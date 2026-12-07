@@ -116,7 +116,8 @@ describe("Clean Asia!", () => {
     expect(t.all("p2_bullet").length).toBeGreaterThan(0);
     t.game.keyUp(VK_Z);
 
-    // Fight enemies in Thailand (cross is the first boss/enemy wave) and verify damage/score or death.
+    // Fight enemies in Thailand (cross is the first boss/enemy wave): steer under enemy blocks
+    // and shoot them with Z to score, then steer into an enemy hazard to lose a life.
     let sawEnemy = false;
     let sawDeath = false;
     let maxScore = 0;
@@ -124,22 +125,43 @@ describe("Clean Asia!", () => {
       if (t.all("cross").length > 0 || t.all("heart").length > 0) sawEnemy = true;
       if (t.all("player2").length === 0) sawDeath = true;
       if (Number(t.game.globals.game_score ?? 0) > maxScore) maxScore = Number(t.game.globals.game_score ?? 0);
-      // Sweep horizontally while firing Z to destroy enemy blocks and score.
       const pl = t.all("player2")[0];
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
+      t.game.keyUp(VK_UP);
+      t.game.keyUp(VK_DOWN);
       if (pl) {
-        const targetX = 160 + ((s * 3) % 320);
-        if (pl.x < targetX - 8) t.game.keyDown(VK_RIGHT);
-        else if (pl.x > targetX + 8) t.game.keyDown(VK_LEFT);
+        if (maxScore === 0) {
+          // Aim under the nearest destructible enemy piece/block while keeping a safe distance below it.
+          const targets = [...t.all("sblock"), ...t.all("block"), ...t.all("new_enemy")];
+          const target = targets.sort((a, b) => Math.abs(a.x - pl.x) - Math.abs(b.x - pl.x))[0];
+          const aimX = target ? target.x : 320;
+          if (pl.x < aimX - 4) t.game.keyDown(VK_RIGHT);
+          else if (pl.x > aimX + 4) t.game.keyDown(VK_LEFT);
+          const aimY = target ? Math.min(440, Math.max(340, target.y + 140)) : 400;
+          if (pl.y < aimY - 8) t.game.keyDown(VK_DOWN);
+          else if (pl.y > aimY + 8) t.game.keyDown(VK_UP);
+          t.game.keyDown(VK_Z);
+        } else {
+          // After scoring, steer into an enemy piece or projectile to verify life loss.
+          t.game.keyUp(VK_Z);
+          const hazards = [...t.all("enemy_projectile"), ...t.all("piece"), ...t.all("sblock"), ...t.all("block")];
+          const h = hazards.sort((a, b) => Math.hypot(a.x - pl.x, a.y - pl.y) - Math.hypot(b.x - pl.x, b.y - pl.y))[0];
+          if (h) {
+            if (pl.x < h.x - 4) t.game.keyDown(VK_RIGHT);
+            else if (pl.x > h.x + 4) t.game.keyDown(VK_LEFT);
+            if (pl.y < h.y - 4) t.game.keyDown(VK_DOWN);
+            else if (pl.y > h.y + 4) t.game.keyDown(VK_UP);
+          }
+        }
       }
-      if (s % 4 < 2) t.game.keyDown(VK_Z);
-      else t.game.keyUp(VK_Z);
       t.game.step();
       if (sawEnemy && sawDeath && maxScore > 0) break;
     }
     t.game.keyUp(VK_LEFT);
     t.game.keyUp(VK_RIGHT);
+    t.game.keyUp(VK_UP);
+    t.game.keyUp(VK_DOWN);
     t.game.keyUp(VK_Z);
     expect(sawEnemy).toBe(true);
     expect(maxScore).toBeGreaterThan(0);
