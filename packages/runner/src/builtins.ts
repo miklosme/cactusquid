@@ -360,3 +360,7 @@ Object.assign(functions, actions.functions);
 // ---- surface ----
 import * as surface from "./builtins/surface.ts";
 Object.assign(functions, surface.functions);
+// ---- rooms ----
+import * as rooms from "./builtins/rooms.ts";
+Object.assign(functions, rooms.functions);
+Object.assign(globalVars, rooms.globalVars);
