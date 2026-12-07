@@ -1,4 +1,5 @@
 import { parse, parseExpression, type AssignOp, type BinaryOp, type Expr, type Stmt } from "@cactusquid/gml";
+import { GM_BUILTIN_FUNCTIONS } from "./builtins/known-functions.ts";
 import { GM_BUILTIN_INST_VARS, GM_BUILTIN_VARS } from "./builtins/known-vars.ts";
 import type { Game } from "./game.ts";
 import type { Instance } from "./instance.ts";
@@ -346,7 +347,12 @@ export class Interp {
         const args = new Array<Value>(e.args.length);
         for (let i = 0; i < args.length; i++) args[i] = this.eval(e.args[i]!, f);
         const r = (e as { r?: CallRef }).r;
-        if (!r) throw new NotImplemented(`Unknown function or script: ${e.name} (line ${e.line})`);
+        if (!r) {
+          if (GM_BUILTIN_FUNCTIONS.has(e.name)) {
+            throw new NotImplemented(`Built-in function: ${e.name} (line ${e.line})`);
+          }
+          throw new GmlError(`Unknown function or script: ${e.name} (line ${e.line})`);
+        }
         if ("fn" in r) return r.fn(this.g, f, args) ?? 0;
         return this.g.callScript(r.script, f, args);
       }

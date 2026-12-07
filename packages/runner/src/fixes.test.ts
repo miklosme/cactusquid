@@ -88,9 +88,9 @@ describe("T7 runner fixes", () => {
     expect(global(g, "homing")).toBe(42);
   });
 
-  test("2. unknown built-in function throws NotImplemented", () => {
+  test("2. unimplemented GM built-in function throws NotImplemented", () => {
     const pack = fixturePack({
-      objects: { o: { events: { create: `not_a_real_gm_fn(1, 2);` } } },
+      objects: { o: { events: { create: `highscore_show(1);` } } },
       rooms: { r: { instances: [["o", 0, 0]] } },
     });
     const g = new Game(pack, { gfx: new NullGfx(), seed: 1 });
@@ -450,7 +450,7 @@ describe("T7 runner fixes", () => {
 
     // NotImplemented always throws even when displayErrors=false and abortOnError=false
     const packMissing = fixturePack({
-      objects: { o: { events: { create: `unimplemented_builtin_xyz();` } } },
+      objects: { o: { events: { create: `highscore_show(1);` } } },
       rooms: { r: { instances: [["o", 0, 0]] } },
     });
     packMissing.settings.displayErrors = false;

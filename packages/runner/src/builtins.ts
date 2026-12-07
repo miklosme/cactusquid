@@ -15,20 +15,28 @@ const DEG = Math.PI / 180;
 const bool = (b: boolean): number => (b ? 1 : 0);
 const wrap360 = (d: number) => ((d % 360) + 360) % 360;
 const REAL_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const ASCII_EDGE_WS_RE = /^[\x01-\x20]+|[\x01-\x20]+$/g;
 
 function finiteLog(name: string, r: number, x: number): number {
   if (!Number.isFinite(r)) throw new GmlError(`${name}: can't get ${name} of ${x}`);
   return r;
 }
 
+/**
+ * Parses a GML value as a real per Game Maker 6/7 (Delphi 7/2007 `SysUtils.StrToFloat` with
+ * locale-invariant `.` decimal separator, plus GM's empty/blank string -> 0 rule).
+ * Accepts leading/trailing ASCII blanks, optional `+`/`-`, decimal digits with optional `.`,
+ * and `e`/`E` exponents; rejects hex (`$`/`0x`), decimal commas, `inf`/`nan`, overflow,
+ * internal spaces, and trailing garbage.
+ */
 function parseReal(v: Value): number {
   if (typeof v === "number") return v;
-  const s = v.trim();
+  const s = v.replace(ASCII_EDGE_WS_RE, "");
   if (s.length === 0) return 0;
   if (!REAL_RE.test(s)) throw new GmlError(`real: can't convert ${JSON.stringify(v)}`);
   const n = Number(s);
   if (!Number.isFinite(n)) throw new GmlError(`real: can't convert ${JSON.stringify(v)}`);
-  return n;
+  return n === 0 ? 0 : n;
 }
 
 /** OpenGMK `Value::min` / `Value::max` (`gml/value.rs:78-132`). */

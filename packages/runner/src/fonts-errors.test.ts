@@ -376,7 +376,7 @@ describe("Game Maker 6/7 error box, error_occurred / error_last, and error scope
 
     // NotImplemented still throws even with errorDialog=true and displayErrors=false.
     const packGap = fixturePack({
-      objects: { o: { events: { create: `unimplemented_xyz()` } } },
+      objects: { o: { events: { create: `highscore_show(1)` } } },
       rooms: { r: { instances: [["o", 0, 0]] } },
     });
     packGap.settings.displayErrors = false;

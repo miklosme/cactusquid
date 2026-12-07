@@ -174,6 +174,7 @@ export class Game {
 
   private stored: RoomState[] = [];
   private sceneChange: SceneChange = null;
+  private fatalAbort = false;
   private gameStart = true;
   private nextId: number;
   private accumulator = 0;
@@ -269,7 +270,12 @@ export class Game {
     this.gfx.setInterpolation(this.pack.settings.interpolate);
     this.host.setCursor(this.window.cursor);
     this.gfx.setWindowColor(this.window.color);
-    this.loadRoom(first);
+    try {
+      this.loadRoom(first);
+    } catch (e) {
+      if (!(e instanceof FatalAbort)) throw e;
+    }
+    if (this.dialogs.isOpen && this.dialogs.needsDraw) this.drawModalOverlay();
     this.settleScene();
   }
 
@@ -308,7 +314,11 @@ export class Game {
     const dt = 1 / Math.max(1, this.room.speed);
     this.clock.step(dt * 1000);
     this.music.tick(dt);
-    this.frame();
+    try {
+      this.frame();
+    } catch (e) {
+      if (!(e instanceof FatalAbort)) throw e;
+    }
     if (this.dialogs.isOpen && this.dialogs.needsDraw) this.drawModalOverlay();
     this.settleScene();
   }
@@ -562,29 +572,38 @@ export class Game {
     for (let guard = 0; this.sceneChange && !this.ended; guard++) {
       if (guard > 100) throw new GmlError("The game changed rooms 100 times without drawing a frame");
       const change = this.sceneChange;
-      if (change.kind === "room") {
-        this.loadRoom(change.room);
-      } else if (change.kind === "load") {
-        this.sceneChange = null;
-        loadGame(this, change.filename);
-      } else if (change.kind === "restart") {
-        this.runGameEndEvents();
-        // Match GM 6/7/8 (OpenGMK game.rs:1838-1852): drop every instance (including persistent),
-        // parked rooms and globals, then reload the first room. Dynamic resources (sprites, rooms,
-        // fonts, paths, timelines), surfaces and 3D state are kept across game_restart().
-        this.prune(this.room, () => false);
-        this.stored = [];
-        for (const k of Object.keys(this.globals)) delete this.globals[k];
-        this.errorOccurred = false;
-        this.errorLast = "";
-        this.gameStart = true;
-        this.window.cursorSpriteFrame = 0;
-        this.loadRoom(this.pack.roomOrder[0]!);
-      } else {
-        this.runGameEndEvents();
-        this.audio.stopAll();
-        this.ended = true;
-        this.onEnd?.();
+      try {
+        if (change.kind === "room") {
+          this.loadRoom(change.room);
+        } else if (change.kind === "load") {
+          this.sceneChange = null;
+          loadGame(this, change.filename);
+        } else if (change.kind === "restart") {
+          this.runGameEndEvents();
+          // Match GM 6/7/8 (OpenGMK game.rs:1838-1852): drop every instance (including persistent),
+          // parked rooms and globals, then reload the first room. Dynamic resources (sprites, rooms,
+          // fonts, paths, timelines), surfaces and 3D state are kept across game_restart().
+          this.prune(this.room, () => false);
+          this.stored = [];
+          for (const k of Object.keys(this.globals)) delete this.globals[k];
+          this.errorOccurred = false;
+          this.errorLast = "";
+          this.fatalAbort = false;
+          this.gameStart = true;
+          this.window.cursorSpriteFrame = 0;
+          this.loadRoom(this.pack.roomOrder[0]!);
+        } else {
+          if (!this.fatalAbort) this.runGameEndEvents();
+          this.audio.stopAll();
+          this.ended = true;
+          this.onEnd?.();
+        }
+      } catch (e) {
+        if (!(e instanceof FatalAbort)) throw e;
+        if (this.dialogs.isOpen) {
+          if (this.dialogs.needsDraw) this.drawModalOverlay();
+          return;
+        }
       }
     }
   }
@@ -607,6 +626,11 @@ export class Game {
     this.sceneChange = { kind: "restart" };
   }
   requestEnd(): void {
+    this.sceneChange = { kind: "end" };
+  }
+  /** Requests immediate game termination from a fatal error or the Abort button (skips Room End / Game End). */
+  requestAbort(): void {
+    this.fatalAbort = true;
     this.sceneChange = { kind: "end" };
   }
   requestLoad(filename: string): void {
@@ -916,10 +940,17 @@ export class Game {
    * Handles a runtime error from GML execution per Game Maker 6/7's Global Game Settings
    * (`displayErrors`, `abortOnError`):
    * - `NotImplemented` (runner gaps) always rethrows.
-   * - `GmlError` always sets `error_occurred` and `error_last`.
-   * - With `displayErrors=false && abortOnError=false`, skips the failing action and continues.
-   * - With `errorDialog=true` (browser host), opens GM's Abort/Ignore error box (or ends if
-   *   `displayErrors=false && abortOnError=true`).
+   * - `GmlError` has already unwound the current code action, script call chain, and any `with`
+   *   loop, so nothing remaining in the failing action executes.
+   * - Always sets `error_occurred` and `error_last`.
+   * - With `displayErrors=false && abortOnError=false`, skips the failing action and continues
+   *   with the next action in the event.
+   * - With `errorDialog=true` (browser host):
+   *   - If `abortOnError=true`, throws `FatalAbort` so no subsequent action, instance, or event
+   *     runs; opens the fatal Abort box when `displayErrors=true`, else terminates immediately.
+   *   - If `abortOnError=false` (`displayErrors=true`), opens GM's Abort/Ignore box and continues
+   *     to the next action (the part GM 6/7 runs after Ignore, since the interpreter cannot suspend),
+   *     then holds the game on the error box until the player chooses Ignore or Abort.
    * - With `errorDialog=false` (headless tests / status), rethrows so failures remain visible.
    */
   private handleGmlError(e: unknown, where: string, actionNum?: number): "continue" | "stop" {
@@ -935,14 +966,48 @@ export class Game {
       return "continue";
     }
     if (this.errorDialog) {
-      if (displayErrors) {
-        this.dialogs.openError(formatted, abortOnError);
-        return abortOnError ? "stop" : "continue";
+      if (abortOnError) {
+        this.fatalAbort = true;
+        if (displayErrors) {
+          this.dialogs.openError(formatted, true);
+        } else {
+          this.requestAbort();
+        }
+        throw new FatalAbort();
       }
-      this.requestEnd();
-      return "stop";
+      this.dialogs.openError(formatted, false);
+      return "continue";
     }
     throw e;
+  }
+
+  /**
+   * Handles `show_error(text, abort)` per Game Maker 6/7:
+   * - Always sets `error_occurred = true` and `error_last = text`.
+   * - Effective fatality is `abort || abortOnError`.
+   * - When fatal: nothing after `show_error` in the script, caller, `with`, event, or step runs
+   *   (unwinds via `FatalAbort`). Opens the fatal Abort box if `displayErrors` is on, else ends immediately.
+   * - When non-fatal: opens the Abort/Ignore box if `displayErrors` is on, then returns so code
+   *   that GM 6/7 executes after Ignore (e.g. `bgm_Unload()` -> `game_end()` in Ping Pong and
+   *   Kryzta) runs before the box holds the game (accepted non-suspending interpreter trade-off).
+   */
+  handleShowError(text: string, abort: boolean): void {
+    const { displayErrors = true, abortOnError = false } = this.pack.settings;
+    const fatal = abort || abortOnError;
+    this.errorOccurred = true;
+    this.errorLast = text;
+    if (fatal) {
+      this.fatalAbort = true;
+      if (displayErrors) {
+        this.dialogs.openError(text, true);
+      } else {
+        this.requestAbort();
+      }
+      throw new FatalAbort();
+    }
+    if (displayErrors) {
+      this.dialogs.openError(text, false);
+    }
   }
 
   private execEvent(ev: PackEvent, owner: number, inst: Instance, other: Instance): void {
@@ -1667,6 +1732,13 @@ export class Game {
     push(this.room.byObject, object, inst);
     for (let o = object; o >= 0; o = this.objects[o]?.parent ?? -1) push(this.room.byFamily, o, inst);
     if (perf) this.runEvent(inst, EV.CREATE, 0);
+  }
+}
+
+/** Internal unwind sentinel for fatal errors (`abortOnError=true` or `show_error(..., true)`). */
+class FatalAbort extends Error {
+  constructor() {
+    super("Fatal GML error");
   }
 }
 

@@ -159,19 +159,21 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     getInteger: (text, def) => {
       const res = window.prompt(text, String(def));
       if (res === null) return null;
-      const trimmed = res.trim();
-      if (!trimmed) return null;
+      const trimmed = res.replace(/^[\x01-\x20]+|[\x01-\x20]+$/g, "");
+      if (!trimmed || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(trimmed)) return null;
       const n = Number(trimmed);
-      return Number.isFinite(n) ? n : null;
+      return Number.isFinite(n) ? (n === 0 ? 0 : n) : null;
     },
     getOpenFilename: (filter, fname, existingFiles) => {
       const display = existingFiles.map((p) => (p.toLowerCase().startsWith("c:\\game\\") ? p.slice(8) : p));
-      const header = filter ? `Open file (${filter}):` : "Open file:";
-      const list = display.length > 0 ? `\nStored files:\n${display.join("\n")}` : "\n(No stored files)";
+      const filterDesc = formatFileFilter(filter);
+      const header = filterDesc ? `Open file (${filterDesc}):` : "Open file:";
+      const list = display.length > 0 ? `\nMatching files:\n${display.join("\n")}` : "\n(No matching stored files)";
       return window.prompt(`${header}${list}`, fname) ?? "";
     },
     getSaveFilename: (filter, fname) => {
-      const header = filter ? `Save file (${filter}):` : "Save file:";
+      const filterDesc = formatFileFilter(filter);
+      const header = filterDesc ? `Save file (${filterDesc}):` : "Save file:";
       return window.prompt(header, fname) ?? "";
     },
   };
@@ -391,4 +393,18 @@ export function showError(canvas: HTMLCanvasElement, error: unknown): void {
   canvas.style.minHeight = "0";
   canvas.style.height = "auto";
   canvas.after(box);
+}
+
+/** Formats a GM/Win32 `Label|mask|...` file filter for browser prompt display. */
+function formatFileFilter(filter: string): string {
+  if (!filter) return "";
+  const parts = filter.split("|");
+  const out: string[] = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    const label = parts[i]!.trim();
+    const mask = parts[i + 1]!.trim();
+    if (!mask) continue;
+    out.push(label ? `${label}: ${mask}` : mask);
+  }
+  return out.length > 0 ? out.join(", ") : filter;
 }
