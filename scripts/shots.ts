@@ -13,7 +13,7 @@
 // and `<folder>/log.txt` (console errors and the page's error text). `sheets/<n>.png` puts them side
 // by side, six games to a sheet (thumbnail, title, play), and `sheets/index.txt` names the rows.
 // Chrome is found in $CHROME or on the PATH.
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, normalize, relative, resolve, sep } from "node:path";
 import { decodePng, encodePng, findDumps, writePack } from "@cactusquid/pack";
@@ -127,6 +127,7 @@ async function main(): Promise<void> {
   if (dumps) {
     const built = await Bun.build({ entrypoints: [join(ROOT, "scripts/shots-page/index.html")], outdir: join(dist, "_dump") });
     if (!built.success) throw new AggregateError(built.logs, "Bundling the dump page failed");
+    cpSync(join(ROOT, "packages/web/vendor/libopenmpt"), join(dist, "_dump", "libopenmpt"), { recursive: true });
     const decompiled = join(ROOT, "decompiled");
     for (const dump of findDumps(decompiled).sort()) {
       const id = relative(decompiled, dump).replace(/\/dump$/, "");
