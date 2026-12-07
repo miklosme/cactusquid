@@ -15,6 +15,7 @@ import {
   type PackTimeline,
 } from "@cactusquid/runner";
 import { decodePng, encodePng, type Image } from "./png.ts";
+import { parseMusicMeta } from "./music-meta.ts";
 import { resolveResourceStems } from "./names.ts";
 
 /** Atlas pages are this size unless a single image is larger. */
@@ -379,7 +380,10 @@ export function buildPack(dump: string): BuiltPack {
     rooms,
     paths,
     timelines,
-    music: music.map((m) => ({ name: m.file, file: m.file })),
+    music: music.map((m) => {
+      const meta = parseMusicMeta(m.file, readFileSync(m.source));
+      return meta ? { name: m.file, file: m.file, meta } : { name: m.file, file: m.file };
+    }),
     includedFiles,
     unsupported: [],
   };

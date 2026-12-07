@@ -10,6 +10,7 @@ export {
   NullHost,
   silentAudio,
   SilentMusic,
+  SPECTRUM_WINDOW,
   SystemClock,
   type AudioPort,
   type ClockPort,
