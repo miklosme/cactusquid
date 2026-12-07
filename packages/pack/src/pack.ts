@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import {
   getBakedFont,
@@ -307,7 +307,9 @@ export function buildPack(dump: string): BuiltPack {
   }));
 
   const includedDir = join(dump, "included");
-  const binaryIncludedExts = new Set([".dll", ".xm", ".mod", ".it", ".s3m", ".mp3", ".ogg", ".wav", ".mid"]);
+  // DLLs are native Windows binaries the browser never executes; included music is already served
+  // once under `music/` by `collectMusic`. Keep presence, export metadata and byte size only.
+  const omittedIncludedExts = new Set([".dll", ...MUSIC_EXTS]);
   const includedFiles: PackIncludedFile[] = [];
   for (const inc of (game.included_files as any[]) ?? []) {
     if (!inc.extracted && !inc.meta?.stored) continue;
@@ -315,9 +317,9 @@ export function buildPack(dump: string): BuiltPack {
     const ext = extname(name).toLowerCase();
     const filePath = join(includedDir, name);
     const hasFile = existsSync(filePath);
-    const isBinary = binaryIncludedExts.has(ext);
-    const content = hasFile && !isBinary ? readFileSync(filePath, "latin1") : undefined;
-    const contentBase64 = hasFile && isBinary ? readFileSync(filePath).toString("base64") : undefined;
+    const omitBytes = omittedIncludedExts.has(ext);
+    const content = hasFile && !omitBytes ? readFileSync(filePath, "latin1") : undefined;
+    const size = hasFile && omitBytes ? statSync(filePath).size : undefined;
     includedFiles.push({
       name,
       exportKind: inc.meta?.export_kind ?? 2,
@@ -325,7 +327,7 @@ export function buildPack(dump: string): BuiltPack {
       overwrite: !!inc.meta?.overwrite,
       removeAtEnd: !!inc.meta?.remove_at_end,
       ...(content !== undefined ? { content } : {}),
-      ...(contentBase64 !== undefined ? { contentBase64 } : {}),
+      ...(size !== undefined ? { size } : {}),
     });
   }
 
