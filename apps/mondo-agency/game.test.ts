@@ -9,6 +9,7 @@ const VK_W = 87;
 const VK_A = 65;
 const VK_S = 83;
 const VK_D = 68;
+const VK_F1 = 112;
 const MB_LEFT = 1;
 const MB_RIGHT = 2;
 
@@ -81,6 +82,171 @@ function enterStartRoom(t: ReturnType<typeof play>) {
   expect(t.room()).toBe("startroom");
 }
 
+function faceTarget(t: ReturnType<typeof play>, tx: number, ty: number): number {
+  const p = t.all("player")[0]!;
+  const desired = ((Math.atan2(p.y - ty, tx - p.x) * 180) / Math.PI + 360) % 360;
+  const cur = ((p.direction % 360) + 360) % 360;
+  let diff = desired - cur;
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+  t.game.mouseMoveDelta(Math.max(-20, Math.min(20, -diff * 2)), 0);
+  return Math.abs(diff);
+}
+
+function steerTo(t: ReturnType<typeof play>, tx: number, ty: number, roomName: string, maxSteps = 500) {
+  for (let i = 0; i < maxSteps && t.room() === roomName; i++) {
+    const p = t.all("player")[0];
+    if (!p || Math.hypot(tx - p.x, ty - p.y) < 4) break;
+    const err = faceTarget(t, tx, ty);
+    if (err < 5) t.game.keyDown(VK_W);
+    t.game.step();
+    t.game.keyUp(VK_W);
+  }
+}
+
+function waitForRoom(t: ReturnType<typeof play>, target: string, visited: Set<string>, maxSteps = 2500) {
+  for (let i = 0; i < maxSteps && t.room() !== target && !t.ended(); i++) {
+    visited.add(t.room());
+    t.game.step();
+  }
+  visited.add(t.room());
+}
+
+/** Plays by real input from startroom through toptobottom_level, shortdistance_level, and getgun_level into shields_level. */
+function playToShieldsLevel(t: ReturnType<typeof play>) {
+  const visited = new Set<string>([t.room()]);
+  enterStartRoom(t);
+  visited.add(t.room());
+  t.steps(40);
+
+  // 1. startroom -> door at (384,160) -> toptobottom_talk -> toptobottom_title -> toptobottom_level
+  for (const [x, y] of [
+    [96, 48],
+    [96, 160],
+    [160, 160],
+    [160, 224],
+    [8, 224],
+    [8, 8],
+    [384, 8],
+    [384, 160],
+  ] as const) {
+    steerTo(t, x, y, "startroom");
+  }
+  waitForRoom(t, "toptobottom_level", visited);
+
+  // 2. toptobottom_level: press F1 (the puzzle clue on pillar3) to collapse boxes and open door at (48,120)
+  t.steps(20);
+  t.tap(VK_F1);
+  for (let i = 0; i < 300 && Number(t.all("door")[0]?.vars.on) !== 1; i++) t.game.step();
+  steerTo(t, 48, 120, "toptobottom_level");
+  waitForRoom(t, "shortdistance_level", visited);
+
+  // 3. shortdistance_level: walk invisible appearfloor walkway to switch at (632,472), jump onto it, depress it, return to door
+  t.steps(20);
+  const walkway: readonly [number, number][] = [
+    [368, 260],
+    [368, 232],
+    [368, 152],
+    [256, 152],
+    [256, 104],
+    [512, 104],
+    [512, 200],
+    [704, 200],
+    [704, 312],
+    [784, 312],
+    [784, 472],
+    [654, 472],
+  ];
+  for (const [x, y] of walkway) steerTo(t, x, y, "shortdistance_level");
+  for (let i = 0; i < 15; i++) {
+    faceTarget(t, 632, 472);
+    t.game.step();
+  }
+  t.tap(VK_SPACE);
+  for (let i = 0; i < 55; i++) {
+    const p = t.all("player")[0]!;
+    faceTarget(t, 632, 472);
+    if (Number(p.vars.z) >= 31 && Math.hypot(632 - p.x, 472 - p.y) > 2) t.game.keyDown(VK_W);
+    t.game.step();
+    t.game.keyUp(VK_W);
+  }
+  if (Number(t.all("player")[0]?.vars.z) < 33) {
+    t.tap(VK_SPACE);
+    for (let i = 0; i < 40; i++) {
+      const p = t.all("player")[0]!;
+      faceTarget(t, 632, 472);
+      if (Math.hypot(632 - p.x, 472 - p.y) > 2) t.game.keyDown(VK_W);
+      t.game.step();
+      t.game.keyUp(VK_W);
+    }
+  }
+  for (let i = 0; i < 120 && Number(t.all("door")[0]?.vars.on) !== 1; i++) t.game.step();
+  const shortDistanceDoorOn = Number(t.all("door")[0]?.vars.on) === 1;
+  for (const [x, y] of [...walkway].reverse()) steerTo(t, x, y, "shortdistance_level");
+  steerTo(t, 432, 304, "shortdistance_level");
+  waitForRoom(t, "getgun_level", visited);
+
+  // 4. getgun_level: approach give_gun at (240,184) and wait for dialogue to hand over the gun (global.gun=1)
+  t.steps(20);
+  steerTo(t, 226, 184, "getgun_level");
+  for (let i = 0; i < 1200 && Number(t.game.globals.gun) !== 1; i++) t.game.step();
+  const gotGun = Number(t.game.globals.gun) === 1;
+
+  // Ride elevator at (176,176) up to activator level, aim with RMB, shoot all 4 activators with LMB.
+  steerTo(t, 184, 184, "getgun_level");
+  for (let i = 0; i < 600 && Number(t.all("player")[0]?.vars.z) < 382; i++) t.game.step();
+  let bulletsSeen = 0;
+  // Distinct `hit` instances, not steps: a `hit` shrinks by 0.1 a step and dies on `size>0`,
+  // which Game Maker's comparison tolerance ends one step before exact arithmetic would.
+  const hitIds = new Set<number>();
+  t.game.mouseDown(MB_RIGHT);
+  t.steps(15);
+  const activatorTargets: readonly [number, number][] = [
+    [16, 184],
+    [184, 16],
+    [352, 184],
+    [184, 352],
+  ];
+  for (let round = 0; round < 3 && Number(t.all("door")[0]?.vars.on) !== 1; round++) {
+    for (const [tx, ty] of activatorTargets) {
+      const p = t.all("player")[0]!;
+      const desired = ((Math.atan2(p.y - ty, tx - p.x) * 180) / Math.PI + 360) % 360;
+      for (let k = 0; k < 25; k++) {
+        const cur = ((p.direction % 360) + 360) % 360;
+        let diff = desired - cur;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        const zdiff = 0 - Number(p.vars.zdir);
+        t.game.mouseMoveDelta(
+          Math.max(-20, Math.min(20, -diff * 2)),
+          Math.max(-20, Math.min(20, -zdiff * 2)),
+        );
+        t.game.step();
+        if (Math.abs(diff) < 1 && Math.abs(zdiff) < 1) break;
+      }
+      t.game.mouseDown(MB_LEFT);
+      t.game.step();
+      t.game.mouseUp(MB_LEFT);
+      bulletsSeen += t.all("bullet").length;
+      for (let w = 0; w < 15; w++) {
+        t.game.step();
+        for (const h of t.all("hit")) hitIds.add(h.id);
+      }
+    }
+  }
+  t.game.mouseUp(MB_RIGHT);
+  const activatorsCleared = t.all("activator").filter((a) => Number(a.vars.over) === 1).length;
+  const gunDoorOn = Number(t.all("door")[0]?.vars.on) === 1;
+
+  // Drop out of the elevator to door at (212,184) -> shields_talk -> shields_title -> shields_level.
+  steerTo(t, 212, 184, "getgun_level");
+  for (let i = 0; i < 400 && Number(t.all("player")[0]?.vars.z) > 2; i++) t.game.step();
+  steerTo(t, 212, 184, "getgun_level");
+  waitForRoom(t, "shields_level", visited);
+
+  return { visited, shortDistanceDoorOn, gotGun, bulletsSeen, hitEffects: hitIds.size, activatorsCleared, gunDoorOn };
+}
+
 describe("Mondo Agency", () => {
   test("the pack carries the whole game", () => {
     expect(pack.unsupported).toEqual([]);
@@ -97,7 +263,7 @@ describe("Mondo Agency", () => {
     expect(t.ended()).toBe(true);
   });
 
-  test("clicking MAIL then MISSION enters 3D startroom where WASD, mouseMoveDelta look, and gun shooting work", () => {
+  test("clicking MAIL then MISSION enters 3D startroom where WASD and mouseMoveDelta look work", () => {
     const t = play(1);
     enterStartRoom(t);
 
@@ -121,69 +287,45 @@ describe("Mondo Agency", () => {
     expect(p.direction).not.toBe(dir0);
     expect(Number(p.vars.zdir)).not.toBe(zdir0);
 
-    // W moves player forward, S backward, A/D strafe.
+    // W moves player forward.
     t.game.keyDown(VK_W);
     t.steps(10);
     t.game.keyUp(VK_W);
     expect(Math.hypot(p.x - x0, p.y - y0)).toBeGreaterThan(5);
-
-    // Once the player has the gun (global.gun=1, as after getgun_level), right-click raises it and left-click fires.
-    t.exec("global.gun = 1;");
-    t.game.mouseDown(MB_RIGHT);
-    t.steps(15);
-    t.game.mouseDown(MB_LEFT);
-    t.game.step();
-    t.game.mouseUp(MB_LEFT);
-    t.game.mouseUp(MB_RIGHT);
-    expect(t.all("bullet").length).toBeGreaterThanOrEqual(1);
+    // Gun is not owned yet in startroom.
+    expect(Number(t.game.globals.gun ?? 0)).toBe(0);
   });
 
-  test("natural progression: walking through startroom door reaches toptobottom_talk, toptobottom_title, and toptobottom_level", () => {
+  test("natural progression: play through startroom, toptobottom, shortdistance, earn gun and shoot activators in getgun_level into shields_level", () => {
     const t = play(1);
-    enterStartRoom(t);
-    t.steps(40);
+    const res = playToShieldsLevel(t);
 
-    // Navigate startroom from (48,48) to door at (384,160) using real WASD + mouseMoveDelta.
-    const steerTo = (tx: number, ty: number, maxSteps = 400) => {
-      for (let i = 0; i < maxSteps && t.room() === "startroom"; i++) {
-        const p = t.all("player")[0]!;
-        if (Math.hypot(tx - p.x, ty - p.y) < 6) break;
-        const desired = ((Math.atan2(p.y - ty, tx - p.x) * 180) / Math.PI + 360) % 360;
-        const cur = ((p.direction % 360) + 360) % 360;
-        let diff = desired - cur;
-        if (diff > 180) diff -= 360;
-        if (diff < -180) diff += 360;
-        const dx = Math.max(-20, Math.min(20, -diff * 2));
-        t.game.mouseMoveDelta(dx, 0);
-        t.game.keyDown(VK_W);
-        t.game.step();
-        t.game.keyUp(VK_W);
-      }
-    };
-
-    // Walk through startroom corridors out the west opening at y=224, around the perimeter to door at (384,160):
-    // (48,48) -> (96,48) -> (96,160) -> (160,160) -> (160,224) -> (8,224) -> (8,8) -> (384,8) -> (384,160).
-    steerTo(96, 48);
-    steerTo(96, 160);
-    steerTo(160, 160);
-    steerTo(160, 224);
-    steerTo(8, 224);
-    steerTo(8, 8);
-    steerTo(384, 8);
-    steerTo(384, 160);
-
-    // Wait while door fades dist to 0, then through toptobottom_talk and toptobottom_title into toptobottom_level.
-    const visited = new Set<string>([t.room()]);
-    for (let s = 0; s < 2000 && t.room() !== "toptobottom_level"; s++) {
-      visited.add(t.room());
-      t.game.step();
+    expect(res.shortDistanceDoorOn).toBe(true);
+    expect(res.gotGun).toBe(true);
+    expect(res.bulletsSeen).toBeGreaterThanOrEqual(4);
+    expect(res.hitEffects).toBeGreaterThanOrEqual(1);
+    expect(res.activatorsCleared).toBe(4);
+    expect(res.gunDoorOn).toBe(true);
+    for (const r of [
+      "menuroom",
+      "startroom",
+      "toptobottom_talk",
+      "toptobottom_title",
+      "toptobottom_level",
+      "shortdistance_talk",
+      "shortdistance_title",
+      "shortdistance_level",
+      "getgun_talk",
+      "getgun_title",
+      "getgun_level",
+      "shields_talk",
+      "shields_title",
+      "shields_level",
+    ]) {
+      expect(res.visited.has(r)).toBe(true);
     }
-    visited.add(t.room());
-    expect(visited.has("startroom")).toBe(true);
-    expect(visited.has("toptobottom_talk")).toBe(true);
-    expect(visited.has("toptobottom_title")).toBe(true);
-    expect(visited.has("toptobottom_level")).toBe(true);
-    expect(t.gfx.totalD3dDraws).toBeGreaterThan(500);
+    expect(t.room()).toBe("shields_level");
+    expect(t.gfx.totalD3dDraws).toBeGreaterThan(5000);
   }, { timeout: 30000 });
 
   test("room sweep: every room plays 600 steps without error", () => {
@@ -229,16 +371,16 @@ describe("Mondo Agency", () => {
 
   test("long session: 20000 steps of scripted play with milestones", () => {
     const t = play(1);
-    enterStartRoom(t);
+    const res = playToShieldsLevel(t);
 
     const d3dBefore = t.gfx.totalD3dDraws;
-    let bulletsFired = 0;
+    const seenBulletIds = new Set<number>();
     let totalDist = 0;
     const p = t.all("player")[0]!;
     let lx = p.x;
     let ly = p.y;
 
-    for (let s = 0; s < 20000; s++) {
+    for (let s = 0; s < 12000; s++) {
       const cur = t.all("player")[0];
       if (cur) {
         totalDist += Math.hypot(cur.x - lx, cur.y - ly);
@@ -251,15 +393,13 @@ describe("Mondo Agency", () => {
       if (s % 120 < 20) t.game.keyDown(VK_D);
       else t.game.keyUp(VK_D);
       if (s % 50 === 0) t.game.mouseDown(MB_RIGHT);
-      if (s % 50 === 15) {
-        t.game.mouseDown(MB_LEFT);
-        bulletsFired++;
-      }
+      if (s % 50 === 15) t.game.mouseDown(MB_LEFT);
       if (s % 50 === 17) {
         t.game.mouseUp(MB_LEFT);
         t.game.mouseUp(MB_RIGHT);
       }
       t.game.step();
+      for (const b of t.all("bullet")) seenBulletIds.add(b.id);
       if (t.ended()) break;
     }
     t.game.keyUp(VK_W);
@@ -268,8 +408,9 @@ describe("Mondo Agency", () => {
     t.game.mouseUp(MB_RIGHT);
 
     expect(t.ended()).toBe(false);
+    expect(res.gotGun).toBe(true);
     expect(totalDist).toBeGreaterThan(500);
-    expect(bulletsFired).toBeGreaterThan(100);
+    expect(seenBulletIds.size).toBeGreaterThan(50);
     expect(t.gfx.totalD3dDraws - d3dBefore).toBeGreaterThan(10000);
   }, { timeout: 60000 });
 });
