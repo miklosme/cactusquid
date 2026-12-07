@@ -4,6 +4,7 @@
 
 import type { Sprite } from "./flash/display.ts";
 import { FlxHost } from "./host.ts";
+import { mp3DurationMs } from "./mp3.ts";
 import {
   MemoryAssetStore,
   type AudioChannelHandle,
@@ -29,6 +30,8 @@ export interface BootFlixelOptions {
   height?: number;
   zoom?: number;
   storagePrefix?: string;
+  /** Called when the game stops on a runtime error. Without it the error is shown below the canvas. */
+  onError?: (error: unknown) => void;
 }
 
 export interface RunningFlixelGame {
@@ -56,24 +59,52 @@ class LocalStoragePort implements StoragePort {
   }
 }
 
-class BrowserAudioPort implements AudioPort {
+export interface BrowserAudioOptions {
+  /** Override AudioContext creation (used by unit tests). */
+  createContext?: () => AudioContext | null;
+  /** Override fetch (used by unit tests). */
+  fetchFn?: (url: string) => Promise<Response>;
+  /** Called when an audio asset fails to fetch or decode (in addition to `console.error`). */
+  onAudioError?: (error: Error) => void;
+}
+
+export class BrowserAudioPort implements AudioPort {
   private ctx: AudioContext | null = null;
   private readonly buffers = new Map<string, AudioBuffer>();
+  private readonly durationsMs = new Map<string, number>();
   private readonly pending = new Map<string, Promise<AudioBuffer | null>>();
   private readonly active = new Set<{ stop(): void }>();
   private disposed = false;
+  private warnedNoContext = false;
+  private readonly createContext: () => AudioContext | null;
+  private readonly fetchFn: (url: string) => Promise<Response>;
+  private readonly onAudioError?: (error: Error) => void;
 
   constructor(
     private readonly packUrl: string,
     private readonly soundPaths: Record<string, string>,
-  ) {}
+    opts: BrowserAudioOptions = {},
+  ) {
+    this.createContext =
+      opts.createContext ??
+      (() => {
+        const Ctor = window.AudioContext ?? (window as any).webkitAudioContext;
+        return Ctor ? new Ctor() : null;
+      });
+    this.fetchFn = opts.fetchFn ?? ((url) => fetch(url));
+    this.onAudioError = opts.onAudioError;
+  }
 
   private ensureContext(): AudioContext | null {
     if (this.disposed) return null;
     if (!this.ctx) {
-      const Ctor = window.AudioContext ?? (window as any).webkitAudioContext;
-      if (!Ctor) return null;
-      this.ctx = new Ctor();
+      this.ctx = this.createContext();
+      if (!this.ctx && !this.warnedNoContext) {
+        this.warnedNoContext = true;
+        const err = new Error("Web Audio API is unavailable; sound playback disabled.");
+        console.error(err);
+        this.onAudioError?.(err);
+      }
     }
     return this.ctx;
   }
@@ -81,8 +112,27 @@ class BrowserAudioPort implements AudioPort {
   unlock(): void {
     const ctx = this.ensureContext();
     if (ctx && ctx.state === "suspended") {
-      void ctx.resume().catch(() => {});
+      void ctx.resume().catch((err) => {
+        console.error("Failed to resume AudioContext:", err);
+      });
     }
+  }
+
+  hasActivePlayback(): boolean {
+    return this.active.size > 0;
+  }
+
+  private reportAudioError(path: string, reason: unknown): void {
+    const msg = reason instanceof Error ? reason.message : String(reason);
+    const err = new Error(`Audio asset ${path} failed to load/decode: ${msg}`);
+    console.error(err, reason);
+    this.onAudioError?.(err);
+  }
+
+  /** Pre-fetches and decodes every unique sound file so `Sound.length` is ready from frame 0. */
+  async preload(): Promise<void> {
+    const paths = [...new Set(Object.values(this.soundPaths))];
+    await Promise.all(paths.map((p) => this.loadBuffer(p)));
   }
 
   private loadBuffer(path: string): Promise<AudioBuffer | null> {
@@ -94,14 +144,22 @@ class BrowserAudioPort implements AudioPort {
       const ctx = this.ensureContext();
       if (!ctx) return null;
       try {
-        const res = await fetch(`${this.packUrl}${path}`);
-        if (!res.ok) return null;
+        const res = await this.fetchFn(`${this.packUrl}${path}`);
+        if (!res.ok) {
+          this.reportAudioError(path, `HTTP ${res.status}`);
+          return null;
+        }
         const arr = await res.arrayBuffer();
         if (this.disposed) return null;
+        const estMs = mp3DurationMs(new Uint8Array(arr));
+        if (estMs > 0) this.durationsMs.set(path, estMs);
         const buf = await ctx.decodeAudioData(arr);
+        if (this.disposed) return null;
         this.buffers.set(path, buf);
+        this.durationsMs.set(path, buf.duration * 1000);
         return buf;
-      } catch {
+      } catch (err) {
+        if (!this.disposed) this.reportAudioError(path, err);
         return null;
       } finally {
         this.pending.delete(path);
@@ -111,8 +169,22 @@ class BrowserAudioPort implements AudioPort {
     return p;
   }
 
-  play(assetId: string, volume: number, pan: number, loops: number, startTimeMs: number): AudioChannelHandle {
+  getLengthMs(assetId: string): number {
     const path = this.soundPaths[assetId];
+    if (!path) return 0;
+    const buf = this.buffers.get(path);
+    if (buf) return buf.duration * 1000;
+    return this.durationsMs.get(path) ?? 0;
+  }
+
+  play(assetId: string, volume: number, pan: number, loops: number, startTimeMs: number): AudioChannelHandle | null {
+    const path = this.soundPaths[assetId];
+    const ctx = this.ensureContext();
+    if (!path || !ctx || this.disposed) return null;
+
+    // Flash `Sound.play(startTime, loops)` semantics: loops <= 1 plays once; loops = N (> 1)
+    // plays N total iterations, looping back to `startTime` each time, then fires SOUND_COMPLETE.
+    const playCount = loops > 1 ? Math.trunc(loops) : 1;
     let stopped = false;
     let curVol = volume;
     let curPan = pan;
@@ -120,10 +192,28 @@ class BrowserAudioPort implements AudioPort {
     let gainNode: GainNode | null = null;
     let pannerNode: StereoPannerNode | null = null;
     let startedAtCtxSec = 0;
+    let offsetSec = Math.max(0, startTimeMs / 1000);
+    let bufDurationSec = 0;
+    let iterSec = 0;
+    let totalDurationSec = 0;
+    let lastPosMs = Math.max(0, startTimeMs);
+
+    const computePosMs = (): number => {
+      if (stopped || !source || !this.ctx || bufDurationSec <= 0) return lastPosMs;
+      const elapsedSec = Math.max(0, this.ctx.currentTime - startedAtCtxSec);
+      if (playCount === 1) {
+        return Math.min(bufDurationSec * 1000, (offsetSec + elapsedSec) * 1000);
+      }
+      if (iterSec <= 0) return bufDurationSec * 1000;
+      const clamped = Math.min(elapsedSec, totalDurationSec);
+      const inLoopSec = clamped >= totalDurationSec ? iterSec : clamped % iterSec;
+      return Math.min(bufDurationSec * 1000, (offsetSec + inLoopSec) * 1000);
+    };
 
     const handle: AudioChannelHandle = {
       stop: () => {
         if (stopped) return;
+        lastPosMs = computePosMs();
         stopped = true;
         this.active.delete(handle);
         if (source) {
@@ -146,13 +236,10 @@ class BrowserAudioPort implements AudioPort {
         if (pannerNode) pannerNode.pan.value = Math.max(-1, Math.min(1, p));
       },
       get positionMs(): number {
-        if (!source || !ctx) return startTimeMs;
-        return Math.max(0, (ctx.currentTime - startedAtCtxSec) * 1000) + startTimeMs;
+        return computePosMs();
       },
     };
 
-    const ctx = this.ensureContext();
-    if (!path || !ctx || this.disposed) return handle;
     this.active.add(handle);
 
     const startWithBuffer = (buf: AudioBuffer | null) => {
@@ -160,9 +247,19 @@ class BrowserAudioPort implements AudioPort {
         this.active.delete(handle);
         return;
       }
+      bufDurationSec = buf.duration;
+      offsetSec = bufDurationSec > 0 ? Math.min(Math.max(0, startTimeMs / 1000), bufDurationSec) : 0;
+      iterSec = Math.max(0, bufDurationSec - offsetSec);
+      if (iterSec <= 0) {
+        lastPosMs = bufDurationSec * 1000;
+        stopped = true;
+        this.active.delete(handle);
+        queueMicrotask(() => handle.onComplete?.());
+        return;
+      }
+
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
-      src.loop = loops > 1;
       const gain = this.ctx.createGain();
       gain.gain.value = Math.max(0, curVol);
       if (typeof this.ctx.createStereoPanner === "function") {
@@ -179,17 +276,28 @@ class BrowserAudioPort implements AudioPort {
       gainNode = gain;
       src.onended = () => {
         if (!stopped) {
+          lastPosMs = bufDurationSec * 1000;
           stopped = true;
           this.active.delete(handle);
           handle.onComplete?.();
         }
       };
-      const offsetSec = buf.duration > 0 ? Math.min(Math.max(0, startTimeMs / 1000), Math.max(0, buf.duration - 0.001)) : 0;
       startedAtCtxSec = this.ctx.currentTime;
       try {
-        src.start(0, offsetSec);
-      } catch {
+        if (playCount > 1) {
+          src.loop = true;
+          src.loopStart = offsetSec;
+          src.loopEnd = bufDurationSec;
+          totalDurationSec = iterSec * playCount;
+          src.start(0, offsetSec, totalDurationSec);
+        } else {
+          src.loop = false;
+          totalDurationSec = iterSec;
+          src.start(0, offsetSec);
+        }
+      } catch (err) {
         this.active.delete(handle);
+        this.reportAudioError(path, err);
       }
     };
 
@@ -342,6 +450,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   }
 
   const audio = new BrowserAudioPort(packUrl, manifest.sounds);
+  await audio.preload();
   const storage = new LocalStoragePort(opts.storagePrefix ?? "cactusquid:flixel");
 
   const canvas = opts.canvas;
@@ -372,7 +481,46 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     },
   });
 
+  let stopped = false;
+  let rafId = 0;
+  let hiddenTimerId: ReturnType<typeof setTimeout> | null = null;
   const heldKeys = new Set<number>();
+  let pointerDown = false;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    cancelAnimationFrame(rafId);
+    if (hiddenTimerId !== null) {
+      clearTimeout(hiddenTimerId);
+      hiddenTimerId = null;
+    }
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", onBlur);
+    canvas.removeEventListener("pointermove", onPointerMove);
+    canvas.removeEventListener("pointerdown", onPointerDown);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerCancel);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    audio.dispose();
+  };
+
+  const fail = (error: unknown) => {
+    stop();
+    console.error(error);
+    if (opts.onError) opts.onError(error);
+    else showFlixelError(canvas, error);
+  };
+
+  const guarded = (fn: () => void) => {
+    if (stopped) return;
+    try {
+      fn();
+    } catch (error) {
+      fail(error);
+    }
+  };
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (PREVENT_SCROLL_CODES.has(e.code)) e.preventDefault();
@@ -380,19 +528,25 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     const code = eventToFlashKeyCode(e);
     if (!code) return;
     heldKeys.add(code);
-    host.keyDown(code);
+    guarded(() => host.keyDown(code));
   };
 
   const onKeyUp = (e: KeyboardEvent) => {
     const code = eventToFlashKeyCode(e);
     if (!code) return;
     heldKeys.delete(code);
-    host.keyUp(code);
+    guarded(() => host.keyUp(code));
   };
 
   const onBlur = () => {
-    for (const code of heldKeys) host.keyUp(code);
-    heldKeys.clear();
+    guarded(() => {
+      for (const code of heldKeys) host.keyUp(code);
+      heldKeys.clear();
+      if (pointerDown) {
+        pointerDown = false;
+        host.mouseUp();
+      }
+    });
   };
 
   const clientToGame = (clientX: number, clientY: number): [number, number] => {
@@ -410,30 +564,34 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
 
   const onPointerMove = (e: PointerEvent) => {
     const [gx, gy] = clientToGame(e.clientX, e.clientY);
-    host.mouseMove(gx, gy);
+    guarded(() => host.mouseMove(gx, gy));
   };
 
   const onPointerDown = (e: PointerEvent) => {
     canvas.focus({ preventScroll: true });
     audio.unlock();
     const [gx, gy] = clientToGame(e.clientX, e.clientY);
-    host.mouseMove(gx, gy);
-    host.mouseDown();
+    pointerDown = true;
+    guarded(() => {
+      host.mouseMove(gx, gy);
+      host.mouseDown();
+    });
   };
 
   const onPointerUp = (e: PointerEvent) => {
     const [gx, gy] = clientToGame(e.clientX, e.clientY);
-    host.mouseMove(gx, gy);
-    host.mouseUp();
+    pointerDown = false;
+    guarded(() => {
+      host.mouseMove(gx, gy);
+      host.mouseUp();
+    });
   };
 
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
-  window.addEventListener("blur", onBlur);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerdown", onPointerDown);
-  window.addEventListener("pointerup", onPointerUp);
-  canvas.focus({ preventScroll: true });
+  const onPointerCancel = () => {
+    if (!pointerDown) return;
+    pointerDown = false;
+    guarded(() => host.mouseUp());
+  };
 
   // Render initial frame immediately.
   const present = () => {
@@ -444,44 +602,98 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     }
   };
 
-  let stopped = false;
-  let rafId = 0;
   let lastTime = performance.now();
   let accMs = 0;
 
-  host.step(1 / (host.stage.frameRate || 60));
-  present();
+  // Flash Player 10.1+ throttles hidden tabs to a reduced frame rate (8 fps while
+  // audio is active, 2 fps when silent) rather than freezing like requestAnimationFrame.
+  const scheduleHiddenTick = () => {
+    if (stopped || !document.hidden) return;
+    const delayMs = audio.hasActivePlayback() ? 125 : 500;
+    hiddenTimerId = setTimeout(() => {
+      hiddenTimerId = null;
+      if (stopped || !document.hidden) return;
+      const fps = host.stage.frameRate || 60;
+      guarded(() => host.step(1 / fps));
+      scheduleHiddenTick();
+    }, delayMs);
+  };
 
   const tick = (now: number) => {
-    if (stopped) return;
+    if (stopped || document.hidden) return;
     const dtMs = Math.min(100, Math.max(0, now - lastTime));
     lastTime = now;
     accMs += dtMs;
     const fps = host.stage.frameRate || 60;
     const stepMs = 1000 / fps;
     let stepped = false;
-    while (accMs >= stepMs) {
-      host.step(1 / fps);
-      accMs -= stepMs;
-      stepped = true;
+    try {
+      while (accMs >= stepMs) {
+        host.step(1 / fps);
+        accMs -= stepMs;
+        stepped = true;
+      }
+      if (stepped) present();
+    } catch (error) {
+      fail(error);
+      return;
     }
-    if (stepped) present();
-    rafId = requestAnimationFrame(tick);
+    if (!stopped) rafId = requestAnimationFrame(tick);
   };
-  rafId = requestAnimationFrame(tick);
 
-  return {
-    stop() {
-      if (stopped) return;
-      stopped = true;
+  const onVisibilityChange = () => {
+    if (stopped) return;
+    if (document.hidden) {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", onBlur);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointerup", onPointerUp);
-      audio.dispose();
-    },
+      rafId = 0;
+      if (hiddenTimerId === null) scheduleHiddenTick();
+    } else {
+      if (hiddenTimerId !== null) {
+        clearTimeout(hiddenTimerId);
+        hiddenTimerId = null;
+      }
+      lastTime = performance.now();
+      accMs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
   };
+
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onBlur);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerCancel);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  canvas.focus({ preventScroll: true });
+
+  try {
+    host.step(1 / (host.stage.frameRate || 60));
+    present();
+  } catch (error) {
+    fail(error);
+    return { stop };
+  }
+
+  if (document.hidden) scheduleHiddenTick();
+  else rafId = requestAnimationFrame(tick);
+
+  return { stop };
+}
+
+/** Shows an error message below the canvas (never over it), matching the Game Maker browser host. */
+export function showFlixelError(canvas: HTMLCanvasElement, error: unknown): void {
+  const box = document.createElement("pre");
+  box.textContent = `The game stopped.\n\n${error instanceof Error ? error.message : String(error)}`;
+  box.style.cssText =
+    "flex:0 0 auto;max-height:40%;margin:0;padding:16px 24px;overflow:auto;white-space:pre-wrap;" +
+    "border-top:1px solid #444;font:14px/1.5 ui-monospace,monospace;color:#fff;background:#111";
+  const parent = canvas.parentElement ?? document.body;
+  parent.style.display = "flex";
+  parent.style.flexDirection = "column";
+  canvas.style.flex = "1 1 0";
+  canvas.style.minHeight = "0";
+  canvas.style.height = "auto";
+  canvas.after(box);
 }

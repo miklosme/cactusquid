@@ -25,12 +25,13 @@ export class SoundChannel extends EventDispatcher {
   }
 
   get soundTransform(): SoundTransform {
-    return this._transform;
+    return new SoundTransform(this._transform.volume, this._transform.pan);
   }
 
   set soundTransform(st: SoundTransform) {
-    this._transform = st;
-    this._handle.setTransform(st.volume, st.pan);
+    const copy = new SoundTransform(st.volume, st.pan);
+    this._transform = copy;
+    this._handle.setTransform(copy.volume, copy.pan);
   }
 
   stop(): void {
@@ -46,13 +47,21 @@ export class Sound extends EventDispatcher {
     this._assetId = assetId;
   }
 
+  /** Length of the sound in milliseconds, matching Flash `flash.media.Sound.length`. */
+  get length(): number {
+    return getPlatform().audio.getLengthMs(this._assetId);
+  }
+
   load(_req: any): void {
     // External URL sound loading not used by embedded game audio.
   }
 
-  play(startTime = 0, loops = 0, sndTransform: SoundTransform | null = null): SoundChannel {
-    const st = sndTransform ?? new SoundTransform(1, 0);
-    const handle = getPlatform().audio.play(this._assetId, st.volume, st.pan, loops, startTime);
+  play(startTime = 0, loops = 0, sndTransform: SoundTransform | null = null): SoundChannel | null {
+    const start = Number.isFinite(startTime) ? Math.max(0, startTime) : 0;
+    const loopCount = Number.isFinite(loops) ? Math.trunc(loops) : 0;
+    const st = sndTransform ? new SoundTransform(sndTransform.volume, sndTransform.pan) : new SoundTransform(1, 0);
+    const handle = getPlatform().audio.play(this._assetId, st.volume, st.pan, loopCount, start);
+    if (!handle) return null;
     return new SoundChannel(handle, st);
   }
 }

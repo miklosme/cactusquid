@@ -3,7 +3,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { MemoryAssetStore, TtfFontRasterizer } from "@cactusquid/flixel";
+import { MemoryAssetStore, mp3DurationMs, TtfFontRasterizer } from "@cactusquid/flixel";
 import { decodePng } from "@cactusquid/flixel/node";
 import { EMBEDDED_ASSETS } from "./generated/embeds.ts";
 
@@ -54,6 +54,20 @@ export function loadHotThrottleAssets(decompiledDir = DECOMPILED_DIR): LoadedHot
   for (const meta of Object.values(EMBEDDED_ASSETS)) {
     if (meta.kind === "sound") store.sounds.add(meta.className);
   }
+
+  // Lazy-compute MP3 duration in ms on first `Sound.length` access.
+  const origGetSoundDuration = store.getSoundDurationMs.bind(store);
+  store.getSoundDurationMs = (assetId: string) => {
+    const cached = origGetSoundDuration(assetId);
+    if (cached > 0) return cached;
+    const meta = EMBEDDED_ASSETS[assetId];
+    if (!meta || meta.kind !== "sound" || !meta.path) return 0;
+    const full = join(decompiledDir, meta.path);
+    if (!existsSync(full)) return 0;
+    const ms = mp3DurationMs(new Uint8Array(readFileSync(full)));
+    if (ms > 0) store.soundDurations.set(assetId, ms);
+    return ms;
+  };
 
   // Register the 5 original TrueType fonts under the exact names Hot Throttle uses.
   const fonts = new TtfFontRasterizer();
