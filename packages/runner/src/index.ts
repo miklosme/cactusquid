@@ -1,7 +1,7 @@
 export { Game, type GameOptions } from "./game.ts";
 export { Instance } from "./instance.ts";
 export { functions, globalVars, instVars, builtinConstants } from "./builtins.ts";
-export { BM, MemoryStorage, NullGfx, silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort, type StoragePort } from "./ports.ts";
+export { BM, MemoryStorage, musicBaseKey, NullGfx, silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort, type StoragePort } from "./ports.ts";
 export { GmlError, NotImplemented, Rng, gmRound, type Value } from "./values.ts";
 export * from "./pack.ts";
 

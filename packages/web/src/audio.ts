@@ -14,7 +14,7 @@ interface Voice {
  * reported once, so the game still runs.
  */
 export class WebAudio implements AudioPort {
-  private readonly context: AudioContext;
+  readonly context: AudioContext;
   private readonly master: GainNode;
   private readonly buffers: (AudioBuffer | null)[] = [];
   private readonly gains: (GainNode | null)[] = [];

@@ -66,6 +66,8 @@ export class ExternalState {
   private jbfmodCurrentSlot = -1;
   private jbfmodLooping = true;
   private jbfmodSpectrumOpen = false;
+  private jbfmodLastErrorCode = 0;
+  private jbfmodLastErrorMessage = "";
 
   // ---- SXMS-3.dll (FMOD Ex) state ----
   private readonly sxmsSounds = new Map<number, SxmsSound>();
@@ -407,7 +409,13 @@ export class ExternalState {
         const prev = this.jbfmodSlots.get(slot);
         if (prev) this.music.unload(prev.handle);
         const handle = this.music.load(fname);
-        if (handle <= 0) return 0;
+        if (handle <= 0) {
+          this.jbfmodLastErrorCode = 1;
+          this.jbfmodLastErrorMessage = `Failed to load ${fname}`;
+          return 0;
+        }
+        this.jbfmodLastErrorCode = 0;
+        this.jbfmodLastErrorMessage = "";
         this.jbfmodSlots.set(slot, { handle, name: fname });
         return 1;
       }
@@ -469,8 +477,10 @@ export class ExternalState {
         const cur = this.jbfmodCurrentHandle();
         return cur ? this.music.getPattern(cur) : 0;
       }
-      case "GetPatternLength":
-        return 64;
+      case "GetPatternLength": {
+        const cur = this.jbfmodCurrentHandle();
+        return cur ? this.music.getPatternLength(cur) : 0;
+      }
       case "GetRow": {
         const cur = this.jbfmodCurrentHandle();
         return cur ? this.music.getRow(cur) : 0;
@@ -512,9 +522,14 @@ export class ExternalState {
         const h = this.jbfmodSlots.get(int(args, 0))?.handle ?? 0;
         return h ? this.music.getNumChannels(h) : 0;
       }
-      case "GetNumInstruments":
-      case "GetNumSamples":
-        return 0;
+      case "GetNumInstruments": {
+        const h = this.jbfmodSlots.get(int(args, 0))?.handle ?? 0;
+        return h ? this.music.getNumInstruments(h) : 0;
+      }
+      case "GetNumSamples": {
+        const h = this.jbfmodSlots.get(int(args, 0))?.handle ?? 0;
+        return h ? this.music.getNumSamples(h) : 0;
+      }
       case "GetChannelsPlaying": {
         const cur = this.jbfmodCurrentHandle();
         return cur && this.music.isPlaying(cur) ? this.music.getNumChannels(cur) : 0;
@@ -523,8 +538,12 @@ export class ExternalState {
         const h = this.jbfmodSlots.get(int(args, 0))?.handle ?? 0;
         return h ? this.music.getFrequency(h) : 44100;
       }
-      case "SetPanSeperation":
+      case "SetPanSeperation": {
+        const cur = this.jbfmodCurrentHandle();
+        if (!cur) return 0;
+        this.music.setPanSeparation(cur, num(args, 0));
         return 1;
+      }
       case "InitSpectrum":
         this.jbfmodSpectrumOpen = true;
         return 1;
@@ -543,14 +562,17 @@ export class ExternalState {
         return this.music.getSpectrum(int(args, 0));
       }
       case "GetErrorCode":
-      case "GetCPUUsage":
-        return 0;
+        return this.jbfmodLastErrorCode;
       case "GetErrorMessage":
+        return this.jbfmodLastErrorMessage;
+      case "GetType": {
+        const h = this.jbfmodSlots.get(int(args, 0))?.handle ?? 0;
+        return h ? this.music.getType(h) : 0;
+      }
+      case "GetCPUUsage":
       case "GetJBInfo":
       case "GetPackInfo":
-        return "";
-      case "GetType":
-        return this.jbfmodSlots.has(int(args, 0)) ? 1 : 0;
+        throw new NotImplemented(`external_call(jbfmod.dll, ${fn})`);
       default:
         throw new NotImplemented(`external_call(jbfmod.dll, ${fn})`);
     }

@@ -2,18 +2,22 @@ import { Game, type GamePack } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
 import { WebGLGfx } from "./gl.ts";
 import { listenKeyboard, listenPointer } from "./input.ts";
+import { WebMusic } from "./music.ts";
 import { BrowserStorage, storageKeyFor } from "./storage.ts";
 
 export { WebAudio } from "./audio.ts";
 export { WebGLGfx } from "./gl.ts";
 export { listenKeyboard, listenPointer, virtualKey } from "./input.ts";
+export { initLibOpenMpt, LibOpenMpt, OpenMptModule, WebMusic } from "./music.ts";
 export { BrowserStorage } from "./storage.ts";
 
 export interface BootOptions {
   /** The canvas to draw on. Its CSS size is the host's business; its pixel size is managed here. */
   canvas: HTMLCanvasElement;
-  /** URL of the folder that holds the pack: `game.json`, the atlas pages and `sounds/`. */
+  /** URL of the folder that holds the pack: `game.json`, the atlas pages, `sounds/` and `music/`. */
   packUrl: string;
+  /** URL of the folder holding `libopenmpt.js` and `libopenmpt.wasm` (defaults to `"./libopenmpt/"`). */
+  libopenmptUrl?: string;
   /** Key prefix for persistent per-game browser storage; defaults to the resolved `packUrl` path. */
   storageKey?: string;
   /** Called when the game ends itself. */
@@ -44,6 +48,10 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     ),
     WebAudio.load(pack.sounds, base),
   ]);
+  const music = await WebMusic.load(pack.music, base, {
+    context: audio.context,
+    libopenmptUrl: options.libopenmptUrl,
+  });
 
   const gfx = new WebGLGfx(canvas, pages);
   audio.setDefer((fn) => gfx.enqueue(fn));
@@ -56,6 +64,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     stopped = true;
     cancelAnimationFrame(frame);
     for (const f of cleanup) f();
+    music.close();
     audio.close();
     gfx.dispose();
   };
@@ -73,6 +82,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const game = new Game(pack, {
     gfx,
     audio,
+    music,
     storage,
     onEnd: () => {
       if (gfx.isWaiting()) pendingEnd = true;
