@@ -1,5 +1,5 @@
 import type { MusicPort } from "./ports.ts";
-import { GmlError, NotImplemented, toInt, toNumber, type Value } from "./values.ts";
+import { argInt as int, argNum as num, argStr as str, coerceNum, coerceStr, NotImplemented, type Value } from "./values.ts";
 
 interface ExternalDef {
   id: number;
@@ -36,12 +36,7 @@ function normalizeFname(path: string): string {
   return path.replace(/\\/g, "/").toLowerCase();
 }
 
-const num = (args: Value[], i: number): number => toNumber(args[i] ?? 0);
-const int = (args: Value[], i: number): number => toInt(args[i] ?? 0);
-const str = (args: Value[], i: number): string => {
-  const v = args[i] ?? "";
-  return typeof v === "string" ? v : String(v);
-};
+// Coercion helpers matching OpenGMK external_call (`game.rs:2113-2120`): string -> 0, real -> "".
 
 /**
  * Holds external DLL definitions (`external_define`) and dispatches `external_call` to TypeScript
@@ -105,17 +100,18 @@ export class ExternalState {
 
   call(id: number, args: Value[]): Value {
     const def = this.defs.get(id);
-    if (!def) throw new GmlError(`external_call: unknown function handle ${id}`);
+    if (!def || args.length !== def.argTypes.length) return 0;
+    const converted: Value[] = def.argTypes.map((t, i) => (t === 0 ? coerceNum(args[i]) : coerceStr(args[i])));
 
     switch (def.dllKey) {
       case "bgm.dll":
-        return this.callBgm(def.fn, args);
+        return this.callBgm(def.fn, converted);
       case "jbfmod.dll":
-        return this.callJbfmod(def.fn, args);
+        return this.callJbfmod(def.fn, converted);
       case "supersound.dll":
-        return this.callSuperSound(def.fn, args);
+        return this.callSuperSound(def.fn, converted);
       case "sxms-3.dll":
-        return this.callSxms(def.fn, args);
+        return this.callSxms(def.fn, converted);
       case "downloaddll.dll":
         return this.callDownloadDll(def.fn);
       case "netread.dll":

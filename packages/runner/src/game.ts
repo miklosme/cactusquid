@@ -115,6 +115,8 @@ export class Game {
   readonly surfaces: Surfaces;
   readonly sprites: Sprites;
   readonly rooms: Rooms;
+  /** Per-game mutable copy of `pack.objects`; edits survive `game_restart` as in OpenGMK. */
+  readonly objects: (PackObject | null)[];
   readonly paths: PathStore;
   readonly timelines: TimelineStore;
   readonly timing = new Timing();
@@ -239,11 +241,14 @@ export class Game {
       if (s && !this.scriptIndex.has(s.name)) this.scriptIndex.set(s.name, i);
     });
 
-    this.family = pack.objects.map(() => []);
-    pack.objects.forEach((o, i) => {
-      for (let p = o ? i : -1; p >= 0; p = pack.objects[p]?.parent ?? -1) this.family[p]!.push(i);
+    this.objects = pack.objects.map((o) =>
+      o ? { ...o, events: o.events.map((e) => ({ ...e, actions: [...e.actions] })) } : null,
+    );
+    this.family = this.objects.map(() => []);
+    this.objects.forEach((o, i) => {
+      for (let p = o ? i : -1; p >= 0; p = this.objects[p]?.parent ?? -1) this.family[p]!.push(i);
     });
-    this.events = pack.objects.map((o) => new Map((o?.events ?? []).map((e) => [key(e.type, e.subtype), e])));
+    this.events = this.objects.map((o) => new Map((o?.events ?? []).map((e) => [key(e.type, e.subtype), e])));
     this.buildHolders();
 
     let maxId = 100000;
@@ -663,7 +668,7 @@ export class Game {
     if (!isStored) {
       for (const d of def.instances) {
         if (next.byId.has(d.id)) continue;
-        const obj = this.pack.objects[d.object];
+        const obj = this.objects[d.object];
         if (!obj) throw new GmlError(`Room ${def.name} places an instance of missing object ${d.object}`);
         const inst = new Instance(d.id, d.object, obj, d.x, d.y);
         this.insert(inst);
@@ -726,7 +731,7 @@ export class Game {
     room.all.push(inst);
     room.byId.set(inst.id, inst);
     push(room.byObject, inst.object, inst);
-    for (let o = inst.object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) push(room.byFamily, o, inst);
+    for (let o = inst.object; o >= 0; o = this.objects[o]?.parent ?? -1) push(room.byFamily, o, inst);
   }
 
   /** Drops the instances that fail the test from every list of a room, keeping the lists' order. */
@@ -746,7 +751,7 @@ export class Game {
 
   /** `instance_create`: makes the instance and runs its Create event at once. */
   createInstance(x: number, y: number, object: number, beforeCreate?: (inst: Instance) => void): Instance {
-    const def = this.pack.objects[object];
+    const def = this.objects[object];
     if (!def) throw new GmlError(`Creating instance for non-existing object: ${object}`);
     const inst = new Instance(this.nextId++, object, def, x, y);
     beforeCreate?.(inst);
@@ -792,11 +797,11 @@ export class Game {
 
   describeTarget(t: number): string {
     if (t >= 100000) return `instance ${t}`;
-    return this.pack.objects[t]?.name ?? `object ${t}`;
+    return this.objects[t]?.name ?? `object ${t}`;
   }
 
   isFamily(object: number, ancestor: number): boolean {
-    for (let o = object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) if (o === ancestor) return true;
+    for (let o = object; o >= 0; o = this.objects[o]?.parent ?? -1) if (o === ancestor) return true;
     return false;
   }
 
@@ -804,7 +809,7 @@ export class Game {
 
   private buildHolders(): void {
     this.holders.clear();
-    const objects = this.pack.objects;
+    const objects = this.objects;
     const add = (map: Map<number, number[]>, sub: number, ids: number[]) => {
       let list = map.get(sub);
       if (!list) map.set(sub, (list = []));
@@ -845,13 +850,13 @@ export class Game {
   /** Finds the event an object answers to, searching its parents. */
   private findEvent(object: number, type: number, sub: number): { ev: PackEvent; owner: number } | null {
     for (let s = sub; ; ) {
-      for (let o = object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) {
+      for (let o = object; o >= 0; o = this.objects[o]?.parent ?? -1) {
         const ev = this.events[o]?.get(key(type, s));
         if (ev) return { ev, owner: o };
       }
       // A collision event with an object also answers for that object's descendants.
       if (type !== EV.COLLISION) return null;
-      s = this.pack.objects[s]?.parent ?? -1;
+      s = this.objects[s]?.parent ?? -1;
       if (s < 0) return null;
     }
   }
@@ -867,7 +872,7 @@ export class Game {
   runInherited(inst: Instance, other: Instance): void {
     const cur = this.eventStack[this.eventStack.length - 1];
     if (!cur) return;
-    const parent = this.pack.objects[cur.owner]?.parent ?? -1;
+    const parent = this.objects[cur.owner]?.parent ?? -1;
     if (parent < 0) return;
     const found = this.findEvent(parent, cur.type, cur.sub);
     if (found) this.execEvent(found.ev, found.owner, inst, other);
@@ -914,7 +919,7 @@ export class Game {
 
   private execEvent(ev: PackEvent, owner: number, inst: Instance, other: Instance): void {
     this.eventStack.push({ type: ev.type, sub: ev.subtype, owner });
-    const where = `${eventName(ev, this.pack)} Event\nfor object ${this.pack.objects[owner]?.name ?? owner}`;
+    const where = `${eventName(ev, this.objects)} Event\nfor object ${this.objects[owner]?.name ?? owner}`;
     try {
       this.runActions(this.compileActions(ev, owner), inst, other, where);
     } finally {
@@ -937,21 +942,23 @@ export class Game {
   }
 
   /** Runs an Other event for every instance, in draw order. */
-  private runOtherEvent(sub: number): void {
+  runOtherEvent(sub: number): void {
     for (const inst of [...this.room.all]) if (inst.isActive()) this.runEvent(inst, EV.OTHER, sub);
   }
 
   private runAlarms(): void {
     const map = this.holders.get(EV.ALARM);
     if (!map) return;
-    for (let alarm = 0; alarm < 12; alarm++) {
+    for (const alarm of [...map.keys()].sort((a, b) => a - b)) {
       for (const o of map.get(alarm) ?? []) {
         const list = this.room.byObject.get(o);
         if (!list) continue;
         for (let i = 0, n = list.length; i < n; i++) {
           const inst = list[i]!;
-          if (!inst.isActive() || inst.alarm[alarm]! < 0) continue;
-          if (--inst.alarm[alarm]! === 0) this.runEvent(inst, EV.ALARM, alarm);
+          const cur = inst.alarm[alarm] ?? -1;
+          if (!inst.isActive() || cur < 0) continue;
+          inst.alarm[alarm] = cur - 1;
+          if (cur - 1 === 0) this.runEvent(inst, EV.ALARM, alarm);
         }
       }
     }
@@ -1254,7 +1261,7 @@ export class Game {
   private compileActions(ev: PackEvent, owner: number): CompiledAction[] {
     let list = this.compiled.get(ev);
     if (!list) {
-      const where = `${this.pack.objects[owner]?.name ?? owner}, ${eventName(ev, this.pack)} event`;
+      const where = `${this.objects[owner]?.name ?? owner}, ${eventName(ev, this.objects)} event`;
       list = this.compileActionList(ev.actions, where);
       this.compiled.set(ev, list);
     }
@@ -1497,16 +1504,16 @@ export class Game {
 
   rebuildObjects(): void {
     this.family.length = 0;
-    for (let i = 0; i < this.pack.objects.length; i++) this.family.push([]);
-    this.pack.objects.forEach((o, i) => {
-      for (let p = o ? i : -1; p >= 0; p = this.pack.objects[p]?.parent ?? -1) this.family[p]!.push(i);
+    for (let i = 0; i < this.objects.length; i++) this.family.push([]);
+    this.objects.forEach((o, i) => {
+      for (let p = o ? i : -1; p >= 0; p = this.objects[p]?.parent ?? -1) this.family[p]!.push(i);
     });
     this.buildHolders();
   }
 
   addObject(): number {
-    const id = this.pack.objects.length;
-    this.pack.objects.push({
+    const id = this.objects.length;
+    this.objects.push({
       name: `__newobject${id}`,
       sprite: -1,
       mask: -1,
@@ -1523,14 +1530,14 @@ export class Game {
   }
 
   deleteObject(id: number): void {
-    if (id < 0 || id >= this.pack.objects.length || !this.pack.objects[id]) return;
-    this.pack.objects[id] = null;
+    if (id < 0 || id >= this.objects.length || !this.objects[id]) return;
+    this.objects[id] = null;
     this.events[id] = new Map();
     this.rebuildObjects();
   }
 
   addObjectEvent(id: number, type: number, sub: number, code: string): void {
-    const obj = this.pack.objects[id];
+    const obj = this.objects[id];
     if (!obj) return;
     const action: PackAction = {
       libId: 1, id: 603, kind: 7, execType: 2, question: false, not: false, relative: false, appliesTo: -1,
@@ -1550,7 +1557,7 @@ export class Game {
   }
 
   clearObjectEvent(id: number, type: number, sub: number): void {
-    const obj = this.pack.objects[id];
+    const obj = this.objects[id];
     if (!obj) return;
     const k = key(type, sub);
     const ev = this.events[id]?.get(k);
@@ -1569,7 +1576,7 @@ export class Game {
   }
 
   copyInstance(src: Instance, perf: boolean): Instance {
-    const def = this.pack.objects[src.object] ?? DUMMY_OBJECT;
+    const def = this.objects[src.object] ?? DUMMY_OBJECT;
     const copy = new Instance(this.nextId++, src.object, def, src.x, src.y);
     copy.xprevious = src.xprevious;
     copy.yprevious = src.yprevious;
@@ -1603,7 +1610,7 @@ export class Game {
   }
 
   changeInstance(inst: Instance, object: number, perf: boolean): void {
-    const def = this.pack.objects[object];
+    const def = this.objects[object];
     if (!def) throw new GmlError(`Changing instance to non-existing object: ${object}`);
     if (perf) this.runEvent(inst, EV.DESTROY, 0);
     const oldObj = inst.object;
@@ -1612,7 +1619,7 @@ export class Game {
       const i = oldList.indexOf(inst);
       if (i >= 0) oldList.splice(i, 1);
     }
-    for (let o = oldObj; o >= 0; o = this.pack.objects[o]?.parent ?? -1) {
+    for (let o = oldObj; o >= 0; o = this.objects[o]?.parent ?? -1) {
       const fl = this.room.byFamily.get(o);
       if (fl) {
         const i = fl.indexOf(inst);
@@ -1630,7 +1637,7 @@ export class Game {
     const frames = this.sprites.get(inst.sprite_index)?.frames.length ?? 0;
     if (frames <= Math.floor(inst.image_index)) inst.image_index = 0;
     push(this.room.byObject, object, inst);
-    for (let o = object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) push(this.room.byFamily, o, inst);
+    for (let o = object; o >= 0; o = this.objects[o]?.parent ?? -1) push(this.room.byFamily, o, inst);
     if (perf) this.runEvent(inst, EV.CREATE, 0);
   }
 }
@@ -1645,8 +1652,8 @@ function push<K, V>(map: Map<K, V[]>, k: K, v: V): void {
 
 const EVENT_NAMES = ["Create", "Destroy", "Alarm", "Step", "Collision", "Keyboard", "Mouse", "Other", "Draw", "Key Press", "Key Release"];
 
-function eventName(ev: PackEvent, pack: GamePack): string {
+function eventName(ev: PackEvent, objects: (PackObject | null)[]): string {
   const base = EVENT_NAMES[ev.type] ?? `type ${ev.type}`;
-  if (ev.type === EV.COLLISION) return `${base} with ${pack.objects[ev.subtype]?.name ?? ev.subtype}`;
+  if (ev.type === EV.COLLISION) return `${base} with ${objects[ev.subtype]?.name ?? ev.subtype}`;
   return ev.type === EV.CREATE || ev.type === EV.DESTROY || ev.type === EV.DRAW ? base : `${base} ${ev.subtype}`;
 }
