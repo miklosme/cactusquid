@@ -1,5 +1,5 @@
 import { builtinConstants, functions, globalVars, instVars } from "./builtins.ts";
-import { collide, Mask, updateBbox } from "./collision.ts";
+import { collide, collideEllipse, collideLine, collidePoint, collideRectangle, Mask, updateBbox } from "./collision.ts";
 import { Draw } from "./draw.ts";
 import { DsStore } from "./ds.ts";
 import { Instance } from "./instance.ts";
@@ -202,6 +202,7 @@ export class Game {
   private frame(): void {
     const room = this.room;
     for (const i of room.all) {
+      if (!i.isActive()) continue;
       i.xprevious = i.x;
       i.yprevious = i.y;
     }
@@ -219,6 +220,7 @@ export class Game {
     if (this.sceneChange) return;
 
     for (const i of room.all) {
+      if (!i.isActive()) continue;
       if (i.friction !== 0) {
         if (i.speed >= 0) i.setSpeed(i.friction > i.speed ? 0 : i.speed - i.friction);
         else i.setSpeed(i.friction > -i.speed ? 0 : i.speed + i.friction);
@@ -228,7 +230,7 @@ export class Game {
         i.setHV(i.hspeed + Math.cos(a) * i.gravity, i.vspeed - Math.sin(a) * i.gravity);
       }
     }
-    for (const i of room.all) this.applySpeeds(i);
+    for (const i of room.all) if (i.isActive()) this.applySpeeds(i);
 
     this.runBoundEvents();
     if (this.sceneChange) return;
@@ -241,6 +243,7 @@ export class Game {
     this.drawFrame();
 
     for (const i of [...room.all]) {
+      if (!i.isActive()) continue;
       i.image_index += i.image_speed;
       const frames = this.pack.sprites[i.sprite_index]?.frames.length ?? 0;
       if (i.image_index >= frames) {
@@ -346,8 +349,8 @@ export class Game {
       // A room change asked for during Room End is ignored.
       this.sceneChange = null;
       this.removeDeleted();
-      persistent = leaving.all.filter((i) => i.persistent);
-      if (persistent.length > 0) this.prune(leaving, (i) => !i.persistent);
+      persistent = leaving.all.filter((i) => i.persistent && i.active);
+      if (persistent.length > 0) this.prune(leaving, (i) => !(i.persistent && i.active));
       if (leaving.persistent && !this.gameStart) this.stored.push(leaving);
     }
     this.room = next;
@@ -444,12 +447,12 @@ export class Game {
     if (t === SELF) return [f.self];
     if (t === OTHER) return [f.other];
     if (t === NOONE) return [];
-    if (t === ALL) return this.room.all.filter((i) => i.exists);
+    if (t === ALL) return this.room.all.filter((i) => i.isActive());
     if (t >= 100000) {
       const i = this.room.byId.get(t);
-      return i?.exists ? [i] : [];
+      return i?.isActive() ? [i] : [];
     }
-    return (this.room.byFamily.get(t) ?? []).filter((i) => i.exists);
+    return (this.room.byFamily.get(t) ?? []).filter((i) => i.isActive());
   }
 
   /** The single instance a dot expression reads from: the first one that matches. */
@@ -459,10 +462,10 @@ export class Game {
     if (t === NOONE) return undefined;
     if (t >= 100000) {
       const i = this.room.byId.get(t);
-      return i?.exists ? i : undefined;
+      return i?.isActive() ? i : undefined;
     }
     const list = t === ALL ? this.room.all : this.room.byFamily.get(t);
-    if (list) for (const i of list) if (i.exists) return i;
+    if (list) for (const i of list) if (i.isActive()) return i;
     return undefined;
   }
 
@@ -567,14 +570,14 @@ export class Game {
       if (!list) continue;
       for (let i = 0, n = list.length; i < n; i++) {
         const inst = list[i]!;
-        if (inst.exists) this.runEvent(inst, type, sub);
+        if (inst.isActive()) this.runEvent(inst, type, sub);
       }
     }
   }
 
   /** Runs an Other event for every instance, in draw order. */
   private runOtherEvent(sub: number): void {
-    for (const inst of [...this.room.all]) if (inst.exists) this.runEvent(inst, EV.OTHER, sub);
+    for (const inst of [...this.room.all]) if (inst.isActive()) this.runEvent(inst, EV.OTHER, sub);
   }
 
   private runAlarms(): void {
@@ -586,7 +589,7 @@ export class Game {
         if (!list) continue;
         for (let i = 0, n = list.length; i < n; i++) {
           const inst = list[i]!;
-          if (!inst.exists || inst.alarm[alarm]! < 0) continue;
+          if (!inst.isActive() || inst.alarm[alarm]! < 0) continue;
           if (--inst.alarm[alarm]! === 0) this.runEvent(inst, EV.ALARM, alarm);
         }
       }
@@ -607,6 +610,11 @@ export class Game {
     return this.pack.sprites[inst.mask_index < 0 ? inst.sprite_index : inst.mask_index] ?? null;
   }
 
+  /** Whether the instance currently has a collision mask sprite. */
+  hasMaskSprite(inst: Instance): boolean {
+    return this.maskSprite(inst) !== null;
+  }
+
   /** Brings an instance's `bbox_*` values up to date. */
   refreshBbox(inst: Instance): void {
     updateBbox(inst, this.maskSprite(inst));
@@ -622,7 +630,7 @@ export class Game {
         if (!list) continue;
         for (let i = 0, n = list.length; i < n; i++) {
           const inst = list[i]!;
-          if (!inst.exists) continue;
+          if (!inst.isActive()) continue;
           let hit: boolean;
           if (this.maskSprite(inst)) {
             this.refreshBbox(inst);
@@ -642,15 +650,65 @@ export class Game {
     }
   }
 
+  private maskOf(inst: Instance): Mask | null {
+    const s = this.maskSprite(inst);
+    updateBbox(inst, s);
+    return s ? this.masks[inst.mask_index < 0 ? inst.sprite_index : inst.mask_index]! : null;
+  }
+
   /** Whether two instances overlap right now. */
   overlaps(a: Instance, b: Instance): boolean {
-    const sa = this.maskSprite(a);
-    const sb = this.maskSprite(b);
-    updateBbox(a, sa);
-    updateBbox(b, sb);
-    const ma = sa ? this.masks[a.mask_index < 0 ? a.sprite_index : a.mask_index]! : null;
-    const mb = sb ? this.masks[b.mask_index < 0 ? b.sprite_index : b.mask_index]! : null;
+    const ma = this.maskOf(a);
+    const mb = this.maskOf(b);
     return collide(a, ma, b, mb);
+  }
+
+  collidePoint(inst: Instance, x: number, y: number, precise: boolean): boolean {
+    return collidePoint(inst, this.maskOf(inst), x, y, precise);
+  }
+
+  collideRectangle(inst: Instance, x1: number, y1: number, x2: number, y2: number, precise: boolean): boolean {
+    return collideRectangle(inst, this.maskOf(inst), x1, y1, x2, y2, precise);
+  }
+
+  collideEllipse(inst: Instance, x1: number, y1: number, x2: number, y2: number, precise: boolean): boolean {
+    return collideEllipse(inst, this.maskOf(inst), x1, y1, x2, y2, precise);
+  }
+
+  collideLine(inst: Instance, x1: number, y1: number, x2: number, y2: number, precise: boolean): boolean {
+    return collideLine(inst, this.maskOf(inst), x1, y1, x2, y2, precise);
+  }
+
+  /** First active solid instance overlapping `inst`, in draw order. */
+  checkCollisionSolid(inst: Instance): Instance | undefined {
+    for (const target of this.room.all) {
+      if (target.isActive() && target.solid && this.overlaps(inst, target)) return target;
+    }
+    return undefined;
+  }
+
+  /** First active instance (other than `inst`) overlapping `inst`, in draw order. */
+  checkCollisionAny(inst: Instance): Instance | undefined {
+    for (const target of this.room.all) {
+      if (target !== inst && target.isActive() && this.overlaps(inst, target)) return target;
+    }
+    return undefined;
+  }
+
+  /** Finds the first active instance matching `obj` (ALL, object index, or instance ID) for which `pred` holds. */
+  findInstanceWith(obj: number, pred: (inst: Instance) => boolean): Instance | undefined {
+    if (obj === ALL) {
+      for (const inst of this.room.all) if (inst.isActive() && pred(inst)) return inst;
+      return undefined;
+    }
+    if (obj < 0) return undefined;
+    if (obj < 100000) {
+      const list = this.room.byFamily.get(obj);
+      if (list) for (const inst of list) if (inst.isActive() && pred(inst)) return inst;
+      return undefined;
+    }
+    const inst = this.room.byId.get(obj);
+    return inst && inst.isActive() && pred(inst) ? inst : undefined;
   }
 
   private runCollisions(): void {
@@ -659,13 +717,13 @@ export class Game {
       if (!list) continue;
       nextInstance: for (let i = 0, n = list.length; i < n; i++) {
         const inst = list[i]!;
-        if (!inst.exists) continue;
+        if (!inst.isActive()) continue;
         for (const targetObject of targets) {
           const others = this.room.byObject.get(targetObject);
           if (!others) continue;
           for (let j = 0, m = others.length; j < m; j++) {
             const target = others[j]!;
-            if (!target.exists || !this.overlaps(inst, target)) continue;
+            if (!target.isActive() || !this.overlaps(inst, target)) continue;
             const solid = inst.solid || target.solid;
             if (solid) {
               for (const k of [inst, target]) {
@@ -679,7 +737,7 @@ export class Game {
             if (inst.solid || target.solid) {
               this.applySpeeds(inst);
               this.applySpeeds(target);
-              if (inst.exists && target.exists && this.overlaps(inst, target)) {
+              if (inst.isActive() && target.isActive() && this.overlaps(inst, target)) {
                 for (const k of [inst, target]) {
                   k.x = k.xprevious;
                   k.y = k.yprevious;
@@ -687,7 +745,7 @@ export class Game {
                 }
               }
             }
-            if (!inst.exists) continue nextInstance;
+            if (!inst.isActive()) continue nextInstance;
           }
         }
       }
@@ -791,7 +849,7 @@ export class Game {
     if (a.execType === 0) return 0;
     // An action may apply to `other` or to every instance of an object instead of to self.
     const appliesTo =
-      a.appliesTo === SELF ? [self] : a.appliesTo === OTHER ? [other] : (this.room.byFamily.get(a.appliesTo) ?? []).filter((i) => i.exists);
+      a.appliesTo === SELF ? [self] : a.appliesTo === OTHER ? [other] : (this.room.byFamily.get(a.appliesTo) ?? []).filter((i) => i.isActive());
     let result: Value = 0;
     for (const inst of appliesTo) {
       const o = a.appliesTo === SELF || a.appliesTo === OTHER ? other : self;
@@ -875,7 +933,7 @@ export class Game {
     if (this.room.showColor) this.gfx.clear(this.room.bgColor, 1);
     const custom = this.holders.get(EV.DRAW)?.get(0);
     for (const inst of [...this.room.all]) {
-      if (!inst.exists || !inst.visible) continue;
+      if (!inst.isActive() || !inst.visible) continue;
       if (custom?.includes(inst.object)) {
         this.runEvent(inst, EV.DRAW, 0);
       } else {

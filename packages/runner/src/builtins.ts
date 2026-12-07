@@ -349,3 +349,11 @@ import * as language from "./builtins/language.ts";
 Object.assign(functions, language.functions);
 Object.assign(globalVars, language.globalVars);
 builtinConstants.push(...language.constants);
+// ---- collision ----
+import * as collision from "./builtins/collision.ts";
+Object.assign(functions, collision.functions);
+Object.assign(globalVars, collision.globalVars);
+
+// ---- actions ----
+import * as actions from "./builtins/actions.ts";
+Object.assign(functions, actions.functions);
