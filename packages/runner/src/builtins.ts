@@ -357,3 +357,6 @@ Object.assign(globalVars, collision.globalVars);
 // ---- actions ----
 import * as actions from "./builtins/actions.ts";
 Object.assign(functions, actions.functions);
+// ---- surface ----
+import * as surface from "./builtins/surface.ts";
+Object.assign(functions, surface.functions);

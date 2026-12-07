@@ -30,6 +30,26 @@ export interface Gfx {
   ): void;
   /** Ends the frame and shows it. */
   frameEnd(): void;
+  /** Creates an offscreen render target surface with the given id and pixel dimensions. */
+  surfaceCreate(id: number, width: number, height: number): void;
+  /** Frees an offscreen surface and its GPU resources. */
+  surfaceFree(id: number): void;
+  /** Directs subsequent drawing calls to the given surface, with an orthographic projection `(0, 0, w, h)`. */
+  surfaceSetTarget(id: number): void;
+  /** Restores drawing to the screen. */
+  surfaceResetTarget(): void;
+  /** Draws a textured quad sampled from a surface sub-rectangle `(sx, sy, sw, sh)`. */
+  surfaceQuad(
+    id: number,
+    sx: number, sy: number, sw: number, sh: number,
+    x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
+    c0: number, c1: number, c2: number, c3: number,
+    alpha: number,
+  ): void;
+  /** Copies a pixel rectangle from `srcId` `(sx, sy, w, h)` to `dstId` `(dx, dy)`. */
+  surfaceCopy(dstId: number, dx: number, dy: number, srcId: number, sx: number, sy: number, w: number, h: number): void;
+  /** Reads pixel `(x, y)` of surface `id` as a Game Maker BGR integer. */
+  surfaceGetPixel(id: number, x: number, y: number): number;
 }
 
 /** What the runner needs from a sound device. Sounds are named by resource index. */
@@ -53,11 +73,20 @@ export const silentAudio: AudioPort = {
 export class NullGfx implements Gfx {
   quads = 0;
   frames = 0;
+  surfaces = new Map<number, { width: number; height: number; clearColor: number }>();
+  surfaceTarget: number | null = null;
+  surfaceQuads = 0;
   frameBegin(): void {
     this.quads = 0;
+    this.surfaceQuads = 0;
   }
   setView(): void {}
-  clear(): void {}
+  clear(color: number): void {
+    if (this.surfaceTarget !== null) {
+      const s = this.surfaces.get(this.surfaceTarget);
+      if (s) s.clearColor = color & 0xffffff;
+    }
+  }
   setBlendMode(): void {}
   setInterpolation(): void {}
   quad(): void {
@@ -65,5 +94,32 @@ export class NullGfx implements Gfx {
   }
   frameEnd(): void {
     this.frames++;
+  }
+  surfaceCreate(id: number, width: number, height: number): void {
+    this.surfaces.set(id, { width, height, clearColor: 0 });
+  }
+  surfaceFree(id: number): void {
+    if (this.surfaceTarget === id) this.surfaceTarget = null;
+    this.surfaces.delete(id);
+  }
+  surfaceSetTarget(id: number): void {
+    if (this.surfaces.has(id)) this.surfaceTarget = id;
+  }
+  surfaceResetTarget(): void {
+    this.surfaceTarget = null;
+  }
+  surfaceQuad(): void {
+    this.quads++;
+    this.surfaceQuads++;
+  }
+  surfaceCopy(dstId: number, _dx: number, _dy: number, srcId: number): void {
+    const src = this.surfaces.get(srcId);
+    const dst = this.surfaces.get(dstId);
+    if (src && dst) dst.clearColor = src.clearColor;
+  }
+  surfaceGetPixel(id: number, x: number, y: number): number {
+    const s = this.surfaces.get(id);
+    if (!s || x < 0 || y < 0 || x >= s.width || y >= s.height) return 0;
+    return s.clearColor;
   }
 }
