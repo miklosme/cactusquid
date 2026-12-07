@@ -1,5 +1,6 @@
 import { builtinConstants, functions, globalVars, instVars } from "./builtins.ts";
 import { collide, collideEllipse, collideLine, collidePoint, collideRectangle, Mask, updateBbox } from "./collision.ts";
+import { D3D } from "./d3d.ts";
 import { Dialogs } from "./dialogs.ts";
 import { Draw } from "./draw.ts";
 import { DsStore } from "./ds.ts";
@@ -105,6 +106,7 @@ export class Game {
   readonly paths: PathStore;
   readonly timelines: TimelineStore;
   readonly timing = new Timing();
+  readonly d3d = new D3D(this);
   readonly files: FileSystem;
   readonly functions: Record<string, Builtin> = functions;
   readonly instVars: Record<string, InstVar> = instVars;
@@ -1305,6 +1307,8 @@ export class Game {
   private drawView(x: number, y: number, w: number, h: number, px: number, py: number, pw: number, ph: number, angle: number): void {
     this.gfx.setView(x, y, w, h, px, py, pw, ph, angle);
     if (this.room.showColor) this.gfx.clear(this.room.bgColor, 1);
+    else this.gfx.d3dClearDepth();
+    if (this.d3d.active) this.d3d.setDepth(12000);
     this.rooms.drawRoomBackgrounds(false, x, y, w, h, angle);
     const custom = this.holders.get(EV.DRAW)?.get(0);
     const insts = [...this.room.all];
@@ -1314,10 +1318,14 @@ export class Game {
     while (ii < insts.length || ti < tiles.length) {
       if (ti < tiles.length && (ii >= insts.length || tiles[ti]!.depth > insts[ii]!.depth)) {
         const tile = tiles[ti++]!;
-        if (this.room.tilesById.has(tile.id)) this.rooms.drawTile(tile);
+        if (this.room.tilesById.has(tile.id)) {
+          if (this.d3d.active) this.d3d.setDepth(tile.depth);
+          this.rooms.drawTile(tile);
+        }
       } else {
         const inst = insts[ii++]!;
         if (!inst.isActive() || !inst.visible) continue;
+        if (this.d3d.active) this.d3d.setDepth(inst.depth);
         if (custom?.includes(inst.object)) {
           this.runEvent(inst, EV.DRAW, 0);
         } else {
@@ -1325,8 +1333,10 @@ export class Game {
         }
       }
     }
+    if (this.d3d.active) this.d3d.setDepth(-12000);
     this.rooms.drawRoomBackgrounds(true, x, y, w, h, angle);
     if (this.window.cursorSprite >= 0 && this.sprites.get(this.window.cursorSprite)) {
+      if (this.d3d.active) this.d3d.setDepth(-13000);
       const [mx, my] = this.mouseRoomPos();
       this.draw.sprite(this.window.cursorSprite, this.window.cursorSpriteFrame, mx, my, 1, 1, 0, 0xffffff, 1);
     }

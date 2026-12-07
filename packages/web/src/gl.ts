@@ -1,4 +1,5 @@
 import { BM, type AtlasRect, type Gfx } from "@cactusquid/runner";
+import { GL3D } from "./gl3d.ts";
 
 const VERTEX_SHADER = `#version 300 es
 in vec2 aPosition;
@@ -54,6 +55,7 @@ interface GpuSurface {
   height: number;
   tex: WebGLTexture | null;
   fbo: WebGLFramebuffer | null;
+  depthRbo: WebGLRenderbuffer | null;
 }
 
 interface GpuImage {
@@ -77,7 +79,25 @@ type Op =
   | { kind: "surfaceCopy"; dstId: number; dx: number; dy: number; srcId: number; sx: number; sy: number; w: number; h: number }
   | { kind: "imageCreate"; id: number; width: number; height: number; rgba: Uint8Array }
   | { kind: "imageFree"; id: number }
-  | { kind: "windowColor"; color: number };
+  | { kind: "windowColor"; color: number }
+  | { kind: "d3dActive"; on: boolean }
+  | { kind: "d3dPerspective"; on: boolean }
+  | { kind: "d3dHidden"; on: boolean }
+  | { kind: "d3dZWrite"; on: boolean }
+  | { kind: "d3dDepth"; depth: number }
+  | { kind: "d3dCulling"; on: boolean }
+  | { kind: "d3dLighting"; on: boolean }
+  | { kind: "d3dShading"; gouraud: boolean }
+  | { kind: "d3dFog"; enabled: boolean; color: number; begin: number; end: number }
+  | { kind: "d3dAmbient"; color: number }
+  | { kind: "d3dLight"; id: number; isPoint: boolean; x: number; y: number; z: number; range: number; color: number }
+  | { kind: "d3dLightEnable"; id: number; enabled: boolean }
+  | { kind: "d3dModelMatrix"; m: Float32Array }
+  | { kind: "d3dProjection"; view: Float32Array; proj: Float32Array | null }
+  | { kind: "d3dTexRepeat"; repeat: boolean }
+  | { kind: "d3dTexBlend"; modulate: boolean }
+  | { kind: "d3dClearDepth" }
+  | { kind: "d3dDraw"; texKind: number; texId: number; ax: number; ay: number; aw: number; ah: number; prim: number; vertices: Float32Array };
 
 type QueueItem =
   | { kind: "ops"; ops: Op[]; vertices: Uint8Array | null; present: boolean }
@@ -102,11 +122,13 @@ export class WebGLGfx implements Gfx {
   private linearSampler!: WebGLSampler;
   private backFbo!: WebGLFramebuffer;
   private backTex!: WebGLTexture;
+  private backDepthRbo!: WebGLRenderbuffer;
   private backW = 0;
   private backH = 0;
   private selfCopyTex: WebGLTexture | null = null;
   private selfCopyW = 0;
   private selfCopyH = 0;
+  private readonly gl3d = new GL3D();
 
   // Record-side staging buffer and metadata (used to compute UVs before playback).
   private buffer = new ArrayBuffer(VERTEX_SIZE * 6 * 1024);
@@ -202,11 +224,13 @@ export class WebGLGfx implements Gfx {
 
     this.backFbo = gl.createFramebuffer()!;
     this.backTex = gl.createTexture()!;
+    this.backDepthRbo = gl.createRenderbuffer()!;
     this.backW = 0;
     this.backH = 0;
     this.selfCopyTex = null;
     this.selfCopyW = 0;
     this.selfCopyH = 0;
+    this.gl3d.init(gl);
 
     // On context restore, re-allocate every live surface FBO (cleared to transparent black, matching
     // GM's volatile VRAM surfaces while keeping ids valid for games that omit surface_exists checks)
@@ -215,6 +239,7 @@ export class WebGLGfx implements Gfx {
       const allocated = this.allocSurfaceGpu(s.width, s.height);
       s.tex = allocated.tex;
       s.fbo = allocated.fbo;
+      s.depthRbo = allocated.depthRbo;
     }
     for (const img of this.gpuImages.values()) {
       const tex = gl.createTexture()!;
@@ -226,21 +251,27 @@ export class WebGLGfx implements Gfx {
     gl.bindTexture(gl.TEXTURE_2D, null);
   }
 
-  private allocSurfaceGpu(width: number, height: number): { tex: WebGLTexture; fbo: WebGLFramebuffer } {
+  private allocSurfaceGpu(width: number, height: number): { tex: WebGLTexture; fbo: WebGLFramebuffer; depthRbo: WebGLRenderbuffer } {
     const gl = this.gl;
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const depthRbo = gl.createRenderbuffer()!;
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depthRbo);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
     const fbo = gl.createFramebuffer()!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRbo);
     gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, width, height);
+    gl.depthMask(true);
     gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, null);
-    return { tex, fbo };
+    return { tex, fbo, depthRbo };
   }
 
   // ---- Gfx recording methods -------------------------------------------------------------------
@@ -458,6 +489,97 @@ export class WebGLGfx implements Gfx {
     this.pushOp({ kind: "windowColor", color: color & 0xffffff });
   }
 
+  d3dSetActive(on: boolean): void {
+    this.pushOp({ kind: "d3dActive", on });
+  }
+
+  d3dSetPerspective(on: boolean): void {
+    this.pushOp({ kind: "d3dPerspective", on });
+  }
+
+  d3dSetHidden(on: boolean): void {
+    this.pushOp({ kind: "d3dHidden", on });
+  }
+
+  d3dSetZWrite(on: boolean): void {
+    this.pushOp({ kind: "d3dZWrite", on });
+  }
+
+  d3dSetDepth(depth: number): void {
+    this.pushOp({ kind: "d3dDepth", depth });
+  }
+
+  d3dSetCulling(on: boolean): void {
+    this.pushOp({ kind: "d3dCulling", on });
+  }
+
+  d3dSetLighting(on: boolean): void {
+    this.pushOp({ kind: "d3dLighting", on });
+  }
+
+  d3dSetShading(gouraud: boolean): void {
+    this.pushOp({ kind: "d3dShading", gouraud });
+  }
+
+  d3dSetFog(enabled: boolean, color: number, begin: number, end: number): void {
+    this.pushOp({ kind: "d3dFog", enabled, color: color & 0xffffff, begin, end });
+  }
+
+  d3dSetAmbient(color: number): void {
+    this.pushOp({ kind: "d3dAmbient", color: color & 0xffffff });
+  }
+
+  d3dSetLight(id: number, isPoint: boolean, x: number, y: number, z: number, range: number, color: number): void {
+    this.pushOp({ kind: "d3dLight", id, isPoint, x, y, z, range, color: color & 0xffffff });
+  }
+
+  d3dSetLightEnable(id: number, enabled: boolean): void {
+    this.pushOp({ kind: "d3dLightEnable", id, enabled });
+  }
+
+  d3dSetModelMatrix(m: Float32Array): void {
+    this.pushOp({ kind: "d3dModelMatrix", m: new Float32Array(m) });
+  }
+
+  d3dSetProjection(view: Float32Array, proj: Float32Array | null): void {
+    this.pushOp({ kind: "d3dProjection", view: new Float32Array(view), proj: proj ? new Float32Array(proj) : null });
+  }
+
+  d3dSetTextureRepeat(repeat: boolean): void {
+    this.pushOp({ kind: "d3dTexRepeat", repeat });
+  }
+
+  d3dSetTextureBlend(modulate: boolean): void {
+    this.pushOp({ kind: "d3dTexBlend", modulate });
+  }
+
+  d3dClearDepth(): void {
+    this.pushOp({ kind: "d3dClearDepth" });
+  }
+
+  d3dDraw(img: AtlasRect | null, prim: number, vertices: Float32Array): void {
+    let texKind = TEX_WHITE;
+    let texId = 0;
+    let ax = 0, ay = 0, aw = 1, ah = 1;
+    if (img) {
+      if (img.page >= 0) {
+        if (!this.pages[img.page]) return;
+        texKind = TEX_ATLAS;
+        texId = img.page;
+      } else {
+        const id = -1 - img.page;
+        if (!this.recImages.has(id)) return;
+        texKind = TEX_IMAGE;
+        texId = id;
+      }
+      ax = img.x;
+      ay = img.y;
+      aw = img.w;
+      ah = img.h;
+    }
+    this.pushOp({ kind: "d3dDraw", texKind, texId, ax, ay, aw, ah, prim, vertices: new Float32Array(vertices) });
+  }
+
   frameEnd(): void {
     this.seal(true);
   }
@@ -607,17 +729,22 @@ export class WebGLGfx implements Gfx {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, this.backDepthRbo);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, bw, bh);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.backFbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.backTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.backDepthRbo);
     gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, bw, bh);
+    gl.depthMask(true);
     gl.clearColor(
       (this.gpuWindowColor & 255) / 255,
       ((this.gpuWindowColor >> 8) & 255) / 255,
       ((this.gpuWindowColor >> 16) & 255) / 255,
       1,
     );
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
@@ -633,14 +760,9 @@ export class WebGLGfx implements Gfx {
     return this.selfCopyTex;
   }
 
-  private bindTargetAndView(): boolean {
+  private bindTargetAndView(upload2dUniforms: boolean): boolean {
     const gl = this.gl;
     const v = this.gpuView;
-    const cos = Math.cos((v.angle * Math.PI) / 180);
-    const sin = Math.sin((v.angle * Math.PI) / 180);
-    const sx = 2 / v.w;
-    const cx = v.x + v.w / 2;
-    const cy = v.y + v.h / 2;
 
     if (this.gpuTargetId !== null) {
       const s = this.gpuSurfaces.get(this.gpuTargetId);
@@ -648,14 +770,21 @@ export class WebGLGfx implements Gfx {
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, s.fbo);
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0, 0, s.width, s.height);
-      // Surface FBO row 0 is v = 0 (top), so y increases upward in NDC (+2 / view.h).
-      const sy = 2 / v.h;
-      gl.uniformMatrix3fv(this.uProjection, false, [
-        cos * sx, sin * sy, 0,
-        -sin * sx, cos * sy, 0,
-        (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
-      ]);
-      gl.uniform1f(this.uPointSize, Math.max(1, s.width / v.w));
+      if (upload2dUniforms) {
+        const cos = Math.cos((v.angle * Math.PI) / 180);
+        const sin = Math.sin((v.angle * Math.PI) / 180);
+        const sx = 2 / v.w;
+        const cx = v.x + v.w / 2;
+        const cy = v.y + v.h / 2;
+        // Surface FBO row 0 is v = 0 (top), so y increases upward in NDC (+2 / view.h).
+        const sy = 2 / v.h;
+        gl.uniformMatrix3fv(this.uProjection, false, [
+          cos * sx, sin * sy, 0,
+          -sin * sx, cos * sy, 0,
+          (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
+        ]);
+        gl.uniform1f(this.uPointSize, Math.max(1, s.width / v.w));
+      }
       return true;
     }
 
@@ -668,15 +797,39 @@ export class WebGLGfx implements Gfx {
     const ph = Math.round(v.portH);
     gl.viewport(px, this.backH - py - ph, pw, ph);
     gl.scissor(px, this.backH - py - ph, pw, ph);
-    // Backbuffer blits bottom-up to the canvas, so y increases downward in NDC (-2 / view.h).
-    const sy = -2 / v.h;
-    gl.uniformMatrix3fv(this.uProjection, false, [
-      cos * sx, sin * sy, 0,
-      -sin * sx, cos * sy, 0,
-      (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
-    ]);
-    gl.uniform1f(this.uPointSize, Math.max(1, v.portW / v.w));
+    if (upload2dUniforms) {
+      const cos = Math.cos((v.angle * Math.PI) / 180);
+      const sin = Math.sin((v.angle * Math.PI) / 180);
+      const sx = 2 / v.w;
+      const cx = v.x + v.w / 2;
+      const cy = v.y + v.h / 2;
+      // Backbuffer blits bottom-up to the canvas, so y increases downward in NDC (-2 / view.h).
+      const sy = -2 / v.h;
+      gl.uniformMatrix3fv(this.uProjection, false, [
+        cos * sx, sin * sy, 0,
+        -sin * sx, cos * sy, 0,
+        (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
+      ]);
+      gl.uniform1f(this.uPointSize, Math.max(1, v.portW / v.w));
+    }
     return true;
+  }
+
+  private currentPointSize(): number {
+    const v = this.gpuView;
+    if (this.gpuTargetId !== null) {
+      const s = this.gpuSurfaces.get(this.gpuTargetId);
+      return s ? Math.max(1, s.width / v.w) : 1;
+    }
+    return Math.max(1, v.portW / v.w);
+  }
+
+  private applyBlend(gl: WebGL2RenderingContext): void {
+    // Game Maker blends straight (not premultiplied) alpha with these Direct3D factors.
+    if (this.gpuBlend === BM.ADD) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    else if (this.gpuBlend === BM.MAX) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR);
+    else if (this.gpuBlend === BM.SUBTRACT) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
+    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   }
 
   private executeOps(seg: Extract<QueueItem, { kind: "ops" }>): void {
@@ -689,10 +842,13 @@ export class WebGLGfx implements Gfx {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       if (seg.vertices) gl.bufferData(gl.ARRAY_BUFFER, seg.vertices, gl.DYNAMIC_DRAW);
       gl.enable(gl.BLEND);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
       gl.activeTexture(gl.TEXTURE0);
     }
 
     let stateDirty = true;
+    let currentProg: "2d" | "3d" = "2d";
     for (const op of seg.ops) {
       switch (op.kind) {
         case "frameBegin":
@@ -706,6 +862,7 @@ export class WebGLGfx implements Gfx {
 
         case "view":
           this.gpuView = op.view;
+          this.gl3d.setView(op.view.x, op.view.y, op.view.w, op.view.h, op.view.angle);
           stateDirty = true;
           break;
 
@@ -722,17 +879,93 @@ export class WebGLGfx implements Gfx {
           this.dirty = true;
           break;
 
+        case "d3dActive":
+          this.gl3d.setActive(op.on);
+          break;
+
+        case "d3dPerspective":
+          this.gl3d.perspective = op.on;
+          break;
+
+        case "d3dHidden":
+          this.gl3d.hidden = op.on;
+          break;
+
+        case "d3dZWrite":
+          this.gl3d.zwrite = op.on;
+          break;
+
+        case "d3dDepth":
+          this.gl3d.depth = op.depth;
+          break;
+
+        case "d3dCulling":
+          this.gl3d.culling = op.on;
+          break;
+
+        case "d3dLighting":
+          this.gl3d.lighting = op.on;
+          break;
+
+        case "d3dShading":
+          this.gl3d.gouraud = op.gouraud;
+          break;
+
+        case "d3dFog":
+          this.gl3d.setFog(op.enabled, op.color, op.begin, op.end);
+          break;
+
+        case "d3dAmbient":
+          this.gl3d.setAmbient(op.color);
+          break;
+
+        case "d3dLight":
+          this.gl3d.setLight(op.id, op.isPoint, op.x, op.y, op.z, op.range, op.color);
+          break;
+
+        case "d3dLightEnable":
+          this.gl3d.setLightEnable(op.id, op.enabled);
+          break;
+
+        case "d3dModelMatrix":
+          this.gl3d.modelMatrix = op.m;
+          break;
+
+        case "d3dProjection":
+          this.gl3d.setProjection(op.view, op.proj);
+          break;
+
+        case "d3dTexRepeat":
+          this.gl3d.textureRepeat = op.repeat;
+          break;
+
+        case "d3dTexBlend":
+          this.gl3d.textureBlend = op.modulate;
+          break;
+
+        case "d3dClearDepth": {
+          if (lost || !this.gl3d.active) break;
+          if (stateDirty) {
+            if (!this.bindTargetAndView(currentProg === "2d")) break;
+            stateDirty = false;
+          }
+          gl.depthMask(true);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          break;
+        }
+
         case "surfaceCreate": {
           const prev = this.gpuSurfaces.get(op.id);
           if (prev && !lost) {
             if (prev.fbo) gl.deleteFramebuffer(prev.fbo);
             if (prev.tex) gl.deleteTexture(prev.tex);
+            if (prev.depthRbo) gl.deleteRenderbuffer(prev.depthRbo);
           }
           if (lost) {
-            this.gpuSurfaces.set(op.id, { width: op.width, height: op.height, tex: null, fbo: null });
+            this.gpuSurfaces.set(op.id, { width: op.width, height: op.height, tex: null, fbo: null, depthRbo: null });
           } else {
-            const { tex, fbo } = this.allocSurfaceGpu(op.width, op.height);
-            this.gpuSurfaces.set(op.id, { width: op.width, height: op.height, tex, fbo });
+            const { tex, fbo, depthRbo } = this.allocSurfaceGpu(op.width, op.height);
+            this.gpuSurfaces.set(op.id, { width: op.width, height: op.height, tex, fbo, depthRbo });
             stateDirty = true;
           }
           break;
@@ -745,6 +978,7 @@ export class WebGLGfx implements Gfx {
             if (!lost) {
               if (s.fbo) gl.deleteFramebuffer(s.fbo);
               if (s.tex) gl.deleteTexture(s.tex);
+              if (s.depthRbo) gl.deleteRenderbuffer(s.depthRbo);
             }
           }
           if (this.gpuTargetId === op.id) {
@@ -759,6 +993,7 @@ export class WebGLGfx implements Gfx {
           if (s) {
             this.gpuTargetId = op.id;
             this.gpuView = { x: 0, y: 0, w: s.width, h: s.height, portX: 0, portY: 0, portW: s.width, portH: s.height, angle: 0 };
+            this.gl3d.setOrtho(0, 0, s.width, s.height, 0);
             stateDirty = true;
           }
           break;
@@ -770,6 +1005,7 @@ export class WebGLGfx implements Gfx {
             x: 0, y: 0, w: this.gpuWindowW, h: this.gpuWindowH,
             portX: 0, portY: 0, portW: this.gpuWindowW, portH: this.gpuWindowH, angle: 0,
           };
+          this.gl3d.setView(0, 0, this.gpuWindowW, this.gpuWindowH, 0);
           stateDirty = true;
           break;
 
@@ -828,18 +1064,28 @@ export class WebGLGfx implements Gfx {
         case "clear": {
           if (lost) break;
           if (stateDirty) {
-            if (!this.bindTargetAndView()) break;
+            if (!this.bindTargetAndView(currentProg === "2d")) break;
             stateDirty = false;
           }
+          gl.depthMask(true);
           gl.clearColor((op.color & 255) / 255, ((op.color >> 8) & 255) / 255, ((op.color >> 16) & 255) / 255, op.alpha);
-          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           break;
         }
 
         case "draw": {
           if (lost) break;
+          const use3d = this.gl3d.needs3dPipeline();
+          if (!use3d && currentProg !== "2d") {
+            gl.useProgram(this.program);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+            gl.disable(gl.DEPTH_TEST);
+            gl.disable(gl.CULL_FACE);
+            currentProg = "2d";
+            stateDirty = true;
+          }
           if (stateDirty) {
-            if (!this.bindTargetAndView()) break;
+            if (!this.bindTargetAndView(!use3d)) break;
             stateDirty = false;
           }
           let tex: WebGLTexture | null | undefined;
@@ -865,20 +1111,61 @@ export class WebGLGfx implements Gfx {
             }
           }
           if (!tex) break;
-          // Game Maker blends straight (not premultiplied) alpha with these Direct3D factors.
-          if (this.gpuBlend === BM.ADD) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-          else if (this.gpuBlend === BM.MAX) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR);
-          else if (this.gpuBlend === BM.SUBTRACT) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
-          else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          this.applyBlend(gl);
           gl.bindTexture(gl.TEXTURE_2D, tex);
           gl.bindSampler(0, this.gpuLinear ? this.linearSampler : this.nearest);
           const mode = op.prim === PRIM_LINES ? gl.LINES : op.prim === PRIM_POINTS ? gl.POINTS : gl.TRIANGLES;
-          gl.drawArrays(mode, op.first, op.count);
+          if (use3d) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+            this.gl3d.draw2d(gl, mode, op.first, op.count, this.gpuTargetId !== null, this.currentPointSize(), op.texKind !== TEX_WHITE);
+            currentProg = "3d";
+          } else {
+            gl.drawArrays(mode, op.first, op.count);
+          }
+          break;
+        }
+
+        case "d3dDraw": {
+          if (lost) break;
+          if (stateDirty) {
+            if (!this.bindTargetAndView(false)) break;
+            stateDirty = false;
+          }
+          let tex: WebGLTexture | null | undefined;
+          if (op.texKind === TEX_WHITE) tex = this.white;
+          else if (op.texKind === TEX_ATLAS) tex = this.textures[op.texId];
+          else if (op.texKind === TEX_IMAGE) tex = this.gpuImages.get(op.texId)?.tex;
+          if (!tex) break;
+          this.applyBlend(gl);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          // When repeating inside a texture atlas with linear filtering, FRAG_3D performs its own
+          // wrapped bilinear blend from exact texel centers, so use nearest sampling here.
+          const sampler = this.gpuLinear && !this.gl3d.textureRepeat ? this.linearSampler : this.nearest;
+          gl.bindSampler(0, sampler);
+          const mode = op.prim === PRIM_LINES ? gl.LINES : op.prim === PRIM_POINTS ? gl.POINTS : gl.TRIANGLES;
+          this.gl3d.draw3d(
+            gl,
+            mode,
+            op.vertices,
+            this.gpuTargetId !== null,
+            this.currentPointSize(),
+            op.texKind !== TEX_WHITE,
+            op.ax,
+            op.ay,
+            op.aw,
+            op.ah,
+            this.gpuLinear,
+          );
+          currentProg = "3d";
           break;
         }
       }
     }
-    if (!lost) gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    if (!lost) {
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    }
   }
 
   /** Blits the persistent backbuffer to the canvas, letterboxed with nearest-neighbour scaling. */

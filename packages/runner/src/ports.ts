@@ -75,6 +75,45 @@ export interface Gfx {
   imageFree(id: number): void;
   /** Sets the colour (Game Maker BGR) of the window area outside the views' ports (`window_set_color`). */
   setWindowColor(color: number): void;
+  /** Enables or disables 3D mode (`d3d_start` / `d3d_end`), also updating depth test and perspective. */
+  d3dSetActive(on: boolean): void;
+  /** Sets whether `setView` uses perspective projection when 3D mode is active. */
+  d3dSetPerspective(on: boolean): void;
+  /** Sets depth testing (`d3d_set_hidden`). */
+  d3dSetHidden(on: boolean): void;
+  /** Sets depth buffer writing (`d3d_set_zwriteenable`). */
+  d3dSetZWrite(on: boolean): void;
+  /** Sets the Z depth used by subsequent 2D drawing calls when 3D mode is active (`d3d_set_depth`). */
+  d3dSetDepth(depth: number): void;
+  /** Sets backface culling (`d3d_set_culling`). */
+  d3dSetCulling(on: boolean): void;
+  /** Sets whether lighting is enabled (`d3d_set_lighting`). */
+  d3dSetLighting(on: boolean): void;
+  /** Sets smooth/Gouraud shading vs flat shading (`d3d_set_shading`). */
+  d3dSetShading(gouraud: boolean): void;
+  /** Sets fog state (`d3d_set_fog`). Colour is Game Maker BGR. */
+  d3dSetFog(enabled: boolean, color: number, begin: number, end: number): void;
+  /** Sets the ambient light colour (Game Maker BGR) (`d3d_light_define_ambient`). */
+  d3dSetAmbient(color: number): void;
+  /** Defines light `id` (0..7) as point or directional. Colour is Game Maker BGR. */
+  d3dSetLight(id: number, isPoint: boolean, x: number, y: number, z: number, range: number, color: number): void;
+  /** Enables or disables light `id` (0..7) (`d3d_light_enable`). */
+  d3dSetLightEnable(id: number, enabled: boolean): void;
+  /** Sets the 4x4 column-major model transform matrix (`d3d_transform_*`). */
+  d3dSetModelMatrix(m: Float32Array): void;
+  /** Sets the 4x4 column-major view matrix, and optionally projection matrix (`d3d_set_projection*`). */
+  d3dSetProjection(view: Float32Array, proj: Float32Array | null): void;
+  /** Sets whether textures repeat (`texture_set_repeat`). */
+  d3dSetTextureRepeat(repeat: boolean): void;
+  /** Sets whether texture colour is modulated by vertex colour (`texture_set_blending`). */
+  d3dSetTextureBlend(modulate: boolean): void;
+  /** Clears only the depth buffer (when 3D mode is active and a view does not clear colour). */
+  d3dClearDepth(): void;
+  /**
+   * Draws a 3D primitive batch. `prim` is 0=triangles, 1=lines, 2=points.
+   * `vertices` has 12 floats per vertex: `[x, y, z, nx, ny, nz, u, v, r, g, b, a]`.
+   */
+  d3dDraw(img: AtlasRect | null, prim: number, vertices: Float32Array): void;
 }
 
 /** What the runner needs from a sound device. Sounds are named by resource index. */
@@ -186,6 +225,27 @@ export class NullGfx implements Gfx {
   }
   setWindowColor(color: number): void {
     this.windowColor = color & 0xffffff;
+  }
+  d3dDraws = 0;
+  d3dSetActive(_on: boolean): void {}
+  d3dSetPerspective(_on: boolean): void {}
+  d3dSetHidden(_on: boolean): void {}
+  d3dSetZWrite(_on: boolean): void {}
+  d3dSetDepth(_depth: number): void {}
+  d3dSetCulling(_on: boolean): void {}
+  d3dSetLighting(_on: boolean): void {}
+  d3dSetShading(_gouraud: boolean): void {}
+  d3dSetFog(_enabled: boolean, _color: number, _begin: number, _end: number): void {}
+  d3dSetAmbient(_color: number): void {}
+  d3dSetLight(_id: number, _isPoint: boolean, _x: number, _y: number, _z: number, _range: number, _color: number): void {}
+  d3dSetLightEnable(_id: number, _enabled: boolean): void {}
+  d3dSetModelMatrix(_m: Float32Array): void {}
+  d3dSetProjection(_view: Float32Array, _proj: Float32Array | null): void {}
+  d3dSetTextureRepeat(_repeat: boolean): void {}
+  d3dSetTextureBlend(_modulate: boolean): void {}
+  d3dClearDepth(): void {}
+  d3dDraw(_img: AtlasRect | null, _prim: number, _vertices: Float32Array): void {
+    this.d3dDraws++;
   }
 }
 

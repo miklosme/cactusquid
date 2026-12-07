@@ -75,7 +75,7 @@ describe("GML semantics", () => {
   });
 
   test("calling a function the runner lacks fails loudly", () => {
-    expect(() => run("d3d_start()")).toThrow(/d3d_start/);
+    expect(() => run("mplay_init_ipx()")).toThrow(/mplay_init_ipx/);
   });
 
   test("loops, break, continue and switch", () => {

@@ -1,3 +1,4 @@
+import { mat4LookAt, mat4PerspectiveExt } from "@cactusquid/runner";
 import { WebGLGfx } from "@cactusquid/web";
 
 export interface SceneResult {
@@ -412,6 +413,124 @@ async function runAll(): Promise<SceneResult[]> {
         assert(surfRead === YELLOW, `surfaceGetPixel after restore: got ${bgrHex(surfRead)}, want ${bgrHex(YELLOW)}`);
         assert(eqRgb(surfPx, [255, 255, 0]), `surface after restore: got ${rgbStr(surfPx)}, want (255,255,0)`);
         assert(eqRgb(imgPx, [0, 255, 255]), `image after restore: got ${rgbStr(imgPx)}, want (0,255,255)`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
+  // 12. 3D perspective: lit, fogged, depth-tested block occludes a farther block drawn after it.
+  results.push(
+    await runScene("d3d-lit-fogged-depth-block", () => {
+      const { canvas, gl, gfx } = makeGfx(64, 64);
+      try {
+        // Helper to build a front-facing (+Y normal) quad at y = yPos spanning x in [-r, r], z in [-r, r].
+        const makeQuad = (yPos: number, r: number, cr: number, cg: number, cb: number): Float32Array => {
+          const v = (x: number, y: number, z: number) => [x, y, z, 0, 1, 0, 0, 0, cr, cg, cb, 1];
+          // CW when viewed from +Y looking toward -Y with up = +Z:
+          // (-r, y, -r) -> (-r, y, +r) -> (+r, y, +r), (-r, y, -r) -> (+r, y, +r) -> (+r, y, -r)
+          return new Float32Array([
+            ...v(-r, yPos, -r), ...v(-r, yPos, r), ...v(r, yPos, r),
+            ...v(-r, yPos, -r), ...v(r, yPos, r), ...v(r, yPos, -r),
+          ]);
+        };
+
+        gfx.frameBegin(64, 64);
+        gfx.setView(0, 0, 64, 64, 0, 0, 64, 64, 0);
+        gfx.d3dSetActive(true);
+        gfx.d3dSetCulling(true);
+        gfx.clear(BLACK, 1);
+
+        // Camera at (0, 20, 0) looking at (0, 0, 0), up = (0, 0, 1), fov=60, aspect=1, near=1, far=100.
+        const view = mat4LookAt(0, 20, 0, 0, 0, 0, 0, 0, 1);
+        const proj = mat4PerspectiveExt(60, 1, 1, 100);
+        gfx.d3dSetProjection(view, proj);
+
+        // White point light at (0, 20, 0) with range 100 -> distance to near quad (y=10) is 10,
+        // attenuation = 1 / (1 + 4*10/100) = 1 / 1.4 ≈ 0.714.
+        // Fog: blue (0, 0, 255) from z=0 to z=40 -> at z=10, fog factor f = (40 - 10)/40 = 0.75.
+        gfx.d3dSetLighting(true);
+        gfx.d3dSetLight(0, true, 0, 20, 0, 100, WHITE);
+        gfx.d3dSetLightEnable(0, true);
+        gfx.d3dSetFog(true, BLUE, 0, 40);
+
+        // Draw NEAR red quad at y = 10 (distance 10 from camera; at fov=60 half-width is 5.77, so r=3 covers center half).
+        gfx.d3dDraw(null, 0, makeQuad(10, 3, 1, 0, 0));
+        // Draw FAR green quad at y = 0 (distance 20 from camera) AFTER the near quad — depth test must keep near!
+        gfx.d3dDraw(null, 0, makeQuad(0, 20, 0, 1, 0));
+
+        gfx.frameEnd();
+        gfx.advancePlayback(0);
+
+        // Center (32, 32) hits the near red quad (lit + blue fog): R > 90, G = 0, B > 40.
+        const center = readCanvasRgb(gl, canvas, 32, 32);
+        // Outer (4, 32) misses the near quad and hits the far green quad (lit + stronger blue fog).
+        const outer = readCanvasRgb(gl, canvas, 4, 32);
+
+        assert(center[0] > 90 && center[1] === 0 && center[2] > 40, `center (near lit+fogged red): got ${rgbStr(center)}`);
+        assert(outer[0] === 0 && outer[1] > 30 && outer[2] > center[2], `outer (far lit+fogged green, more fog): got ${rgbStr(outer)}`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
+  // 13. 2D fog silhouette without d3d_start() (Cactus Arcade launcher / Psychosomnium / Werewolf).
+  results.push(
+    await runScene("d3d-2d-fog-silhouette", () => {
+      const { canvas, gl, gfx } = makeGfx(16, 16);
+      try {
+        gfx.frameBegin(16, 16);
+        gfx.setView(0, 0, 16, 16, 0, 0, 16, 16, 0);
+        gfx.clear(BLACK, 1);
+        gfx.d3dSetFog(true, MAGENTA, 0, 0);
+        gfx.quad(null, 0, 0, 8, 0, 8, 8, 0, 8, GREEN, GREEN, GREEN, GREEN, 1);
+        gfx.d3dSetFog(false, 0, 0, 0);
+        gfx.quad(null, 8, 0, 16, 0, 16, 8, 8, 8, GREEN, GREEN, GREEN, GREEN, 1);
+        gfx.frameEnd();
+        gfx.advancePlayback(0);
+
+        const fogged = readCanvasRgb(gl, canvas, 4, 4);
+        const unfogged = readCanvasRgb(gl, canvas, 12, 4);
+        assert(eqRgb(fogged, [255, 0, 255]), `fogged 2D quad: got ${rgbStr(fogged)}, want (255,0,255)`);
+        assert(eqRgb(unfogged, [0, 255, 0]), `unfogged 2D quad: got ${rgbStr(unfogged)}, want (0,255,0)`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
+  // 14. 3D depth-tested rendering into a surface (objWerewolf3D pattern).
+  results.push(
+    await runScene("d3d-surface-depth", () => {
+      const { canvas, gfx } = makeGfx(32, 32);
+      try {
+        const makeQuad = (yPos: number, r: number, cr: number, cg: number, cb: number): Float32Array => {
+          const v = (x: number, y: number, z: number) => [x, y, z, 0, 1, 0, 0, 0, cr, cg, cb, 1];
+          return new Float32Array([
+            ...v(-r, yPos, -r), ...v(-r, yPos, r), ...v(r, yPos, r),
+            ...v(-r, yPos, -r), ...v(r, yPos, r), ...v(r, yPos, -r),
+          ]);
+        };
+        gfx.surfaceCreate(0, 32, 32);
+        gfx.frameBegin(32, 32);
+        gfx.d3dSetActive(true);
+        gfx.d3dSetCulling(true);
+        gfx.surfaceSetTarget(0);
+        gfx.clear(BLACK, 1);
+        gfx.d3dSetProjection(mat4LookAt(0, 20, 0, 0, 0, 0, 0, 0, 1), mat4PerspectiveExt(60, 1, 1, 100));
+        // Near red quad (r=3 covers center half), then far green quad -> surface depth buffer must keep red at center.
+        gfx.d3dDraw(null, 0, makeQuad(10, 3, 1, 0, 0));
+        gfx.d3dDraw(null, 0, makeQuad(0, 20, 0, 1, 0));
+        const pxCenter = gfx.surfaceGetPixel(0, 16, 16);
+        const pxOuter = gfx.surfaceGetPixel(0, 4, 16);
+        gfx.surfaceResetTarget();
+
+        assert(pxCenter === RED, `surface center (near red): got ${bgrHex(pxCenter)}, want ${bgrHex(RED)}`);
+        assert(pxOuter === GREEN, `surface outer (far green): got ${bgrHex(pxOuter)}, want ${bgrHex(GREEN)}`);
       } finally {
         gfx.dispose();
         canvas.remove();
