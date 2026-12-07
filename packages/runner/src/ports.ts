@@ -249,6 +249,16 @@ export class NullGfx implements Gfx {
   }
 }
 
+/** FFT window types matching FMOD Ex's `FMOD_DSP_FFT_WINDOW` enum. */
+export const SPECTRUM_WINDOW = {
+  RECT: 0,
+  TRIANGLE: 1,
+  HAMMING: 2,
+  HANNING: 3,
+  BLACKMAN: 4,
+  BLACKMANHARRIS: 5,
+} as const;
+
 /**
  * What the runner needs from a tracker / stream music player (for DLL music libraries such as
  * BASS/BGM, FMOD/jbfmod, SuperSound and SXMS). Handles are positive integers returned by `load`;
@@ -322,8 +332,12 @@ export interface MusicPort {
   getNumPatterns(handle: number): number;
   /** Returns the number of channels in the module, or 0. */
   getNumChannels(handle: number): number;
-  /** Returns the FFT spectrum magnitude at bin `band` (`0..511`) in `[0, 1]`. */
-  getSpectrum(band: number): number;
+  /**
+   * Returns the FFT spectrum magnitude at bin `band` (`0..511`) in `[0, 1]`.
+   * `channel`: `-1` (default) for mono mix, `0` for left, `1` for right.
+   * `window`: `SPECTRUM_WINDOW` value (default `HAMMING`).
+   */
+  getSpectrum(band: number, channel?: number, window?: number): number;
   /** Advances any time-based state (such as volume fades) by `dtSeconds`. */
   tick(dtSeconds: number): void;
   /** Stops and unloads all tracks, resetting player state. */
@@ -588,7 +602,7 @@ export class SilentMusic implements MusicPort {
     return 0;
   }
 
-  getSpectrum(_band: number): number {
+  getSpectrum(_band: number, _channel?: number, _window?: number): number {
     return 0;
   }
 

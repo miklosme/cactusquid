@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Game, musicBaseKey, NotImplemented, NullGfx, SilentMusic } from "@cactusquid/runner";
+import { Game, musicBaseKey, NotImplemented, NullGfx, SilentMusic, SPECTRUM_WINDOW } from "@cactusquid/runner";
+import { parseMusicMeta } from "@cactusquid/pack";
 import { fixturePack, global } from "../../runner/src/fixture.ts";
 import { initLibOpenMpt, LibOpenMpt, WebMusic, type PreloadedMusicAsset } from "./music.ts";
 
@@ -298,6 +299,26 @@ interface FakeGainNode {
   disconnect: () => void;
 }
 
+interface FakePanNode {
+  pan: { value: number };
+  connect: () => void;
+  disconnect: () => void;
+}
+
+interface FakeBufferSourceNode {
+  buffer: AudioBuffer | null;
+  loop: boolean;
+  playbackRate: { value: number };
+  onended: (() => void) | null;
+  started: boolean;
+  stopped: boolean;
+  startOffset: number;
+  connect: () => void;
+  disconnect: () => void;
+  start: (_when?: number, offset?: number) => void;
+  stop: () => void;
+}
+
 interface FakeProcNode {
   onaudioprocess: ((ev: any) => void) | null;
   connected: boolean;
@@ -305,10 +326,19 @@ interface FakeProcNode {
   disconnect: () => void;
 }
 
-function makeFakeAudioContext(fillDb?: (out: Float32Array) => void) {
+function makeFakeAudioContext(options?: {
+  fillLeft?: (out: Float32Array) => void;
+  fillRight?: (out: Float32Array) => void;
+  decodeDuration?: number;
+}) {
   const gains: FakeGainNode[] = [];
+  const panners: FakePanNode[] = [];
   const procs: FakeProcNode[] = [];
-  let analyserCalls = 0;
+  const sources: FakeBufferSourceNode[] = [];
+  let analyserLeftCalls = 0;
+  let analyserRightCalls = 0;
+  let analyserCount = 0;
+  let decodeCalls = 0;
   let currentTime = 0;
 
   const ctx = {
@@ -329,21 +359,64 @@ function makeFakeAudioContext(fillDb?: (out: Float32Array) => void) {
       gains.push(node);
       return node;
     },
-    createStereoPanner() {
-      return { pan: { value: 0 }, connect() {}, disconnect() {} };
+    createStereoPanner(): FakePanNode {
+      const node: FakePanNode = { pan: { value: 0 }, connect() {}, disconnect() {} };
+      panners.push(node);
+      return node;
+    },
+    createChannelSplitter() {
+      return { connect() {}, disconnect() {} };
     },
     createAnalyser() {
+      const isRight = analyserCount++ === 1;
       return {
         fftSize: 1024,
-        smoothingTimeConstant: 0.5,
+        smoothingTimeConstant: 0,
         connect() {},
         disconnect() {},
-        getFloatFrequencyData(arr: Float32Array) {
-          analyserCalls++;
-          if (fillDb) fillDb(arr);
-          else arr.fill(-100);
+        getFloatTimeDomainData(arr: Float32Array) {
+          if (isRight) {
+            analyserRightCalls++;
+            if (options?.fillRight) options.fillRight(arr);
+            else arr.fill(0);
+          } else {
+            analyserLeftCalls++;
+            if (options?.fillLeft) options.fillLeft(arr);
+            else arr.fill(0);
+          }
         },
       };
+    },
+    createBufferSource(): FakeBufferSourceNode {
+      const node: FakeBufferSourceNode = {
+        buffer: null,
+        loop: false,
+        playbackRate: { value: 1 },
+        onended: null,
+        started: false,
+        stopped: false,
+        startOffset: 0,
+        connect() {},
+        disconnect() {},
+        start(_when = 0, offset = 0) {
+          this.started = true;
+          this.startOffset = offset;
+        },
+        stop() {
+          this.stopped = true;
+        },
+      };
+      sources.push(node);
+      return node;
+    },
+    async decodeAudioData(_buf: ArrayBuffer): Promise<AudioBuffer> {
+      decodeCalls++;
+      return {
+        duration: options?.decodeDuration ?? 120,
+        sampleRate: 44100,
+        length: Math.round((options?.decodeDuration ?? 120) * 44100),
+        numberOfChannels: 2,
+      } as unknown as AudioBuffer;
     },
     createScriptProcessor(): FakeProcNode {
       const proc: FakeProcNode = {
@@ -365,8 +438,12 @@ function makeFakeAudioContext(fillDb?: (out: Float32Array) => void) {
     ctx: ctx as unknown as AudioContext,
     rawCtx: ctx,
     gains,
+    panners,
     procs,
-    getAnalyserCalls: () => analyserCalls,
+    sources,
+    getAnalyserLeftCalls: () => analyserLeftCalls,
+    getAnalyserRightCalls: () => analyserRightCalls,
+    getDecodeCalls: () => decodeCalls,
   };
 }
 
@@ -522,33 +599,112 @@ describe("WebMusic presentation-order waits, spectrum caching and WASM rejection
     music.close();
   });
 
-  test("getSpectrum reads the analyser once per step and calibrates Blackman 1/N dB to [0, 1]", () => {
-    const fullScaleSineDb = 20 * Math.log10(0.5 * 0.42); // -13.5556 dB
-    const fake = makeFakeAudioContext((arr) => {
-      arr.fill(-120);
-      arr[0] = fullScaleSineDb;
-      arr[1] = -35;
+  test("getSpectrum runs one analysis per step, separates stereo channels, and applies requested FFT windows", () => {
+    const N = 1024;
+    const binCenter = 32;
+    const binOffCenter = 32.5;
+    // Left channel: full-scale bin-centered sine at bin 32.
+    // Right channel: silent (hard-panned left source).
+    const fake = makeFakeAudioContext({
+      fillLeft: (arr) => {
+        for (let n = 0; n < N; n++) arr[n] = Math.sin((2 * Math.PI * binCenter * n) / N);
+      },
+      fillRight: (arr) => arr.fill(0),
     });
     const music = new WebMusic(new Map(), null, fake.ctx);
 
-    // 64 band reads in one step must trigger only 1 analyser FFT read.
-    let bin0 = 0;
-    let bin1 = 0;
+    // 1. One analysis per step: 64 band reads across left + right trigger only 1 capture each.
+    let leftPeak = 0;
+    let rightPeak = 0;
     for (let i = 0; i < 64; i++) {
-      const v = music.getSpectrum(i);
-      if (i === 0) bin0 = v;
-      if (i === 1) bin1 = v;
+      const l = music.getSpectrum(i, 0, SPECTRUM_WINDOW.RECT);
+      const r = music.getSpectrum(i, 1, SPECTRUM_WINDOW.RECT);
+      if (i === binCenter) {
+        leftPeak = l;
+        rightPeak = r;
+      }
     }
-    expect(fake.getAnalyserCalls()).toBe(1);
-    expect(bin0).toBeCloseTo(1.0, 3);
-    expect(bin1).toBeCloseTo(Math.pow(10, -35 / 20) / (0.5 * 0.42), 3);
-    expect(music.getSpectrum(2)).toBe(0);
+    expect(fake.getAnalyserLeftCalls()).toBe(1);
+    expect(fake.getAnalyserRightCalls()).toBe(1);
 
-    // Advancing one step invalidates the cache so the next batch reads once more.
+    // 2. Stereo separation: hard-panned left source has 1.0 on left, 0.0 on right, 0.5 on mono mix.
+    expect(leftPeak).toBeCloseTo(1.0, 2);
+    expect(rightPeak).toBe(0);
+    expect(music.getSpectrum(binCenter, -1, SPECTRUM_WINDOW.RECT)).toBeCloseTo(0.5, 2);
+    // Still only 1 capture in this step even after querying mono mix.
+    expect(fake.getAnalyserLeftCalls()).toBe(1);
+
+    // 3. Rectangular vs Blackman on a bin-centered sine:
+    // Rectangular has 0 sidelobe leakage in adjacent bins; Blackman widens the main lobe into bin±1.
+    const rectAdj = music.getSpectrum(binCenter + 1, 0, SPECTRUM_WINDOW.RECT);
+    const blackmanPeak = music.getSpectrum(binCenter, 0, SPECTRUM_WINDOW.BLACKMAN);
+    const blackmanAdj = music.getSpectrum(binCenter + 1, 0, SPECTRUM_WINDOW.BLACKMAN);
+    expect(rectAdj).toBeLessThan(0.001);
+    expect(blackmanPeak).toBeCloseTo(1.0, 2);
+    expect(blackmanAdj).toBeGreaterThan(0.5);
+
+    // Advancing one step invalidates the cache so the next batch captures once more.
     music.tick(1 / 30);
     for (let i = 0; i < 64; i++) music.getSpectrum(i);
-    expect(fake.getAnalyserCalls()).toBe(2);
+    expect(fake.getAnalyserLeftCalls()).toBe(2);
+    expect(fake.getAnalyserRightCalls()).toBe(2);
+    music.close();
 
+    // 4. Rectangular vs Blackman on an off-bin sine (bin 32.5):
+    // Rectangular leaks heavily into distant bins (e.g. bin 40); Blackman suppresses distant sidelobes.
+    const offFake = makeFakeAudioContext({
+      fillLeft: (arr) => {
+        for (let n = 0; n < N; n++) arr[n] = Math.sin((2 * Math.PI * binOffCenter * n) / N);
+      },
+      fillRight: (arr) => arr.fill(0),
+    });
+    const offMusic = new WebMusic(new Map(), null, offFake.ctx);
+    const rectLeak = offMusic.getSpectrum(binCenter + 8, 0, SPECTRUM_WINDOW.RECT);
+    const blackmanLeak = offMusic.getSpectrum(binCenter + 8, 0, SPECTRUM_WINDOW.BLACKMAN);
+    expect(rectLeak).toBeGreaterThan(0.03);
+    expect(blackmanLeak).toBeLessThan(0.001);
+    offMusic.close();
+  });
+
+  test("SXMS sxfmod_channel_getSpectrum forwards channel offset and window type", () => {
+    const N = 1024;
+    const fake = makeFakeAudioContext({
+      fillLeft: (arr) => {
+        for (let n = 0; n < N; n++) arr[n] = Math.sin((2 * Math.PI * 16 * n) / N);
+      },
+      fillRight: (arr) => {
+        for (let n = 0; n < N; n++) arr[n] = Math.sin((2 * Math.PI * 48 * n) / N);
+      },
+    });
+    const music = new WebMusic(new Map(), null, fake.ctx);
+    const pack = fixturePack({
+      objects: {
+        ctrl: {
+          events: {
+            create: `
+              dll = "SXMS-3.dll";
+              f_ch = external_define(dll, "sxfmod_channel_getSpectrum", dll_cdecl, ty_real, 4, ty_real, ty_real, ty_real, ty_real);
+              f_get = external_define(dll, "sxfmod_getSpectrum", dll_cdecl, ty_real, 1, ty_real);
+              external_call(f_ch, 0, 512, 0, 0);
+              global.l16 = external_call(f_get, 16);
+              global.l48 = external_call(f_get, 48);
+              external_call(f_ch, 0, 512, 1, 0);
+              global.r16 = external_call(f_get, 16);
+              global.r48 = external_call(f_get, 48);
+            `,
+          },
+        },
+      },
+      rooms: { r0: { speed: 30, instances: [["ctrl", 0, 0]] } },
+    });
+    const game = new Game(pack, { gfx: new NullGfx(), music });
+    game.start();
+    expect(Number(global(game, "l16"))).toBeCloseTo(1.0, 2);
+    expect(Number(global(game, "l48"))).toBeLessThan(0.001);
+    expect(Number(global(game, "r16"))).toBeLessThan(0.001);
+    expect(Number(global(game, "r48"))).toBeCloseTo(1.0, 2);
+    expect(fake.getAnalyserLeftCalls()).toBe(1);
+    expect(fake.getAnalyserRightCalls()).toBe(1);
     music.close();
   });
 
@@ -556,5 +712,145 @@ describe("WebMusic presentation-order waits, spectrum caching and WASM rejection
     const jsText = readFileSync(resolve(VENDOR, "libopenmpt.js"), "utf8");
     const corruptWasm = new Uint8Array([0xde, 0xad, 0xbe, 0xef]);
     await expect(initLibOpenMpt(jsText, corruptWasm)).rejects.toThrow();
+  });
+});
+
+describe("WebMusic lazy loading", () => {
+  test("nothing is fetched before load(), missing files fail immediately, and libopenmpt loads only for modules", async () => {
+    const fake = makeFakeAudioContext({ decodeDuration: 95 });
+    const fetchedUrls: string[] = [];
+    const resolvers = new Map<string, (bytes: Uint8Array) => void>();
+    let openmptLoads = 0;
+
+    const fetchFn = ((url: string) => {
+      fetchedUrls.push(String(url));
+      return new Promise<Response>((resolve) => {
+        resolvers.set(String(url), (bytes) => {
+          resolve(new Response(bytes.slice().buffer, { status: 200 }));
+        });
+      });
+    }) as unknown as typeof fetch;
+
+    const modBytes = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/stallions-in-america/music/algar_-_five.xm")));
+    const modMeta = parseMusicMeta("algar_-_five.xm", modBytes)!;
+    const oggMeta = { duration: 95 };
+
+    const music = await WebMusic.load(
+      [
+        { name: "track.ogg", file: "track.ogg", meta: oggMeta },
+        { name: "algar_-_five.xm", file: "algar_-_five.xm", meta: modMeta },
+      ],
+      "http://test/pack/",
+      {
+        context: fake.ctx,
+        fetchFn,
+        loadOpenMpt: async () => {
+          openmptLoads++;
+          return openmpt;
+        },
+      },
+    );
+
+    // Zero network requests and zero libopenmpt loads at boot!
+    expect(fetchedUrls).toHaveLength(0);
+    expect(openmptLoads).toBe(0);
+    expect(fake.getDecodeCalls()).toBe(0);
+
+    // Missing file fails synchronously with zero fetches.
+    expect(music.load("nope.ogg")).toBe(0);
+    expect(fetchedUrls).toHaveLength(0);
+
+    // Loading a stream fetches only that stream, NOT libopenmpt or the module.
+    const hStream = music.load("track.ogg");
+    expect(hStream).toBeGreaterThan(0);
+    expect(music.isLoaded(hStream)).toBe(true);
+    expect(music.getDuration(hStream)).toBe(95);
+    expect(fetchedUrls).toEqual(["http://test/pack/music/track.ogg"]);
+    expect(openmptLoads).toBe(0);
+
+    // Calls issued before bytes arrive apply in order when bytes arrive.
+    music.play(hStream, true);
+    music.setVolume(hStream, 0.4);
+    music.setPan(hStream, -0.75);
+    music.setFrequency(hStream, 22050);
+    music.setPosition(hStream, 12.5);
+    music.pause(hStream);
+    expect(music.isPaused(hStream)).toBe(true);
+    expect(music.isPlaying(hStream)).toBe(false);
+    music.resume(hStream);
+    expect(music.isPlaying(hStream)).toBe(true);
+    expect(music.getVolume(hStream)).toBeCloseTo(0.4, 3);
+    expect(music.getPan(hStream)).toBeCloseTo(-0.75, 3);
+    expect(music.getPosition(hStream)).toBeCloseTo(12.5, 3);
+    expect(fake.sources).toHaveLength(0);
+
+    // Resolve stream bytes -> decode runs and playback starts at the accumulated offset and settings.
+    resolvers.get("http://test/pack/music/track.ogg")!(new Uint8Array([1, 2, 3, 4]));
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(fake.getDecodeCalls()).toBe(1);
+    expect(fake.sources).toHaveLength(1);
+    const src = fake.sources[0]!;
+    expect(src.started).toBe(true);
+    expect(src.startOffset).toBeCloseTo(12.5, 3);
+    expect(src.loop).toBe(true);
+    expect(src.playbackRate.value).toBeCloseTo(0.5, 3);
+    // gains[0] is masterGain, gains[1] is hStream's gain.
+    expect(fake.gains[1]!.gain.value).toBeCloseTo(0.4, 3);
+    expect(fake.panners[0]!.pan.value).toBeCloseTo(-0.75, 3);
+
+    // Loading a module fetches both the module and libopenmpt, and answers metadata synchronously before arrival.
+    const hMod = music.load("algar_-_five.xm");
+    expect(hMod).toBeGreaterThan(0);
+    expect(openmptLoads).toBe(1);
+    expect(fetchedUrls).toEqual(["http://test/pack/music/track.ogg", "http://test/pack/music/algar_-_five.xm"]);
+    expect(music.getType(hMod)).toBe(3);
+    expect(music.getNumOrders(hMod)).toBe(modMeta.numOrders!);
+    expect(music.getNumPatterns(hMod)).toBe(modMeta.numPatterns!);
+    expect(music.getNumChannels(hMod)).toBe(modMeta.numChannels!);
+    expect(music.getNumInstruments(hMod)).toBe(modMeta.numInstruments!);
+    expect(music.getNumSamples(hMod)).toBe(modMeta.numSamples!);
+    expect(music.getPatternLength(hMod)).toBe(modMeta.firstPatternRows!);
+
+    // Play then stop before module arrives -> when bytes arrive, it must stay stopped.
+    music.play(hMod, true);
+    music.setOrder(hMod, 2);
+    music.stop(hMod);
+    resolvers.get("http://test/pack/music/algar_-_five.xm")!(modBytes);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(fake.procs).toHaveLength(0);
+    expect(music.isPlaying(hMod)).toBe(false);
+
+    // Now play starts the loaded module immediately.
+    music.play(hMod, false);
+    expect(fake.procs).toHaveLength(1);
+    expect(fake.procs[0]!.connected).toBe(true);
+
+    music.close();
+  });
+
+  test("unloading a track before its fetch arrives cancels playback cleanly", async () => {
+    const fake = makeFakeAudioContext();
+    let resolveBytes!: (bytes: Uint8Array) => void;
+    const fetchFn = (() =>
+      new Promise<Response>((resolve) => {
+        resolveBytes = (bytes) => resolve(new Response(bytes.slice().buffer, { status: 200 }));
+      })) as unknown as typeof fetch;
+
+    const music = await WebMusic.load(
+      [{ name: "song.ogg", file: "song.ogg" }],
+      "http://test/pack/",
+      { context: fake.ctx, fetchFn },
+    );
+
+    const h = music.load("song.ogg");
+    music.play(h, true);
+    music.unload(h);
+    expect(music.isLoaded(h)).toBe(false);
+
+    resolveBytes(new Uint8Array([1, 2, 3]));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(fake.sources).toHaveLength(0);
+    music.close();
   });
 });

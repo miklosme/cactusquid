@@ -832,14 +832,31 @@ export class ExternalState {
         const h = this.sxmsChannelHandle(int(args, 0));
         return h ? Math.round(this.music.getPosition(h) * 1000) : 0;
       }
-      case "sxfmod_channel_getSpectrum": {
+      case "sxfmod_channel_getSpectrum":
+      case "sxfmod_channelGroup_getSpectrum": {
         const count = Math.max(0, Math.min(512, int(args, 1)));
-        this.sxmsSpectrum = Array.from({ length: count }, (_, i) => this.music.getSpectrum(i));
+        const channelOffset = int(args, 2);
+        const windowType = int(args, 3);
+        this.sxmsSpectrum = Array.from({ length: count }, (_, i) =>
+          this.music.getSpectrum(i, channelOffset, windowType),
+        );
+        return 1;
+      }
+      case "sxfmod_system_getSpectrum": {
+        const count = Math.max(0, Math.min(512, int(args, 0)));
+        const channelOffset = int(args, 1);
+        const windowType = int(args, 2);
+        this.sxmsSpectrum = Array.from({ length: count }, (_, i) =>
+          this.music.getSpectrum(i, channelOffset, windowType),
+        );
         return 1;
       }
       case "sxfmod_system_getSpectrumStereo": {
         const count = Math.max(0, Math.min(512, int(args, 0)));
-        this.sxmsSpectrum = Array.from({ length: count }, (_, i) => this.music.getSpectrum(i));
+        const windowType = int(args, 1);
+        this.sxmsSpectrum = Array.from({ length: count }, (_, i) =>
+          this.music.getSpectrum(i, -1, windowType),
+        );
         return 1;
       }
       case "sxfmod_getSpectrum": {

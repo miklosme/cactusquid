@@ -23,13 +23,37 @@ export interface GamePack {
   paths?: (PackPath | null)[];
   timelines?: (PackTimeline | null)[];
   /** Music files carried in the pack's `music/` folder (from `dump/included/` and loose game audio). */
-  music?: { name: string; file: string }[];
+  music?: PackMusic[];
   /** Included files exported by the game on startup. */
   includedFiles?: PackIncludedFile[];
   /** Child programs reachable from this launcher via `execute_program`, keyed by normalized path. */
   programs?: Record<string, { pack: string }>;
   /** Resource kinds present in the dump that the pack does not carry yet. */
   unsupported: string[];
+}
+
+export interface PackMusicMeta {
+  /** FMOD module type constant: 1=MOD, 2=S3M, 3=XM, 4=IT, 5=MIDI. */
+  type?: number;
+  numOrders?: number;
+  numPatterns?: number;
+  numChannels?: number;
+  numInstruments?: number;
+  numSamples?: number;
+  /** Row count of pattern 0 (initial pattern length). */
+  firstPatternRows?: number;
+  /** Initial tracker BPM / tempo. */
+  bpm?: number;
+  /** Initial tracker speed (ticks per row). */
+  speed?: number;
+  /** Track duration in seconds (for streams when known at pack time). */
+  duration?: number;
+}
+
+export interface PackMusic {
+  name: string;
+  file: string;
+  meta?: PackMusicMeta;
 }
 
 export interface PackIncludedFile {
