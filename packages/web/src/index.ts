@@ -8,7 +8,7 @@ import { BrowserStorage, storageKeyFor } from "./storage.ts";
 export { WebAudio } from "./audio.ts";
 export { buildEffectChain, createReverbImpulse, DSFX_DEFAULTS, SE_CHORUS, SE_ECHO, SE_FLANGER, SE_GARGLE, SE_REVERB } from "./audio-fx.ts";
 export { parseMidi, parseSoundFont, renderMidiToPcm } from "./midi.ts";
-export { WebGLGfx } from "./gl.ts";
+export { PlaybackQueue, UNSLEPT_REFRESH_MS, WebGLGfx, type PlaybackAdvanceResult, type PlaybackQueueItem } from "./gl.ts";
 export { listenKeyboard, listenPointer, PointerLockTracker, virtualKey } from "./input.ts";
 export { initLibOpenMpt, LibOpenMpt, OpenMptModule, WebMusic } from "./music.ts";
 export { BrowserStorage } from "./storage.ts";
@@ -252,16 +252,43 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     );
   };
 
+  // When a step emits un-slept `screen_refresh` calls (or `sleep`), playback overlaps with the
+  // step's own `1000 / room_speed` ms budget so a step lasts `max(stepTime, playbackTime)`.
+  let stepBudgetMs = 0;
+  let creditedMs = 0;
+  const finishIfDone = (): boolean => {
+    if (pendingEnd) {
+      finishEnd();
+      return true;
+    }
+    if (pendingLaunch) {
+      const launch = pendingLaunch;
+      pendingLaunch = null;
+      launchChild(launch);
+      return true;
+    }
+    return false;
+  };
+  const stepGame = (advanceMs: number, now: number): void => {
+    if (pointerLock.onTick(now) && document.pointerLockElement === canvas) {
+      document.exitPointerLock?.();
+    }
+    const ran = game.advance(advanceMs / 1000);
+    const waiting = gfx.advancePlayback(0, onWait);
+    if (!waiting) {
+      stepBudgetMs = 0;
+      creditedMs = 0;
+      finishIfDone();
+    } else if (ran > 0) {
+      stepBudgetMs = ran * (1000 / Math.max(1, game.room.speed));
+      creditedMs = 0;
+    }
+  };
+
   try {
     game.start();
     if (!gfx.advancePlayback(0, onWait)) {
-      if (pendingEnd) finishEnd();
-      else if (pendingLaunch) {
-        const launch = pendingLaunch;
-        pendingLaunch = null;
-        launchChild(launch);
-        return { game, stop };
-      }
+      if (finishIfDone()) return { game, stop };
     }
   } catch (error) {
     fail(error);
@@ -270,32 +297,24 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const tick = (now: number) => {
     if (stopped) return;
     frame = requestAnimationFrame(tick);
-    const dtMs = now - last;
+    const dtMs = Math.max(0, now - last);
     last = now;
     try {
       if (gfx.isWaiting()) {
-        clock.consumeWait(dtMs);
-        if (!gfx.advancePlayback(dtMs, onWait)) {
-          if (pendingEnd) finishEnd();
-          else if (pendingLaunch) {
-            const launch = pendingLaunch;
-            pendingLaunch = null;
-            launchChild(launch);
-          }
+        const res = gfx.advancePlaybackBy(dtMs, onWait);
+        if (res.sleepConsumedMs > 0) clock.consumeWait(res.sleepConsumedMs);
+        const credit = Math.min(res.consumedMs, stepBudgetMs);
+        stepBudgetMs -= credit;
+        creditedMs += credit;
+        if (!res.waiting) {
+          if (finishIfDone()) return;
+          const resumeMs = creditedMs + (dtMs - res.consumedMs);
+          stepBudgetMs = 0;
+          creditedMs = 0;
+          if (resumeMs > 0) stepGame(resumeMs, now);
         }
       } else {
-        if (pointerLock.onTick(now) && document.pointerLockElement === canvas) {
-          document.exitPointerLock?.();
-        }
-        game.advance(dtMs / 1000);
-        if (!gfx.advancePlayback(0, onWait)) {
-          if (pendingEnd) finishEnd();
-          else if (pendingLaunch) {
-            const launch = pendingLaunch;
-            pendingLaunch = null;
-            launchChild(launch);
-          }
-        }
+        stepGame(dtMs, now);
       }
     } catch (error) {
       fail(error);
