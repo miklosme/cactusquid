@@ -41,6 +41,8 @@ export interface PackIncludedFile {
   content?: string;
   /** Base64-encoded bytes of binary included files (preserves exact bytes in JSON). */
   contentBase64?: string;
+  /** Byte length of the file when its bytes are omitted from the pack (DLLs, music served under `music/`). */
+  size?: number;
 }
 
 export interface PackSettings {

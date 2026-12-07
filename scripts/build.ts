@@ -26,7 +26,13 @@ export async function apps(): Promise<AppDefinition[]> {
 }
 
 async function bundle(page: string, outdir: string, minify: boolean): Promise<void> {
-  const result = await Bun.build({ entrypoints: [page], outdir, minify, sourcemap: minify ? "none" : "linked" });
+  const result = await Bun.build({
+    entrypoints: [page],
+    outdir,
+    minify,
+    splitting: true,
+    sourcemap: minify ? "none" : "linked",
+  });
   if (!result.success) throw new AggregateError(result.logs, `Bundling ${relative(ROOT, page)} failed`);
 }
 

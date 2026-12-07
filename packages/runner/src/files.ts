@@ -1,6 +1,6 @@
 import type { PackIncludedFile } from "./pack.ts";
 import type { StoragePort } from "./ports.ts";
-import { GmlError } from "./values.ts";
+import { GmlError, NotImplemented } from "./values.ts";
 
 interface TextHandle {
   path: string;
@@ -14,12 +14,16 @@ interface BinaryHandle {
   canRead: boolean;
   canWrite: boolean;
   bytes: number[];
+  /** Present when opened on an included file whose bytes were omitted from the pack (size-only metadata). */
+  omittedSize?: number;
   pos: number;
 }
 
 interface IncludedEntry {
   meta: PackIncludedFile;
   content: string | null;
+  size: number;
+  discarded: boolean;
 }
 
 const FA_DIRECTORY = 16;
@@ -101,7 +105,7 @@ export class FileSystem {
   /** Lowercase normalized path -> original-cased key stored in `storage`. */
   private readonly storageIndex = new Map<string, string>();
   /** Lowercase normalized path -> included file overlay (not persisted in `storage`). */
-  private readonly includedOverlay = new Map<string, { path: string; content: string }>();
+  private readonly includedOverlay = new Map<string, { path: string; content: string | null; size: number }>();
   /** Lowercase normalized directory path -> original-cased directory path. */
   private readonly dirs = new Map<string, string>();
   /** Pack included files, retained for `export_include_file*` / `discard_include_file`. */
@@ -133,13 +137,22 @@ export class FileSystem {
     }
 
     for (const meta of includedFiles) {
-      const content =
-        meta.content !== undefined
-          ? meta.content
-          : meta.contentBase64 !== undefined
-            ? atob(meta.contentBase64)
-            : "";
-      const entry: IncludedEntry = { meta, content };
+      let content: string | null;
+      let size: number;
+      if (meta.content !== undefined) {
+        content = meta.content;
+        size = content.length;
+      } else if (meta.contentBase64 !== undefined) {
+        content = atob(meta.contentBase64);
+        size = content.length;
+      } else if (meta.size !== undefined) {
+        content = null;
+        size = meta.size;
+      } else {
+        content = "";
+        size = 0;
+      }
+      const entry: IncludedEntry = { meta, content, size, discarded: false };
       this.includedMeta.push(entry);
       this.exportIncludedEntry(entry);
     }
@@ -189,15 +202,25 @@ export class FileSystem {
 
   // ---- raw file access -----------------------------------------------------------------------
 
-  private readRaw(norm: string): string | null {
+  private lookupRaw(norm: string): { kind: "missing" } | { kind: "content"; content: string } | { kind: "omitted"; size: number } {
     const lower = norm.toLowerCase();
     const storedKey = this.storageIndex.get(lower);
     if (storedKey !== undefined) {
       const val = this.storage.get(storedKey);
-      if (val !== null) return val;
+      if (val !== null) return { kind: "content", content: val };
     }
     const inc = this.includedOverlay.get(lower);
-    return inc ? inc.content : null;
+    if (!inc) return { kind: "missing" };
+    return inc.content !== null ? { kind: "content", content: inc.content } : { kind: "omitted", size: inc.size };
+  }
+
+  private readRaw(norm: string): string | null {
+    const found = this.lookupRaw(norm);
+    if (found.kind === "missing") return null;
+    if (found.kind === "omitted") {
+      throw new NotImplemented(`File bytes were omitted from the pack: ${norm}`);
+    }
+    return found.content;
   }
 
   private writeRaw(norm: string, content: string): void {
@@ -235,7 +258,7 @@ export class FileSystem {
   // ---- included files ------------------------------------------------------------------------
 
   private exportIncludedEntry(entry: IncludedEntry): void {
-    if (entry.content === null) return;
+    if (entry.discarded) return;
     const { meta } = entry;
     let dir: string;
     if (meta.exportKind === 0) return;
@@ -247,7 +270,7 @@ export class FileSystem {
   }
 
   private exportIncludedTo(entry: IncludedEntry, target: string): void {
-    if (entry.content === null || !target) return;
+    if (entry.discarded || !target) return;
     const lower = target.toLowerCase();
     const existsInStorage = this.storageIndex.has(lower);
     if (entry.meta.overwrite || !existsInStorage) {
@@ -256,7 +279,7 @@ export class FileSystem {
         this.storage.delete(key);
         this.storageIndex.delete(lower);
       }
-      this.includedOverlay.set(lower, { path: target, content: entry.content });
+      this.includedOverlay.set(lower, { path: target, content: entry.content, size: entry.size });
       this.addParentDirs(target);
     }
   }
@@ -279,7 +302,7 @@ export class FileSystem {
     const lower = name.toLowerCase();
     const entry = this.includedMeta.find((e) => e.meta.name.toLowerCase() === lower);
     if (!entry) throw new GmlError(`Included file does not exist: ${name}`);
-    entry.content = null;
+    entry.discarded = true;
   }
 
   // ---- file & directory operations -----------------------------------------------------------
@@ -307,9 +330,14 @@ export class FileSystem {
     const from = this.resolvePath(fromRaw);
     const to = this.resolvePath(toRaw);
     if (!from || !to || this.fileExists(to)) return;
-    const content = this.readRaw(from);
-    if (content === null) return;
-    this.writeRaw(to, content);
+    const found = this.lookupRaw(from);
+    if (found.kind === "missing") return;
+    if (found.kind === "omitted") {
+      this.includedOverlay.set(to.toLowerCase(), { path: to, content: null, size: found.size });
+      this.addParentDirs(to);
+    } else {
+      this.writeRaw(to, found.content);
+    }
     this.fileDelete(from);
   }
 
@@ -317,9 +345,20 @@ export class FileSystem {
     const from = this.resolvePath(fromRaw);
     const to = this.resolvePath(toRaw);
     if (!from || !to) return;
-    const content = this.readRaw(from);
-    if (content === null) return;
-    this.writeRaw(to, content);
+    const found = this.lookupRaw(from);
+    if (found.kind === "missing") return;
+    if (found.kind === "omitted") {
+      const lower = to.toLowerCase();
+      const key = this.storageIndex.get(lower);
+      if (key !== undefined) {
+        this.storage.delete(key);
+        this.storageIndex.delete(lower);
+      }
+      this.includedOverlay.set(lower, { path: to, content: null, size: found.size });
+      this.addParentDirs(to);
+    } else {
+      this.writeRaw(to, found.content);
+    }
   }
 
   dirExists(raw: string): boolean {
@@ -568,8 +607,8 @@ export class FileSystem {
   binOpen(raw: string, mode: number): number {
     const norm = this.resolvePath(raw);
     if (!norm) throw new GmlError("Cannot open empty filename");
-    const existing = this.readRaw(norm);
-    const created = existing === null;
+    const found = this.lookupRaw(norm);
+    const created = found.kind === "missing";
     if (created) this.writeRaw(norm, "");
     // GM creates missing binary files and opens them read-write regardless of requested mode.
     const canRead = created || mode === 0 || mode === 2;
@@ -578,7 +617,8 @@ export class FileSystem {
       path: norm,
       canRead,
       canWrite,
-      bytes: existing ? latin1ToBytes(existing) : [],
+      bytes: found.kind === "content" ? latin1ToBytes(found.content) : [],
+      ...(found.kind === "omitted" ? { omittedSize: found.size } : {}),
       pos: 0,
     };
     for (let i = 0; i < this.binHandles.length; i++) {
@@ -594,6 +634,7 @@ export class FileSystem {
   binRewrite(id: number): void {
     const h = this.getBin(id);
     if (!h.canWrite) throw new GmlError("File is not open for writing");
+    h.omittedSize = undefined;
     h.bytes.length = 0;
     h.pos = 0;
     this.writeRaw(h.path, "");
@@ -603,13 +644,14 @@ export class FileSystem {
     if (id < 1 || id > this.binHandles.length) throw new GmlError(`Invalid binary file handle ${id}`);
     const h = this.binHandles[id - 1];
     if (h) {
-      if (h.canWrite) this.writeRaw(h.path, bytesToLatin1(h.bytes));
+      if (h.canWrite && h.omittedSize === undefined) this.writeRaw(h.path, bytesToLatin1(h.bytes));
       this.binHandles[id - 1] = null;
     }
   }
 
   binSize(id: number): number {
-    return this.getBin(id).bytes.length;
+    const h = this.getBin(id);
+    return h.omittedSize ?? h.bytes.length;
   }
 
   binPosition(id: number): number {
@@ -624,6 +666,9 @@ export class FileSystem {
   binReadByte(id: number): number {
     const h = this.getBin(id);
     if (!h.canRead) throw new GmlError("File is not open for reading");
+    if (h.omittedSize !== undefined) {
+      throw new NotImplemented(`File bytes were omitted from the pack: ${h.path}`);
+    }
     if (h.pos >= h.bytes.length) return 0;
     return h.bytes[h.pos++]!;
   }
@@ -631,6 +676,9 @@ export class FileSystem {
   binWriteByte(id: number, byte: number): void {
     const h = this.getBin(id);
     if (!h.canWrite) throw new GmlError("File is not open for writing");
+    if (h.omittedSize !== undefined) {
+      throw new NotImplemented(`File bytes were omitted from the pack: ${h.path}`);
+    }
     while (h.bytes.length < h.pos) h.bytes.push(0);
     h.bytes[h.pos++] = byte & 0xff;
     this.writeRaw(h.path, bytesToLatin1(h.bytes));
