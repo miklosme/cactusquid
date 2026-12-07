@@ -376,3 +376,14 @@ import * as files from "./builtins/files.ts";
 Object.assign(functions, files.functions);
 Object.assign(globalVars, files.globalVars);
 builtinConstants.push(...files.constants);
+// ---- input ----
+import * as inputBuiltins from "./builtins/input.ts";
+Object.assign(functions, inputBuiltins.functions);
+Object.assign(globalVars, inputBuiltins.globalVars);
+builtinConstants.push(...inputBuiltins.constants);
+
+// ---- window ----
+import * as windowBuiltins from "./builtins/window.ts";
+Object.assign(functions, windowBuiltins.functions);
+Object.assign(globalVars, windowBuiltins.globalVars);
+builtinConstants.push(...windowBuiltins.constants);

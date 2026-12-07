@@ -4,6 +4,7 @@ import { Draw } from "./draw.ts";
 import { DsStore } from "./ds.ts";
 import { ExternalState } from "./external.ts";
 import { FileSystem } from "./files.ts";
+import { InputState, pointInInstance, screenToRoom } from "./input.ts";
 import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite } from "./pack.ts";
@@ -12,6 +13,7 @@ import { Surfaces } from "./surfaces.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
 import { Timing } from "./timing.ts";
 import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
+import { WindowState } from "./window.ts";
 
 export interface GameOptions {
   gfx: Gfx;
@@ -97,11 +99,29 @@ export class Game {
   /** Set by drag-and-drop actions for the `action_*` functions. */
   actionRelative = false;
 
-  readonly keysDown = new Set<number>();
-  readonly keysPressed = new Set<number>();
-  readonly keysReleased = new Set<number>();
-  keyboardKey = 0;
-  keyboardLastKey = 0;
+  readonly input = new InputState();
+  readonly window: WindowState;
+  get keysDown(): Set<number> {
+    return this.input.keysDown;
+  }
+  get keysPressed(): Set<number> {
+    return this.input.keysPressed;
+  }
+  get keysReleased(): Set<number> {
+    return this.input.keysReleased;
+  }
+  get keyboardKey(): number {
+    return this.input.keyboardKey;
+  }
+  set keyboardKey(v: number) {
+    this.input.keyboardKey = v;
+  }
+  get keyboardLastKey(): number {
+    return this.input.keyboardLastKey;
+  }
+  set keyboardLastKey(v: number) {
+    this.input.keyboardLastKey = v;
+  }
 
   private stored: RoomState[] = [];
   private sceneChange: SceneChange = null;
@@ -137,6 +157,7 @@ export class Game {
     this.rooms = new Rooms(this);
     this.files = new FileSystem(options.storage ?? new MemoryStorage(), pack.includedFiles ?? []);
     this.interp = new Interp(this);
+    this.window = new WindowState(pack.settings);
 
     // Resource names are constants holding the resource's index.
     for (const list of [pack.sprites, pack.backgrounds, pack.sounds, pack.fonts, pack.scripts, pack.objects, pack.rooms]) {
@@ -205,20 +226,50 @@ export class Game {
     this.settleScene();
   }
 
-  keyDown(vk: number): void {
-    if (!this.keysDown.has(vk)) this.keysPressed.add(vk);
-    this.keysDown.add(vk);
-    this.keyboardKey = this.keyboardLastKey = vk;
+  keyDown(vk: number, char?: string): void {
+    this.input.keyDown(vk, char);
+  }
+
+  keyType(vk: number, char?: string): void {
+    this.input.keyType(vk, char);
   }
 
   keyUp(vk: number): void {
-    if (this.keysDown.delete(vk)) this.keysReleased.add(vk);
-    if (this.keyboardKey === vk) this.keyboardKey = 0;
+    this.input.keyUp(vk);
   }
 
-  /** Releases every key, for when the page loses focus. */
+  mouseMove(x: number, y: number): void {
+    this.input.mouseMove(x, y);
+  }
+
+  mouseMoveDelta(dx: number, dy: number): void {
+    this.input.mouseMoveDelta(dx, dy);
+  }
+
+  mouseDown(button: number): void {
+    this.input.mouseDown(button);
+  }
+
+  mouseUp(button: number): void {
+    this.input.mouseUp(button);
+  }
+
+  mouseWheelUp(): void {
+    this.input.mouseWheelUp();
+  }
+
+  mouseWheelDown(): void {
+    this.input.mouseWheelDown();
+  }
+
+  /** Mouse position in room coordinates, mapped through the visible view under the pointer. */
+  mouseRoomPos(): [number, number] {
+    return screenToRoom(this.room, this.input.mouseX, this.input.mouseY);
+  }
+
+  /** Releases every key and mouse button, for when the page loses focus. */
   clearInput(): void {
-    for (const vk of [...this.keysDown]) this.keyUp(vk);
+    this.input.clearInput();
   }
 
   private frame(): void {
@@ -236,7 +287,9 @@ export class Game {
     if (this.sceneChange) return;
     this.runKeyEvents(EV.KEYPRESS, this.keysPressed);
     if (this.sceneChange) return;
-    this.runKeyEvents(EV.KEYRELEASE, this.keysReleased);
+    this.runKeyEvents(EV.KEYRELEASE, this.input.keysReleased);
+    if (this.sceneChange) return;
+    this.runMouseEvents();
     if (this.sceneChange) return;
     this.runObjectEvent(EV.STEP, 0);
     if (this.sceneChange) return;
@@ -275,8 +328,7 @@ export class Game {
       }
     }
     if (this.timing.autoDraw && !this.sceneChange) this.gfx.frameEnd();
-    this.keysPressed.clear();
-    this.keysReleased.clear();
+    this.input.endStep();
   }
 
   private applySpeeds(i: Instance): void {
@@ -380,9 +432,9 @@ export class Game {
       if (leaving.persistent && !this.gameStart) this.stored.push(leaving);
     }
     this.room = next;
-    this.keysPressed.clear();
-    this.keysReleased.clear();
     const [w, h] = this.windowSize();
+    this.window.syncRoom(w, h, next.caption);
+    this.input.endStep();
     this.gfx.frameBegin(w, h);
     this.gfx.setView(0, 0, w, h, 0, 0, w, h, 0);
 
@@ -632,10 +684,103 @@ export class Game {
     const map = this.holders.get(type);
     if (!map) return;
     for (const sub of [...map.keys()].sort((a, b) => a - b)) {
-      if (sub > 1 && keys.has(sub)) this.runObjectEvent(type, sub);
+      if (sub > 1 && this.input.checkIndirect(keys, sub)) {
+        this.runObjectEvent(type, sub);
+        if (this.sceneChange) return;
+      }
     }
     // Subtype 1 is "any key", subtype 0 "no key".
     this.runObjectEvent(type, keys.size > 0 ? 1 : 0);
+  }
+
+  private pointHits(inst: Instance, px: number, py: number): boolean {
+    const s = this.maskSprite(inst);
+    if (!s) return false;
+    updateBbox(inst, s);
+    const mask = this.masks[inst.mask_index < 0 ? inst.sprite_index : inst.mask_index] ?? null;
+    return pointInInstance(inst, mask, px, py);
+  }
+
+  /** Dispatches mouse events in Game Maker / OpenGMK order: instance buttons, enter/leave, global buttons, wheel. */
+  private runMouseEvents(): void {
+    const map = this.holders.get(EV.MOUSE);
+    if (!map) return;
+    const [mx, my] = screenToRoom(this.room, this.input.mouseX, this.input.mouseY);
+    const [pmx, pmy] = screenToRoom(this.room, this.input.mousePrevX, this.input.mousePrevY);
+
+    const runAtPoint = (sub: number, test: (inst: Instance) => boolean) => {
+      const objects = map.get(sub);
+      if (!objects) return;
+      for (const o of objects) {
+        const list = this.room.byObject.get(o);
+        if (!list) continue;
+        for (let i = 0, n = list.length; i < n; i++) {
+          const inst = list[i]!;
+          if (inst.exists && test(inst)) {
+            this.runEvent(inst, EV.MOUSE, sub);
+            if (this.sceneChange) return;
+          }
+        }
+      }
+    };
+    const overNow = (inst: Instance) => this.pointHits(inst, mx, my);
+
+    if (this.input.mouseCheckButton(1)) runAtPoint(0, overNow);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButton(2)) runAtPoint(1, overNow);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButton(3)) runAtPoint(2, overNow);
+    if (this.sceneChange) return;
+    if (!this.input.mouseCheckButton(-1)) runAtPoint(3, overNow);
+    if (this.sceneChange) return;
+
+    if (this.input.mouseCheckButtonPressed(1)) runAtPoint(4, overNow);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButtonPressed(2)) runAtPoint(5, overNow);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButtonPressed(3)) runAtPoint(6, overNow);
+    if (this.sceneChange) return;
+
+    if (this.input.mouseCheckButtonReleased(1)) runAtPoint(7, overNow);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButtonReleased(2)) runAtPoint(8, overNow);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButtonReleased(3)) runAtPoint(9, overNow);
+    if (this.sceneChange) return;
+
+    runAtPoint(10, (inst) => this.pointHits(inst, mx, my) && !this.pointHits(inst, pmx, pmy));
+    if (this.sceneChange) return;
+    runAtPoint(11, (inst) => !this.pointHits(inst, mx, my) && this.pointHits(inst, pmx, pmy));
+    if (this.sceneChange) return;
+
+    if (this.input.mouseCheckButton(1)) this.runObjectEvent(EV.MOUSE, 50);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButton(2)) this.runObjectEvent(EV.MOUSE, 51);
+    if (this.sceneChange) return;
+    if (this.input.mouseCheckButton(3)) this.runObjectEvent(EV.MOUSE, 52);
+    if (this.sceneChange) return;
+
+    // GM 5.x global any-pressed (12) / any-released (13) fire after each matching button.
+    for (const [btn, sub] of [[1, 53], [2, 54], [3, 55]] as const) {
+      if (this.input.mouseCheckButtonPressed(btn)) {
+        this.runObjectEvent(EV.MOUSE, sub);
+        if (this.sceneChange) return;
+        this.runObjectEvent(EV.MOUSE, 12);
+        if (this.sceneChange) return;
+      }
+    }
+    for (const [btn, sub] of [[1, 56], [2, 57], [3, 58]] as const) {
+      if (this.input.mouseCheckButtonReleased(btn)) {
+        this.runObjectEvent(EV.MOUSE, sub);
+        if (this.sceneChange) return;
+        this.runObjectEvent(EV.MOUSE, 13);
+        if (this.sceneChange) return;
+      }
+    }
+
+    if (this.input.wheelUp) this.runObjectEvent(EV.MOUSE, 60);
+    if (this.sceneChange) return;
+    if (this.input.wheelDown) this.runObjectEvent(EV.MOUSE, 61);
   }
 
   private maskSprite(inst: Instance): PackSprite | null {

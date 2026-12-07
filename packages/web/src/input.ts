@@ -1,7 +1,8 @@
 /** Windows virtual key codes, which is what Game Maker's keyboard functions take, by `KeyboardEvent.code`. */
 const BY_CODE: Record<string, number> = {
-  Backspace: 8, Tab: 9, Enter: 13, NumpadEnter: 13, ShiftLeft: 16, ShiftRight: 16, ControlLeft: 17, ControlRight: 17,
-  AltLeft: 18, AltRight: 18, Pause: 19, Escape: 27, Space: 32, PageUp: 33, PageDown: 34, End: 35, Home: 36,
+  Backspace: 8, Tab: 9, Enter: 13, NumpadEnter: 13,
+  ShiftLeft: 160, ShiftRight: 161, ControlLeft: 162, ControlRight: 163, AltLeft: 164, AltRight: 165,
+  Pause: 19, Escape: 27, Space: 32, PageUp: 33, PageDown: 34, End: 35, Home: 36,
   ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, PrintScreen: 44, Insert: 45, Delete: 46,
   NumpadMultiply: 106, NumpadAdd: 107, NumpadSubtract: 109, NumpadDecimal: 110, NumpadDivide: 111,
   Semicolon: 186, Equal: 187, Comma: 188, Minus: 189, Period: 190, Slash: 191, Backquote: 192,
@@ -16,6 +17,8 @@ for (let c = 65; c <= 90; c++) BY_CODE[`Key${String.fromCharCode(c)}`] = c;
 
 /** Keys the browser keeps: reload, fullscreen, developer tools. */
 const BROWSER_KEYS = new Set(["F5", "F11", "F12"]);
+/** Ctrl+Shift+<key> shortcuts kept for developer tools (never used by the games). */
+const DEVTOOLS_CTRL_SHIFT = new Set(["KeyI", "KeyJ"]);
 
 /**
  * The virtual key code of a keyboard event, or 0 if the key has none. Letters follow the
@@ -27,9 +30,20 @@ export function virtualKey(event: KeyboardEvent): number {
 }
 
 export interface KeySink {
-  keyDown(vk: number): void;
+  keyDown(vk: number, char?: string): void;
+  keyType?(vk: number, char?: string): void;
   keyUp(vk: number): void;
   clearInput(): void;
+}
+
+export interface PointerSink {
+  windowSize(): [number, number];
+  mouseMove(x: number, y: number): void;
+  mouseMoveDelta(dx: number, dy: number): void;
+  mouseDown(button: number): void;
+  mouseUp(button: number): void;
+  mouseWheelUp(): void;
+  mouseWheelDown(): void;
 }
 
 /** Feeds the page's keyboard to a game. Returns a function that stops listening. */
@@ -37,19 +51,26 @@ export function listenKeyboard(sink: KeySink): () => void {
   // A key is released under the code it was pressed with, even if the layout or Shift changed meanwhile.
   const held = new Map<string, number>();
   const down = (e: KeyboardEvent) => {
-    if (e.ctrlKey || e.metaKey || BROWSER_KEYS.has(e.code)) return;
+    // Keep Meta (Cmd/Super), F5/F11/F12, and Ctrl+Shift+I/J for the browser. Control itself and
+    // keys pressed while holding Control go to the game, since games use vk_control as a game key.
+    if (e.metaKey || BROWSER_KEYS.has(e.code)) return;
+    if (e.ctrlKey && e.shiftKey && DEVTOOLS_CTRL_SHIFT.has(e.code)) return;
     const vk = virtualKey(e);
     if (!vk) return;
     e.preventDefault();
-    if (e.repeat) return;
+    const char = e.key.length === 1 && !e.ctrlKey && !e.altKey ? e.key : undefined;
+    if (e.repeat) {
+      sink.keyType?.(vk, char);
+      return;
+    }
     held.set(e.code, vk);
-    sink.keyDown(vk);
+    sink.keyDown(vk, char);
   };
   const up = (e: KeyboardEvent) => {
     const vk = held.get(e.code);
     if (vk === undefined) return;
     held.delete(e.code);
-    // Two physical keys can share a code (both Shift keys): release it only when the last one goes up.
+    // Two physical keys can share a code: release it only when the last one goes up.
     if (![...held.values()].includes(vk)) sink.keyUp(vk);
   };
   const blur = () => {
@@ -63,5 +84,72 @@ export function listenKeyboard(sink: KeySink): () => void {
     window.removeEventListener("keydown", down);
     window.removeEventListener("keyup", up);
     window.removeEventListener("blur", blur);
+  };
+}
+
+/** Maps DOM `MouseEvent.button` (0 left, 1 middle, 2 right) to Game Maker `mb_*` (1 left, 2 right, 3 middle). */
+function gmMouseButton(button: number): number {
+  if (button === 0) return 1;
+  if (button === 2) return 2;
+  if (button === 1) return 3;
+  return 0;
+}
+
+/**
+ * Feeds pointer and wheel events on `canvas` to a game, mapping CSS pixels through the canvas's
+ * aspect-preserving letterbox into game window pixels. Returns a function that stops listening.
+ */
+export function listenPointer(canvas: HTMLCanvasElement, sink: PointerSink): () => void {
+  const toWindow = (clientX: number, clientY: number): [number, number] | null => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const [winW, winH] = sink.windowSize();
+    if (winW <= 0 || winH <= 0) return null;
+    const scale = Math.min(rect.width / winW, rect.height / winH);
+    const left = (rect.width - winW * scale) / 2;
+    const top = (rect.height - winH * scale) / 2;
+    return [Math.floor((clientX - rect.left - left) / scale), Math.floor((clientY - rect.top - top) / scale)];
+  };
+  const move = (e: PointerEvent) => {
+    if (document.pointerLockElement === canvas) {
+      sink.mouseMoveDelta(e.movementX, e.movementY);
+      return;
+    }
+    const pos = toWindow(e.clientX, e.clientY);
+    if (pos) sink.mouseMove(pos[0], pos[1]);
+  };
+  const down = (e: PointerEvent) => {
+    const mb = gmMouseButton(e.button);
+    if (!mb) return;
+    e.preventDefault();
+    const pos = toWindow(e.clientX, e.clientY);
+    if (pos) sink.mouseMove(pos[0], pos[1]);
+    sink.mouseDown(mb);
+  };
+  const up = (e: PointerEvent) => {
+    const mb = gmMouseButton(e.button);
+    if (!mb) return;
+    const pos = toWindow(e.clientX, e.clientY);
+    if (pos) sink.mouseMove(pos[0], pos[1]);
+    sink.mouseUp(mb);
+  };
+  const wheel = (e: WheelEvent) => {
+    e.preventDefault();
+    if (e.deltaY < 0) sink.mouseWheelUp();
+    else if (e.deltaY > 0) sink.mouseWheelDown();
+  };
+  const contextmenu = (e: MouseEvent) => e.preventDefault();
+
+  window.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerdown", down);
+  window.addEventListener("pointerup", up);
+  canvas.addEventListener("wheel", wheel, { passive: false });
+  canvas.addEventListener("contextmenu", contextmenu);
+  return () => {
+    window.removeEventListener("pointermove", move);
+    canvas.removeEventListener("pointerdown", down);
+    window.removeEventListener("pointerup", up);
+    canvas.removeEventListener("wheel", wheel);
+    canvas.removeEventListener("contextmenu", contextmenu);
   };
 }
