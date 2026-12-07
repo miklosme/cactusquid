@@ -26,6 +26,14 @@ void main() {
 /** Bytes per vertex: x, y, u, v as floats, then RGBA as four bytes. */
 const VERTEX_SIZE = 20;
 const WHITE_PAGE = -1;
+const SURFACE_PAGE_BASE = -2;
+
+interface Surface {
+  width: number;
+  height: number;
+  tex: WebGLTexture;
+  fbo: WebGLFramebuffer;
+}
 
 interface View {
   x: number;
@@ -71,6 +79,14 @@ export class WebGLGfx implements Gfx {
   private windowH = 1;
   private uploaded = false;
   private dirty = false;
+  private surfaces = new Map<number, Surface>();
+  private activeSurface: Surface | null = null;
+  private surfVao!: WebGLVertexArrayObject;
+  private surfVbo!: WebGLBuffer;
+  private readonly surfBuffer = new ArrayBuffer(VERTEX_SIZE * 6);
+  private readonly surfFloats = new Float32Array(this.surfBuffer);
+  private readonly surfWords = new Uint32Array(this.surfBuffer);
+  private readonly surfBytes = new Uint8Array(this.surfBuffer);
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -137,6 +153,20 @@ export class WebGLGfx implements Gfx {
     };
     this.nearest = sampler(gl.NEAREST);
     this.linearSampler = sampler(gl.LINEAR);
+    this.surfaces.clear();
+    this.activeSurface = null;
+    this.surfVao = gl.createVertexArray()!;
+    this.surfVbo = gl.createBuffer()!;
+    gl.bindVertexArray(this.surfVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.surfVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, VERTEX_SIZE * 6, gl.STREAM_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.enableVertexAttribArray(1);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, VERTEX_SIZE, 0);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, VERTEX_SIZE, 8);
+    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, VERTEX_SIZE, 16);
+    gl.bindVertexArray(null);
     this.uploaded = false;
   }
 
@@ -155,6 +185,18 @@ export class WebGLGfx implements Gfx {
   }
 
   clear(color: number, alpha: number): void {
+    if (this.activeSurface) {
+      const gl = this.gl;
+      if (gl.isContextLost()) return;
+      const s = this.activeSurface;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0, 0, s.width, s.height);
+      gl.clearColor((color & 255) / 255, ((color >> 8) & 255) / 255, ((color >> 16) & 255) / 255, alpha);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return;
+    }
     this.ops.push({ kind: "clear", view: this.view, color, alpha });
     this.current = null;
   }
@@ -177,13 +219,6 @@ export class WebGLGfx implements Gfx {
     c0: number, c1: number, c2: number, c3: number,
     alpha: number,
   ): void {
-    const page = img ? img.page : WHITE_PAGE;
-    let op = this.current;
-    if (!op || op.page !== page) {
-      op = this.current = { kind: "draw", view: this.view, page, blend: this.blend, linear: this.linear, first: this.vertexCount, count: 0 };
-      this.ops.push(op);
-    }
-    if ((this.vertexCount + 6) * VERTEX_SIZE > this.buffer.byteLength) this.grow();
     let u0 = 0, v0 = 0, u1 = 0, v1 = 0;
     if (img) {
       const p = this.pages[img.page]!;
@@ -192,6 +227,18 @@ export class WebGLGfx implements Gfx {
       u1 = (img.x + img.w) / p.width;
       v1 = (img.y + img.h) / p.height;
     }
+    if (this.activeSurface) {
+      const tex = img ? this.textures[img.page]! : this.white;
+      this.drawToActiveSurface(tex, u0, v0, u1, v1, x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2, c3, alpha);
+      return;
+    }
+    const page = img ? img.page : WHITE_PAGE;
+    let op = this.current;
+    if (!op || op.page !== page) {
+      op = this.current = { kind: "draw", view: this.view, page, blend: this.blend, linear: this.linear, first: this.vertexCount, count: 0 };
+      this.ops.push(op);
+    }
+    if ((this.vertexCount + 6) * VERTEX_SIZE > this.buffer.byteLength) this.grow();
     const a = Math.max(0, Math.min(255, Math.round(alpha * 255))) << 24;
     // A Game Maker colour is BGR, which is the byte order R, G, B in little-endian memory.
     const k0 = ((c0 & 0xffffff) | a) >>> 0;
@@ -297,9 +344,187 @@ export class WebGLGfx implements Gfx {
       else if (op.blend === BM.MAX) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR);
       else if (op.blend === BM.SUBTRACT) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
       else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.bindTexture(gl.TEXTURE_2D, op.page === WHITE_PAGE ? this.white : this.textures[op.page]!);
+      const tex =
+        op.page === WHITE_PAGE
+          ? this.white
+          : op.page >= 0
+            ? this.textures[op.page]!
+            : this.surfaces.get(SURFACE_PAGE_BASE - op.page)?.tex;
+      if (!tex) continue;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.bindSampler(0, op.linear ? this.linearSampler : this.nearest);
       gl.drawArrays(gl.TRIANGLES, op.first, op.count);
     }
+  }
+
+  // ---- surfaces --------------------------------------------------------------------------------
+
+  surfaceCreate(id: number, width: number, height: number): void {
+    const gl = this.gl;
+    if (gl.isContextLost()) return;
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fbo = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    this.surfaces.set(id, { width, height, tex, fbo });
+  }
+
+  surfaceFree(id: number): void {
+    const s = this.surfaces.get(id);
+    if (!s) return;
+    if (this.activeSurface === s) this.activeSurface = null;
+    this.surfaces.delete(id);
+    const gl = this.gl;
+    if (gl.isContextLost()) return;
+    gl.deleteFramebuffer(s.fbo);
+    gl.deleteTexture(s.tex);
+  }
+
+  surfaceSetTarget(id: number): void {
+    const s = this.surfaces.get(id);
+    if (s) this.activeSurface = s;
+  }
+
+  surfaceResetTarget(): void {
+    this.activeSurface = null;
+  }
+
+  surfaceQuad(
+    id: number,
+    sx: number, sy: number, sw: number, sh: number,
+    x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
+    c0: number, c1: number, c2: number, c3: number,
+    alpha: number,
+  ): void {
+    const src = this.surfaces.get(id);
+    if (!src) return;
+    const u0 = sx / src.width;
+    const v0 = sy / src.height;
+    const u1 = (sx + sw) / src.width;
+    const v1 = (sy + sh) / src.height;
+    if (this.activeSurface) {
+      this.drawToActiveSurface(src.tex, u0, v0, u1, v1, x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2, c3, alpha);
+      return;
+    }
+    const page = SURFACE_PAGE_BASE - id;
+    let op = this.current;
+    if (!op || op.page !== page) {
+      op = this.current = { kind: "draw", view: this.view, page, blend: this.blend, linear: this.linear, first: this.vertexCount, count: 0 };
+      this.ops.push(op);
+    }
+    if ((this.vertexCount + 6) * VERTEX_SIZE > this.buffer.byteLength) this.grow();
+    const a = Math.max(0, Math.min(255, Math.round(alpha * 255))) << 24;
+    const k0 = ((c0 & 0xffffff) | a) >>> 0;
+    const k1 = ((c1 & 0xffffff) | a) >>> 0;
+    const k2 = ((c2 & 0xffffff) | a) >>> 0;
+    const k3 = ((c3 & 0xffffff) | a) >>> 0;
+    this.vertex(x0, y0, u0, v0, k0);
+    this.vertex(x1, y1, u1, v0, k1);
+    this.vertex(x2, y2, u1, v1, k2);
+    this.vertex(x0, y0, u0, v0, k0);
+    this.vertex(x2, y2, u1, v1, k2);
+    this.vertex(x3, y3, u0, v1, k3);
+    op.count += 6;
+  }
+
+  surfaceCopy(dstId: number, dx: number, dy: number, srcId: number, sx: number, sy: number, w: number, h: number): void {
+    const src = this.surfaces.get(srcId);
+    const dst = this.surfaces.get(dstId);
+    if (!src || !dst) return;
+    const gl = this.gl;
+    if (gl.isContextLost()) return;
+    if (sx < 0) { dx -= sx; w += sx; sx = 0; }
+    if (sy < 0) { dy -= sy; h += sy; sy = 0; }
+    if (sx + w > src.width) w = src.width - sx;
+    if (sy + h > src.height) h = src.height - sy;
+    if (dx < 0) { sx -= dx; w += dx; dx = 0; }
+    if (dy < 0) { sy -= dy; h += dy; dy = 0; }
+    if (dx + w > dst.width) w = dst.width - dx;
+    if (dy + h > dst.height) h = dst.height - dy;
+    if (w <= 0 || h <= 0) return;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, src.fbo);
+    gl.bindTexture(gl.TEXTURE_2D, dst.tex);
+    if (src === dst) {
+      const pixels = new Uint8Array(w * h * 4);
+      gl.readPixels(sx, sy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, dx, dy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    } else {
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, dx, dy, sx, sy, w, h);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+  }
+
+  surfaceGetPixel(id: number, x: number, y: number): number {
+    const s = this.surfaces.get(id);
+    if (!s || x < 0 || y < 0 || x >= s.width || y >= s.height) return 0;
+    const gl = this.gl;
+    if (gl.isContextLost()) return 0;
+    const px = new Uint8Array(4);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, s.fbo);
+    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    return px[0]! | (px[1]! << 8) | (px[2]! << 16);
+  }
+
+  /** Renders one quad directly into the currently targeted surface FBO (top-left origin, y down). */
+  private drawToActiveSurface(
+    tex: WebGLTexture,
+    u0: number, v0: number, u1: number, v1: number,
+    x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
+    c0: number, c1: number, c2: number, c3: number,
+    alpha: number,
+  ): void {
+    const gl = this.gl;
+    const s = this.activeSurface;
+    if (!s || gl.isContextLost()) return;
+    const a = Math.max(0, Math.min(255, Math.round(alpha * 255))) << 24;
+    const k0 = ((c0 & 0xffffff) | a) >>> 0;
+    const k1 = ((c1 & 0xffffff) | a) >>> 0;
+    const k2 = ((c2 & 0xffffff) | a) >>> 0;
+    const k3 = ((c3 & 0xffffff) | a) >>> 0;
+    const put = (idx: number, x: number, y: number, u: number, v: number, color: number) => {
+      const i = idx * 5;
+      this.surfFloats[i] = x;
+      this.surfFloats[i + 1] = y;
+      this.surfFloats[i + 2] = u;
+      this.surfFloats[i + 3] = v;
+      this.surfWords[i + 4] = color;
+    };
+    put(0, x0, y0, u0, v0, k0);
+    put(1, x1, y1, u1, v0, k1);
+    put(2, x2, y2, u1, v1, k2);
+    put(3, x0, y0, u0, v0, k0);
+    put(4, x2, y2, u1, v1, k2);
+    put(5, x3, y3, u0, v1, k3);
+
+    gl.useProgram(this.program);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.viewport(0, 0, s.width, s.height);
+    // Map surface (0, 0) to FBO row 0 (v = 0) so surface textures match atlas texture orientation.
+    gl.uniformMatrix3fv(this.uProjection, false, [
+      2 / s.width, 0, 0,
+      0, 2 / s.height, 0,
+      -1, -1, 1,
+    ]);
+    gl.enable(gl.BLEND);
+    if (this.blend === BM.ADD) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    else if (this.blend === BM.MAX) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR);
+    else if (this.blend === BM.SUBTRACT) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
+    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.bindSampler(0, this.linear ? this.linearSampler : this.nearest);
+    gl.bindVertexArray(this.surfVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.surfVbo);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.surfBytes);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 }

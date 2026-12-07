@@ -6,6 +6,7 @@ import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite, type PackView } from "./pack.ts";
 import { silentAudio, type AudioPort, type Gfx } from "./ports.ts";
+import { Surfaces } from "./surfaces.ts";
 import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
 
 export interface GameOptions {
@@ -62,6 +63,7 @@ export class Game {
   readonly rng: Rng;
   readonly draw: Draw;
   readonly ds = new DsStore();
+  readonly surfaces: Surfaces;
   readonly functions: Record<string, Builtin> = functions;
   readonly instVars: Record<string, InstVar> = instVars;
   readonly globalVars: Record<string, GlobalVar> = globalVars;
@@ -115,6 +117,7 @@ export class Game {
     this.rng = new Rng(options.seed);
     this.onEnd = options.onEnd;
     this.draw = new Draw(this);
+    this.surfaces = new Surfaces(this);
     this.interp = new Interp(this);
 
     // Resource names are constants holding the resource's index.
