@@ -22,8 +22,11 @@ import {
   type FxWaveShaperNode,
   type FxWorkletNode,
 } from "./audio-fx.ts";
-import { createVoiceEffectRoute } from "./audio.ts";
+import type { PackSound } from "@cactusquid/runner";
+import { createVoiceEffectRoute, MIDI_HOLD_TIMEOUT_MS, WebAudio } from "./audio.ts";
 import {
+  createMidiWorkerScript,
+  createMidiWorkletScript,
   parseMidi,
   parseSoundFont,
   renderMidiLoopToPcm,
@@ -941,5 +944,605 @@ describe("DirectSound Web Audio effect chains", () => {
     expect(loopGate.gain.value).toBe(0);
     expect(loopGate.disconnected).toBe(true);
     expect(ctxLoop.oscs.every((o) => o.stopped)).toBe(true);
+  });
+});
+
+// ---- Mock AudioWorkletGlobalScope + AudioContext for off-startup MIDI tests ----
+
+interface MockWorkletProcessor {
+  port: {
+    onmessage: ((ev: { data: any }) => void) | null;
+    postMessage(data: any): void;
+  };
+  process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean;
+}
+
+/** Instantiates `createMidiWorkletScript()` in an isolated AudioWorkletGlobalScope for Bun tests. */
+function createMockMidiWorkletHost(sampleRate: number) {
+  const processors = new Map<string, new (options?: AudioWorkletNodeOptions) => MockWorkletProcessor>();
+
+  class BaseProcessor {
+    port: { onmessage: ((ev: { data: any }) => void) | null; postMessage: (data: any) => void };
+    _onReply: ((data: any) => void) | null = null;
+    constructor() {
+      this.port = {
+        onmessage: null,
+        postMessage: (data: any) => {
+          this._onReply?.(data);
+        },
+      };
+    }
+  }
+
+  return {
+    registerFromScript(script: string) {
+      const fn = new Function("AudioWorkletProcessor", "registerProcessor", "sampleRate", script);
+      fn(
+        BaseProcessor,
+        (name: string, ctor: new (options?: AudioWorkletNodeOptions) => MockWorkletProcessor) => {
+          processors.set(name, ctor);
+        },
+        sampleRate,
+      );
+    },
+    hasProcessor(name: string): boolean {
+      return processors.has(name);
+    },
+    createNode(name: string, options?: AudioWorkletNodeOptions) {
+      const Ctor = processors.get(name);
+      if (!Ctor) throw new Error(`Unknown AudioWorkletProcessor ${name}`);
+      const proc = new Ctor(options) as MockWorkletProcessor & { _onReply: ((data: any) => void) | null };
+      const nodeMessagesFromMain: unknown[] = [];
+      const node = {
+        kind: "worklet",
+        name,
+        options,
+        processor: proc,
+        disconnected: false,
+        connections: [] as unknown[],
+        messagesFromMain: nodeMessagesFromMain,
+        port: {
+          onmessage: null as ((ev: { data: any }) => void) | null,
+          postMessage(data: any) {
+            nodeMessagesFromMain.push(data);
+            proc.port.onmessage?.({ data });
+          },
+        },
+        connect(dest: unknown) {
+          this.connections.push(dest);
+          return dest;
+        },
+        disconnect() {
+          this.disconnected = true;
+        },
+      };
+      proc._onReply = (data: any) => {
+        node.port.onmessage?.({ data });
+      };
+      return node;
+    },
+  };
+}
+
+class MockWebAudioContext extends MockFxContext {
+  readonly destination: MockNode = { kind: "destination", connections: [], connect: (d) => d as FxAudioNode };
+  readonly bufferSources: {
+    buffer: AudioBuffer | null;
+    loop: boolean;
+    loopStart: number;
+    loopEnd: number;
+    started: { when?: number; offset?: number; duration?: number }[];
+    stopped: boolean;
+    disconnected: boolean;
+    onended: (() => void) | null;
+    connect(dest: unknown): unknown;
+    disconnect(): void;
+    start(when?: number, offset?: number, duration?: number): void;
+    stop(): void;
+  }[] = [];
+  readonly workletNodes: ReturnType<ReturnType<typeof createMockMidiWorkletHost>["createNode"]>[] = [];
+  readonly workletHost: ReturnType<typeof createMockMidiWorkletHost>;
+  readonly audioWorklet: { addModule: (urlOrScript: string) => Promise<void> } | undefined;
+  readonly addedModules: string[] = [];
+  closed = false;
+
+  constructor(withWorklet = true) {
+    super();
+    this.workletHost = createMockMidiWorkletHost(this.sampleRate);
+    this.audioWorklet = withWorklet
+      ? {
+          addModule: async (urlOrScript: string) => {
+            this.addedModules.push(urlOrScript);
+            const script = urlOrScript.startsWith("blob:")
+              ? await fetch(urlOrScript).then((r) => r.text())
+              : urlOrScript;
+            if (script.includes("registerProcessor")) {
+              this.workletHost.registerFromScript(script);
+            }
+          },
+        }
+      : undefined;
+  }
+
+  createStereoPanner() {
+    return {
+      kind: "panner",
+      pan: { value: 0 },
+      connections: [] as unknown[],
+      connect(dest: unknown) {
+        this.connections.push(dest);
+        return dest;
+      },
+    };
+  }
+
+  createBufferSource() {
+    const src = {
+      buffer: null as AudioBuffer | null,
+      loop: false,
+      loopStart: 0,
+      loopEnd: 0,
+      started: [] as { when?: number; offset?: number; duration?: number }[],
+      stopped: false,
+      disconnected: false,
+      onended: null as (() => void) | null,
+      connections: [] as unknown[],
+      connect(dest: unknown) {
+        this.connections.push(dest);
+        return dest;
+      },
+      disconnect() {
+        this.disconnected = true;
+      },
+      start(when?: number, offset?: number, duration?: number) {
+        this.started.push({ when, offset, duration });
+      },
+      stop() {
+        this.stopped = true;
+      },
+    };
+    this.bufferSources.push(src);
+    return src;
+  }
+
+  async decodeAudioData() {
+    return this.createBuffer(2, 1024, this.sampleRate);
+  }
+
+  async resume() {}
+  async suspend() {}
+  async close() {
+    this.closed = true;
+  }
+}
+
+const flushMicrotasks = async (turns = 8) => {
+  for (let i = 0; i < turns; i++) await Promise.resolve();
+};
+
+describe("Real-time MIDI AudioWorklet & Worker parity", () => {
+  const sfBytes = new Uint8Array(readFileSync(SF2_PATH));
+  const sf = parseSoundFont(sfBytes);
+
+  it("matches renderMidiLoopToPcm sample-for-sample across pass 1, pass 2, and pass 3+ for all five game MIDIs", () => {
+    const sr = 22050;
+    const host = createMockMidiWorkletHost(sr);
+    host.registerFromScript(createMidiWorkletScript());
+    expect(host.hasProcessor("gm-midi-bank")).toBe(true);
+    expect(host.hasProcessor("gm-midi-voice")).toBe(true);
+
+    // Load SoundFont into the worklet global scope via gm-midi-bank
+    const bankNode = host.createNode("gm-midi-bank");
+    let bankReady = false;
+    bankNode.port.onmessage = (ev) => {
+      if (ev.data?.type === "ready") bankReady = true;
+    };
+    const sfCopy = sfBytes.slice().buffer;
+    bankNode.port.postMessage({ type: "loadSf2", buffer: sfCopy });
+    expect(bankReady).toBe(true);
+    // Bank processor terminates itself after loading SF2
+    expect(bankNode.processor.process([], [])).toBe(false);
+
+    for (const entry of GAME_MIDIS) {
+      const parsed = parseMidi(new Uint8Array(readFileSync(join(ROOT, entry.path))));
+      const direct = renderMidiLoopToPcm(parsed, sf, sr);
+      const voiceNode = host.createNode("gm-midi-voice", {
+        processorOptions: { midi: parsed, loop: true },
+      });
+
+      const loopFrames = direct.loopStartFrame;
+      expect(direct.loopEndFrame).toBe(loopFrames * 2);
+      const outL = new Float32Array(128);
+      const outR = new Float32Array(128);
+
+      // Stream 3 full passes in 128-sample Web Audio quanta:
+      // pass 1 [0, loopFrames), pass 2 [loopFrames, 2*loopFrames), pass 3 [2*loopFrames, 3*loopFrames).
+      const totalCheck = loopFrames * 3;
+      let maxDiff = 0;
+      let mismatches = 0;
+      for (let pos = 0; pos < totalCheck; pos += 128) {
+        const alive = voiceNode.processor.process([], [[outL, outR]]);
+        expect(alive).toBe(true);
+        const n = Math.min(128, totalCheck - pos);
+        for (let i = 0; i < n; i++) {
+          const idx = pos + i;
+          // Pass 3 must equal pass 2 sample-for-sample
+          const refIdx = idx < loopFrames * 2 ? idx : loopFrames + (idx - loopFrames * 2);
+          const dL = Math.abs(outL[i]! - direct.left[refIdx]!);
+          const dR = Math.abs(outR[i]! - direct.right[refIdx]!);
+          if (dL > 0 || dR > 0) {
+            mismatches++;
+            if (dL > maxDiff) maxDiff = dL;
+            if (dR > maxDiff) maxDiff = dR;
+          }
+        }
+      }
+      expect(mismatches).toBe(0);
+      expect(maxDiff).toBe(0);
+
+      // Sending "stop" terminates the looping worklet voice immediately
+      voiceNode.port.postMessage("stop");
+      expect(voiceNode.processor.process([], [[outL, outR]])).toBe(false);
+    }
+  }, 20_000);
+
+  it("matches renderMidiToPcm sample-for-sample for one-shot playback and posts ended on completion", () => {
+    const sr = 22050;
+    const host = createMockMidiWorkletHost(sr);
+    host.registerFromScript(createMidiWorkletScript());
+    const bankNode = host.createNode("gm-midi-bank");
+    bankNode.port.postMessage({ type: "loadSf2", buffer: sfBytes.slice().buffer });
+
+    const parsed = parseMidi(
+      makeSyntheticMidi(480, 500_000, [
+        { delta: 0, bytes: [0x90, 60, 100] },
+        { delta: 240, bytes: [0x80, 60, 0] },
+      ]),
+    );
+    const direct = renderMidiToPcm(parsed, sf, sr, 0.5, 1);
+    const voiceNode = host.createNode("gm-midi-voice", {
+      processorOptions: { midi: parsed, loop: false, tailSec: 0.5 },
+    });
+
+    let endedCount = 0;
+    voiceNode.port.onmessage = (ev) => {
+      if (ev.data?.type === "ended") endedCount++;
+    };
+
+    const outL = new Float32Array(128);
+    const outR = new Float32Array(128);
+    let pos = 0;
+    let alive = true;
+    while (alive) {
+      alive = voiceNode.processor.process([], [[outL, outR]]);
+      for (let i = 0; i < 128; i++) {
+        const idx = pos + i;
+        const expL = idx < direct.left.length ? direct.left[idx]! : 0;
+        const expR = idx < direct.right.length ? direct.right[idx]! : 0;
+        expect(outL[i]!).toBe(expL);
+        expect(outR[i]!).toBe(expR);
+      }
+      pos += 128;
+      expect(pos).toBeLessThan(direct.left.length + 256);
+    }
+    expect(pos).toBeGreaterThanOrEqual(direct.left.length);
+    expect(endedCount).toBe(1);
+  });
+
+  it("fallback Worker script renders renderMidiLoopToPcm identically", () => {
+    const sr = 22050;
+    const posted: any[] = [];
+    const mockSelf: { onmessage: ((ev: { data: any }) => void) | null; postMessage: (msg: any) => void } = {
+      onmessage: null,
+      postMessage(msg: any) {
+        posted.push(msg);
+      },
+    };
+    const fn = new Function("self", createMidiWorkerScript());
+    fn(mockSelf);
+    mockSelf.onmessage!({ data: { type: "loadSf2", buffer: sfBytes.slice().buffer } });
+    expect(posted[0]).toEqual({ type: "sf2Ready" });
+
+    const parsed = parseMidi(new Uint8Array(readFileSync(join(ROOT, GAME_MIDIS[4].path))));
+    const direct = renderMidiLoopToPcm(parsed, sf, sr);
+    mockSelf.onmessage!({ data: { type: "renderLoop", id: 7, midi: parsed, sampleRate: sr } });
+
+    const reply = posted[1];
+    expect(reply.type).toBe("rendered");
+    expect(reply.id).toBe(7);
+    expect(reply.loopStartFrame).toBe(direct.loopStartFrame);
+    expect(reply.loopEndFrame).toBe(direct.loopEndFrame);
+    const left = new Float32Array(reply.left);
+    const right = new Float32Array(reply.right);
+    expect(left.length).toBe(direct.left.length);
+    for (let i = 0; i < left.length; i++) {
+      if (left[i] !== direct.left[i] || right[i] !== direct.right[i]) {
+        throw new Error(`Worker mismatch at frame ${i}`);
+      }
+    }
+  });
+});
+
+describe("WebAudio off-startup MIDI scheduling, hold, and playback semantics", () => {
+  const sfBytes = new Uint8Array(readFileSync(SF2_PATH));
+  const tinyMidiBytes = makeSyntheticMidi(480, 500_000, [
+    { delta: 0, bytes: [0x90, 60, 100] },
+    { delta: 240, bytes: [0x80, 60, 0] },
+  ]);
+
+  const makeSound = (name: string, file: string, kind: number, effects = 0): PackSound => ({
+    name,
+    kind,
+    volume: 1,
+    pan: 0,
+    effects,
+    file,
+  });
+
+  function createDeferred<T>() {
+    let resolve!: (v: T) => void;
+    let reject!: (e: unknown) => void;
+    const promise = new Promise<T>((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    return { promise, resolve, reject };
+  }
+
+  function makeBytesResponse(bytes: Uint8Array): Response {
+    const copy = bytes.slice();
+    return new Response(copy.buffer, { status: 200 });
+  }
+
+  it("performs zero MIDI or SoundFont fetches during WebAudio.load and holds via isWaiting until ready", async () => {
+    const ctx = new MockWebAudioContext(true);
+    const fetchedUrls: string[] = [];
+    const sfGate = createDeferred<Response>();
+    const midiGate = createDeferred<Response>();
+    let nowMs = 1000;
+
+    const mockFetch = ((url: string | URL | Request) => {
+      const s = String(url);
+      fetchedUrls.push(s);
+      if (s.endsWith(".sf2")) return sfGate.promise;
+      if (s.endsWith(".mid")) return midiGate.promise;
+      return Promise.resolve(new Response(new ArrayBuffer(64), { status: 200 }));
+    }) as typeof fetch;
+
+    const sounds: (PackSound | null)[] = [
+      makeSound("bgm", "title.mid", 1, SE_CHORUS),
+      makeSound("sfx", "beep.wav", 0, 0),
+    ];
+
+    const audio = await WebAudio.load(sounds, "/pack/", {
+      context: ctx as unknown as AudioContext,
+      fetch: mockFetch,
+      now: () => nowMs,
+      midiHoldTimeoutMs: 500,
+      createWorkletNode: (_c, name, opts) => {
+        const node = ctx.workletHost.createNode(name, opts);
+        ctx.workletNodes.push(node);
+        return node as unknown as AudioWorkletNode;
+      },
+    });
+
+    // Startup loaded only the WAV; zero SF2 or MIDI fetches occurred before frame 1.
+    expect(fetchedUrls).toEqual(["/pack/sounds/beep.wav"]);
+    expect(ctx.addedModules).toEqual([]);
+    expect(audio.isPlaying(0)).toBe(false);
+
+    // Game plays MIDI on step 0: isPlaying and isWaiting become true immediately.
+    audio.play(0, true);
+    expect(audio.isPlaying(0)).toBe(true);
+    expect(audio.isWaiting()).toBe(true);
+
+    // Still holding before timeout
+    nowMs += 400;
+    expect(audio.isWaiting()).toBe(true);
+
+    // Release SF2 and MIDI fetches -> worklet initializes and voice starts immediately
+    sfGate.resolve(makeBytesResponse(sfBytes));
+    midiGate.resolve(makeBytesResponse(tinyMidiBytes));
+    await flushMicrotasks(12);
+
+    expect(audio.isWaiting()).toBe(false);
+    expect(audio.isPlaying(0)).toBe(true);
+    const voiceNodes = ctx.workletNodes.filter((n) => n.name === "gm-midi-voice");
+    expect(voiceNodes.length).toBe(1);
+    expect((voiceNodes[0]!.options?.processorOptions as any).loop).toBe(true);
+
+    audio.close();
+    expect(audio.isPlaying(0)).toBe(false);
+  });
+
+  it("releases isWaiting after midiHoldTimeoutMs and still starts the MIDI as soon as ready", async () => {
+    const ctx = new MockWebAudioContext(true);
+    const sfGate = createDeferred<Response>();
+    const midiGate = createDeferred<Response>();
+    let nowMs = 0;
+
+    const mockFetch = ((url: string | URL | Request) => {
+      const s = String(url);
+      if (s.endsWith(".sf2")) return sfGate.promise;
+      return midiGate.promise;
+    }) as typeof fetch;
+
+    const audio = await WebAudio.load([makeSound("bgm", "title.mid", 1)], "/pack/", {
+      context: ctx as unknown as AudioContext,
+      fetch: mockFetch,
+      now: () => nowMs,
+      midiHoldTimeoutMs: 250,
+      createWorkletNode: (_c, name, opts) => {
+        const node = ctx.workletHost.createNode(name, opts);
+        ctx.workletNodes.push(node);
+        return node as unknown as AudioWorkletNode;
+      },
+    });
+
+    expect(MIDI_HOLD_TIMEOUT_MS).toBeGreaterThan(0);
+    audio.play(0, true);
+    expect(audio.isWaiting()).toBe(true);
+    expect(audio.isPlaying(0)).toBe(true);
+
+    // Past the stated hold limit: gameplay unblocks, sound remains logically playing
+    nowMs = 250;
+    expect(audio.isWaiting()).toBe(false);
+    expect(audio.isPlaying(0)).toBe(true);
+
+    // Assets finally arrive: voice starts as soon as ready
+    sfGate.resolve(makeBytesResponse(sfBytes));
+    midiGate.resolve(makeBytesResponse(tinyMidiBytes));
+    await flushMicrotasks(12);
+
+    const voiceNodes = ctx.workletNodes.filter((n) => n.name === "gm-midi-voice");
+    expect(voiceNodes.length).toBe(1);
+    expect(audio.isPlaying(0)).toBe(true);
+    audio.close();
+  });
+
+  it("handles sound_stop while pending without starting later, and sound_play vs sound_loop on the same MIDI", async () => {
+    const ctx = new MockWebAudioContext(true);
+    const sfGate = createDeferred<Response>();
+    const midiGate0 = createDeferred<Response>();
+    const midiGate1 = createDeferred<Response>();
+
+    const mockFetch = ((url: string | URL | Request) => {
+      const s = String(url);
+      if (s.endsWith(".sf2")) return sfGate.promise;
+      if (s.includes("a.mid")) return midiGate0.promise;
+      return midiGate1.promise;
+    }) as typeof fetch;
+
+    const sounds: (PackSound | null)[] = [
+      makeSound("bgmA", "a.mid", 1), // kind=1 (exclusive background)
+      makeSound("sfxB", "b.mid", 0), // kind=0 (normal sound)
+    ];
+
+    const audio = await WebAudio.load(sounds, "/pack/", {
+      context: ctx as unknown as AudioContext,
+      fetch: mockFetch,
+      createWorkletNode: (_c, name, opts) => {
+        const node = ctx.workletHost.createNode(name, opts);
+        ctx.workletNodes.push(node);
+        return node as unknown as AudioWorkletNode;
+      },
+    });
+
+    // 1. Stop while pending cancels playback and clears isWaiting + isPlaying
+    audio.play(0, true);
+    expect(audio.isWaiting()).toBe(true);
+    expect(audio.isPlaying(0)).toBe(true);
+    audio.stop(0);
+    expect(audio.isWaiting()).toBe(false);
+    expect(audio.isPlaying(0)).toBe(false);
+
+    sfGate.resolve(makeBytesResponse(sfBytes));
+    midiGate0.resolve(makeBytesResponse(tinyMidiBytes));
+    midiGate1.resolve(makeBytesResponse(tinyMidiBytes));
+    await flushMicrotasks(12);
+
+    // Cancelled pending play must never spawn a voice after load completes
+    expect(ctx.workletNodes.filter((n) => n.name === "gm-midi-voice").length).toBe(0);
+    expect(audio.isPlaying(0)).toBe(false);
+
+    // 2. Background MIDI (kind=1): sound_loop then sound_play on the same MIDI replaces the loop
+    audio.play(0, true);
+    expect(audio.isWaiting()).toBe(false); // already cached & ready -> synchronous start!
+    expect(audio.isPlaying(0)).toBe(true);
+    const voices0 = () => ctx.workletNodes.filter((n) => n.name === "gm-midi-voice");
+    expect(voices0().length).toBe(1);
+    expect((voices0()[0]!.options?.processorOptions as any).loop).toBe(true);
+
+    audio.play(0, false); // one-shot replaces looping background voice
+    expect(voices0().length).toBe(2);
+    expect(voices0()[0]!.messagesFromMain).toEqual(["stop"]);
+    expect((voices0()[1]!.options?.processorOptions as any).loop).toBe(false);
+    expect(audio.isPlaying(0)).toBe(true);
+
+    // One-shot ends naturally -> isPlaying becomes false
+    const outL = new Float32Array(128);
+    const outR = new Float32Array(128);
+    while (voices0()[1]!.processor.process([], [[outL, outR]])) {
+      // drain until finished
+    }
+    expect(audio.isPlaying(0)).toBe(false);
+
+    // 3. Normal MIDI (kind=0): overlapping one-shots, loop stops prior voices, stopAll stops all
+    audio.play(1, false);
+    audio.play(1, false);
+    expect(audio.isPlaying(1)).toBe(true);
+    const beforeLoopCount = voices0().length;
+    audio.play(1, true); // looping stops prior voices of sound 1
+    expect(voices0()[beforeLoopCount - 2]!.messagesFromMain).toEqual(["stop"]);
+    expect(voices0()[beforeLoopCount - 1]!.messagesFromMain).toEqual(["stop"]);
+    expect(voices0().length).toBe(beforeLoopCount + 1);
+    expect((voices0()[beforeLoopCount]!.options?.processorOptions as any).loop).toBe(true);
+
+    // One-shot on normal sound while loop plays overlaps without stopping the loop
+    audio.play(1, false);
+    expect(voices0()[beforeLoopCount]!.messagesFromMain).toEqual([]);
+    expect(audio.isPlaying(1)).toBe(true);
+
+    audio.stopAll();
+    expect(audio.isPlaying(1)).toBe(false);
+    expect(voices0()[beforeLoopCount]!.messagesFromMain).toEqual(["stop"]);
+    audio.close();
+  });
+
+  it("reuses pass 1 of a single renderMidiLoopToPcm in the non-AudioWorklet fallback without rendering twice", async () => {
+    const ctx = new MockWebAudioContext(false); // audioWorklet unavailable
+    const mockFetch = ((url: string | URL | Request) => {
+      const s = String(url);
+      if (s.endsWith(".sf2")) return Promise.resolve(makeBytesResponse(sfBytes));
+      return Promise.resolve(makeBytesResponse(tinyMidiBytes));
+    }) as typeof fetch;
+
+    let workerRenderCalls = 0;
+    const createMockWorker = (script: string) => {
+      const mockSelf: { onmessage: ((ev: { data: any }) => void) | null; postMessage: (msg: any) => void } = {
+        onmessage: null,
+        postMessage(msg: any) {
+          worker.onmessage?.({ data: msg });
+        },
+      };
+      const worker = {
+        onmessage: null as ((ev: { data: any }) => void) | null,
+        onerror: null as ((ev: any) => void) | null,
+        postMessage(msg: any) {
+          if (msg?.type === "renderLoop") workerRenderCalls++;
+          mockSelf.onmessage?.({ data: msg });
+        },
+        terminate() {},
+      };
+      new Function("self", script)(mockSelf);
+      return worker as unknown as Worker;
+    };
+
+    const audio = await WebAudio.load([makeSound("bgm", "a.mid", 1)], "/pack/", {
+      context: ctx as unknown as AudioContext,
+      fetch: mockFetch,
+      createWorker: createMockWorker,
+    });
+
+    // Looping play lazily renders the single 2-pass buffer once via the Worker
+    audio.play(0, true);
+    await flushMicrotasks(12);
+    expect(workerRenderCalls).toBe(1);
+    expect(ctx.bufferSources.length).toBe(1);
+    const loopSrc = ctx.bufferSources[0]!;
+    expect(loopSrc.loop).toBe(true);
+    expect(loopSrc.loopStart).toBeGreaterThan(0);
+    expect(loopSrc.loopEnd).toBeCloseTo(loopSrc.loopStart * 2, 5);
+    expect(loopSrc.started).toEqual([{ when: 0, offset: undefined, duration: undefined }]);
+
+    // One-shot play on the same MIDI reuses pass 1 [0, loopStart) of that exact same buffer
+    audio.play(0, false);
+    expect(workerRenderCalls).toBe(1);
+    expect(ctx.bufferSources.length).toBe(2);
+    const oneShotSrc = ctx.bufferSources[1]!;
+    expect(oneShotSrc.buffer).toBe(loopSrc.buffer);
+    expect(oneShotSrc.loop).toBe(false);
+    expect(oneShotSrc.started).toEqual([{ when: 0, offset: 0, duration: loopSrc.loopStart }]);
+    audio.close();
   });
 });
