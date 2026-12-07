@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 2,
+ "bbox_right": 12,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "sprNorthman",
+ "index": 26,
+ "frame_count": 10,
+ "files": [
+  "sprNorthman/0.png",
+  "sprNorthman/1.png",
+  "sprNorthman/2.png",
+  "sprNorthman/3.png",
+  "sprNorthman/4.png",
+  "sprNorthman/5.png",
+  "sprNorthman/6.png",
+  "sprNorthman/7.png",
+  "sprNorthman/8.png",
+  "sprNorthman/9.png"
+ ]
+}

@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 125,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=8\r\nimage_yscale=8\r\npressure=0\r\npee=480\r\nbackground_color=make_color_hsv(0,50,40)\r\nimage_blend=c_teal\r\nover=0\r\nreload=0\r\nwait=90\r\nsound_loop(sndPee)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=1 {\r\nif wait>0 wait-=1 else {\r\nglobal.my_room=rmForrest1\r\nglobal.text=\"INGE PISS KVAR!\"\r\nglobal.subtext=\"NOTHING LEFT!\"\r\nroom_goto(rmMessage)\r\n}\r\n}\r\nif pressure>1 and over=0 {\r\nif reload>0 reload-=pressure*0.2 else {\r\nreload=10\r\nmy_id=instance_create(x+24*image_xscale,y,objPee)\r\nmy_id.speed=3+pressure\r\n}\r\npee-=pressure*0.1\r\nif pee<=0 {sound_stop(sndPee) sound_play(sndContinue) over=1}\r\npressure*=0.92\r\n}\r\n\r\nif over=0 {\r\nif round(random(60))=2 {\r\nmy_id=instance_create(-10+round(random(1))*(room_width+20),380,objAnt)\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 5,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if pressure<1 pressure=1 \r\npressure*=1.1\r\nif pressure>26 pressure=26",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard Z"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(make_color_hsv(50,100,200))\r\ndraw_rectangle(256,480-pee,768,480,0)\r\nif over=1 {\r\nbackground_color=make_color_hsv(70,100,150)\r\nimage_blend=c_red\r\nwith objAnt image_blend=c_white\r\n}\r\n\r\n\r\n\r\n\r\ncolor=image_blend\r\nimage_blend=c_black\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=color\r\ndraw_snap()\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPeeing",
+ "index": 112,
+ "sprite_name": "sprPenis",
+ "mask_name": null,
+ "parent_name": null
+}

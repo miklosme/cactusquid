@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 1,
+ "extension": ".mid",
+ "filename": "danish.mid",
+ "effects": 5,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndTitle",
+ "index": 1,
+ "stored_compressed": true,
+ "file": "sndTitle.mid"
+}

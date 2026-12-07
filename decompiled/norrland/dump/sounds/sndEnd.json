@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "End.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndEnd",
+ "index": 76,
+ "stored_compressed": true,
+ "file": "sndEnd.wav"
+}

@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 64,
+ "bbox_left": 4,
+ "bbox_right": 47,
+ "bbox_bottom": 63,
+ "bbox_top": 16,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 32,
+ "name": "sprBedSleeping",
+ "index": 16,
+ "frame_count": 11,
+ "files": [
+  "sprBedSleeping/0.png",
+  "sprBedSleeping/1.png",
+  "sprBedSleeping/2.png",
+  "sprBedSleeping/3.png",
+  "sprBedSleeping/4.png",
+  "sprBedSleeping/5.png",
+  "sprBedSleeping/6.png",
+  "sprBedSleeping/7.png",
+  "sprBedSleeping/8.png",
+  "sprBedSleeping/9.png",
+  "sprBedSleeping/10.png"
+ ]
+}

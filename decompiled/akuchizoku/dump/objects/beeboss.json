@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 17,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 21,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=8\r\nimage_yscale=8\r\nimage_speed=0.2\r\nreload=400\r\nreload2=30\r\nenergie=125\r\nhurt_spr=bbspr\r\nready=0\r\nname='\"HIVE UNIT\"#10:37 PM'",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=deadbeeboss\r\n{\r\nif x<-150 instance_destroy()\r\nif image_index<9 image_index+=0.25\r\nif round(random(1)) {my_id=instance_create(x+96,y+72,smoke) my_id.vspeed=-2-random(3) my_id.hspeed=-4}\r\nexit\r\n}\r\n\r\nif x>520 {x-=2 energie=125 exit}\r\nif x>510 {x-=1 energie=125 exit}\r\nready=1\r\nif energie<=0\r\n{\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x-13*8,y+14*8,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\nrepeat (8) {my_id=instance_create(x-13*8-32+random(64),y+14*8-24+random(48),explosion_fade) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.gravity=0.1 my_id.gravity_direction=90 my_id.speed=random(4)}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x-13*8,y+14*8,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(8)\r\n}\r\nplayer_create.shake=24\r\ndir=0\r\nrepeat 8\r\n{\r\nmy_id=instance_create(x-13*8,y+14*8,redsmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.075\r\nmy_id.gravity_direction=90\r\ndir+=360/8\r\n}\r\nsound_play(explode2)\r\nsprite_index=deadbeeboss\r\nimage_speed=0\r\nimage_index=0\r\nhspeed=-4\r\nexit\r\n}\r\nif reload>0 reload-=1 else reload=600\r\nif reload<300\r\n{\r\nif reload2>0 reload2-=1 else\r\n{\r\nreload2=30\r\nmy_id=instance_create(x+12,y+64,bee)\r\nmy_id.vspeed=-3\r\nmy_id.gravity_direction=180\r\nmy_id.gravity=0.075\r\n}\r\n}\r\nif reload=450  or reload=500 or reload=550\r\n{\r\nsound_play(expell2)\r\nstart_speed=2+random(2)\r\ndir=70\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x+96,y+72,blood_shot)\r\nmy_id.direction=dir\r\nmy_id.speed=start_speed\r\nmy_id.gravity_direction=220\r\nmy_id.gravity=0.1\r\ndir+=10\r\nmy_id.depth=-2\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>510 or energie<=0 alpha=0\r\nsprite=sprite_index\r\ndraw_sprite_snap()\r\nif alpha>0 \r\n{\r\nalpha-=0.2\r\nimage_alpha=alpha\r\nsprite_index=hurt_spr\r\ndraw_sprite_snap()\r\nsprite_index=sprite\r\nimage_alpha=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "beeboss",
+ "index": 15,
+ "sprite_name": "beeboss_spr",
+ "mask_name": null,
+ "parent_name": "boss"
+}

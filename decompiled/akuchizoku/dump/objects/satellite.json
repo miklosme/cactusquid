@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 34,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=4\r\nvalue=0\r\nhit=0\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if rocketeer.attack<2\r\n{\r\nif rocketeer.retract=0\r\n{\r\nx=rocketeer.x+lengthdir_x(rocketeer.length,rocketeer.angle*value)\r\ny=rocketeer.y+lengthdir_y(rocketeer.length,rocketeer.angle*value)\r\n}\r\n}\r\nelse\r\n{\r\nif rocketeer.retract=1 \r\n{\r\nx=rocketeer.x+lengthdir_x(rocketeer.length,rocketeer.angle*value)\r\ny=rocketeer.y+lengthdir_y(rocketeer.length,rocketeer.angle*value)\r\n}\r\n}\r\nif reload>0 reload-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 126,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if rocketeer.shot>0 and hit=0\r\n{\r\nglobal.my_id=id\r\nglobal.my_x=x\r\nglobal.my_y=y\r\nwith other\r\n{\r\nif gravity>0 exit\r\nrepeat (3)\r\n{\r\nwith piece\r\n{\r\nif point_distance(x,y,global.my_x,global.my_y)<=16\r\n{\r\nif image_xscale>1\r\n{\r\nshrink_piece()\r\n}\r\nelse\r\n{\r\ninstance_destroy()\r\nif round(random(2)) instance_create(x,y,rblip) else instance_create(x,y,blood_splat)\r\n}\r\n}\r\n}\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with piece"
+  },
+  {
+   "type": 4,
+   "subtype": 9,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.object_index=big_blood or other.object_index=growshot or other.object_index=dirshot or other.object_index=enemy_laser exit\r\nif other.object_index=blood_missile\r\n{\r\nif  rocketeer.shot>0 or rocketeer.attack=2\r\n{\r\nwith other\r\n{\r\ninstance_destroy()\r\ndir=random(360)\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x,y,redsmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=1\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/5\r\n}\r\nsound_play(hitsplode)\r\n}\r\nexit\r\n}\r\n}\r\nif rocketeer.shot>0 or rocketeer.attack=2\r\n{\r\nwith other {sound_play(softsound) instance_destroy() if room=room0 instance_create(x,y,blood_splat) else {repeat (4) instance_create(x-16+random(32),y-16+random(32),blip) instance_create(x,y,smoke)}}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with enemy_shot"
+  },
+  {
+   "type": 4,
+   "subtype": 8,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hit=0 and rocketeer.shot>0\r\n{\r\nwith other\r\n{\r\nif variable_local_exists(\"alpha\")\r\n{\r\nif alpha<=0 alpha=1\r\n}\r\n}\r\nplayer_create.exp1=1\r\nhit=1\r\nother.energie-=3\r\ninstance_create(x-12,y,blip)\r\ninstance_create(x+12,y,blip)\r\ninstance_create(x,y+12,blip)\r\ninstance_create(x,y+12,blip)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with enemy"
+  },
+  {
+   "type": 5,
+   "subtype": 86,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if rocketeer.attack=0 or rocketeer.attack=2 exit\r\nif reload>0 or rocketeer.length<96 exit\r\nreload=8\r\nmy_id=instance_create(x+lengthdir_x(20,rocketeer.angle*value),y+lengthdir_y(20,rocketeer.angle*value),skeletonbullet)\r\nmy_id.direction=rocketeer.angle*value\r\nmy_id.speed=16\r\nmy_id.image_index=round((rocketeer.angle*value)/22.5)\r\nmy_id.damage=0.5\r\nmy_id.image_xscale=4\r\nplayer_create.sh1=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard V"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "satellite",
+ "index": 35,
+ "sprite_name": "bomb_spr",
+ "mask_name": null,
+ "parent_name": null
+}

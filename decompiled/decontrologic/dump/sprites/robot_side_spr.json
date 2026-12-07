@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 30,
+ "bbox_bottom": 31,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 0,
+ "name": "robot_side_spr",
+ "index": 15,
+ "frame_count": 4,
+ "files": [
+  "robot_side_spr/0.png",
+  "robot_side_spr/1.png",
+  "robot_side_spr/2.png",
+  "robot_side_spr/3.png"
+ ]
+}

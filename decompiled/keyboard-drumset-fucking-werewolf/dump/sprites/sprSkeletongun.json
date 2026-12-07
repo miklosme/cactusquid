@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 200,
+ "height": 150,
+ "bbox_left": 58,
+ "bbox_right": 144,
+ "bbox_bottom": 74,
+ "bbox_top": 31,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 92,
+ "origin_y": 48,
+ "name": "sprSkeletongun",
+ "index": 80,
+ "frame_count": 6,
+ "files": [
+  "sprSkeletongun/0.png",
+  "sprSkeletongun/1.png",
+  "sprSkeletongun/2.png",
+  "sprSkeletongun/3.png",
+  "sprSkeletongun/4.png",
+  "sprSkeletongun/5.png"
+ ]
+}

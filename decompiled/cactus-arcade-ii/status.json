@@ -1,0 +1,154 @@
+[
+ {
+  "exe": "CactusArcadeII/arcade.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/adnauseam2.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/blockon.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/evac.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/gamma4.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/krebswelte.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/kryzta.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "partial",
+  "notes": "LateralGM could not load kryzta.gmk: Exception in thread \"main\" org.lateralgm.file.GmFormatException: java.io.IOException: Unexpected end of file reached at filepos: 4262"
+ },
+ {
+  "exe": "CactusArcadeII/games/norrland.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/pingpong.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/precision.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/protogandaii.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/retro4.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/silentchain.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/spacefuck.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/stallionsinamerica.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/stenchmechanics.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/thisisinfinity.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/ultramission.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "CactusArcadeII/games/xoldiers.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ }
+]

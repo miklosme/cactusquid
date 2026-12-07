@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 128,
+ "bbox_left": 25,
+ "bbox_right": 78,
+ "bbox_bottom": 118,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 53,
+ "origin_y": 57,
+ "name": "sprFallingEskimo",
+ "index": 130,
+ "frame_count": 4,
+ "files": [
+  "sprFallingEskimo/0.png",
+  "sprFallingEskimo/1.png",
+  "sprFallingEskimo/2.png",
+  "sprFallingEskimo/3.png"
+ ]
+}

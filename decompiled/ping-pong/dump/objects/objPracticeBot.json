@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 24,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_splash(\"ATTACKS\")\r\nimage_speed=0\r\nalarm[0]=100\r\n/*\r\nreturn serve\r\nreturn normal ball\r\nreturn slow ball\r\nreturn loop\r\nreturn chop\r\nreturn smash\r\n*/\r\nphase=0\r\nball=0\r\nmy_text=\"\"\r\ntexttime=0\r\ncurrent[5]=\"SERVE\"\r\ncurrent[6]=\"NORMAL\"\r\ncurrent[7]=\"SLOW\"\r\ncurrent[8]=\"LOOP\"\r\ncurrent[9]=\"CHOP\"\r\ncurrent[10]=\"SMASH\"\r\ncurrent[0]=\"NORMAL#PRESS Z\"\r\ncurrent[1]=\"SLOW#PRESS Z + LEFT\"\r\ncurrent[2]=\"LOOP#PRESS Z + UP\"\r\ncurrent[3]=\"CHOP#PRESS Z + DOWN\"\r\ncurrent[4]=\"SMASH#PRESS Z + RIGHT\"\r\ndraw_splash(current[phase])\r\nbgm_Play(global.song2,1)\r\nbgm_FadeVol(global.song1,100,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if ball<5\r\n{\r\nsound_play(hitsnd)\r\nball+=1\r\nimage_speed=1\r\nmy_id=instance_create(x+42,y+12,objPracticeBall)\r\nmy_id.player=1\r\ninstance_create(x+42,y+16,objSmack)\r\nif phase=5 my_id.hspeed=-5\r\nif phase=6 my_id.hspeed=-10\r\nif phase=7 my_id.hspeed=-9\r\nif phase=8 {my_id.hspeed=-10 my_id.topspinn=1}\r\nif phase=9 {my_id.hspeed=-10 my_id.backspinn=1}\r\nif phase=10 my_id.hspeed=-13\r\nif phase<5 my_id.hspeed=-10\r\nif phase=1 my_id.hspeed=-11\r\n}\r\nelse {\r\nif !instance_exists(objPracticeBall)\r\n{\r\nbgm_FadeVol(global.song2,0,1)\r\nsound_play(win)\r\nbgm_Stop(global.song2)\r\nbgm_FadeVol(global.song2,100,1)\r\nsleep(800)\r\nif phase<10 {phase+=1 ball=0 if phase=5 draw_splash(\"RETURNS\") draw_splash(current[phase]) bgm_Play(global.song2,1)} else {draw_splash(\"TRAINING COMPLETE\") room=intro}\r\n}\r\n}\r\nalarm[0]=140\r\n/*\r\nreturn serve\r\nreturn normal ball\r\nreturn slow ball\r\nreturn loop\r\nreturn chop\r\nreturn smash\r\n*/",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_halign(fa_center)\r\ndraw_set_color(c_gray)\r\ndraw_set_font(font1)\r\ndraw_text_transformed(512,7,\"BALL \"+string(ball)+\" of 5\",6,3,0)\r\nif texttime>0\r\n{\r\ntexttime-=1\r\ndraw_set_color(c_dkgray)\r\ndraw_set_font(font1)\r\ndraw_text_transformed(512,72,my_text,6,3,0)\r\n}\r\ndraw_normal()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPracticeBot",
+ "index": 17,
+ "sprite_name": "sprPracticeBot",
+ "mask_name": null,
+ "parent_name": null
+}

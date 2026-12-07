@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 7,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=8\r\nimage_yscale=8\r\nenergie=4\r\nimage_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if image_speed=0\r\n{\r\nif x<target_x-4 x+=8 else {if x>target_x+5 x-=8 else {if image_speed=0 vspeed=8}}\r\n}\r\nif y>room_width+40 instance_destroy()\r\nif image_index=15 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other {instance_destroy() instance_create(x,y,explosion)}\r\nenergie-=1 \r\nif energie<1 {image_speed=0.5 vspeed=0}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "crab_fighter",
+ "index": 19,
+ "sprite_name": "sprite7",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

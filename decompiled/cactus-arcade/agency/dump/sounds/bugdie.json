@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a4042.wav",
+ "effects": 17,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "bugdie",
+ "index": 23,
+ "stored_compressed": true,
+ "file": "bugdie.wav"
+}

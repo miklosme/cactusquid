@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 243,
+ "height": 31,
+ "bbox_left": 0,
+ "bbox_right": 242,
+ "bbox_bottom": 30,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 121,
+ "origin_y": 15,
+ "name": "sprite54",
+ "index": 54,
+ "frame_count": 10,
+ "files": [
+  "sprite54/0.png",
+  "sprite54/1.png",
+  "sprite54/2.png",
+  "sprite54/3.png",
+  "sprite54/4.png",
+  "sprite54/5.png",
+  "sprite54/6.png",
+  "sprite54/7.png",
+  "sprite54/8.png",
+  "sprite54/9.png"
+ ]
+}

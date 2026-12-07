@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 160,
+ "height": 171,
+ "bbox_left": 12,
+ "bbox_right": 135,
+ "bbox_bottom": 122,
+ "bbox_top": 26,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 80,
+ "origin_y": 85,
+ "name": "sprWolfSpinn",
+ "index": 66,
+ "frame_count": 10,
+ "files": [
+  "sprWolfSpinn/0.png",
+  "sprWolfSpinn/1.png",
+  "sprWolfSpinn/2.png",
+  "sprWolfSpinn/3.png",
+  "sprWolfSpinn/4.png",
+  "sprWolfSpinn/5.png",
+  "sprWolfSpinn/6.png",
+  "sprWolfSpinn/7.png",
+  "sprWolfSpinn/8.png",
+  "sprWolfSpinn/9.png"
+ ]
+}

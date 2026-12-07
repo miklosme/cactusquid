@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "unicornexplotion.wav",
+ "effects": 0,
+ "volume": 0.83,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndExplosion",
+ "index": 18,
+ "stored_compressed": true,
+ "file": "sndExplosion.wav"
+}

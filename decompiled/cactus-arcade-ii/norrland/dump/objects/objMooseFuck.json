@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 130,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nimage_xscale=8\r\nimage_yscale=12\r\nbackground_color=make_color_hsv(40,30,30)\r\nimage_blend=make_color_hsv(100,80,120)\r\narousal=200\r\nover=0\r\nsound_loop(sndFuck)\r\nwait=120\r\nindex=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=1 {\r\nmy_id=instance_create(x+9*image_xscale-20+random(40),y+5*image_yscale-20+random(40),objSemen)\r\nmy_id.direction=45-15+random(30)\r\nmy_id.speed=16+random(12)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=0 {\r\nif image_speed>0 image_speed-=0.012\r\nif image_speed>=0.4 {\r\nover=1\r\nsound_stop(sndFuck)\r\nsound_play(sndBloodFlow1)\r\n}\r\n} else {\r\nimage_speed=0\r\nimage_index=2 \r\nif wait>0 wait-=1 else {\r\nglobal.my_room=rmForrest1\r\nglobal.text=\"SKÖNT Å KNULLA!\"\r\nglobal.subtext=\"FEELS GOOD!\"\r\nroom_goto(rmMessage)\r\n}\r\n}\r\ndraw_set_color(make_color_hsv(0,100,90))\r\nif over=1 {\r\nbackground_color=make_color_hsv(40,100,120)\r\nimage_blend=c_red\r\n}\r\nif over=0 {\r\nif index<1 index+=image_speed*0.5 else index-=1\r\ni=0\r\nrepeat (1024/256) {\r\ndraw_rectangle((i+round(index))*128,40,(i+round(index))*128+128,room_height-40,0)\r\ni+=2\r\n}\r\n}\r\n\r\n\r\ncolor=image_blend\r\nimage_blend=c_black\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=color\r\ndraw_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed+=0.115",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  }
+ ],
+ "name": "objMooseFuck",
+ "index": 108,
+ "sprite_name": "sprFucking",
+ "mask_name": null,
+ "parent_name": null
+}

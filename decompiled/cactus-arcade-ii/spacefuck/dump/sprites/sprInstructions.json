@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 7,
+ "bbox_left": 2,
+ "bbox_right": 44,
+ "bbox_bottom": 5,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 20,
+ "origin_y": 3,
+ "name": "sprInstructions",
+ "index": 31,
+ "frame_count": 6,
+ "files": [
+  "sprInstructions/0.png",
+  "sprInstructions/1.png",
+  "sprInstructions/2.png",
+  "sprInstructions/3.png",
+  "sprInstructions/4.png",
+  "sprInstructions/5.png"
+ ]
+}

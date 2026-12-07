@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 12,
+ "height": 8,
+ "bbox_left": 0,
+ "bbox_right": 11,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 6,
+ "origin_y": 4,
+ "name": "sprSex",
+ "index": 7,
+ "frame_count": 5,
+ "files": [
+  "sprSex/0.png",
+  "sprSex/1.png",
+  "sprSex/2.png",
+  "sprSex/3.png",
+  "sprSex/4.png"
+ ]
+}

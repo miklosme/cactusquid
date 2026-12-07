@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndRowBg.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndRowBg",
+ "index": 74,
+ "stored_compressed": true,
+ "file": "sndRowBg.wav"
+}

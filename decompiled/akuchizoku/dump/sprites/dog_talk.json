@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 80,
+ "height": 60,
+ "bbox_left": 41,
+ "bbox_right": 79,
+ "bbox_bottom": 59,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "dog_talk",
+ "index": 120,
+ "frame_count": 4,
+ "files": [
+  "dog_talk/0.png",
+  "dog_talk/1.png",
+  "dog_talk/2.png",
+  "dog_talk/3.png"
+ ]
+}

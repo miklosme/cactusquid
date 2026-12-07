@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a22069.wav",
+ "effects": 0,
+ "volume": 0.93,
+ "pan": 0.0,
+ "preload": true,
+ "name": "laser_shoot",
+ "index": 9,
+ "stored_compressed": true,
+ "file": "laser_shoot.wav"
+}

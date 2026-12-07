@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !file_exists('profile.bh')\r\n{\r\nkeyboard_string =''\r\n}\r\nelse\r\n{\r\nmy_file=file_text_open_read('profile.bh')\r\nglobal.playername=file_text_read_string(my_file)\r\nfile_text_close(my_file)\r\ninstance_create(x,y,gameplay)\r\ninstance_destroy()\r\n}\r\nblink=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if blink<30 blink+=1 else blink=0\r\ndraw_set_color(c_white)\r\ndraw_set_halign(fa_left)\r\nif string_length(keyboard_string)>14 keyboard_string=string_copy(keyboard_string,0,14)\r\ndraw_set_font(font0)\r\ndraw_text(300,276,'CREATE NEW PROFILE')\r\ndraw_set_color(c_gray)\r\ndraw_set_font(font1)\r\nif blink<15 draw_text(300,296,'ENTER YOUR NAME: '+string_upper(keyboard_string) +'|') else draw_text(300,296,'ENTER YOUR NAME: '+string_upper(keyboard_string))\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if string_length(keyboard_string)>1\r\n{\r\nmy_file=file_text_open_write('profile.bh')\r\nfile_text_write_string(my_file,keyboard_string)\r\nfile_text_close(my_file)\r\nglobal.playername=keyboard_string\r\ninstance_create(x,y,gameplay)\r\ninstance_destroy()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  },
+  {
+   "type": 9,
+   "subtype": 8,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if string_length(keyboard_string)>0 keyboard_string=string_copy(keyboard_string,0,string_length(keyboard_string))",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress backspace"
+  }
+ ],
+ "name": "setup_profile",
+ "index": 15,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

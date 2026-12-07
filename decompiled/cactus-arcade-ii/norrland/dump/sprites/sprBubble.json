@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 7,
+ "height": 7,
+ "bbox_left": 0,
+ "bbox_right": 6,
+ "bbox_bottom": 6,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 3,
+ "name": "sprBubble",
+ "index": 38,
+ "frame_count": 8,
+ "files": [
+  "sprBubble/0.png",
+  "sprBubble/1.png",
+  "sprBubble/2.png",
+  "sprBubble/3.png",
+  "sprBubble/4.png",
+  "sprBubble/5.png",
+  "sprBubble/6.png",
+  "sprBubble/7.png"
+ ]
+}

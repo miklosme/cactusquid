@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 17,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=0.75+random(0.5)\r\nimage_yscale=image_xscale\r\nimage_index=random(10)\r\nimage_speed=0.15+random(0.1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(30+random(20),random(255),255)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.energie>0 {other.energie-=1 instance_destroy()} else\r\n{\r\nobjGameplay.distance=10\r\nglobal.hitx=other.x\r\nglobal.hity=other.y\r\nsound_play(sndExplosion1)\r\n\r\nwith other\r\n{\r\ninstance_destroy()\r\ninstance_create(x,y,objExplosion)\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<100 motion_add(point_direction(global.hitx,global.hity,x,y),(100-dist)*0.02)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<100 motion_add(point_direction(global.hitx,global.hity,x,y),(100-dist)*0.02)\r\n}\r\n}\r\ninstance_create(other.x,other.y,objHit)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objEnemyProjectile"
+  },
+  {
+   "type": 4,
+   "subtype": 8,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.energie>0 other.energie-=2 else\r\n{\r\nobjGameplay.distance=50\r\nsound_play(sndBigexplosion1)\r\nsound_play(sndBigexplosion2)\r\nglobal.hitx=x\r\nglobal.hity=y\r\nwith other\r\n{\r\ninstance_destroy()\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objExplosion)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=my_id.speed*3\r\n}\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<300 motion_add(point_direction(global.hitx,global.hity,x,y),(300-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<400 motion_add(point_direction(global.hitx,global.hity,x,y),(400-dist)*0.05)\r\n}\r\nwith other\r\n{\r\nmy_x=x\r\nmy_y=y\r\nrepeat (24) \r\n{\r\nmy_id=instance_create(my_x-48+random(96),my_y-48+random(96),objDebris)\r\nmy_id.direction=point_direction(my_x,my_y,my_id.x,my_id.y)\r\nmy_id.speed=6+random(6)\r\nmy_id.image_blend=image_blend\r\n}\r\n}\r\n}\r\ninstance_destroy() \r\ninstance_create(x,y,objExplosion)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objEnemy"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.energie>0 other.energie-=1 else\r\n{\r\nobjGameplay.distance=20\r\nglobal.hitx=x\r\nglobal.hity=y\r\nsound_play(sndExplosion1)\r\n\r\nwith other\r\n{\r\ninstance_destroy()\r\nrepeat (3)\r\n{\r\ninstance_create(x+lengthdir_x(32*image_xscale,image_angle)-24+random(48),y+lengthdir_y(32*image_xscale,image_angle)-24+random(48),objExplosion)\r\n}\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\nwith other\r\n{\r\nmy_x=x+lengthdir_x(32*image_xscale,image_angle)\r\nmy_y=y+lengthdir_y(32*image_xscale,image_angle)\r\nrepeat (10) \r\n{\r\nmy_id=instance_create(my_x-24+random(48),my_y-24+random(48),objDebris)\r\nmy_id.direction=point_direction(my_x,my_y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\nmy_id.image_blend=image_blend\r\n}\r\n}\r\n}\r\ninstance_destroy() \r\ninstance_create(x,y,objExplosion)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objSegment"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\ninstance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  }
+ ],
+ "name": "objBigBullet",
+ "index": 17,
+ "sprite_name": "sprBigBullet",
+ "mask_name": null,
+ "parent_name": null
+}

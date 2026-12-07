@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 6,
+ "bbox_left": 7,
+ "bbox_right": 24,
+ "bbox_bottom": 5,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprFacesMouths",
+ "index": 40,
+ "frame_count": 6,
+ "files": [
+  "sprFacesMouths/0.png",
+  "sprFacesMouths/1.png",
+  "sprFacesMouths/2.png",
+  "sprFacesMouths/3.png",
+  "sprFacesMouths/4.png",
+  "sprFacesMouths/5.png"
+ ]
+}

@@ -1,0 +1,6 @@
+== fuck_space.exe: gm6 (Game Maker 6.x (gamedata magic at 800000))
+header at 800000, version 600
+OK 6.x {"sprites": 43, "backgrounds": 1, "sounds": 8, "scripts": 50, "fonts": 1, "objects": 38, "rooms": 1, "included_files": 3}
+Dec 07, 2026 12:59:43 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check fuck_space.gm6: LGM_OK Shader=0 Constants=-1 Script=50 Path=0 Sound=8 Background=1 Timeline=0 GmObject=38 Room=1 Include=3 Sprite=43 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

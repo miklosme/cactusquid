@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 11,
+ "bbox_right": 22,
+ "bbox_bottom": 31,
+ "bbox_top": 18,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 16,
+ "name": "eggboss_bottom_spr",
+ "index": 163,
+ "frame_count": 5,
+ "files": [
+  "eggboss_bottom_spr/0.png",
+  "eggboss_bottom_spr/1.png",
+  "eggboss_bottom_spr/2.png",
+  "eggboss_bottom_spr/3.png",
+  "eggboss_bottom_spr/4.png"
+ ]
+}

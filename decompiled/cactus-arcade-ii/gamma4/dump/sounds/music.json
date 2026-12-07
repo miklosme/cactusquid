@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 3,
+ "extension": ".mp3",
+ "filename": "01.Vitalic - See The Sea (Red) (WwW.TraficoMusical.NeT).mp3",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "music",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "music.mp3"
+}

@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 14,
+ "solid": 0,
+ "visible": 1,
+ "depth": 100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "vspeed=5+random(7)\r\nimage_angle=random(360)\r\nif round(random(1)) sprite_index=sprBgThing2\r\nimage_speed=0.1+random(0.1)\r\nimage_blend=merge_color(background_color,c_white,random(0.1))\r\nangle_speed=-2+random(4)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_angle+=angle_speed",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y>480 \r\n{\r\nangle_speed=-2+random(4)\r\ny=-100\r\nx=random(640)\r\nvspeed=5+random(7)\r\nimage_angle=random(360)\r\nimage_speed=0.1+random(0.1)\r\nif round(random(1)) sprite_index=sprBgThing2 else sprite_index=sprBgThing\r\nif objGameplay.level<21 or objGameplay.level>40 image_blend=merge_color(background_color,c_white,random(0.3)) else image_blend=merge_color(background_color,c_black,random(0.1))\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  }
+ ],
+ "name": "objBgThing",
+ "index": 16,
+ "sprite_name": "sprBgThing",
+ "mask_name": null,
+ "parent_name": null
+}

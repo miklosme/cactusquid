@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 631,
+ "height": 457,
+ "bbox_left": 53,
+ "bbox_right": 590,
+ "bbox_bottom": 456,
+ "bbox_top": 7,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 315,
+ "origin_y": 457,
+ "name": "sprite80",
+ "index": 80,
+ "frame_count": 2,
+ "files": [
+  "sprite80/0.png",
+  "sprite80/1.png"
+ ]
+}

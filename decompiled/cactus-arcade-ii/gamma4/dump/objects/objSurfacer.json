@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -6,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_automatic_draw(false)\r\nsurf=surface_create(room_width,room_height)\r\nsurface_set_target(surf)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\nsize=0\r\non=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !surface_exists(surf) {\r\nsurf=surface_create(room_width,room_height)\r\nsurface_set_target(surf)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\n}\r\n\r\nif !instance_exists(objGamma) and !instance_exists(objPlayer) and !instance_exists(objCreatePlayers) and !instance_exists(objDebris) {\r\nsurface_free(surf)\r\nif instance_exists(objPickUp) room_restart() else {if room=room_last room=rmTitle else room_goto_next()}\r\nexit\r\n}\r\nscreen_redraw()\r\nsurface_set_target(surf)\r\ndraw_set_alpha(0.02)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_alpha(1)\r\ndraw_set_color(c_white)\r\n\r\nif instance_exists(objGamma) draw_rectangle(384-size*4,384-size*4,384+size*4,384+size*4,1)\r\nif size<384 size+=1 else size=0\r\n\r\nif room=rmLevel3 and instance_exists(objPlayer) {\r\ndraw_line_width(global.player[0].x,global.player[0].y,global.player[1].x,global.player[1].y,4)\r\ndraw_line_width(global.player[2].x,global.player[2].y,global.player[3].x,global.player[3].y,4)\r\n}\r\n\r\nif room=rmLevel8 {\r\nwith objPlayer {\r\nglobal.myx=x\r\nglobal.myy=y\r\nwith objPlayer {\r\nif x!=global.myx and y!=global.myy draw_line_width(x,y,global.myx,global.myy,4)\r\n}\r\n}\r\n}\r\n\r\nif room=rmLevel7 and instance_exists(objPlayer) {\r\ndraw_line_width(room_width,global.player[0].y,global.player[0].x,global.player[0].y,4)\r\ndraw_line_width(global.player[1].x,0,global.player[1].x,global.player[1].y,4)\r\ndraw_line_width(0,global.player[2].y,global.player[2].x,global.player[2].y,4)\r\ndraw_line_width(global.player[3].x,room_height,global.player[3].x,global.player[3].y,4)\r\n}\r\n\r\nif room=rmLevel4 and instance_exists(objPlayer) {\r\ndraw_line_width(room_width,room_height,global.player[0].x,global.player[0].y,4)\r\ndraw_line_width(room_width,0,global.player[1].x,global.player[1].y,4)\r\ndraw_line_width(0,0,global.player[2].x,global.player[2].y,4)\r\ndraw_line_width(0,room_height,global.player[3].x,global.player[3].y,4)\r\n}\r\n\r\nif room=rmLevel5 and instance_exists(objPlayer) {\r\ndraw_line_width(room_width,room_height/2,global.player[0].x,global.player[0].y,4)\r\ndraw_line_width(room_width/2,0,global.player[1].x,global.player[1].y,4)\r\ndraw_line_width(0,room_height/2,global.player[2].x,global.player[2].y,4)\r\ndraw_line_width(room_width/2,room_height,global.player[3].x,global.player[3].y,4)\r\n}\r\n\r\nif room=rmLevel6 and instance_exists(objPlayer) {\r\nwith objPlayer {startx=room_width/2 starty=0}\r\n}\r\n\r\nwith objPlayer {\r\nif room=rmLevel2 or room=rmLevel6 draw_line_width(x,y,startx,starty,4)\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n}\r\nwith objPickUp {\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n}\r\nwith objDebris {\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n}\r\nwith objGamma {\r\nif visible=1 draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n}\r\nscreen_redraw()\r\nsurface_reset_target()\r\ndraw_set_alpha(0.02)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_alpha(1)\r\nrepeat (4) {\r\nchance=floor(random(3))\r\nif chance=0 draw_set_blend_mode(bm_add)\r\nif chance=1 draw_set_blend_mode(bm_subtract)\r\ndraw_surface_ext(surf,-4+random(8),-4+random(8),1,1,0,make_color_hsv(random(255),random(255),255),random(1))\r\ndraw_set_blend_mode(bm_normal)\r\n}\r\nscreen_refresh()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "objSurfacer",
+ "index": 1,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

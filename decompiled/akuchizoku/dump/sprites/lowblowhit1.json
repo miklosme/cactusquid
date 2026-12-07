@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 34,
+ "bbox_bottom": 28,
+ "bbox_top": 5,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 16,
+ "name": "lowblowhit1",
+ "index": 154,
+ "frame_count": 10,
+ "files": [
+  "lowblowhit1/0.png",
+  "lowblowhit1/1.png",
+  "lowblowhit1/2.png",
+  "lowblowhit1/3.png",
+  "lowblowhit1/4.png",
+  "lowblowhit1/5.png",
+  "lowblowhit1/6.png",
+  "lowblowhit1/7.png",
+  "lowblowhit1/8.png",
+  "lowblowhit1/9.png"
+ ]
+}

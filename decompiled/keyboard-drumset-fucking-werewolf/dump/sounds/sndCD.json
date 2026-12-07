@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "ta_en_cd_HÖÖGT.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndCD",
+ "index": 11,
+ "stored_compressed": true,
+ "file": "sndCD.wav"
+}

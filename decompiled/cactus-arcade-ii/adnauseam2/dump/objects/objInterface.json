@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 47,
+ "solid": 0,
+ "visible": 1,
+ "depth": 100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objPlayer)\r\n{\r\nwith objPlayer\r\n{\r\ndraw_sprite_ext(sprCenterSpr,image_index*(7/5),320+((320-x)*0.2),240+((240-y)*0.2),0.5,0.5,image_angle,image_blend,0.2)\r\ni=0\r\ndir=90\r\nrepeat floor(energie*0.1)+1\r\n{\r\nif energie<(i+1)*10 length=frac((energie-10)*0.1) else length=1\r\ndraw_sprite_ext(sprCenterSpr,image_index*(7/5)+i,320+((320-x)*0.2)+lengthdir_x(128*length,dir),240+((240-y)*0.2)+lengthdir_y(128*length,dir),0.35*length,0.35*length,image_angle,image_blend,0.2)\r\ni+=1\r\ndir+=36\r\n}\r\n}\r\ni=0\r\nif objGameplay.level>20 and objGameplay.level<41 color=c_dkgray\r\nif objGameplay.level<21 or objGameplay.level>40 color=c_white\r\nrepeat global.add\r\n{\r\ndraw_sprite_ext(sprite_index,image_index+i,220+i*100,450,0.9+random(0.02),0.9+random(0.02),0,color,0.2)\r\ni+=1\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objInterface",
+ "index": 40,
+ "sprite_name": "sprPowerUp",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 177,
+ "height": 157,
+ "bbox_left": 0,
+ "bbox_right": 176,
+ "bbox_bottom": 156,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprite13",
+ "index": 13,
+ "frame_count": 1,
+ "files": [
+  "sprite13/0.png"
+ ]
+}

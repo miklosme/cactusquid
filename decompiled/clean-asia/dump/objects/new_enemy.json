@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 4,
+   "subtype": 66,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie-other.energie>0 \r\n{\r\nenergie-=other.energie \r\nwith other\r\n{\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x,y,spark)\r\nmy_id.h=color_get_hue(image_blend)\r\n}\r\ninstance_destroy()\r\n} \r\nexit\r\n}\r\nglobal.game_score+=500 instance_destroy()\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with p2_bullet"
+  },
+  {
+   "type": 4,
+   "subtype": 8,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.dangerous=0 exit\r\nif energie>1 energie-=1 else {global.game_score+=500 instance_destroy()}\r\nwith other \r\n{\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x,y,spark)\r\nmy_id.h=color_get_hue(image_blend)\r\n}\r\ninstance_destroy()\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with shot"
+  }
+ ],
+ "name": "new_enemy",
+ "index": 114,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

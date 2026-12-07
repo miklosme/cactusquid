@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 110,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.2\r\nimage_xscale=10\r\nimage_yscale=5\r\nimage_blend=make_color_hsv(0,150,120)\r\ny=240\r\nimage_index=1\r\nsound_play(sndCarGo)\r\nglobal.time=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "room_goto_next()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(make_color_hsv(160,100,80+random(30)))\r\ndraw_rectangle(0,0,room_width,240,0)\r\ni=0\r\nrepeat (8) {\r\ndraw_sprite_ext(sprTrees,3,240-i*(32+i*8),248,3+i*0.25,4+i*0.5,0,c_black,1)\r\ndraw_sprite_ext(sprTrees,3,1024-240+i*(32+i*8),248,3+i*0.25,4+i*0.5,0,c_black,1)\r\ni+=1\r\n}\r\nimage_blend=make_color_hsv(0,150,90+random(60))\r\ndraw_snap()\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objCarGo",
+ "index": 86,
+ "sprite_name": "sprCarGo",
+ "mask_name": null,
+ "parent_name": null
+}

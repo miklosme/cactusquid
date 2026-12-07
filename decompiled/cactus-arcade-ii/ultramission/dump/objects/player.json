@@ -1,0 +1,491 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 6,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nmy_dir=0\r\nglobal.fail=0\r\ninstance_create(x,y,gun)\r\ninstance_create(x,y,aim)\r\nview_enabled=1\r\nview_visible[0]=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "restart_game()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\ndepth=-y*(1/16)\r\nif !keyboard_check(ord('A')) and !keyboard_check(ord('W')) and !keyboard_check(ord('S')) and !keyboard_check(ord('D')) {image_speed=0 image_index=0}\r\ndist=point_distance(x,y,mouse_x,mouse_y)\r\ndir=point_direction(x,y,mouse_x,mouse_y)\r\nif dist>8 dist=8\r\ngun.x=x+lengthdir_x(dist,dir)\r\ngun.y=y+lengthdir_y(dist,dir)\r\nif mouse_x>x image_xscale=1 else image_xscale=-1\r\nif !instance_exists(objective) and global.fail=0 {sound_play(pickup) with gun instance_destroy() with aim instance_destroy() instance_destroy() my_id=instance_create(x,y,soul) my_id.direction=point_direction(x,y,collector.x,collector.y)-180 my_id.speed=2}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 23,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.fail=2\r\ncollector.alarm[0]=60\r\nsound_play(die)\r\ni=0\r\nrepeat (16) instance_create(x,y,blood)\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x,y,limbs)\r\nmy_id.image_index=i\r\nif i=1 my_id.image_index=5\r\nmy_id.direction=18+i*72\r\nmy_id.speed=3\r\ni+=1\r\n}\r\nif collector.shake<4 collector.shake=4\r\ninstance_destroy()\r\nwith gun instance_destroy()\r\nwith aim instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bigprojectile"
+  },
+  {
+   "type": 4,
+   "subtype": 18,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.fail=2\r\ncollector.alarm[0]=60\r\nsound_play(die)\r\ni=0\r\nrepeat (16) instance_create(x,y,blood)\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x,y,limbs)\r\nmy_id.image_index=i\r\nif i=1 my_id.image_index=5\r\nmy_id.direction=18+i*72\r\nmy_id.speed=3\r\ni+=1\r\n}\r\nif collector.shake<4 collector.shake=4\r\ninstance_destroy()\r\nwith gun instance_destroy()\r\nwith aim instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with ebullet"
+  },
+  {
+   "type": 5,
+   "subtype": 87,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y<4 exit\r\nif place_free(x,y-2) y-=2\r\nimage_speed=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard W"
+  },
+  {
+   "type": 5,
+   "subtype": 83,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y>room_height-4 exit\r\nif place_free(x,y+2) y+=2\r\nimage_speed=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard S"
+  },
+  {
+   "type": 5,
+   "subtype": 68,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>room_width-4 exit\r\nif place_free(x+2,y) x+=2\r\nimage_speed=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard D"
+  },
+  {
+   "type": 5,
+   "subtype": 65,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<4 exit\r\nif place_free(x-2,y) x-=2\r\nimage_speed=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard A"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(step)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "dir=point_direction(x,y,mouse_x,mouse_y)\r\nif dir>=0 and dir<180 draw_gun()\r\ndraw_outline(sprite_index,image_index,x,y)\r\nif dir>=180 draw_gun()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "player",
+ "index": 0,
+ "sprite_name": "sprite0",
+ "mask_name": "sprite6",
+ "parent_name": null
+}

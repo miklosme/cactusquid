@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 109,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 21,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "i=0\r\ny=240\r\nx=900\r\nmy_x=-56\r\nlength=-112\r\nrepeat (9)\r\n{\r\nmy_id=instance_create(x,y,square_piece)\r\nmy_id.my_x=my_x\r\nmy_id.length=length\r\nmy_id.master=id\r\nlength+=112\r\nif i<2 i+=1 else {i=0 my_x+=56 length=-112}\r\n}\r\nlength=0\r\ndir=0\r\nmy_dir=0\r\nenergie=60\r\nreload=100\r\nimage_xscale=4\r\nimage_yscale=4\r\nimage_speed=0.5\r\nlength2=0\r\nlengthon=0\r\ntarget=360\r\nalpha=0\r\nhurt_spr=sk1_wspr\r\nname='\"GUARDIAN \\#2\"'\r\nplayer_create.on=1\r\nready=0\r\nplayer_create.my_dir=0\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.master=id\r\nglobal.check=0\r\n\r\nwith square_piece\r\n{\r\nif master=global.master\r\n{\r\nglobal.check+=1\r\nx=master.x+(my_x*(lengthdir_x(master.length2,master.dir*0.5)))+lengthdir_x(length*master.length,master.dir)\r\ny=master.y-(my_x*2*(lengthdir_x(master.length2,master.dir*0.5)))+lengthdir_y(length*master.length,master.dir)\r\nimage_index=round(master.dir/10)\r\nmaster.energie=60\r\nif master.x>400 energie=30\r\n}\r\n}\r\n\r\n\r\n\r\nif global.check=0 \r\n{\r\nif energie<=0 \r\n{\r\nif sprite_index=skl1 \r\n{\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\nrepeat (4) \r\n{\r\nmy_id=instance_create(x,y,pickuprocket)\r\nmy_id.speed=1+random(1)\r\nmy_id.direction=random(360)\r\n}\r\nplayer_create.shake=16\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y,crazysmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\nsound_play(weirdsplode)\r\nimage_index=0 \r\nsprite_index=skl1die \r\nimage_speed=0.5 \r\nmotion_add(20,5)\r\ninstance_create(980,176,boss1_lvl3)\r\n} \r\nif x<-100 instance_destroy()\r\nmy_id=instance_create(x-16+random(32),y-16+random(32),crazysmoke) \r\nmy_id.vspeed=-random(3) \r\ngravity_direction=210 \r\ngravity=0.2 \r\nif y>420 {vspeed=-abs(vspeed) sound_play(launch)}\r\nexit\r\n} \r\nif reload=0 \r\n{\r\nrepeat (24)\r\n{\r\nmy_id=instance_create(x-16+random(32),y-16+random(32),abbullet) \r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y) \r\nmy_id.speed=2+point_distance(x,y,my_id.x,my_id.y)*0.05\r\n}\r\n}\r\n}\r\n\r\nmy_dir+=4\r\ny+=lengthdir_x(1,my_dir)\r\nif x>400 {x-=2 energie=30 exit}\r\nready=1\r\nif length<1 {if length=0 sound_play(expand) length+=0.01} else {if lengthon=1 and dir>target {if length2<1 length2+=0.01 else {if dir<target*1.45 dir+=1 else {lengthon=0 dir-=720 target+=target*0.768}}} else {if length2>0 length2-=0.01 else {lengthon=1 dir+=1}}}\r\nif reload>0 reload-=1 else \r\n{\r\nsound_play(weirdshoot)\r\nreload=160\r\nwith square_piece\r\n{\r\nif master=global.master\r\n{\r\ndir=190\r\nrepeat (2)\r\n{\r\nmy_id=instance_create(x,y,abbullet)\r\nmy_id.direction=dir\r\nmy_id.speed=1.5\r\ndir-=30\r\n}\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with square_piece\r\n{\r\nmaster.alpha=0\r\n}\r\nimage_blend=merge_color(c_white,background_color,0.2)\r\ndraw_sprite_snap()\r\nif alpha>0\r\n{\r\nimage_alpha=alpha\r\nalpha-=0.25\r\nsprite=sprite_index\r\nsprite_index=hurt_spr\r\ndraw_sprite_snap()\r\nsprite_index=sprite\r\nimage_alpha=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "squarelv1",
+ "index": 80,
+ "sprite_name": "skl1",
+ "mask_name": null,
+ "parent_name": "boss"
+}

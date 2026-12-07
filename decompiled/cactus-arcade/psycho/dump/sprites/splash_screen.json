@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 320,
+ "height": 240,
+ "bbox_left": 43,
+ "bbox_right": 280,
+ "bbox_bottom": 223,
+ "bbox_top": 14,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "splash_screen",
+ "index": 32,
+ "frame_count": 2,
+ "files": [
+  "splash_screen/0.png",
+  "splash_screen/1.png"
+ ]
+}

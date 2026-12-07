@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 25,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=10\r\nimage_yscale=0.05\r\nimage_alpha=0\r\nstart=0\r\nsound=0\r\nimsquid=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 4,
+   "subtype": 67,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.object_index=player1\r\n{\r\nif sound=1 and other.start=0 and other.speed=0\r\n{\r\nwith other instance_destroy()\r\n}\r\n}\r\nelse\r\n{\r\nif sound=1 and other.start=0 and other.image_index<8\r\n{\r\nwith other instance_destroy()\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(target) and imsquid=0\r\n{\r\nx=target.x\r\ny=target.y\r\n}\r\nelse\r\n{\r\nif imsquid=0 start=1\r\n}\r\nif start=0\r\n{\r\nif image_alpha<1 image_alpha+=0.015 else\r\n{\r\nif sound=0 {sound=1 if imsquid=0 sound_player.plaser=1}\r\nif imsquid=0\r\n{\r\nif image_yscale<0.5 image_yscale+=0.015 else {start=1}\r\n}\r\nelse\r\n{\r\nif image_yscale<0.2 image_yscale+=0.005 else {start=1}\r\n}\r\n}\r\n}\r\n\r\nif start=1\r\n{\r\nif image_alpha>0 \r\n{\r\nif imsquid=0 \r\n{\r\nimage_alpha-=0.05 \r\nimage_yscale=image_alpha\r\n}\r\nelse\r\n{\r\nimage_alpha-=0.05 \r\nimage_yscale=image_alpha*0.2\r\n}\r\n} else instance_destroy()\r\n}\r\ndraw_set_blend_mode(bm_add)\r\ndraw_my_sprite()\r\ndraw_set_blend_mode(bm_normal)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "beam",
+ "index": 26,
+ "sprite_name": "glow_spr",
+ "mask_name": null,
+ "parent_name": null
+}

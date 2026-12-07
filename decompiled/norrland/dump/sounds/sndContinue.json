@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndContinue.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndContinue",
+ "index": 61,
+ "stored_compressed": true,
+ "file": "sndContinue.wav"
+}

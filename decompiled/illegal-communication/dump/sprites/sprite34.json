@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 5,
+ "bbox_right": 26,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprite34",
+ "index": 34,
+ "frame_count": 1,
+ "files": [
+  "sprite34/0.png"
+ ]
+}

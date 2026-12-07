@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 48,
+ "bbox_left": 6,
+ "bbox_right": 38,
+ "bbox_bottom": 40,
+ "bbox_top": 14,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 24,
+ "name": "sprFace5",
+ "index": 22,
+ "frame_count": 4,
+ "files": [
+  "sprFace5/0.png",
+  "sprFace5/1.png",
+  "sprFace5/2.png",
+  "sprFace5/3.png"
+ ]
+}

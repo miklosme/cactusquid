@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 18,
+ "solid": 0,
+ "visible": 1,
+ "depth": -3,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "title=\"\"\r\nmode=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 6,
+   "subtype": 56,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if display_mouse_get_x()>=x+10 and display_mouse_get_x()<=x+80 and display_mouse_get_y()-70>=y and display_mouse_get_y()-70<=y+20\r\n{\r\neditor.previous=editor.mode\r\neditor.mode=mode\r\nwith editor\r\n{\r\nwith meter instance_destroy()\r\nwith checkbutton instance_destroy()\r\nwith selectbutton instance_destroy()\r\nwith numberdisplay instance_destroy()\r\nwith button instance_destroy()\r\nwith textfield instance_destroy()\r\n\r\nif mode=0 create_mode_model()\r\nif mode=1 create_mode_model2()\r\nif mode=2 create_mode_bullet()\r\nif mode=3 create_mode_bullet2()\r\nif mode=4 create_mode_move()\r\nif mode=5 create_mode_saveload()\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_released"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if editor.mode=mode draw_sprite_ext(sprite_index,0,x,y,1,1,0,c_white,0.15) else draw_sprite_ext(sprite_index,1,x,y,1,1,0,c_white,0.15)\r\ndraw_set_font(font1)\r\ndraw_set_color(c_white)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_text(x+45,y+8,title)\r\ndraw_set_halign(fa_left)\r\ndraw_set_valign(fa_top)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "slice",
+ "index": 36,
+ "sprite_name": "file_slice",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 128,
+ "bbox_left": 12,
+ "bbox_right": 95,
+ "bbox_bottom": 127,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 48,
+ "origin_y": 64,
+ "name": "sprHanging",
+ "index": 132,
+ "frame_count": 10,
+ "files": [
+  "sprHanging/0.png",
+  "sprHanging/1.png",
+  "sprHanging/2.png",
+  "sprHanging/3.png",
+  "sprHanging/4.png",
+  "sprHanging/5.png",
+  "sprHanging/6.png",
+  "sprHanging/7.png",
+  "sprHanging/8.png",
+  "sprHanging/9.png"
+ ]
+}

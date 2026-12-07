@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 9,
+ "height": 9,
+ "bbox_left": 1,
+ "bbox_right": 6,
+ "bbox_bottom": 6,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 4,
+ "origin_y": 4,
+ "name": "sprChunk1",
+ "index": 16,
+ "frame_count": 6,
+ "files": [
+  "sprChunk1/0.png",
+  "sprChunk1/1.png",
+  "sprChunk1/2.png",
+  "sprChunk1/3.png",
+  "sprChunk1/4.png",
+  "sprChunk1/5.png"
+ ]
+}

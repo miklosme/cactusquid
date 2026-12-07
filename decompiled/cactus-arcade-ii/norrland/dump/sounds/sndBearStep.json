@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndBearStep.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndBearStep",
+ "index": 46,
+ "stored_compressed": true,
+ "file": "sndBearStep.wav"
+}

@@ -1,0 +1,322 @@
+[
+  {
+    "name": "Cactus Arcade",
+    "folder": "cactus-arcade",
+    "thumbnail": "arcade1.png",
+    "credits": [
+      "music by V/A"
+    ],
+    "source": "https://sabercathost.com/e5fg/arcade.zip"
+  },
+  {
+    "name": "Cactus Arcade II",
+    "folder": "cactus-arcade-ii",
+    "thumbnail": "arcade2.png",
+    "credits": [
+      "music by V/A"
+    ],
+    "source": "https://sabercathost.com/e5fh/CactusArcadeII.zip"
+  },
+  {
+    "name": "Norrland",
+    "folder": "norrland",
+    "thumbnail": "norrland.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/norrland.zip"
+  },
+  {
+    "name": "Keyboard Drumset Fucking Werewolf",
+    "folder": "keyboard-drumset-fucking-werewolf",
+    "thumbnail": "fwa.png",
+    "credits": [
+      "with Dennis Wedin"
+    ],
+    "source": "https://sabercathost.com/e5fq/FWA.zip"
+  },
+  {
+    "name": "Mondo Medicals",
+    "folder": "mondo-medicals",
+    "thumbnail": "medicals.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/mondo.zip"
+  },
+  {
+    "name": "Mondo Agency",
+    "folder": "mondo-agency",
+    "thumbnail": "mondoagency.png",
+    "credits": [
+      "with Sheldon Ketterer"
+    ],
+    "source": "https://cactusquid.rf.gd/games/MondoAgency.zip"
+  },
+  {
+    "name": "Clean Asia!",
+    "folder": "clean-asia",
+    "thumbnail": "cleanasia.png",
+    "credits": [
+      "music by John Marwin"
+    ],
+    "source": "https://cactusquid.rf.gd/games/cleanasia.zip"
+  },
+  {
+    "name": "Akuchizoku",
+    "folder": "akuchizoku",
+    "thumbnail": "akuchizoku.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/akuchizoku_compo.zip"
+  },
+  {
+    "name": "Ad Nauseam 2",
+    "folder": "ad-nauseam-2",
+    "thumbnail": "adnauseam2.png",
+    "credits": [
+      "music by goto80 & HT"
+    ],
+    "source": "https://cactusquid.rf.gd/games/AN2Safe.zip"
+  },
+  {
+    "name": "Stench Mechanics",
+    "folder": "stench-mechanics",
+    "thumbnail": "stench.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/stenchB.zip"
+  },
+  {
+    "name": "Ping Pong",
+    "folder": "ping-pong",
+    "thumbnail": "pingpong.png",
+    "credits": [
+      "music by Eirik Suhrke"
+    ],
+    "source": "https://cactusquid.rf.gd/games/pingpong.zip"
+  },
+  {
+    "name": "Protoganda: Strings",
+    "folder": "protoganda-strings",
+    "thumbnail": "protoganda.png",
+    "credits": [
+      "music by John Marwin"
+    ],
+    "source": "https://cactusquid.rf.gd/games/proto.zip"
+  },
+  {
+    "name": "Protoganda 2",
+    "folder": "protoganda-2",
+    "thumbnail": "protoganda2.png",
+    "credits": [
+      "music by goto80 & HT"
+    ],
+    "source": "https://cactusquid.rf.gd/games/prg2.zip"
+  },
+  {
+    "name": "Shotgun Ninja",
+    "folder": "shotgun-ninja",
+    "thumbnail": "shotgunninja.png",
+    "credits": [
+      "music by goto80"
+    ],
+    "source": "https://cactusquid.rf.gd/games/c64ninja.zip"
+  },
+  {
+    "name": "Ultra Mission",
+    "folder": "ultra-mission",
+    "thumbnail": "ultramission.png",
+    "credits": [
+      "music by Android"
+    ],
+    "source": "https://cactusquid.rf.gd/games/ultramission.zip"
+  },
+  {
+    "name": "Burn the Trash",
+    "folder": "burn-the-trash",
+    "thumbnail": "burnthetrash.png",
+    "credits": [
+      "music by Dawn"
+    ],
+    "source": "https://cactusquid.rf.gd/games/trash.zip"
+  },
+  {
+    "name": "Psychosomnium",
+    "folder": "psychosomnium",
+    "thumbnail": "psychosomnium.png",
+    "credits": [
+      "music by Zabutom"
+    ],
+    "source": "https://cactusquid.rf.gd/games/psycho.zip"
+  },
+  {
+    "name": "Illegal Communication",
+    "folder": "illegal-communication",
+    "thumbnail": "illegalcommunication.png",
+    "credits": [
+      "music by Gidorah"
+    ],
+    "source": "https://cactusquid.rf.gd/games/IllegalCommunication.zip"
+  },
+  {
+    "name": "This is Infinity",
+    "folder": "this-is-infinity",
+    "thumbnail": "infinity.png",
+    "credits": [
+      "music by Life Companions"
+    ],
+    "source": "https://cactusquid.rf.gd/games/infinity.zip"
+  },
+  {
+    "name": "Gamma IV",
+    "folder": "gamma-iv",
+    "thumbnail": "gammaiv.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/gamma4.zip"
+  },
+  {
+    "name": "Dear Agent!",
+    "folder": "dear-agent",
+    "thumbnail": "dearagent.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/dearagent.zip"
+  },
+  {
+    "name": "MinuBeat",
+    "folder": "minubeat",
+    "thumbnail": "minubeat.PNG",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/minubeat.zip"
+  },
+  {
+    "name": "xOLDIERS",
+    "folder": "xoldiers",
+    "thumbnail": "xoldiers.png",
+    "credits": [
+      "with Terry Cavanagh",
+      "music by goto80 & HT"
+    ],
+    "source": "https://cactusquid.rf.gd/games/xoldiers.zip"
+  },
+  {
+    "name": "Fractal Fighter",
+    "folder": "fractal-fighter",
+    "thumbnail": "fractalfighter.png",
+    "credits": [
+      "music by John Marwin"
+    ],
+    "source": "https://cactusquid.rf.gd/games/fracwar_v2.rar"
+  },
+  {
+    "name": "Fuck Space!",
+    "folder": "fuck-space",
+    "thumbnail": "fuckspace.png",
+    "credits": [
+      "music by 4mat"
+    ],
+    "source": "https://cactusquid.rf.gd/games/fuck_space.zip"
+  },
+  {
+    "name": "Dungeon",
+    "folder": "dungeon",
+    "thumbnail": "dungeon.png",
+    "credits": [
+      "with Arthur Lee"
+    ],
+    "source": "https://cactusquid.rf.gd/games/dungeon.zip"
+  },
+  {
+    "name": "EVAC",
+    "folder": "evac",
+    "thumbnail": "evac.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/EVAC.zip"
+  },
+  {
+    "name": "Seizuredome",
+    "folder": "seizuredome",
+    "thumbnail": "seizuredome.png",
+    "credits": [
+      "music by Aaron Kurtz"
+    ],
+    "source": "https://cactusquid.rf.gd/games/sdome2.zip"
+  },
+  {
+    "name": "msoids",
+    "folder": "msoids",
+    "thumbnail": "msoids.png",
+    "credits": [
+      "music by ExcelioN"
+    ],
+    "source": "https://cactusquid.rf.gd/games/msoids.zip"
+  },
+  {
+    "name": "Nordic Game Jam: The Game",
+    "folder": "nordic-game-jam-the-game",
+    "thumbnail": "ngj.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/NGJTG.zip"
+  },
+  {
+    "name": "Ted's Wet Adventure",
+    "folder": "ted-s-wet-adventure",
+    "thumbnail": "twa.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/twa.zip"
+  },
+  {
+    "name": "xWUNG",
+    "folder": "xwung",
+    "thumbnail": "xwung.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/xWUNG2.zip"
+  },
+  {
+    "name": "Krebswelte",
+    "folder": "krebswelte",
+    "thumbnail": "krebswelte.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/krebswelte.zip"
+  },
+  {
+    "name": "Decontrologic",
+    "folder": "decontrologic",
+    "thumbnail": "decontrologic.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/decontrologic.zip"
+  },
+  {
+    "name": "The Design",
+    "folder": "the-design",
+    "thumbnail": "thedesign.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/design.zip"
+  },
+  {
+    "name": "God Came to the Cave",
+    "folder": "god-came-to-the-cave",
+    "thumbnail": "gcttc.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/gcttc.zip"
+  },
+  {
+    "name": "Saru ga Daisuki",
+    "folder": "saru-ga-daisuki",
+    "thumbnail": "saru.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/SARU.zip"
+  },
+  {
+    "name": "Stallions in America",
+    "folder": "stallions-in-america",
+    "thumbnail": "stallions.png",
+    "credits": [],
+    "source": "https://cactusquid.rf.gd/games/Stallions.zip"
+  },
+  {
+    "name": "Hot Throttle",
+    "folder": "hot-throttle",
+    "thumbnail": "hotthrottle.png",
+    "credits": [
+      "with Doomlaser",
+      "music by Anders Hofsten"
+    ],
+    "source": "https://uploads.ungrounded.net/620000/620468_hot_throttle.swf",
+    "page": "https://www.newgrounds.com/portal/view/620468"
+  }
+]

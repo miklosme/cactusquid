@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 124,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,2,x-10,y-8,10,8,0,c_maroon,1)\r\ndraw_sprite_ext(sprite_index,2,x,y,10,8,0,c_dkgray,1)\r\ndraw_sprite_ext(sprite_index,0,x-4*32,y,4,6,0,c_maroon,1)\r\ndraw_sprite_ext(sprite_index,1,x+4*32,y,4,6,0,c_maroon,1)\r\ndraw_sprite_ext(sprite_index,0,x-4*32+4,y+6,4,6,0,c_orange,1)\r\ndraw_sprite_ext(sprite_index,1,x+4*32+4,y+6,4,6,0,c_orange,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPorn",
+ "index": 115,
+ "sprite_name": "sprPorn",
+ "mask_name": null,
+ "parent_name": null
+}

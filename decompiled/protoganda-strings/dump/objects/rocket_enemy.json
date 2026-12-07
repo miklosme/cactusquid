@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 9,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "xangle=0\r\nz=0\r\nselect=0\r\nrotangle=0\r\nsize=0\r\ntest=0\r\nenergie=10\r\nsize2=1\r\non=1\r\nif x<160 my_yangle=-180 else my_yangle=180\r\nfired=1\r\nmy_id=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player) {if round(random(80))=1 energie=0}\r\nif energie<=0\r\n{\r\nglobal.master=id\r\nwith laser {if master=global.master instance_destroy()}\r\nif on=1\r\n{\r\nsound_play(sound1)\r\non=0\r\ngameplay.shake=2\r\natmosphere.flash=40\r\nif round(random(10))=1 \r\n{\r\nrepeat (round(1+random(1)))\r\n{\r\nmy_id=instance_create(x,y,fragment)\r\nmy_id.direction=random(360)\r\nmy_id.speed=1+random(3)\r\n}\r\n}\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(3)\r\nmy_id.image_angle=dir\r\ndir+=45\r\n}\r\n}\r\nif size2>0 size2-=0.02 else instance_destroy()\r\nexit\r\n}\r\nif test<positions\r\n{\r\nif test>=1 {if my_yangle<0 my_yangle+=5 if my_yangle>0 my_yangle-=5}\r\nif point_distance(x,y,get_x[test],get_y[test])>32 motion_add(point_direction(x,y,get_x[test],get_y[test]),0.025) else {i=0 fired=0 repeat (beams) {if myfired[i]=0 fired=1 i+=1} if fired>0 and test>0 {if speed>0 speed-=0.1 else speed=0} else {test+=1}}\r\n} \r\nelse speed+=0.025\r\nif speed>1 speed=1\r\n\r\nif y<20 or y>215 exit\r\nif my_yangle=0 {if size<0.5 {size+=0.025 exit}} else exit\r\nif speed>0 exit\r\ni=0\r\nfired=0\r\nrepeat beams\r\n{\r\nif reload1[i]>0 reload1[i]-=1 else reload1[i]=maxrel[i]\r\nif reload1[i]<1 and myfired[i]=0\r\n{\r\nmy_id=instance_create(x,y,rocket)\r\nmy_id.scale=myscale[i]\r\nmy_id.image_angle=270+bangle[i]\r\nmy_id.master=id\r\nmy_id.speed=2\r\nmy_id.direction=270+bangle[i]\r\nmy_id=instance_create(x,y,rocket)\r\nmy_id.scale=myscale[i]\r\nmy_id.image_angle=270-bangle[i]\r\nmy_id.master=id\r\nmy_id.speed=2\r\nmy_id.direction=270-bangle[i]\r\nmyfired[i]=1\r\n}\r\ni+=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if test>=positions instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_lighting(1)\r\nd3d_light_define_point(1,x-100,y-100,z+100,900000,c_white)\r\nd3d_light_enable(1,1)\r\nd3d_light_define_point(2,x+100,y+100,z+100,900000,c_white)\r\nd3d_light_enable(2,1)\r\n/*d3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(hspeed*8)\r\nd3d_transform_add_rotation_z(-hspeed*8)\r\nd3d_transform_add_translation(x,y,z)\r\ni=0\r\nrepeat (parts*2)\r\n{\r\nd3d_draw_block(xpos[i]+xsize[i],ypos[i]+ysize[i],zpos[i]+zsize[i],xpos[i]-xsize[i],ypos[i]-ysize[i],zpos[i]-zsize[i],-1,1,1)\r\ni+=1\r\n}\r\nd3d_transform_set_identity()*/\r\n\r\ni=0\r\nd3d_set_shading(1)\r\nrepeat (parts)\r\n{\r\nd3d_transform_set_identity()\r\ndraw_set_color(color[i])\r\nyangle[i]+=turn[i]*abs(vspeed)*3\r\nxangle[i]+=turn[i]*abs(hspeed)*3\r\nd3d_transform_add_rotation_x(xangle[i])\r\nd3d_transform_add_rotation_y(angle[i]+yangle[i])\r\nd3d_transform_add_rotation_z(270+angle[i])\r\nd3d_transform_add_translation(xpos[i]*(8-size2*7),ypos[i]*(8-size2*7),zpos[i]*(8-size2*7))\r\nd3d_transform_add_rotation_y(-hspeed*12+rotangle+my_yangle)\r\nd3d_transform_add_rotation_z(hspeed*12)\r\nd3d_transform_add_translation(x,y,z)\r\nif type[i]=0 d3d_draw_cone(-xsize[i]*size2,-ysize[i]*size2,-zsize[i]*size2,xsize[i]*size2,ysize[i]*size2,zsize[i]*size2,-1,1,1,1,8) else d3d_draw_block(-xsize[i]*size2,-ysize[i]*size2,-zsize[i]*size2,xsize[i]*size2,ysize[i]*size2,zsize[i]*size2,-1,1,1)\r\nd3d_transform_set_identity()\r\nd3d_transform_set_identity()\r\ndraw_set_color(color[i])\r\nd3d_transform_add_rotation_x(-xangle[i])\r\nd3d_transform_add_rotation_y(angle[i]+yangle[i])\r\nd3d_transform_add_rotation_z(270-angle[i])\r\nd3d_transform_add_translation(-xpos[i]*(8-size2*7),ypos[i]*(8-size2*7),zpos[i]*(8-size2*7))\r\nd3d_transform_add_rotation_y(-hspeed*12+rotangle+my_yangle)\r\nd3d_transform_add_rotation_z(hspeed*12)\r\nd3d_transform_add_translation(x,y,z)\r\nif type[i]=0 d3d_draw_cone(-xsize[i]*size2,-ysize[i]*size2,-zsize[i]*size2,xsize[i]*size2,ysize[i]*size2,zsize[i]*size2,-1,1,1,1,8) else d3d_draw_block(-xsize[i]*size2,-ysize[i]*size2,-zsize[i]*size2,xsize[i]*size2,ysize[i]*size2,zsize[i]*size2,-1,1,1)\r\nd3d_transform_set_identity()\r\ni+=1\r\n}\r\nd3d_set_shading(1)\r\n/*\r\nif energie>0\r\n{\r\nd3d_set_hidden(0)\r\nd3d_set_shading(0)\r\ndraw_set_alpha(0.75+random(0.25))\r\ndraw_set_color(c_white)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(180)\r\nd3d_transform_add_rotation_z(random(360))\r\nd3d_transform_add_translation(x,y,z)\r\nd3d_draw_ellipsoid(-6*size,-6*size,-6*size,6*size,6*size,6*size,-1,1,1,12)\r\nd3d_transform_set_identity()\r\nd3d_set_shading(1)\r\nd3d_set_lighting(0)\r\ndraw_set_blend_mode(bm_add)\r\ndraw_circle_color(x,y,7*size,c_red,c_black,0)\r\ndraw_set_blend_mode(bm_normal)\r\nd3d_set_lighting(1)\r\nd3d_set_hidden(1)\r\ndraw_set_alpha(1)\r\n}*/\r\nd3d_set_lighting(0)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "rocket_enemy",
+ "index": 21,
+ "sprite_name": "sprite0",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

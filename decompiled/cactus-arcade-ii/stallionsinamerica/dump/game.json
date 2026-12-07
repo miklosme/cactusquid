@@ -1,0 +1,613 @@
+{
+ "gm_version": "7.0",
+ "game_id": 405322,
+ "trailing_bytes_after_parse": 5096,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 1,
+   "name": "menu"
+  },
+  {
+   "index": 2,
+   "name": "intro"
+  },
+  {
+   "index": 0,
+   "name": "gameplay"
+  },
+  {
+   "index": 3,
+   "name": "theend"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 39,
+  "backgrounds": 1,
+  "sounds": 9,
+  "scripts": 41,
+  "fonts": 1,
+  "objects": 32,
+  "rooms": 4
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprZombie"
+   },
+   {
+    "index": 1,
+    "name": "sprZombieNoArm"
+   },
+   {
+    "index": 2,
+    "name": "sprPlayer"
+   },
+   {
+    "index": 3,
+    "name": "sprZombieNoHead"
+   },
+   {
+    "index": 4,
+    "name": "sprZombieNoHeadNoArm"
+   },
+   {
+    "index": 5,
+    "name": "sprZombieNoStommach"
+   },
+   {
+    "index": 6,
+    "name": "sprZombieNoStommachNoHead"
+   },
+   {
+    "index": 7,
+    "name": "sprZombieNothing"
+   },
+   {
+    "index": 8,
+    "name": "sprZombieNoStommachNoArm"
+   },
+   {
+    "index": 9,
+    "name": "sprLadder"
+   },
+   {
+    "index": 10,
+    "name": "sprHouse"
+   },
+   {
+    "index": 11,
+    "name": "sprHit"
+   },
+   {
+    "index": 12,
+    "name": "sprExplosion"
+   },
+   {
+    "index": 13,
+    "name": "sprSmallBlood"
+   },
+   {
+    "index": 14,
+    "name": "sprBigBlood"
+   },
+   {
+    "index": 15,
+    "name": "sprArm2"
+   },
+   {
+    "index": 16,
+    "name": "sprChunk1"
+   },
+   {
+    "index": 18,
+    "name": "sprClimb"
+   },
+   {
+    "index": 19,
+    "name": "sprBlock"
+   },
+   {
+    "index": 20,
+    "name": "sprSun"
+   },
+   {
+    "index": 21,
+    "name": "sprite21"
+   },
+   {
+    "index": 22,
+    "name": "sprArm"
+   },
+   {
+    "index": 23,
+    "name": "sprite23"
+   },
+   {
+    "index": 24,
+    "name": "sprJump"
+   },
+   {
+    "index": 25,
+    "name": "sprCartridge"
+   },
+   {
+    "index": 26,
+    "name": "sprMisc"
+   },
+   {
+    "index": 27,
+    "name": "sprAim"
+   },
+   {
+    "index": 28,
+    "name": "sprEgg"
+   },
+   {
+    "index": 29,
+    "name": "sprChute"
+   },
+   {
+    "index": 30,
+    "name": "sprFire"
+   },
+   {
+    "index": 31,
+    "name": "sprBat"
+   },
+   {
+    "index": 32,
+    "name": "sprBatFly"
+   },
+   {
+    "index": 33,
+    "name": "sprBalloon"
+   },
+   {
+    "index": 34,
+    "name": "sprExplosion"
+   },
+   {
+    "index": 35,
+    "name": "sprGrenade"
+   },
+   {
+    "index": 36,
+    "name": "sprSplash"
+   },
+   {
+    "index": 37,
+    "name": "sprMission"
+   },
+   {
+    "index": 38,
+    "name": "sprRocket"
+   },
+   {
+    "index": 39,
+    "name": "sprAmmo"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "shoot"
+   },
+   {
+    "index": 1,
+    "name": "explode2"
+   },
+   {
+    "index": 2,
+    "name": "explode1"
+   },
+   {
+    "index": 3,
+    "name": "explode3"
+   },
+   {
+    "index": 4,
+    "name": "jump"
+   },
+   {
+    "index": 5,
+    "name": "sound5"
+   },
+   {
+    "index": 6,
+    "name": "launch"
+   },
+   {
+    "index": 7,
+    "name": "pickup"
+   },
+   {
+    "index": 8,
+    "name": "sound8"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "set_sprite"
+   },
+   {
+    "index": 1,
+    "name": "init_states"
+   },
+   {
+    "index": 2,
+    "name": "next_state"
+   },
+   {
+    "index": 3,
+    "name": "create_something"
+   },
+   {
+    "index": 4,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 5,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 6,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 9,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 10,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 12,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 15,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 16,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 17,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 25,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 26,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 27,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 28,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 29,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 30,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 31,
+    "name": "bgm_init"
+   },
+   {
+    "index": 32,
+    "name": "bgm_close"
+   },
+   {
+    "index": 33,
+    "name": "bgm_play"
+   },
+   {
+    "index": 34,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 35,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 36,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 37,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 38,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 39,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 40,
+    "name": "init_lines"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objZombie"
+   },
+   {
+    "index": 1,
+    "name": "objExplosion"
+   },
+   {
+    "index": 2,
+    "name": "objBlood"
+   },
+   {
+    "index": 3,
+    "name": "objChunk"
+   },
+   {
+    "index": 4,
+    "name": "objBlock"
+   },
+   {
+    "index": 5,
+    "name": "objHouse"
+   },
+   {
+    "index": 6,
+    "name": "objLadder"
+   },
+   {
+    "index": 7,
+    "name": "objSun"
+   },
+   {
+    "index": 8,
+    "name": "object8"
+   },
+   {
+    "index": 9,
+    "name": "objMitch"
+   },
+   {
+    "index": 10,
+    "name": "objBullet"
+   },
+   {
+    "index": 11,
+    "name": "objCartridge"
+   },
+   {
+    "index": 12,
+    "name": "objMisc"
+   },
+   {
+    "index": 13,
+    "name": "objBigExplosion"
+   },
+   {
+    "index": 14,
+    "name": "objEnemy"
+   },
+   {
+    "index": 15,
+    "name": "objSmoke"
+   },
+   {
+    "index": 16,
+    "name": "objGrenade"
+   },
+   {
+    "index": 17,
+    "name": "objBat"
+   },
+   {
+    "index": 18,
+    "name": "objBalloon"
+   },
+   {
+    "index": 19,
+    "name": "objTitle"
+   },
+   {
+    "index": 20,
+    "name": "objEgg"
+   },
+   {
+    "index": 21,
+    "name": "objChute"
+   },
+   {
+    "index": 22,
+    "name": "objMission"
+   },
+   {
+    "index": 23,
+    "name": "objPlayerEgg"
+   },
+   {
+    "index": 24,
+    "name": "objRocket"
+   },
+   {
+    "index": 25,
+    "name": "objPlayer"
+   },
+   {
+    "index": 26,
+    "name": "objCody"
+   },
+   {
+    "index": 27,
+    "name": "objNewman"
+   },
+   {
+    "index": 28,
+    "name": "objHobie"
+   },
+   {
+    "index": 29,
+    "name": "objEnd"
+   },
+   {
+    "index": 30,
+    "name": "objAmmo"
+   },
+   {
+    "index": 31,
+    "name": "objGameEnd"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "gameplay"
+   },
+   {
+    "index": 1,
+    "name": "menu"
+   },
+   {
+    "index": 2,
+    "name": "intro"
+   },
+   {
+    "index": 3,
+    "name": "theend"
+   }
+  ]
+ }
+}

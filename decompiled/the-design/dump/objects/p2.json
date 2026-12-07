@@ -1,0 +1,362 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 2,
+ "persistent": 0,
+ "parent": 11,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "angle=point_direction(p1.x,p1.y,x,y)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 5,
+   "subtype": 87,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "y-=2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard W"
+  },
+  {
+   "type": 5,
+   "subtype": 83,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "y+=2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard S"
+  },
+  {
+   "type": 5,
+   "subtype": 68,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x+=2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard D"
+  },
+  {
+   "type": 5,
+   "subtype": 65,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x-=2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard A"
+  },
+  {
+   "type": 5,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if lasershot>0\r\n{\r\nlasershot-=1\r\nmy_id=instance_create(p2.x,p2.y,laser)\r\nmy_id.master=p2\r\nmy_id.player=2\r\nexit\r\n}\r\nmy_id=instance_create(x,y,bullet)\r\nmy_id.direction=point_direction(p1.x,p1.y,x,y)\r\nmy_id.player=2\r\ngameplay.shots+=1\r\nif threeshot>0\r\n{\r\ndist=lengthdir_x(32,my_dir)\r\nmy_dir+=2\r\ngameplay.shots+=2\r\nthreeshot-=1\r\nmy_id=instance_create(x,y,bullet)\r\nmy_id.direction=point_direction(p1.x,p1.y,x+lengthdir_x(dist,angle-90),y+lengthdir_y(dist,angle-90))\r\nmy_id.player=1\r\nmy_id=instance_create(x,y,bullet)\r\nmy_id.direction=point_direction(p1.x,p1.y,x+lengthdir_x(dist,angle+90),y+lengthdir_y(dist,angle+90))\r\nmy_id.player=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard space"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<0 x=0 if x>room_width x=room_width\r\nif y<0 y=0 if y>room_height y=room_height\r\nwith enemy\r\n{\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_red)\r\ndraw_line(x,y,x,p2.y)\r\ndraw_line(p2.x,p2.y,x,p2.y)\r\n}\r\nwith power_up\r\n{\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_yellow)\r\ndraw_line(x,y,p2.x,y)\r\ndraw_line(p2.x,p2.y,p2.x,y)\r\n}\r\ndraw_set_alpha(1)\r\nif electro>0 and keyboard_check(vk_space)\r\n{\r\nelectro-=1\r\ndraw_set_color(c_white)\r\ndraw_elect(point_distance(x,y,p1.x,p1.y),point_direction(x,y,p1.x,p1.y))\r\nhit=collision_line(x,y,p1.x,p1.y,enemy,0,1)\r\nif hit>0\r\n{\r\nif hit.image_blend=c_white {with hit {my_id=instance_create(x,y,bullet) my_id.speed=0 my_id.player=1+round(random(1))}}\r\n}\r\nwith enemy \r\n{\r\nif image_blend=c_white\r\n{\r\nif point_distance(x,y,p2.x,p2.y)<80\r\n{\r\ndraw_elect(point_distance(x,y,p2.x,p2.y),point_direction(x,y,p2.x,p2.y))\r\nif electro>0 electro-=1 else {my_id=instance_create(x,y,bullet) my_id.speed=0 my_id.player=2 my_id.alarm[0]=2}\r\n}\r\n}\r\n}\r\n}\r\nelse\r\n{\r\ndraw_set_color(c_white)\r\ndraw_line(x,y,p1.x,p1.y)\r\n}\r\ndraw_sprite_ext(sprite_index,image_index,x,y,1,1,0,c_yellow,1)\r\ngameplay.x2=x\r\ngameplay.y2=y\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 10,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with laser\r\n{\r\nif player=2 instance_destroy()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyrelease space"
+  }
+ ],
+ "name": "p2",
+ "index": 1,
+ "sprite_name": "sprite0",
+ "mask_name": null,
+ "parent_name": "obj_p"
+}

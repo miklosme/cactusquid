@@ -1,0 +1,6 @@
+== xWUNG2.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 17, "sounds": 4, "scripts": 39, "fonts": 4, "objects": 24, "rooms": 1, "included_files": 4}
+Dec 07, 2026 12:59:52 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check xWUNG2.gmk: LGM_OK Shader=0 Constants=-1 Script=39 Path=0 Sound=4 Background=0 Timeline=0 GmObject=24 Room=1 Include=4 Sprite=17 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=4

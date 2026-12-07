@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 102,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=8\r\nimage_yscale=8\r\nimage_blend=make_color_hsv(0,0,100)\r\nindex=0\r\nindexspeed=0\r\nover=0\r\nbackground_color=make_color_hsv(0,150,60)\r\nsound_loop(sndRowBg)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 7,
+   "subtype": 5,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_stop(sndRowBg)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=0 {\r\nif indexspeed>0 indexspeed-=0.012\r\nif indexspeed>0 {\r\nif index<9 index+=indexspeed\r\nif index>9 index=0\r\n}\r\n} else {\r\nglobal.my_room=rmForrest1\r\nglobal.text=\"DET ÄR JOBBIGT#ATT RO!\"\r\nglobal.subtext=\"ROWING IS TOUGH!\"\r\nroom_goto(rmMessage)\r\n}\r\n\r\nx+=indexspeed*10\r\nif x>room_width over=1\r\n\r\n\r\n\r\ncolor=image_blend\r\nsprite_index=sprRow\r\nimage_xscale*=0.5\r\nimage_yscale*=0.5\r\nimage_blend=c_black\r\nimage_index=index\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=color\r\ndraw_snap()\r\nimage_xscale*=2\r\nimage_yscale*=2\r\n\r\nsprite_index=sprBoat\r\ncolor=image_blend\r\nimage_blend=c_black\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=color\r\ndraw_snap()\r\n\r\nsprite_index=sprOar\r\nimage_blend=c_black\r\nimage_index=index\r\nimage_xscale*=0.5\r\nimage_yscale*=0.5\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=color\r\ndraw_snap()\r\nimage_xscale*=2\r\nimage_yscale*=2\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "indexspeed+=0.125",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  }
+ ],
+ "name": "objRowBoat",
+ "index": 105,
+ "sprite_name": "sprBoat",
+ "mask_name": null,
+ "parent_name": null
+}

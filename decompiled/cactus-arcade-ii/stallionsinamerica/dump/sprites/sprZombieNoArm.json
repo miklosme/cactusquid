@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 5,
+ "bbox_right": 11,
+ "bbox_bottom": 15,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "sprZombieNoArm",
+ "index": 1,
+ "frame_count": 6,
+ "files": [
+  "sprZombieNoArm/0.png",
+  "sprZombieNoArm/1.png",
+  "sprZombieNoArm/2.png",
+  "sprZombieNoArm/3.png",
+  "sprZombieNoArm/4.png",
+  "sprZombieNoArm/5.png"
+ ]
+}

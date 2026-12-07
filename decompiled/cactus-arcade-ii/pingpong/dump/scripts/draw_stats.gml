@@ -1,0 +1,11 @@
+text="MATCH TIME: "+string(round(global.matchtime*(1/room_speed)))+" SEC#FOULS: "+string(global.fouls)+"#SUPERS: "+string(global.supers)
+if global.perfect=1 text+="#PERFECT GAME!"
+draw_set_valign(fa_top)
+draw_set_color(make_color_hsv(150,100,100))
+draw_rectangle(0,0,room_width,room_height,0)
+draw_set_color(make_color_hsv(150,100,150))
+draw_set_font(font1)
+draw_set_halign(fa_left)
+draw_text_transformed(512-string_width(text)*3,room_height/2-string_height(text)*1.5,text,6,3,0)
+screen_refresh()
+sleep(2300)

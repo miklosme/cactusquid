@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a87384.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "beep",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "beep.wav"
+}

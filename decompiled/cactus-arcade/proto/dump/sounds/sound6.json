@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a78983.wav",
+ "effects": 4,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sound6",
+ "index": 6,
+ "stored_compressed": true,
+ "file": "sound6.wav"
+}

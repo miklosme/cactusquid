@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 23,
+ "bbox_left": 0,
+ "bbox_right": 24,
+ "bbox_bottom": 20,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "legs",
+ "index": 1,
+ "frame_count": 12,
+ "files": [
+  "legs/0.png",
+  "legs/1.png",
+  "legs/2.png",
+  "legs/3.png",
+  "legs/4.png",
+  "legs/5.png",
+  "legs/6.png",
+  "legs/7.png",
+  "legs/8.png",
+  "legs/9.png",
+  "legs/10.png",
+  "legs/11.png"
+ ]
+}

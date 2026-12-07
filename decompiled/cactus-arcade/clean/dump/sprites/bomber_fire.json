@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 96,
+ "bbox_left": 15,
+ "bbox_right": 24,
+ "bbox_bottom": 95,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 48,
+ "origin_y": 48,
+ "name": "bomber_fire",
+ "index": 89,
+ "frame_count": 4,
+ "files": [
+  "bomber_fire/0.png",
+  "bomber_fire/1.png",
+  "bomber_fire/2.png",
+  "bomber_fire/3.png"
+ ]
+}

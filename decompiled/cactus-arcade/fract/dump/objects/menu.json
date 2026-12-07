@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 11,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_dir=180\r\nshake=0\r\ncombo=0\r\ncombotime=0\r\ncombo_dir=0\r\nmy_combo=0\r\nif file_exists(\"config.dat\")\r\n{\r\nload_score()\r\n}\r\nelse\r\n{\r\ninit_score()\r\n}\r\nscore_dir=180\r\ndraw_score=0\r\ngameover=0\r\nselect=0\r\nlevel=0\r\nmy_lives=0\r\nglobal.factor=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player)\r\n{\r\nif my_dir>0 my_dir-=2\r\n}\r\nelse\r\n{\r\nif my_dir<180 {my_dir+=2 if my_dir=180 {if select=0 instance_create(320,240,enemy1) if select=1 instance_create(320,240,random_enemy) level=0}}\r\n}\r\n//draw_sprite(back_menu,0,0+lengthdir_x(320,my_dir),120)\r\nif shake>0\r\n{\r\nshake-=0.2\r\nshake_screen()\r\n}\r\nelse {view_xview[0]=0 view_yview[0]=0 view_wview[0]=640 view_hview[0]=600 view_angle[0]=0}\r\nif combotime>0\r\n{\r\nif instance_exists(segment) combotime-=1 else {if !instance_exists(player) combotime=0}\r\nif combotime=0 {if combo>4 {my_combo=combo combo_dir=360 my_score+=round(((100*floor((combo+10)/10))/global.factor)*combo)} combo=0}\r\n}\r\nif combo_dir>0\r\n{\r\ncombo_dir-=4\r\ndraw_set_alpha(0.5-lengthdir_x(0.5,combo_dir))\r\ndraw_set_color(c_white)\r\ndraw_set_halign(fa_center)\r\ndraw_set_font(font1)\r\ndraw_text(320,16,string(my_combo)+\"x\"+string(round((100*floor((my_combo+10)/10))/global.factor))+\" POINTS\")\r\ndraw_set_halign(fa_left)\r\ndraw_set_font(font0)\r\ndraw_set_alpha(1)\r\n}\r\nif score_dir>0 score_dir-=1\r\ndraw_set_font(font3)\r\nif draw_score<my_score draw_score+=100\r\nif draw_score>my_score draw_score=my_score\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(117-bg_obj.my_x,-308+lengthdir_x(320,score_dir),\"highscore:\"+string(highscore),1,1,-90)\r\ndraw_text_transformed(525+bg_obj.my_x,908-lengthdir_x(320,score_dir),\"score:\"+string(draw_score),1,1,90)\r\nstart_y=908+lengthdir_x(320,my_dir)\r\nif instance_exists(player) {repeat my_lives+1 {draw_sprite(player_spr,3,108-bg_obj.my_x,start_y) start_y-=18}}\r\nif my_dir=180 exit\r\ndraw_set_color(c_black)\r\ndraw_rectangle(260,66+lengthdir_x(220,my_dir),380,128+lengthdir_x(220,my_dir),0)\r\ndraw_rectangle(120,0+lengthdir_x(220,my_dir)-44,521,0+lengthdir_x(220,my_dir)+44,0)\r\ndraw_rectangle(404,66+lengthdir_x(220,my_dir),236,128+lengthdir_x(220,my_dir),0)\r\ndraw_set_color(c_white)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_text(320,-54+lengthdir_x(220,my_dir),\"GAME BY: CACTUS    MUSIC BY: JOHN MARWIN\")\r\ndraw_text(320,46+lengthdir_x(220,my_dir),\"Z:SHOOT   X:LASER   C:TARGET   ENTER:START\")\r\ndraw_set_halign(fa_left)\r\ndraw_set_font(font2)\r\ndraw_line(236,66+lengthdir_x(220,my_dir),260,66+lengthdir_x(220,my_dir))\r\ndraw_line(404,66+lengthdir_x(220,my_dir),380,66+lengthdir_x(220,my_dir))\r\ndraw_line(236,78+lengthdir_x(220,my_dir),260,78+lengthdir_x(220,my_dir))\r\ndraw_line(404,78+lengthdir_x(220,my_dir),380,78+lengthdir_x(220,my_dir))\r\ndraw_line(236,90+lengthdir_x(220,my_dir),260,90+lengthdir_x(220,my_dir))\r\ndraw_line(404,90+lengthdir_x(220,my_dir),380,90+lengthdir_x(220,my_dir))\r\ndraw_line(236,102+lengthdir_x(220,my_dir),260,102+lengthdir_x(220,my_dir))\r\ndraw_line(404,102+lengthdir_x(220,my_dir),380,102+lengthdir_x(220,my_dir))\r\ndraw_line(236,115+lengthdir_x(220,my_dir),260,115+lengthdir_x(220,my_dir))\r\ndraw_line(404,115+lengthdir_x(220,my_dir),380,115+lengthdir_x(220,my_dir))\r\ndraw_line(236,128+lengthdir_x(220,my_dir),260,128+lengthdir_x(220,my_dir))\r\ndraw_line(404,128+lengthdir_x(220,my_dir),380,128+lengthdir_x(220,my_dir))\r\ndraw_line(404,66+lengthdir_x(220,my_dir),404,128+lengthdir_x(220,my_dir))\r\ndraw_line(236,66+lengthdir_x(220,my_dir),236,128+lengthdir_x(220,my_dir))\r\n\r\ndraw_rectangle(260,57+lengthdir_x(220,my_dir),380,137+lengthdir_x(220,my_dir),1)\r\ndraw_rectangle(266,72+lengthdir_x(220,my_dir),374,122+lengthdir_x(220,my_dir),1)\r\nif level=0\r\n{\r\ndraw_sprite(pointer_spr,1,274,82+(select*14)+lengthdir_x(220,my_dir))\r\ndraw_text(288,76+lengthdir_x(220,my_dir),\"NORMAL MODE#RANDOM MODE#EXIT GAME\")\r\n}\r\nelse\r\n{\r\ndraw_text(275,76+lengthdir_x(220,my_dir),\"NUMBER OF SHIPS\")\r\nstart_x=286\r\nrepeat my_lives+1 {draw_sprite(player_spr,3,start_x,104+lengthdir_x(220,my_dir)) start_x+=17}\r\n}\r\ndraw_line(120,0+lengthdir_x(220,my_dir)-44,521,0+lengthdir_x(220,my_dir)-44)\r\ndraw_line(120,0+lengthdir_x(220,my_dir)+44,521,0+lengthdir_x(220,my_dir)+44)\r\nif gameover=0 draw_sprite(sprite_index,0,320,0+lengthdir_x(220,my_dir)) else draw_sprite(game_over,0,320,0+lengthdir_x(220,my_dir))\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player) exit\r\nif level=0\r\n{\r\nif select<2 select+=1\r\n}\r\nelse {if my_lives>0 my_lives-=1}\r\nsound_play(targetsnd)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  },
+  {
+   "type": 9,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player) exit\r\nif level=0\r\n{\r\nif select>0 select-=1\r\n}\r\nelse {if my_lives<4 my_lives+=1}\r\nsound_play(targetsnd)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress up"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if select=2 \r\n{\r\nif my_score>highscore save_score() \r\nwith bg_obj {bgm_FadeVol(song,0,500)}\r\ngame_end() \r\nexit\r\n}\r\nif level=0 {level=1 exit}\r\nif instance_exists(enemy) exit\r\nif instance_exists(player) exit\r\nif combotime>0 exit\r\nmy_id=instance_create(320,615,player)\r\nmy_id.vspeed=-4\r\nmy_id.friction=0.125\r\nif my_score>highscore save_score() else my_score=0\r\ndraw_score=0\r\nglobal.factor=my_lives+1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "menu",
+ "index": 10,
+ "sprite_name": "sprite11",
+ "mask_name": null,
+ "parent_name": null
+}

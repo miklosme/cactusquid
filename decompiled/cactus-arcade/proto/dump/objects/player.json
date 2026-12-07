@@ -1,0 +1,835 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "z=100\r\nsize=1\r\nreload=0\r\nimage_xscale=0.2\r\nimage_yscale=0.2\r\ndive=0\r\n//gameplay_light.level=1\r\nshotscale=0\r\nif atmosphere.time<=0 {atmosphere.time=40*60*3 global.my_score=0}\r\ninvincible=100\r\nexplode=0\r\npressz=0\r\nchange=0\r\nif global.ikaruga=1 color=global.color else color=c_red\r\npreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "atmosphere.restart=1\r\natmosphere.restart_reload=80\r\natmosphere.skipalpha=0 atmosphere.losealpha=1\r\nif explode=1\r\n{\r\ngameplay.shake=2\r\nsound_play(sound1)\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(3)\r\nmy_id.image_angle=dir\r\ndir+=45\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if preload>0 preload-=1\r\nif invincible>0 invincible-=1\r\nif reload>0 reload-=1\r\nif reload=0 pressz=0\r\nif dive=0 {if z<0 z+=2 if z>0 z-=5} else {if z>-20 z-=1 else dive=0}\r\nsize=1+(z*0.05)\r\nif !keyboard_check(vk_left) and !keyboard_check(vk_right)\r\n{\r\nif hspeed>0 hspeed-=0.4 else {if hspeed<-0.4 hspeed+=0.4 else hspeed=0}\r\n}\r\n\r\nif !keyboard_check(vk_up) and !keyboard_check(vk_down)\r\n{\r\nif vspeed>0 vspeed-=0.4 else {if vspeed<-0.4 vspeed+=0.4 else vspeed=0}\r\n}\r\nif invincible>0 and global.ikaruga=0 exit\r\nif global.ikaruga=0\r\n{\r\nif !keyboard_check(ord('X')) or reload>0 {if shotscale>0 shotscale-=0.05}\r\n}\r\nif global.ikaruga=0 exit\r\nif change<0 change+=5 else change=0\r\nclose=instance_nearest(x,y,bullet)\r\nif close<=0 exit\r\nif point_distance(x,y,close.x,close.y)<8 and close.image_blend=color\r\n{\r\natmosphere.time+=8\r\ninstance_create(close.x,close.y,miniexplosion)\r\nwith close instance_destroy()\r\nif shotscale<0.5 shotscale+=0.02\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 19,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if invincible>0 exit\r\nif z>=0 \r\n{\r\ninstance_destroy()\r\ngameplay.shake=2\r\nsound_play(sound1)\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(3)\r\nmy_id.image_angle=dir\r\ndir+=45\r\n}\r\nif atmosphere.time-1600>0 {atmosphere.time-=1600 instance_create(160,175,player)} else atmosphere.time=0\r\n}\r\nwith other instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with rocket"
+  },
+  {
+   "type": 4,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.image_index>4 and other.image_index<13\r\n{\r\nif z>=0 \r\n{\r\ninstance_destroy()\r\ngameplay.shake=2\r\nsound_play(sound1)\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(3)\r\nmy_id.image_angle=dir\r\ndir+=45\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with laser"
+  },
+  {
+   "type": 4,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if invincible>0 exit\r\nif color=other.image_blend and global.ikaruga=1\r\n{\r\natmosphere.time+=8\r\nwith other instance_destroy()\r\nif shotscale<0.5 shotscale+=0.02\r\nexit\r\n}\r\nif z>=0 \r\n{\r\ninstance_destroy()\r\ngameplay.shake=2\r\nsound_play(sound1)\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(3)\r\nmy_id.image_angle=dir\r\ndir+=45\r\n}\r\nif atmosphere.time-1600>0 {atmosphere.time-=1600 instance_create(160,175,player)} else atmosphere.time=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  },
+  {
+   "type": 5,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(ord('X')) exit\r\nif reload>0 exit\r\nmy_id=instance_create(x+lengthdir_x(6,80-hspeed*4),y+lengthdir_y(6,80-hspeed*4),pbullet)\r\nmy_id.direction=90-hspeed*4\r\nmy_id.speed=6\r\nmy_id.image_blend=color\r\nmy_id=instance_create(x+lengthdir_x(6,100-hspeed*4),y+lengthdir_y(6,100-hspeed*4),pbullet)\r\nmy_id.direction=90-hspeed*4\r\nmy_id.speed=6\r\nmy_id.image_blend=color\r\nreload=3\r\nsound_play(sound4)\r\npressz=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard Z"
+  },
+  {
+   "type": 5,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if vspeed<2.6 vspeed+=0.4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard down"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hspeed<2.6 hspeed+=0.4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if vspeed>-2.6 vspeed-=0.4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard up"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hspeed>-2.6 hspeed-=0.4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<18 x=18\r\nif y>200 y=200\r\nif x>room_width-18 x=room_width-18\r\nif y<54 y=54\r\nd3d_set_shading(1)\r\nd3d_set_lighting(0)\r\nd3d_set_hidden(0)\r\nif global.ikaruga=0\r\n{\r\nif keyboard_check(ord('X'))=1 or invincible>0 \r\n{ \r\nif keyboard_check(ord('Z')) or invincible>0 {if shotscale<0.5 shotscale+=0.01 with normal_enemy target_missile() atmosphere.time-=1 if shotscale<0.15 shotscale=0.15 with bullet {if point_distance(x,y,player.x,player.y)<player.shotscale*100 {if round(random(3))=1draw_lightning(player.x,player.y) motion_add(point_direction(player.x,player.y,x,y),0.3)}}} else\r\n{with enemy {if energie>0 draw_lightning(player.x,player.y)}} \r\nif shotscale<0.5 shotscale+=0.0025\r\n}\r\n}\r\nd3d_set_hidden(1)\r\n\r\nd3d_set_lighting(1)\r\nd3d_set_hidden(1)\r\ndraw_set_alpha(1)\r\n\r\nd3d_set_lighting(1)\r\nd3d_light_define_point(1,x-100,y-100,z+100,900000,c_white)\r\nd3d_light_enable(1,1)\r\nd3d_light_define_point(2,x+100,y+100,z+100,900000,c_white)\r\nd3d_light_enable(2,1)\r\ndraw_set_color(c_white)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(-hspeed*10)\r\nd3d_transform_add_rotation_z(-hspeed*4)\r\nd3d_transform_add_translation(x,y,z)\r\nd3d_draw_block(-3,-3,-1,3,3,1,-1,1,1)\r\nd3d_draw_block(-8,-2,-0.1,8,2,0.1,-1,1,1)\r\nd3d_draw_block(-2,-6,-0.1,2,4,0.1,-1,1,1)\r\nd3d_draw_block(-1.5,-8,-0.1,1.5,5,0.1,-1,1,1)\r\nd3d_transform_set_identity()\r\n\r\nd3d_set_hidden(0)\r\nd3d_set_shading(0)\r\ndraw_set_alpha(0.75+random(0.25))\r\ndraw_set_color(c_white)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(180)\r\nd3d_transform_add_rotation_z(random(360))\r\nd3d_transform_add_translation(x,y,z)\r\nd3d_draw_ellipsoid(-2*size+lengthdir_y(2*size,change),-2*size+lengthdir_y(2*size,change),-2*size+lengthdir_y(2*size,change),2*size-lengthdir_y(2*size,change),2*size-lengthdir_y(2*size,change),2*size-lengthdir_y(2*size,change),-1,1,1,12)\r\nd3d_transform_set_identity()\r\nd3d_set_shading(1)\r\nd3d_set_lighting(0)\r\ndraw_set_blend_mode(bm_add)\r\ndraw_circle_color(x,y,3*size,color,c_black,0)\r\ndraw_set_blend_mode(bm_normal)\r\n//atmosphere.flash=40+random(30)\r\n/*\r\nif keyboard_check(ord('X'))=1 \r\n{ \r\nif !keyboard_check(ord('Z')) {with enemy draw_lightning(player.x,player.y)} else \r\n{if shotscale<0.5 shotscale+=0.01 with bullet {if point_distance(x,y,player.x,player.y)<player.shotscale*100 {if round(random(3))=1draw_lightning(player.x,player.y) motion_add(point_direction(player.x,player.y,x,y),0.3)}}} \r\nif shotscale<0.5 shotscale+=0.0025\r\ndraw_set_blend_mode(bm_add)\r\ndraw_circle_color(x,y,shotscale*20+random(4),c_gray,c_black,0)\r\ndraw_set_blend_mode(bm_normal)\r\n}*/\r\nd3d_set_lighting(1)\r\nd3d_set_hidden(1)\r\ndraw_set_alpha(1)\r\n\r\nd3d_set_shading(1)\r\nd3d_set_lighting(0)\r\nif shotscale>0\r\n{\r\ndraw_set_blend_mode(bm_add)\r\ndraw_circle_color(x,y,shotscale*20+random(4),c_dkgray,c_black,0)\r\ndraw_set_blend_mode(bm_normal)\r\n}\r\nd3d_set_lighting(0)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 88,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.ikaruga=1 and change=0 {if color=c_red color=c_blue else color=c_red change=-90 global.color=color}\r\nexit\r\nif z=0 dive=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress X"
+  },
+  {
+   "type": 9,
+   "subtype": 82,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "atmosphere.time=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress R"
+  },
+  {
+   "type": 9,
+   "subtype": 80,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//if global.pausespr>0 sprite_delete(global.pausespr)\r\n//global.surf=surface_create(view_wport[0],view_hport[0])\r\n//surface_set_target(global.surf)\r\nwith all {if !object_index=atmosphere {if visible=1 event_perform(ev_draw,0)}}\r\nfile_delete(\"pausescreen.bmp\")\r\nscreen_save(\"pausescreen.bmp\")\r\nif global.sprite>0 sprite_delete(global.sprite)\r\nglobal.sprite=sprite_add(working_directory+\"\\pausescreen.bmp\",0,0,0,0,1,view_wport[0]/2,view_hport[0]/2)\r\nif global.sprite<0 show_message(\"asdasd\")\r\nwith all persistent=0\r\nroom_set_view(pauseroom,0,1,0,0,view_wport[0],view_hport[0],0,0,view_wport[0],view_hport[0],0,0,0,0,-1)\r\nroom=pauseroom",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress P"
+  },
+  {
+   "type": 9,
+   "subtype": 67,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.ikaruga=0 exit\r\nif shotscale<0.1 exit\r\nsound_play(sound6)\r\nmy_id=instance_create(x,y,pgrowshot)\r\nmy_id.scale=shotscale\r\nmy_id.master=id\r\nmy_id.color=color\r\nshotscale=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress C"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//if global.pausespr>0 sprite_delete(global.pausespr)\r\n//global.surf=surface_create(view_wport[0],view_hport[0])\r\n//surface_set_target(global.surf)\r\nwith all {if !object_index=atmosphere {if visible=1 event_perform(ev_draw,0)}}\r\nfile_delete(\"pausescreen.bmp\")\r\nscreen_save(\"pausescreen.bmp\")\r\nif global.sprite>0 sprite_delete(global.sprite)\r\nglobal.sprite=sprite_add(working_directory+\"\\pausescreen.bmp\",0,0,0,0,1,view_wport[0]/2,view_hport[0]/2)\r\nif global.sprite<0 show_message(\"asdasd\")\r\nwith all persistent=0\r\nroom_set_view(pauseroom,0,1,0,0,view_wport[0],view_hport[0],0,0,view_wport[0],view_hport[0],0,0,0,0,-1)\r\nroom=pauseroom",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  },
+  {
+   "type": 10,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.ikaruga=0 reload=10\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyrelease Z"
+  },
+  {
+   "type": 10,
+   "subtype": 88,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if invincible>0 or global.ikaruga=1 exit\r\nif pressz>0 exit\r\nif keyboard_check(ord('Z')) {exit}\r\nif reload>0 exit\r\nif shotscale<0.1 exit\r\nsound_play(sound6)\r\nmy_id=instance_create(x,y,pgrowshot)\r\nmy_id.scale=shotscale\r\nmy_id.master=id\r\nreload=10",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyrelease X"
+  }
+ ],
+ "name": "player",
+ "index": 6,
+ "sprite_name": "sprite0",
+ "mask_name": null,
+ "parent_name": null
+}

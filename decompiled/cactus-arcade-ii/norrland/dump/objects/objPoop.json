@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 128,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nimage_xscale=8\r\nimage_yscale=12\r\nbackground_color=make_color_hsv(230,100,50)\r\nimage_blend=make_color_hsv(200,80,120)\r\nover=0\r\nsound_loop(sndPoop)\r\nwait=120\r\nindex=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=1 and wait>80 {\r\nmy_id=instance_create(x,y,objShit)\r\nmy_id.direction=255+random(30)\r\nmy_id.speed=4+random(4)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=0 {\r\nif image_index>0 image_index-=0.012\r\nif round(image_index)=6 {\r\nover=1\r\nsound_stop(sndPoop)\r\nsound_stop(sndDrinkBeerBg)\r\nsound_play(sndBloodFlow1)\r\n}\r\n} else {\r\nimage_index=0\r\nif wait>0 wait-=1 else {\r\nglobal.my_room=rmForrest1\r\nglobal.text=\"FÄRDIG BAJSAT!\"\r\nglobal.subtext=\"DONE SHITTING!\"\r\nroom_goto(rmMessage)\r\n}\r\n}\r\ndraw_set_color(make_color_hsv(0,100,90))\r\nif over=1 {\r\nbackground_color=make_color_hsv(240,150,190)\r\nimage_blend=c_orange\r\n}\r\nif over=0 {\r\nif index<1 index+=image_index*0.025 else index-=1\r\ni=0\r\nrepeat (480/120) {\r\ndraw_rectangle(40,(i+round(index))*60,room_width-40,(i+round(index))*60+60,0)\r\ni+=2\r\n}\r\n}\r\n\r\n\r\ncolor=image_blend\r\nimage_blend=c_black\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=color\r\ndraw_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_index+=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  }
+ ],
+ "name": "objPoop",
+ "index": 110,
+ "sprite_name": "sprPoop",
+ "mask_name": null,
+ "parent_name": null
+}

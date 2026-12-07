@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 32,
+ "bbox_left": 0,
+ "bbox_right": 39,
+ "bbox_bottom": 31,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 27,
+ "origin_y": 0,
+ "name": "deadbeeboss",
+ "index": 20,
+ "frame_count": 10,
+ "files": [
+  "deadbeeboss/0.png",
+  "deadbeeboss/1.png",
+  "deadbeeboss/2.png",
+  "deadbeeboss/3.png",
+  "deadbeeboss/4.png",
+  "deadbeeboss/5.png",
+  "deadbeeboss/6.png",
+  "deadbeeboss/7.png",
+  "deadbeeboss/8.png",
+  "deadbeeboss/9.png"
+ ]
+}

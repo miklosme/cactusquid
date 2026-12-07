@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 80,
+ "bbox_left": 16,
+ "bbox_right": 43,
+ "bbox_bottom": 79,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 48,
+ "name": "sprCaptain",
+ "index": 44,
+ "frame_count": 10,
+ "files": [
+  "sprCaptain/0.png",
+  "sprCaptain/1.png",
+  "sprCaptain/2.png",
+  "sprCaptain/3.png",
+  "sprCaptain/4.png",
+  "sprCaptain/5.png",
+  "sprCaptain/6.png",
+  "sprCaptain/7.png",
+  "sprCaptain/8.png",
+  "sprCaptain/9.png"
+ ]
+}

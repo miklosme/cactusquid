@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 240,
+ "height": 60,
+ "bbox_left": 0,
+ "bbox_right": 239,
+ "bbox_bottom": 59,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "bgspr",
+ "index": 122,
+ "frame_count": 5,
+ "files": [
+  "bgspr/0.png",
+  "bgspr/1.png",
+  "bgspr/2.png",
+  "bgspr/3.png",
+  "bgspr/4.png"
+ ]
+}

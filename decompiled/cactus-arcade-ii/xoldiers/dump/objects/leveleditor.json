@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sprite_index=sprBlock\r\nmask_index=mask16x16\r\nsel[0]=sprBlock\r\nsel[1]=sprTankLeft\r\nsel[2]=sprTankRight\r\nsel[3]=sprTankUp\r\nsel[4]=sprTankDown\r\nsel[5]=sprCastle\r\nsel[6]=sprBarracks\r\nsel[7]=sprFactory\r\nsel[8]=sprCarFactory\r\nsel[9]=sprEnemySoldier\r\nsel[10]=sprPlayerCheer\r\ni=0\r\nstart_x=100\r\nrepeat (11)\r\n{\r\nmy_id=instance_create(start_x,304+sprite_get_yoffset(sel[i]),entityselection)\r\nmy_id.sprite_index=sel[i]\r\nstart_x+=sprite_get_width(sel[i])+32\r\ni+=1\r\n}\r\nimage_speed=0\r\nscreen_width=display_get_width()\r\nscreen_height=display_get_height()\r\nratio=1280/screen_width\r\nbase_y=-(screen_height-(640*ratio))*0.25",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x=display_mouse_get_x()*0.5*ratio\r\ny=display_mouse_get_y()*0.5*ratio+base_y\r\nx=floor(x*(1/8))*8+sprite_get_xoffset(sprite_index)\r\ny=floor(y*(1/8))*8+sprite_get_yoffset(sprite_index)\r\nif y<16 y=16\r\nif y>288 y=288\r\nif !place_free(x,y) image_blend=c_maroon else image_blend=c_green\r\n\r\nif sprite_width<=8 mask_index=mask8x8 else mask_index=mask16x16",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 6,
+   "subtype": 51,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with all {if place_meeting(x,y,leveleditor) instance_destroy()}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_right_button"
+  },
+  {
+   "type": 6,
+   "subtype": 50,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "prevx=x\r\nprevy=y\r\nx=display_mouse_get_x()*0.5*ratio\r\ny=display_mouse_get_y()*0.5*ratio+base_y\r\nwith entityselection {if place_meeting(x,y,leveleditor) leveleditor.sprite_index=sprite_index}\r\nx=prevx\r\ny=prevy\r\nif y>=288 or y<0 or x>room_width-16 or x<16 exit\r\nif place_free(floor(x*(1/8))*8,floor(y*(1/8))*8) \r\n{\r\nmy_id=instance_create(floor(x*(1/8))*8+sprite_get_xoffset(sprite_index),floor(y*(1/8))*8+sprite_get_yoffset(sprite_index),entity)\r\nmy_id.sprite_index=sprite_index\r\nwith my_id\r\n{\r\nif sprite_width<=8 mask_index=mask8x8 else mask_index=mask16x16\r\nif sprite_index=sprPlayer or sprite_index=sprEnemySoldier mask_index=maskSoldier\r\n}\r\nif sprite_index=sprBlock my_id.my_obj=block\r\nif sprite_index=sprTankLeft my_id.my_obj=tankleft\r\nif sprite_index=sprTankRight my_id.my_obj=tankright\r\nif sprite_index=sprTankUp my_id.my_obj=tankup\r\nif sprite_index=sprTankDown my_id.my_obj=tankdown\r\nif sprite_index=sprCastle my_id.my_obj=castle\r\nif sprite_index=sprBarracks my_id.my_obj=barracks\r\nif sprite_index=sprFactory my_id.my_obj=factory\r\nif sprite_index=sprCarFactory my_id.my_obj=carfactory\r\nif sprite_index=sprEnemySoldier my_id.my_obj=enemysoldier\r\nif sprite_index=sprPlayerCheer my_id.my_obj=player\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_button"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_x=display_mouse_get_x()*0.5*ratio\r\nmy_y=display_mouse_get_y()*0.5*ratio+base_y\r\ndraw_my_sprite()\r\ndraw_sprite(sprCursor,0,my_x,my_y)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_left)\r\ndraw_set_color(c_gray)\r\ndraw_text(4,4,\"PRESS F1 TO SAVE AND UPLOAD\")",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 112,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "castles=0\r\nplayers=0\r\nwith entity {if my_obj=player leveleditor.players+=1}\r\nwith entity {if my_obj=castle leveleditor.castles+=1}\r\nif castles>0 and players>0\r\n{\r\nexport_level()\r\nfade_screen()\r\nroom=rmMenu\r\n}\r\nelse\r\n{\r\ndraw_set_font(font0)\r\ndraw_set_color(c_gray)\r\ndraw_set_halign(fa_center)\r\ndraw_text(640,10,\"NO PLAYER OR CASTLE FOUND!\")\r\nscreen_refresh()\r\nsleep(1000)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F1"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "fade_screen()\r\nroom=rmMenu",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  }
+ ],
+ "name": "leveleditor",
+ "index": 30,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

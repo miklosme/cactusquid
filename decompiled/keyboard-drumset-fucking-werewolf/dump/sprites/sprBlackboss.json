@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 56,
+ "bbox_right": 238,
+ "bbox_bottom": 239,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 150,
+ "origin_y": 240,
+ "name": "sprBlackboss",
+ "index": 84,
+ "frame_count": 1,
+ "files": [
+  "sprBlackboss/0.png"
+ ]
+}

@@ -1,0 +1,10 @@
+draw_set_color(c_black)
+draw_rectangle(-16,-16,1,616,0)
+draw_rectangle(-16,-16,656,1,0)
+draw_rectangle(-16,599,656,616,0)
+draw_rectangle(639,-16,656,616,0)
+view_wview[0]=640-random(shake)
+view_xview[0]=(640-view_wview[0])*0.5
+view_hview[0]=600-random(shake)
+view_yview[0]=(600-view_hview[0])*0.5
+view_angle[0]=-(shake*0.5)/2+random(shake*0.5)

@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_automatic_draw(false);\r\nb=surface_create(room_width,room_height);\r\nsurface_set_target(b)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\nglobal.surfson=1\r\ndistance=0\r\nframes=10\r\nglobal.hitx=0\r\nglobal.hity=0\r\nsurf=surface_create(room_width,room_height)\r\nsurface_set_target(surf)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\nbgm_Init()\r\nsong[0]=bgm_LoadMod(\"close_e.mod\")\r\nsong[1]=bgm_LoadMod(\"jasnego.mod\")\r\nsong[2]=bgm_LoadMod(\"brittisk.mod\")\r\nending=bgm_LoadMod(\"a_minute.mod\")\r\ncurrent=0\r\nbgm_Play(song[0])",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if bgm_IsPlaying(song[current])=0 {\r\nif current<2 current+=1 else current=0\r\nbgm_Play(song[current])\r\n}\r\nif global.surfson=1\r\n{\r\nsurface_set_target(b);\r\nscreen_redraw();\r\nif(distance>0)\r\n{\r\ndraw_radial_blur(distance,global.hitx,global.hity,frames);\r\n}\r\nsurface_reset_target();\r\n}\r\n\r\n\r\nif global.surfson=1\r\n{\r\ndraw_surface_ext(b,0,0,1,1,0,c_white,1)\r\nif(distance>0)\r\ndraw_radial_blur(distance,global.hitx,global.hity,frames);\r\nsurface_set_target(surf)\r\ndraw_clear_alpha(c_black,0)\r\ndraw_set_color(c_ltgray)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_blend_mode(bm_subtract)\r\nwith objLight {\r\ndraw_sprite_ext(sprLight,0,x,y,1,1,0,merge_color(c_white,c_ltgray,random(1)),1)\r\n}\r\nwith searcher {\r\ndraw_sprite_ext(sprLight,0,x,y,1,1,0,merge_color(c_white,c_ltgray,random(1)),1)\r\n}\r\nwith explosion {\r\nif image_index>0 draw_sprite_ext(sprLight,0,x,y,1,1,0,merge_color(c_black,c_white,1-(image_index*(1/18))),1)\r\n}\r\nwith miniexplosion {\r\nif image_index>0 draw_sprite_ext(sprLight,0,x,y,1,1,0,merge_color(c_black,c_white,1-(image_index*(1/18))),1)\r\n}\r\nsurface_reset_target()\r\ndraw_surface(surf,view_xview[0],view_yview[0])\r\ndraw_set_blend_mode(bm_normal)\r\n//d3d_transform_set_identity();\r\nscreen_refresh();\r\n}\r\nif distance>0 \r\n{\r\ndistance-=2\r\nview_wview[0]=640-random(distance)\r\nview_xview[0]=(640-view_wview[0])*0.5\r\nview_hview[0]=480-random(distance)\r\nview_yview[0]=(480-view_hview[0])*0.5\r\nview_angle[0]=random(distance*0.1)\r\ndraw_set_blend_mode(bm_subtract)\r\ndraw_circle_color(global.hitx,global.hity,800,c_black,make_color_hsv(0,0,distance),0)\r\ndraw_set_blend_mode(bm_normal)\r\n}\r\nelse distance=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_automatic_draw(false);\r\nif !surface_exists(b) surface_create(room_width,room_height);\r\nif !surface_exists(surf) {\r\nsurf=surface_create(room_width,room_height)\r\nsurface_set_target(surf)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  },
+  {
+   "type": 9,
+   "subtype": 119,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "room_goto_next()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F8"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if room=room9 bgm_FadeVol(objSurfacer.ending,0,1000) else bgm_FadeVol(objSurfacer.song[objSurfacer.current],0,1000)\r\nsleep(1000)\r\nbgm_Stop()\r\nbgm_Close()\r\ndraw_set_alpha(0.05)\r\ndraw_set_color(c_black)\r\nrepeat (50)\r\n{\r\ndraw_rectangle(0,0,640,480,0)\r\nscreen_refresh()\r\nsleep(20)\r\n}\r\ndraw_set_alpha(1)\r\ngame_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  }
+ ],
+ "name": "objSurfacer",
+ "index": 26,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

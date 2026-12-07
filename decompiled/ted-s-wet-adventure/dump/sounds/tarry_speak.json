@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "Tarry.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "tarry_speak",
+ "index": 2,
+ "stored_compressed": true,
+ "file": "tarry_speak.wav"
+}

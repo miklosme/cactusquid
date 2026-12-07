@@ -1,0 +1,513 @@
+{
+ "gm_version": "7.0",
+ "game_id": 915128,
+ "trailing_bytes_after_parse": 5988,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": [
+   [
+    "c64_brown",
+    "make_color_hsv(7,111,100)"
+   ],
+   [
+    "c64_aqua",
+    "make_color_hsv(129,69,128)"
+   ],
+   [
+    "c64_purple",
+    "make_color_hsv(187,100,122)"
+   ],
+   [
+    "c64_green",
+    "make_color_hsv(69,94,88)"
+   ],
+   [
+    "c64_navy",
+    "make_color_hsv(166,84,120)"
+   ],
+   [
+    "c64_orange",
+    "make_color_hsv(47,103,138)"
+   ],
+   [
+    "c64_red",
+    "make_color_hsv(8,72,105)"
+   ]
+  ]
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 2,
+   "name": "room2"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "satan.mod",
+   "meta": {
+    "version": 620,
+    "filename": "satan.mod",
+    "filepath": "E:\\Games\\wintermusic\\satan.mod",
+    "original": 1,
+    "original_size": 8764,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "fmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "fmod.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\jbfmod\\fmod.dll",
+    "original": 1,
+    "original_size": 161280,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "jbfmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "jbfmod.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\jbfmod\\jbfmod.dll",
+    "original": 1,
+    "original_size": 60928,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 12,
+  "sounds": 7,
+  "scripts": 51,
+  "fonts": 1,
+  "objects": 11,
+  "rooms": 2,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "p1"
+   },
+   {
+    "index": 1,
+    "name": "p2"
+   },
+   {
+    "index": 2,
+    "name": "p3"
+   },
+   {
+    "index": 3,
+    "name": "p4"
+   },
+   {
+    "index": 4,
+    "name": "p5"
+   },
+   {
+    "index": 5,
+    "name": "sprPlayer"
+   },
+   {
+    "index": 6,
+    "name": "sprBullet"
+   },
+   {
+    "index": 7,
+    "name": "sprExplosion"
+   },
+   {
+    "index": 8,
+    "name": "sprEBullet"
+   },
+   {
+    "index": 9,
+    "name": "sprCore"
+   },
+   {
+    "index": 10,
+    "name": "sprRocket"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "shoot2"
+   },
+   {
+    "index": 1,
+    "name": "shoot1"
+   },
+   {
+    "index": 2,
+    "name": "explode1"
+   },
+   {
+    "index": 3,
+    "name": "explode2"
+   },
+   {
+    "index": 4,
+    "name": "sound4"
+   },
+   {
+    "index": 5,
+    "name": "launch"
+   },
+   {
+    "index": 6,
+    "name": "chargesnd"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_snap"
+   },
+   {
+    "index": 2,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 3,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 4,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 5,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 6,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 7,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 8,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 9,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 10,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 11,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 12,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 13,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 14,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 15,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 16,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 17,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 18,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 19,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 20,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 21,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 22,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 23,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 24,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 25,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 26,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 27,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 28,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 29,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 30,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 49,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 50,
+    "name": "jbfmod_stop_song"
+   },
+   {
+    "index": 51,
+    "name": "draw_lighting"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "part"
+   },
+   {
+    "index": 1,
+    "name": "enemy"
+   },
+   {
+    "index": 2,
+    "name": "player"
+   },
+   {
+    "index": 3,
+    "name": "bullet"
+   },
+   {
+    "index": 4,
+    "name": "hit"
+   },
+   {
+    "index": 5,
+    "name": "ebullet"
+   },
+   {
+    "index": 6,
+    "name": "gameplay"
+   },
+   {
+    "index": 7,
+    "name": "poppenkast"
+   },
+   {
+    "index": 8,
+    "name": "big_bullet"
+   },
+   {
+    "index": 9,
+    "name": "rocket"
+   },
+   {
+    "index": 10,
+    "name": "bg_thing"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 2,
+    "name": "room2"
+   }
+  ]
+ }
+}

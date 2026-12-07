@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 1,
+ "bbox_right": 15,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 0,
+ "name": "dead_crawler",
+ "index": 31,
+ "frame_count": 5,
+ "files": [
+  "dead_crawler/0.png",
+  "dead_crawler/1.png",
+  "dead_crawler/2.png",
+  "dead_crawler/3.png",
+  "dead_crawler/4.png"
+ ]
+}

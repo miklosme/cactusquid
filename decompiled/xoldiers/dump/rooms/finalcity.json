@@ -1,0 +1,2173 @@
+{
+ "version": 541,
+ "caption": "",
+ "width": 640,
+ "height": 320,
+ "speed": 60,
+ "persistent": 0,
+ "bg_color": 0,
+ "draw_bg_color": 1,
+ "creation_code": "",
+ "backgrounds": [
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": 0,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": "background0"
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  }
+ ],
+ "enable_views": true,
+ "views": [
+  {
+   "visible": 1,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 320,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 1280,
+   "port_h": 640,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  }
+ ],
+ "instances": [
+  {
+   "x": 536,
+   "y": 120,
+   "object": 17,
+   "id": 102972,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 528,
+   "y": 120,
+   "object": 17,
+   "id": 102973,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 120,
+   "object": 17,
+   "id": 102974,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 512,
+   "y": 120,
+   "object": 17,
+   "id": 102975,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 120,
+   "object": 17,
+   "id": 102976,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 184,
+   "object": 17,
+   "id": 102977,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 512,
+   "y": 184,
+   "object": 17,
+   "id": 102978,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 184,
+   "object": 17,
+   "id": 102979,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 528,
+   "y": 184,
+   "object": 17,
+   "id": 102980,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 536,
+   "y": 184,
+   "object": 17,
+   "id": 102981,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 552,
+   "y": 168,
+   "object": 17,
+   "id": 102987,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 552,
+   "y": 160,
+   "object": 17,
+   "id": 102988,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 552,
+   "y": 152,
+   "object": 17,
+   "id": 102989,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 552,
+   "y": 144,
+   "object": 17,
+   "id": 102990,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 552,
+   "y": 136,
+   "object": 17,
+   "id": 102991,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 136,
+   "object": 17,
+   "id": 102993,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 144,
+   "object": 17,
+   "id": 102994,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 152,
+   "object": 17,
+   "id": 102995,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 160,
+   "object": 17,
+   "id": 102996,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 168,
+   "object": 17,
+   "id": 102997,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 56,
+   "object": 17,
+   "id": 102999,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 384,
+   "y": 56,
+   "object": 17,
+   "id": 103000,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 56,
+   "object": 17,
+   "id": 103001,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 400,
+   "y": 56,
+   "object": 17,
+   "id": 103002,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 56,
+   "object": 17,
+   "id": 103003,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 72,
+   "object": 17,
+   "id": 103004,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 80,
+   "object": 17,
+   "id": 103005,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 88,
+   "object": 17,
+   "id": 103006,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 96,
+   "object": 17,
+   "id": 103007,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 104,
+   "object": 17,
+   "id": 103008,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 120,
+   "object": 17,
+   "id": 103011,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 384,
+   "y": 120,
+   "object": 17,
+   "id": 103012,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 120,
+   "object": 17,
+   "id": 103013,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 400,
+   "y": 120,
+   "object": 17,
+   "id": 103014,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 120,
+   "object": 17,
+   "id": 103015,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 72,
+   "object": 17,
+   "id": 103025,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 80,
+   "object": 17,
+   "id": 103026,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 88,
+   "object": 17,
+   "id": 103027,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 96,
+   "object": 17,
+   "id": 103028,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 104,
+   "object": 17,
+   "id": 103029,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 184,
+   "object": 17,
+   "id": 103033,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 400,
+   "y": 184,
+   "object": 17,
+   "id": 103034,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 184,
+   "object": 17,
+   "id": 103035,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 384,
+   "y": 184,
+   "object": 17,
+   "id": 103036,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 184,
+   "object": 17,
+   "id": 103037,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 248,
+   "object": 17,
+   "id": 103039,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 384,
+   "y": 248,
+   "object": 17,
+   "id": 103040,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 248,
+   "object": 17,
+   "id": 103041,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 400,
+   "y": 248,
+   "object": 17,
+   "id": 103042,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 248,
+   "object": 17,
+   "id": 103043,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 208,
+   "object": 17,
+   "id": 103053,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 200,
+   "object": 17,
+   "id": 103054,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 216,
+   "object": 17,
+   "id": 103055,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 224,
+   "object": 17,
+   "id": 103056,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 232,
+   "object": 17,
+   "id": 103057,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 200,
+   "object": 17,
+   "id": 103064,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 208,
+   "object": 17,
+   "id": 103065,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 224,
+   "object": 17,
+   "id": 103069,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 232,
+   "object": 17,
+   "id": 103070,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 216,
+   "object": 17,
+   "id": 103074,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 120,
+   "object": 17,
+   "id": 103075,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 272,
+   "y": 120,
+   "object": 17,
+   "id": 103076,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 264,
+   "y": 120,
+   "object": 17,
+   "id": 103077,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 256,
+   "y": 120,
+   "object": 17,
+   "id": 103078,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 248,
+   "y": 120,
+   "object": 17,
+   "id": 103079,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 248,
+   "y": 184,
+   "object": 17,
+   "id": 103081,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 256,
+   "y": 184,
+   "object": 17,
+   "id": 103082,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 264,
+   "y": 184,
+   "object": 17,
+   "id": 103083,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 272,
+   "y": 184,
+   "object": 17,
+   "id": 103084,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 184,
+   "object": 17,
+   "id": 103085,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 168,
+   "object": 17,
+   "id": 103089,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 152,
+   "object": 17,
+   "id": 103092,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 144,
+   "object": 17,
+   "id": 103093,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 136,
+   "object": 17,
+   "id": 103094,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 160,
+   "object": 17,
+   "id": 103096,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 48,
+   "y": 128,
+   "object": 2,
+   "id": 100203,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 128,
+   "object": 2,
+   "id": 100204,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 128,
+   "object": 2,
+   "id": 100205,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 136,
+   "object": 2,
+   "id": 100206,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 136,
+   "object": 2,
+   "id": 100207,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 48,
+   "y": 136,
+   "object": 2,
+   "id": 100208,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 48,
+   "y": 144,
+   "object": 2,
+   "id": 100209,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 144,
+   "object": 2,
+   "id": 100210,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 240,
+   "y": 144,
+   "object": 10,
+   "id": 102133,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 240,
+   "y": 160,
+   "object": 10,
+   "id": 102134,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 256,
+   "y": 144,
+   "object": 10,
+   "id": 102150,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 272,
+   "y": 144,
+   "object": 10,
+   "id": 102167,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 320,
+   "y": 192,
+   "object": 10,
+   "id": 102205,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 304,
+   "y": 64,
+   "object": 10,
+   "id": 102223,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 320,
+   "y": 208,
+   "object": 10,
+   "id": 102236,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 320,
+   "y": 64,
+   "object": 10,
+   "id": 102332,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 304,
+   "y": 192,
+   "object": 10,
+   "id": 102336,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 304,
+   "y": 208,
+   "object": 10,
+   "id": 102337,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 304,
+   "y": 224,
+   "object": 10,
+   "id": 102338,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 64,
+   "object": 10,
+   "id": 102354,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 224,
+   "object": 10,
+   "id": 102410,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 224,
+   "object": 10,
+   "id": 102430,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 224,
+   "object": 10,
+   "id": 102432,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 224,
+   "object": 10,
+   "id": 102433,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 384,
+   "y": 208,
+   "object": 10,
+   "id": 102437,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 224,
+   "object": 10,
+   "id": 102440,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 208,
+   "object": 10,
+   "id": 102451,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 448,
+   "y": 208,
+   "object": 10,
+   "id": 102452,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 208,
+   "object": 10,
+   "id": 102453,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 208,
+   "object": 10,
+   "id": 102455,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 208,
+   "object": 10,
+   "id": 102456,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 208,
+   "object": 10,
+   "id": 102458,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 192,
+   "object": 10,
+   "id": 102459,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 192,
+   "object": 10,
+   "id": 102461,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 384,
+   "y": 192,
+   "object": 10,
+   "id": 102462,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 192,
+   "object": 10,
+   "id": 102463,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 192,
+   "object": 10,
+   "id": 102465,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 528,
+   "y": 224,
+   "object": 10,
+   "id": 102472,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 496,
+   "y": 224,
+   "object": 10,
+   "id": 102474,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 496,
+   "y": 208,
+   "object": 10,
+   "id": 102475,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 512,
+   "y": 208,
+   "object": 10,
+   "id": 102476,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 528,
+   "y": 208,
+   "object": 10,
+   "id": 102477,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 144,
+   "object": 10,
+   "id": 102544,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 528,
+   "y": 192,
+   "object": 10,
+   "id": 102579,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 512,
+   "y": 192,
+   "object": 10,
+   "id": 102580,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 496,
+   "y": 192,
+   "object": 10,
+   "id": 102581,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 192,
+   "object": 10,
+   "id": 102583,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 448,
+   "y": 192,
+   "object": 10,
+   "id": 102584,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 160,
+   "object": 10,
+   "id": 102587,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 160,
+   "object": 10,
+   "id": 102597,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 64,
+   "object": 10,
+   "id": 102620,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 384,
+   "y": 64,
+   "object": 10,
+   "id": 102623,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 144,
+   "object": 10,
+   "id": 102631,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 448,
+   "y": 144,
+   "object": 10,
+   "id": 102632,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 528,
+   "y": 96,
+   "object": 10,
+   "id": 102671,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 64,
+   "object": 10,
+   "id": 102695,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 64,
+   "object": 10,
+   "id": 102699,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 496,
+   "y": 96,
+   "object": 10,
+   "id": 102720,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 448,
+   "y": 64,
+   "object": 10,
+   "id": 102729,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 528,
+   "y": 64,
+   "object": 10,
+   "id": 102773,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 64,
+   "object": 10,
+   "id": 102777,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 496,
+   "y": 64,
+   "object": 10,
+   "id": 102779,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 512,
+   "y": 64,
+   "object": 10,
+   "id": 102780,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 528,
+   "y": 80,
+   "object": 10,
+   "id": 102790,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 512,
+   "y": 80,
+   "object": 10,
+   "id": 102791,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 496,
+   "y": 80,
+   "object": 10,
+   "id": 102792,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 96,
+   "object": 10,
+   "id": 102794,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 96,
+   "object": 10,
+   "id": 102796,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 96,
+   "object": 10,
+   "id": 102798,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 96,
+   "object": 10,
+   "id": 102800,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 96,
+   "object": 10,
+   "id": 102802,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 304,
+   "y": 80,
+   "object": 10,
+   "id": 102821,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 320,
+   "y": 80,
+   "object": 10,
+   "id": 102822,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 80,
+   "object": 10,
+   "id": 102823,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 80,
+   "object": 10,
+   "id": 102825,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 384,
+   "y": 80,
+   "object": 10,
+   "id": 102826,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 80,
+   "object": 10,
+   "id": 102827,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 80,
+   "object": 10,
+   "id": 102829,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 448,
+   "y": 80,
+   "object": 10,
+   "id": 102830,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 80,
+   "object": 10,
+   "id": 102831,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 240,
+   "y": 128,
+   "object": 10,
+   "id": 102838,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 256,
+   "y": 128,
+   "object": 10,
+   "id": 102839,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 272,
+   "y": 128,
+   "object": 10,
+   "id": 102840,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 432,
+   "y": 128,
+   "object": 10,
+   "id": 102850,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 448,
+   "y": 128,
+   "object": 10,
+   "id": 102851,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 464,
+   "y": 128,
+   "object": 10,
+   "id": 102852,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 496,
+   "y": 160,
+   "object": 9,
+   "id": 102865,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 512,
+   "y": 160,
+   "object": 9,
+   "id": 102866,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 528,
+   "y": 160,
+   "object": 9,
+   "id": 102867,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 528,
+   "y": 144,
+   "object": 9,
+   "id": 102868,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 528,
+   "y": 128,
+   "object": 9,
+   "id": 102869,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 512,
+   "y": 128,
+   "object": 9,
+   "id": 102870,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 512,
+   "y": 144,
+   "object": 9,
+   "id": 102871,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 496,
+   "y": 144,
+   "object": 9,
+   "id": 102872,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 496,
+   "y": 128,
+   "object": 9,
+   "id": 102873,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 240,
+   "y": 224,
+   "object": 9,
+   "id": 102874,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 240,
+   "y": 208,
+   "object": 9,
+   "id": 102875,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 240,
+   "y": 192,
+   "object": 9,
+   "id": 102876,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 256,
+   "y": 192,
+   "object": 9,
+   "id": 102879,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 256,
+   "y": 208,
+   "object": 9,
+   "id": 102882,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 256,
+   "y": 224,
+   "object": 9,
+   "id": 102883,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 272,
+   "y": 224,
+   "object": 9,
+   "id": 102884,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 272,
+   "y": 208,
+   "object": 9,
+   "id": 102885,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 272,
+   "y": 192,
+   "object": 9,
+   "id": 102886,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 272,
+   "y": 64,
+   "object": 9,
+   "id": 102887,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 256,
+   "y": 64,
+   "object": 9,
+   "id": 102888,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 240,
+   "y": 96,
+   "object": 9,
+   "id": 102890,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 256,
+   "y": 96,
+   "object": 9,
+   "id": 102891,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 272,
+   "y": 96,
+   "object": 9,
+   "id": 102892,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 272,
+   "y": 80,
+   "object": 9,
+   "id": 102893,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 256,
+   "y": 80,
+   "object": 9,
+   "id": 102894,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 240,
+   "y": 80,
+   "object": 9,
+   "id": 102895,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 240,
+   "y": 64,
+   "object": 9,
+   "id": 102896,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 304,
+   "y": 160,
+   "object": 10,
+   "id": 102943,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 160,
+   "object": 10,
+   "id": 102945,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 128,
+   "object": 10,
+   "id": 102947,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 320,
+   "y": 128,
+   "object": 10,
+   "id": 102948,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 304,
+   "y": 128,
+   "object": 10,
+   "id": 102949,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 304,
+   "y": 144,
+   "object": 10,
+   "id": 102950,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 320,
+   "y": 144,
+   "object": 10,
+   "id": 102951,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 336,
+   "y": 144,
+   "object": 10,
+   "id": 102952,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 384,
+   "y": 144,
+   "object": 10,
+   "id": 102954,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 160,
+   "object": 10,
+   "id": 102958,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 144,
+   "object": 10,
+   "id": 102959,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 384,
+   "y": 128,
+   "object": 10,
+   "id": 102961,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 160,
+   "object": 10,
+   "id": 102963,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 144,
+   "object": 10,
+   "id": 102964,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 400,
+   "y": 128,
+   "object": 10,
+   "id": 102967,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 368,
+   "y": 128,
+   "object": 10,
+   "id": 103032,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 272,
+   "y": 160,
+   "object": 10,
+   "id": 103103,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 384,
+   "y": 96,
+   "object": 18,
+   "id": 103104,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 384,
+   "y": 224,
+   "object": 18,
+   "id": 103105,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 384,
+   "y": 160,
+   "object": 18,
+   "id": 103106,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 448,
+   "y": 160,
+   "object": 18,
+   "id": 103107,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 448,
+   "y": 96,
+   "object": 18,
+   "id": 103110,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 448,
+   "y": 224,
+   "object": 18,
+   "id": 103112,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 512,
+   "y": 224,
+   "object": 18,
+   "id": 103113,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 512,
+   "y": 96,
+   "object": 18,
+   "id": 103114,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 320,
+   "y": 96,
+   "object": 18,
+   "id": 103116,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 320,
+   "y": 224,
+   "object": 18,
+   "id": 103117,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 320,
+   "y": 160,
+   "object": 18,
+   "id": 103118,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 256,
+   "y": 160,
+   "object": 18,
+   "id": 103119,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 304,
+   "y": 96,
+   "object": 10,
+   "id": 103120,
+   "creation_code": "",
+   "object_name": "factory"
+  },
+  {
+   "x": 48,
+   "y": 152,
+   "object": 2,
+   "id": 103121,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 152,
+   "object": 2,
+   "id": 103123,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 144,
+   "object": 2,
+   "id": 103125,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 152,
+   "object": 2,
+   "id": 103126,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 160,
+   "object": 2,
+   "id": 103127,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 168,
+   "object": 2,
+   "id": 103128,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 176,
+   "object": 2,
+   "id": 103129,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 176,
+   "object": 2,
+   "id": 103148,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 168,
+   "object": 2,
+   "id": 103149,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 160,
+   "object": 2,
+   "id": 103150,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 48,
+   "y": 160,
+   "object": 2,
+   "id": 103151,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 48,
+   "y": 168,
+   "object": 2,
+   "id": 103152,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 48,
+   "y": 176,
+   "object": 2,
+   "id": 103153,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 96,
+   "y": 176,
+   "object": 2,
+   "id": 103242,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 96,
+   "y": 168,
+   "object": 2,
+   "id": 103243,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 96,
+   "y": 160,
+   "object": 2,
+   "id": 103244,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 96,
+   "y": 152,
+   "object": 2,
+   "id": 103245,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 96,
+   "y": 144,
+   "object": 2,
+   "id": 103246,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 96,
+   "y": 136,
+   "object": 2,
+   "id": 103247,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 96,
+   "y": 128,
+   "object": 2,
+   "id": 103248,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 32,
+   "y": 288,
+   "object": 0,
+   "id": 103299,
+   "creation_code": "",
+   "object_name": "controller"
+  }
+ ],
+ "tiles": [],
+ "name": "finalcity",
+ "index": 12
+}

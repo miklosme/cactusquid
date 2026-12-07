@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=0\r\nimage_angle=random(180)\r\nif x<0 image_angle=90-random(90)\r\nif x>room_width image_angle=90+random(90)\r\nv=random(255)\r\nif v<105 v=105\r\nimage_yscale=v/255\r\nimage_blend=make_color_hsv(0,0,v)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y>-16 and on=0 \r\n{\r\nmy_id=instance_create(x+lengthdir_x(96*image_xscale,image_angle),y+lengthdir_y(96*image_xscale,image_angle),object_index) \r\nmy_id.v=v-5+random(10)\r\nif my_id.v<105 my_id.v=105\r\nif my_id.v>255 my_id.v=255\r\nmy_id.depth=260-my_id.v\r\nmy_id.image_yscale=my_id.v/255\r\nmy_id.image_xscale=my_id.v/255\r\nmy_id.image_blend=make_color_hsv(0,0,my_id.v)\r\non=1\r\n}\r\ny+=6*image_yscale\r\nif y>room_height+96 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "thai_bg",
+ "index": 0,
+ "sprite_name": "sprite0",
+ "mask_name": null,
+ "parent_name": null
+}

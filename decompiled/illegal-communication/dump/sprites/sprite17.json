@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 64,
+ "bbox_left": 1,
+ "bbox_right": 46,
+ "bbox_bottom": 63,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 21,
+ "name": "sprite17",
+ "index": 17,
+ "frame_count": 6,
+ "files": [
+  "sprite17/0.png",
+  "sprite17/1.png",
+  "sprite17/2.png",
+  "sprite17/3.png",
+  "sprite17/4.png",
+  "sprite17/5.png"
+ ]
+}

@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 12,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=0.01\r\nimage_yscale=0.01\r\ncolor=c_red",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_angle+=speed\r\nif image_xscale<scale {image_xscale+=0.05 image_yscale=image_xscale} else {if speed=0 {sound_play(sound6) if instance_exists(enemy) direction=point_direction(x,y,enemy.x,enemy.y) else direction=point_direction(x,y,160,-400)} speed=5}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 19,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.my_x=x\r\nglobal.my_y=y\r\nglobal.dist=25+50*scale\r\nwith rocket\r\n{\r\nif point_distance(x,y,global.my_x,global.my_y)<global.dist\r\n{\r\ninstance_destroy()\r\ninstance_create(x,y,explosion)\r\n}\r\n}\r\ninstance_destroy()\r\nsound_play(sound0)\r\nsound_play(sound1)\r\nrepeat (round(1+random(5)))\r\n{\r\nmy_id=instance_create(x,y,fragment)\r\nmy_id.direction=random(360)\r\nmy_id.speed=1+random(2)\r\n}\r\nrepeat (64)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=2+random(1)\r\nmy_id.image_angle=dir\r\nmy_id.gravity=0\r\nmy_id.friction=0\r\ndir+=22.5\r\n}\r\ndir=-45+random(90)\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(0.5)\r\nmy_id.image_angle=dir\r\nmy_id.gravity=0\r\nmy_id.friction=0\r\ndir+=45\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with rocket"
+  },
+  {
+   "type": 4,
+   "subtype": 9,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nother.energie-=scale*750\r\nglobal.my_score+=scale*750\r\ngameplay.shake=1\r\nif other.energie<=0 exit\r\nsound_play(sound0)\r\nsound_play(sound1)\r\nrepeat (round(1+random(5)))\r\n{\r\nmy_id=instance_create(x,y,fragment)\r\nmy_id.direction=random(360)\r\nmy_id.speed=1+random(2)\r\n}\r\nrepeat (64)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=2+random(1)\r\nmy_id.image_angle=dir\r\nmy_id.gravity=0\r\nmy_id.friction=0\r\ndir+=22.5\r\n}\r\ndir=-45+random(90)\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(0.5)\r\nmy_id.image_angle=dir\r\nmy_id.gravity=0\r\nmy_id.friction=0\r\ndir+=45\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with enemy"
+  },
+  {
+   "type": 7,
+   "subtype": 10,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nother.energie-=scale*100\r\ngameplay.shake=1\r\natmosphere.flash=80\r\nsound_play(sound0)\r\nsound_play(sound1)\r\nrepeat (round(1+random(5)))\r\n{\r\nmy_id=instance_create(x,y,fragment)\r\nmy_id.direction=random(360)\r\nmy_id.speed=1+random(2)\r\n}\r\nrepeat (64)\r\n{\r\nmy_id=instance_create(other.x,other.y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\n}\r\ndir=-45+random(90)\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=2+random(1)\r\nmy_id.image_angle=dir\r\nmy_id.gravity=0\r\nmy_id.friction=0\r\ndir+=22.5\r\n}\r\ndir=-45+random(90)\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.direction=dir\r\nmy_id.speed=random(0.5)\r\nmy_id.image_angle=dir\r\nmy_id.gravity=0\r\nmy_id.friction=0\r\ndir+=45\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other user0"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_shading(1)\r\nd3d_set_hidden(0)\r\nd3d_set_lighting(0)\r\nif speed>0 {image_xscale=scale-0.02+random(0.04) image_yscale=image_xscale} else {if instance_exists(master) {x=master.x y=master.y} else event_perform(ev_user0,0)}\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,0.5+random(0.25))\r\ndraw_set_blend_mode(bm_add)\r\ndraw_circle_color(x,y,1+29*image_xscale,color,c_black,0)\r\ndraw_circle_color(x-0.25,y-0.25,9*image_xscale,c_white,c_black,0)\r\ndraw_set_blend_mode(bm_normal)\r\nd3d_set_hidden(1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "pgrowshot",
+ "index": 42,
+ "sprite_name": "sprite12",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "exe": "arcade.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/agency.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/clean.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/design.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/fract.exe",
+  "engine": "gm6",
+  "detail": "Game Maker 6.x (gamedata magic at 1600000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gm6 loads in LateralGM"
+ },
+ {
+  "exe": "games/gcttc.exe",
+  "engine": "gm6",
+  "detail": "Game Maker 6.x (gamedata magic at 800000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gm6 loads in LateralGM"
+ },
+ {
+  "exe": "games/illegal.exe",
+  "engine": "gm6",
+  "detail": "Game Maker 6.x (gamedata magic at 800000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gm6 loads in LateralGM"
+ },
+ {
+  "exe": "games/minubeat.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/mondo.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/msoids.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/proto.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/psycho.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/retro.exe",
+  "engine": "gm6",
+  "detail": "Game Maker 6.x (gamedata magic at 700000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gm6 loads in LateralGM"
+ },
+ {
+  "exe": "games/seizure.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/shotgun.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/space.exe",
+  "engine": "gm6",
+  "detail": "Game Maker 6.x (gamedata magic at 800000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gm6 loads in LateralGM"
+ },
+ {
+  "exe": "games/trash.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ },
+ {
+  "exe": "games/xwung.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ }
+]

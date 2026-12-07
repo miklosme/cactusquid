@@ -1,0 +1,6 @@
+== NGJ.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 21, "sounds": 6, "scripts": 12, "fonts": 2, "objects": 21, "rooms": 9}
+Dec 07, 2026 12:59:46 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check NGJ.gmk: LGM_OK Shader=0 Constants=-1 Script=12 Path=0 Sound=6 Background=0 Timeline=0 GmObject=21 Room=9 Include=0 Sprite=21 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=2

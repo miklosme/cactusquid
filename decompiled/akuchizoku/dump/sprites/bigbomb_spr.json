@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 13,
+ "height": 13,
+ "bbox_left": 1,
+ "bbox_right": 11,
+ "bbox_bottom": 11,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 6,
+ "origin_y": 6,
+ "name": "bigbomb_spr",
+ "index": 39,
+ "frame_count": 4,
+ "files": [
+  "bigbomb_spr/0.png",
+  "bigbomb_spr/1.png",
+  "bigbomb_spr/2.png",
+  "bigbomb_spr/3.png"
+ ]
+}

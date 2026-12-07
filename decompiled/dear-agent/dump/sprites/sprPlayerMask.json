@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 6,
+ "height": 8,
+ "bbox_left": 0,
+ "bbox_right": 5,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 0,
+ "origin_x": 3,
+ "origin_y": 4,
+ "name": "sprPlayerMask",
+ "index": 3,
+ "frame_count": 1,
+ "files": [
+  "sprPlayerMask/0.png"
+ ]
+}

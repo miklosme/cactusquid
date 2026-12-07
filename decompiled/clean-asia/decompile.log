@@ -1,0 +1,6 @@
+== cleanasia.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 93, "backgrounds": 3, "sounds": 26, "paths": 8, "scripts": 56, "fonts": 8, "timelines": 2, "objects": 112, "rooms": 6, "included_files": 8}
+Dec 07, 2026 12:59:41 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check cleanasia.gmk: LGM_OK Shader=0 Constants=-1 Script=56 Path=8 Sound=26 Background=3 Timeline=2 GmObject=112 Room=6 Include=8 Sprite=93 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=8

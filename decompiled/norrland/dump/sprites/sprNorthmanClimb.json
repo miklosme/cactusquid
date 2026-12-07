@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 4,
+ "bbox_right": 11,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "sprNorthmanClimb",
+ "index": 33,
+ "frame_count": 6,
+ "files": [
+  "sprNorthmanClimb/0.png",
+  "sprNorthmanClimb/1.png",
+  "sprNorthmanClimb/2.png",
+  "sprNorthmanClimb/3.png",
+  "sprNorthmanClimb/4.png",
+  "sprNorthmanClimb/5.png"
+ ]
+}

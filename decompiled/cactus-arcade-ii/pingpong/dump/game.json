@@ -1,0 +1,637 @@
+{
+ "gm_version": "7.0",
+ "game_id": 765240,
+ "trailing_bytes_after_parse": 488,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 6,
+   "name": "loadroom"
+  },
+  {
+   "index": 1,
+   "name": "intro"
+  },
+  {
+   "index": 4,
+   "name": "options"
+  },
+  {
+   "index": 0,
+   "name": "gameplay"
+  },
+  {
+   "index": 5,
+   "name": "practice"
+  },
+  {
+   "index": 3,
+   "name": "character"
+  },
+  {
+   "index": 2,
+   "name": "multiplayer"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "C:\\GAMES\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": false
+  },
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "C:\\GAMES\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "Ping1.it",
+   "meta": {
+    "version": 620,
+    "filename": "Ping1.it",
+    "filepath": "C:\\Spel\\Editables\\Ping Pong\\Ping1.it",
+    "original": 1,
+    "original_size": 274693,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "Ping2.it",
+   "meta": {
+    "version": 620,
+    "filename": "Ping2.it",
+    "filepath": "C:\\Spel\\Editables\\Ping Pong\\Ping2.it",
+    "original": 1,
+    "original_size": 82227,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 25,
+  "sounds": 10,
+  "scripts": 45,
+  "fonts": 2,
+  "objects": 24,
+  "rooms": 7,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprLeftPlayerServe"
+   },
+   {
+    "index": 1,
+    "name": "sprEnemy1Serve"
+   },
+   {
+    "index": 2,
+    "name": "sprTable"
+   },
+   {
+    "index": 3,
+    "name": "sprSmack"
+   },
+   {
+    "index": 4,
+    "name": "sprBallFastest"
+   },
+   {
+    "index": 5,
+    "name": "sprBallFast"
+   },
+   {
+    "index": 6,
+    "name": "sprBallNormal"
+   },
+   {
+    "index": 7,
+    "name": "sprBallSlow"
+   },
+   {
+    "index": 8,
+    "name": "sprBallSlowest"
+   },
+   {
+    "index": 9,
+    "name": "sprEnemy3Hit"
+   },
+   {
+    "index": 10,
+    "name": "sprLeftPlayerHit"
+   },
+   {
+    "index": 11,
+    "name": "sprLeftPlayerHitbox"
+   },
+   {
+    "index": 12,
+    "name": "sprRightPlayerHitbox"
+   },
+   {
+    "index": 13,
+    "name": "sprTableMask"
+   },
+   {
+    "index": 14,
+    "name": "sprEnemy3Serve"
+   },
+   {
+    "index": 15,
+    "name": "sprite"
+   },
+   {
+    "index": 16,
+    "name": "sprEnemy1Hit"
+   },
+   {
+    "index": 17,
+    "name": "sprEnemy4Hit"
+   },
+   {
+    "index": 19,
+    "name": "sprEnemy4Serve"
+   },
+   {
+    "index": 20,
+    "name": "sprEnemy2Hit"
+   },
+   {
+    "index": 21,
+    "name": "sprEnemy2Serve"
+   },
+   {
+    "index": 23,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 24,
+    "name": "sprPracticeBot"
+   },
+   {
+    "index": 25,
+    "name": "sprTitleScreen"
+   },
+   {
+    "index": 26,
+    "name": "sprPlayerMugShots"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "bouncesnd"
+   },
+   {
+    "index": 1,
+    "name": "hitsnd"
+   },
+   {
+    "index": 2,
+    "name": "effect1"
+   },
+   {
+    "index": 3,
+    "name": "effect2"
+   },
+   {
+    "index": 4,
+    "name": "effect3"
+   },
+   {
+    "index": 5,
+    "name": "lose"
+   },
+   {
+    "index": 6,
+    "name": "win"
+   },
+   {
+    "index": 7,
+    "name": "good"
+   },
+   {
+    "index": 8,
+    "name": "bad"
+   },
+   {
+    "index": 9,
+    "name": "sound9"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_snap"
+   },
+   {
+    "index": 1,
+    "name": "draw_rectangles"
+   },
+   {
+    "index": 2,
+    "name": "draw_normal"
+   },
+   {
+    "index": 3,
+    "name": "draw_match"
+   },
+   {
+    "index": 4,
+    "name": "draw_total_stats"
+   },
+   {
+    "index": 5,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 6,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 7,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 9,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 10,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 11,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 13,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 15,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 16,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 17,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 18,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 23,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 25,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 26,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 27,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 28,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 29,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 30,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 31,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 32,
+    "name": "bgm_init"
+   },
+   {
+    "index": 33,
+    "name": "bgm_close"
+   },
+   {
+    "index": 34,
+    "name": "bgm_play"
+   },
+   {
+    "index": 35,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 36,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 37,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 38,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 39,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 40,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 41,
+    "name": "get_serve"
+   },
+   {
+    "index": 42,
+    "name": "draw_stats"
+   },
+   {
+    "index": 43,
+    "name": "draw_splash"
+   },
+   {
+    "index": 44,
+    "name": "screen_fade"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objLeftPlayer"
+   },
+   {
+    "index": 1,
+    "name": "objEnemy1"
+   },
+   {
+    "index": 2,
+    "name": "objTable"
+   },
+   {
+    "index": 3,
+    "name": "objBall"
+   },
+   {
+    "index": 4,
+    "name": "objSmack"
+   },
+   {
+    "index": 5,
+    "name": "objEnemy4"
+   },
+   {
+    "index": 6,
+    "name": "objEnemy3"
+   },
+   {
+    "index": 7,
+    "name": "objEnemy2"
+   },
+   {
+    "index": 8,
+    "name": "objGameplay"
+   },
+   {
+    "index": 9,
+    "name": "objEnemy"
+   },
+   {
+    "index": 10,
+    "name": "objSmoke"
+   },
+   {
+    "index": 11,
+    "name": "objTitle"
+   },
+   {
+    "index": 12,
+    "name": "objLoud"
+   },
+   {
+    "index": 13,
+    "name": "objMultiPlayerP1"
+   },
+   {
+    "index": 14,
+    "name": "objMultiPlayerP2"
+   },
+   {
+    "index": 15,
+    "name": "objSelectPlayer1"
+   },
+   {
+    "index": 16,
+    "name": "objOptions"
+   },
+   {
+    "index": 17,
+    "name": "objPracticeBot"
+   },
+   {
+    "index": 18,
+    "name": "objPracticeBall"
+   },
+   {
+    "index": 19,
+    "name": "objPracticePlayer"
+   },
+   {
+    "index": 20,
+    "name": "objMultiplayer"
+   },
+   {
+    "index": 21,
+    "name": "objSelectPlayer2"
+   },
+   {
+    "index": 22,
+    "name": "objMultiplayerBall"
+   },
+   {
+    "index": 23,
+    "name": "objExit"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "gameplay"
+   },
+   {
+    "index": 1,
+    "name": "intro"
+   },
+   {
+    "index": 2,
+    "name": "multiplayer"
+   },
+   {
+    "index": 3,
+    "name": "character"
+   },
+   {
+    "index": 4,
+    "name": "options"
+   },
+   {
+    "index": 5,
+    "name": "practice"
+   },
+   {
+    "index": 6,
+    "name": "loadroom"
+   }
+  ]
+ }
+}

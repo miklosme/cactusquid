@@ -1,0 +1,1413 @@
+{
+ "gm_version": "7.0",
+ "game_id": 853893,
+ "trailing_bytes_after_parse": 4708,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   1,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 2,
+   "name": "room2"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  },
+  {
+   "index": 1,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "Mother.mp3",
+   "meta": {
+    "version": 620,
+    "filename": "Mother.mp3",
+    "filepath": "E:\\Games\\Aaron Kurtz\\Mother.mp3",
+    "original": 1,
+    "original_size": 4196028,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "SXMS-3.dll",
+   "meta": {
+    "version": 620,
+    "filename": "SXMS-3.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\SXMS\\SXMS-3.dll",
+    "original": 1,
+    "original_size": 71680,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "fmodex.dll",
+   "meta": {
+    "version": 620,
+    "filename": "fmodex.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\SXMS\\fmodex.dll",
+    "original": 1,
+    "original_size": 286720,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "downloaddll.dll",
+   "meta": {
+    "version": 620,
+    "filename": "downloaddll.dll",
+    "filepath": "E:\\Games\\ohst\\example\\downloaddll.dll",
+    "original": 1,
+    "original_size": 34816,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 31,
+  "sounds": 9,
+  "scripts": 223,
+  "fonts": 4,
+  "objects": 41,
+  "rooms": 3,
+  "included_files": 4
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "torso"
+   },
+   {
+    "index": 1,
+    "name": "legs"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "court_spr"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "scanlines"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "sprite12"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "smokspr"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprite19"
+   },
+   {
+    "index": 20,
+    "name": "sprite20"
+   },
+   {
+    "index": 21,
+    "name": "barspr"
+   },
+   {
+    "index": 22,
+    "name": "sprite22"
+   },
+   {
+    "index": 23,
+    "name": "sprite23"
+   },
+   {
+    "index": 24,
+    "name": "sprite24"
+   },
+   {
+    "index": 26,
+    "name": "ball2"
+   },
+   {
+    "index": 27,
+    "name": "sprite27"
+   },
+   {
+    "index": 28,
+    "name": "sprite28"
+   },
+   {
+    "index": 29,
+    "name": "sprite29"
+   },
+   {
+    "index": 30,
+    "name": "sprite30"
+   },
+   {
+    "index": 31,
+    "name": "sprite31"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "explode"
+   },
+   {
+    "index": 1,
+    "name": "shoot"
+   },
+   {
+    "index": 2,
+    "name": "hit"
+   },
+   {
+    "index": 3,
+    "name": "shoot2"
+   },
+   {
+    "index": 4,
+    "name": "toss"
+   },
+   {
+    "index": 5,
+    "name": "psound"
+   },
+   {
+    "index": 6,
+    "name": "shootball"
+   },
+   {
+    "index": 7,
+    "name": "flamesnd"
+   },
+   {
+    "index": 8,
+    "name": "explode2"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_my_sprite"
+   },
+   {
+    "index": 1,
+    "name": "turn_towards"
+   },
+   {
+    "index": 2,
+    "name": "turn_towards_slow"
+   },
+   {
+    "index": 212,
+    "name": "sxms_create"
+   },
+   {
+    "index": 213,
+    "name": "sxms_internal"
+   },
+   {
+    "index": 214,
+    "name": "sxms_close"
+   },
+   {
+    "index": 215,
+    "name": "sxfmod_system_setCurrent"
+   },
+   {
+    "index": 216,
+    "name": "sxfmod_system_create"
+   },
+   {
+    "index": 217,
+    "name": "sxfmod_system_release"
+   },
+   {
+    "index": 218,
+    "name": "sxfmod_system_setOutput"
+   },
+   {
+    "index": 219,
+    "name": "sxfmod_system_getOutput"
+   },
+   {
+    "index": 220,
+    "name": "sxfmod_system_getNumDrivers"
+   },
+   {
+    "index": 221,
+    "name": "sxfmod_system_getDriverName"
+   },
+   {
+    "index": 222,
+    "name": "sxfmod_system_getDriverCaps"
+   },
+   {
+    "index": 223,
+    "name": "sxfmod_system_setDriver"
+   },
+   {
+    "index": 224,
+    "name": "sxfmod_system_getDriver"
+   },
+   {
+    "index": 225,
+    "name": "sxfmod_system_setDSPBufferSize"
+   },
+   {
+    "index": 226,
+    "name": "sxfmod_system_getDSPBufferSize"
+   },
+   {
+    "index": 227,
+    "name": "sxfmod_system_setHardwareChannels"
+   },
+   {
+    "index": 228,
+    "name": "sxfmod_system_getHardwareChannels"
+   },
+   {
+    "index": 229,
+    "name": "sxfmod_system_setSoftwareChannels"
+   },
+   {
+    "index": 230,
+    "name": "sxfmod_system_getSoftwareChannels"
+   },
+   {
+    "index": 231,
+    "name": "sxfmod_system_setSoftwareFormat"
+   },
+   {
+    "index": 232,
+    "name": "sxfmod_system_getSoftwareFormat"
+   },
+   {
+    "index": 233,
+    "name": "sxfmod_system_setPluginPath"
+   },
+   {
+    "index": 234,
+    "name": "sxfmod_system_loadPlugin"
+   },
+   {
+    "index": 235,
+    "name": "sxfmod_system_getNumPlugins"
+   },
+   {
+    "index": 236,
+    "name": "sxfmod_system_getPluginInfo"
+   },
+   {
+    "index": 237,
+    "name": "sxfmod_system_unloadPlugin"
+   },
+   {
+    "index": 238,
+    "name": "sxfmod_system_setOutputByPlugin"
+   },
+   {
+    "index": 239,
+    "name": "sxfmod_system_getOutputByPlugin"
+   },
+   {
+    "index": 240,
+    "name": "sxfmod_system_init"
+   },
+   {
+    "index": 241,
+    "name": "sxfmod_system_close"
+   },
+   {
+    "index": 242,
+    "name": "sxfmod_system_update"
+   },
+   {
+    "index": 243,
+    "name": "sxfmod_system_setSpeakerMode"
+   },
+   {
+    "index": 244,
+    "name": "sxfmod_system_getSpeakerMode"
+   },
+   {
+    "index": 245,
+    "name": "sxfmod_system_setSpeakerPosition"
+   },
+   {
+    "index": 246,
+    "name": "sxfmod_system_getSpeakerPosition"
+   },
+   {
+    "index": 247,
+    "name": "sxfmod_system_set3DSettings"
+   },
+   {
+    "index": 248,
+    "name": "sxfmod_system_get3DSettings"
+   },
+   {
+    "index": 249,
+    "name": "sxfmod_system_set3DNumListeners"
+   },
+   {
+    "index": 250,
+    "name": "sxfmod_system_get3DNumListeners"
+   },
+   {
+    "index": 251,
+    "name": "sxfmod_system_setStreamBufferSize"
+   },
+   {
+    "index": 252,
+    "name": "sxfmod_system_getStreamBufferSize"
+   },
+   {
+    "index": 253,
+    "name": "sxfmod_system_createSound"
+   },
+   {
+    "index": 254,
+    "name": "sxfmod_system_playSound"
+   },
+   {
+    "index": 255,
+    "name": "sxfmod_system_getChannel"
+   },
+   {
+    "index": 256,
+    "name": "sxfmod_system_getVersion"
+   },
+   {
+    "index": 257,
+    "name": "sxfmod_system_getChannelsPlaying"
+   },
+   {
+    "index": 258,
+    "name": "sxfmod_system_getCPUUsage"
+   },
+   {
+    "index": 259,
+    "name": "sxfmod_system_getNumCDROMDrives"
+   },
+   {
+    "index": 260,
+    "name": "sxfmod_system_getCDROMDriveName"
+   },
+   {
+    "index": 261,
+    "name": "sxfmod_system_getSpectrum"
+   },
+   {
+    "index": 262,
+    "name": "sxfmod_system_getSpectrumStereo"
+   },
+   {
+    "index": 263,
+    "name": "sxfmod_system_setRecordDriver"
+   },
+   {
+    "index": 264,
+    "name": "sxfmod_system_getRecordDriver"
+   },
+   {
+    "index": 265,
+    "name": "sxfmod_system_getRecordNumDrivers"
+   },
+   {
+    "index": 266,
+    "name": "sxfmod_system_getRecordDriverName"
+   },
+   {
+    "index": 267,
+    "name": "sxfmod_system_getRecordPosition"
+   },
+   {
+    "index": 268,
+    "name": "sxfmod_system_recordStart"
+   },
+   {
+    "index": 269,
+    "name": "sxfmod_system_recordStop"
+   },
+   {
+    "index": 270,
+    "name": "sxfmod_system_isRecording"
+   },
+   {
+    "index": 271,
+    "name": "sxfmod_system_setNetworkProxy"
+   },
+   {
+    "index": 272,
+    "name": "sxfmod_system_getNetworkProxy"
+   },
+   {
+    "index": 273,
+    "name": "sxfmod_sound_release"
+   },
+   {
+    "index": 274,
+    "name": "sxfmod_sound_setDefaults"
+   },
+   {
+    "index": 275,
+    "name": "sxfmod_sound_getDefaults"
+   },
+   {
+    "index": 276,
+    "name": "sxfmod_sound_setVariations"
+   },
+   {
+    "index": 277,
+    "name": "sxfmod_sound_getVariations"
+   },
+   {
+    "index": 278,
+    "name": "sxfmod_sound_set3DMinMaxDistance"
+   },
+   {
+    "index": 279,
+    "name": "sxfmod_sound_get3DMinMaxDistance"
+   },
+   {
+    "index": 280,
+    "name": "sxfmod_sound_set3DConeSettings"
+   },
+   {
+    "index": 281,
+    "name": "sxfmod_sound_get3DConeSettings"
+   },
+   {
+    "index": 282,
+    "name": "sxfmod_sound_setSubSound"
+   },
+   {
+    "index": 283,
+    "name": "sxfmod_sound_getSubSound"
+   },
+   {
+    "index": 284,
+    "name": "sxfmod_sound_getName"
+   },
+   {
+    "index": 285,
+    "name": "sxfmod_sound_getLength"
+   },
+   {
+    "index": 286,
+    "name": "sxfmod_sound_getFormat"
+   },
+   {
+    "index": 287,
+    "name": "sxfmod_sound_getNumSubSounds"
+   },
+   {
+    "index": 288,
+    "name": "sxfmod_sound_getNumTags"
+   },
+   {
+    "index": 289,
+    "name": "sxfmod_sound_getTag"
+   },
+   {
+    "index": 290,
+    "name": "sxfmod_sound_getOpenState"
+   },
+   {
+    "index": 291,
+    "name": "sxfmod_sound_setMode"
+   },
+   {
+    "index": 292,
+    "name": "sxfmod_sound_getMode"
+   },
+   {
+    "index": 293,
+    "name": "sxfmod_sound_setLoopCount"
+   },
+   {
+    "index": 294,
+    "name": "sxfmod_sound_getLoopCount"
+   },
+   {
+    "index": 295,
+    "name": "sxfmod_sound_setLoopPoints"
+   },
+   {
+    "index": 296,
+    "name": "sxfmod_sound_getLoopPoints"
+   },
+   {
+    "index": 297,
+    "name": "sxfmod_channel_stop"
+   },
+   {
+    "index": 298,
+    "name": "sxfmod_channel_setPaused"
+   },
+   {
+    "index": 299,
+    "name": "sxfmod_channel_getPaused"
+   },
+   {
+    "index": 300,
+    "name": "sxfmod_channel_setVolume"
+   },
+   {
+    "index": 301,
+    "name": "sxfmod_channel_getVolume"
+   },
+   {
+    "index": 302,
+    "name": "sxfmod_channel_setFrequency"
+   },
+   {
+    "index": 303,
+    "name": "sxfmod_channel_getFrequency"
+   },
+   {
+    "index": 304,
+    "name": "sxfmod_channel_setPan"
+   },
+   {
+    "index": 305,
+    "name": "sxfmod_channel_getPan"
+   },
+   {
+    "index": 306,
+    "name": "sxfmod_channel_setDelay"
+   },
+   {
+    "index": 307,
+    "name": "sxfmod_channel_getDelay"
+   },
+   {
+    "index": 308,
+    "name": "sxfmod_channel_setSpeakerMix"
+   },
+   {
+    "index": 309,
+    "name": "sxfmod_channel_getSpeakerMix"
+   },
+   {
+    "index": 310,
+    "name": "sxfmod_channel_setSpeakerLevels"
+   },
+   {
+    "index": 311,
+    "name": "sxfmod_channel_getSpeakerLevels"
+   },
+   {
+    "index": 312,
+    "name": "sxfmod_channel_setMute"
+   },
+   {
+    "index": 313,
+    "name": "sxfmod_channel_getMute"
+   },
+   {
+    "index": 314,
+    "name": "sxfmod_channel_setPriority"
+   },
+   {
+    "index": 315,
+    "name": "sxfmod_channel_getPriority"
+   },
+   {
+    "index": 316,
+    "name": "sxfmod_channel_setPosition"
+   },
+   {
+    "index": 317,
+    "name": "sxfmod_channel_getPosition"
+   },
+   {
+    "index": 318,
+    "name": "sxfmod_channel_setChannelGroup"
+   },
+   {
+    "index": 319,
+    "name": "sxfmod_channel_set3DAttributes"
+   },
+   {
+    "index": 320,
+    "name": "sxfmod_channel_get3DAttributes"
+   },
+   {
+    "index": 321,
+    "name": "sxfmod_channel_set3DMinMaxDistance"
+   },
+   {
+    "index": 322,
+    "name": "sxfmod_channel_get3DMinMaxDistance"
+   },
+   {
+    "index": 323,
+    "name": "sxfmod_channel_set3DConeSettings"
+   },
+   {
+    "index": 324,
+    "name": "sxfmod_channel_get3DConeSettings"
+   },
+   {
+    "index": 325,
+    "name": "sxfmod_channel_set3DConeOrientation"
+   },
+   {
+    "index": 326,
+    "name": "sxfmod_channel_get3DConeOrientation"
+   },
+   {
+    "index": 327,
+    "name": "sxfmod_channel_isPlaying"
+   },
+   {
+    "index": 328,
+    "name": "sxfmod_channel_isVirtual"
+   },
+   {
+    "index": 329,
+    "name": "sxfmod_channel_getAudibility"
+   },
+   {
+    "index": 330,
+    "name": "sxfmod_channel_getSpectrum"
+   },
+   {
+    "index": 331,
+    "name": "sxfmod_channel_set3DOcclusion"
+   },
+   {
+    "index": 332,
+    "name": "sxfmod_channel_get3DOcclusion"
+   },
+   {
+    "index": 333,
+    "name": "sxfmod_channel_setMode"
+   },
+   {
+    "index": 334,
+    "name": "sxfmod_channel_getMode"
+   },
+   {
+    "index": 335,
+    "name": "sxfmod_channel_setLoopCount"
+   },
+   {
+    "index": 336,
+    "name": "sxfmod_channel_getLoopCount"
+   },
+   {
+    "index": 337,
+    "name": "sxfmod_channel_setLoopPoints"
+   },
+   {
+    "index": 338,
+    "name": "sxfmod_channel_getLoopPoints"
+   },
+   {
+    "index": 339,
+    "name": "sxfmod_channelGroup_release"
+   },
+   {
+    "index": 340,
+    "name": "sxfmod_memory_getStats"
+   },
+   {
+    "index": 341,
+    "name": "sxfmod_getSpectrum"
+   },
+   {
+    "index": 342,
+    "name": "sxwamp_init"
+   },
+   {
+    "index": 343,
+    "name": "sxwamp_input_remove"
+   },
+   {
+    "index": 344,
+    "name": "sxwamp_output_remove"
+   },
+   {
+    "index": 345,
+    "name": "sxwamp_close"
+   },
+   {
+    "index": 346,
+    "name": "sxwamp_input_load"
+   },
+   {
+    "index": 347,
+    "name": "sxwamp_output_load"
+   },
+   {
+    "index": 348,
+    "name": "sxwamp_stop"
+   },
+   {
+    "index": 349,
+    "name": "sxwamp_play"
+   },
+   {
+    "index": 350,
+    "name": "sxwamp_isPlaying"
+   },
+   {
+    "index": 351,
+    "name": "sxwamp_setPaused"
+   },
+   {
+    "index": 352,
+    "name": "sxwamp_getPaused"
+   },
+   {
+    "index": 353,
+    "name": "sxwamp_getLength"
+   },
+   {
+    "index": 354,
+    "name": "sxwamp_getTime"
+   },
+   {
+    "index": 355,
+    "name": "sxwamp_setTime"
+   },
+   {
+    "index": 356,
+    "name": "sxwamp_setVolume"
+   },
+   {
+    "index": 357,
+    "name": "sxwamp_getVolume"
+   },
+   {
+    "index": 358,
+    "name": "sxwamp_setPan"
+   },
+   {
+    "index": 359,
+    "name": "sxwamp_getConfigure"
+   },
+   {
+    "index": 360,
+    "name": "sxwamp_getAbout"
+   },
+   {
+    "index": 361,
+    "name": "sxwamp_getExtentions"
+   },
+   {
+    "index": 362,
+    "name": "sxms_ReadMe"
+   },
+   {
+    "index": 363,
+    "name": "sxeasy_init"
+   },
+   {
+    "index": 364,
+    "name": "sxeasy_play"
+   },
+   {
+    "index": 366,
+    "name": "sxeasy_stop"
+   },
+   {
+    "index": 367,
+    "name": "sxeasy_setVolume"
+   },
+   {
+    "index": 368,
+    "name": "sxeasy_close"
+   },
+   {
+    "index": 369,
+    "name": "sxeasy_getVolume"
+   },
+   {
+    "index": 370,
+    "name": "sxeasy_setPosition"
+   },
+   {
+    "index": 371,
+    "name": "sxeasy_getPosition"
+   },
+   {
+    "index": 372,
+    "name": "sxfmod_system_setNetworkTimeout"
+   },
+   {
+    "index": 373,
+    "name": "sxfmod_system_getNetworkTimeout"
+   },
+   {
+    "index": 374,
+    "name": "correctTime"
+   },
+   {
+    "index": 375,
+    "name": "playlist_create"
+   },
+   {
+    "index": 376,
+    "name": "playlist_destroy"
+   },
+   {
+    "index": 377,
+    "name": "playlist_clear"
+   },
+   {
+    "index": 378,
+    "name": "playlist_item_add"
+   },
+   {
+    "index": 379,
+    "name": "playlist_item_remove"
+   },
+   {
+    "index": 380,
+    "name": "playlist_item_filename"
+   },
+   {
+    "index": 381,
+    "name": "playlist_item_name"
+   },
+   {
+    "index": 384,
+    "name": "sxfmod_channel_getIndex"
+   },
+   {
+    "index": 385,
+    "name": "sxfmod_channelGroup_setVolume"
+   },
+   {
+    "index": 386,
+    "name": "sxfmod_channelGroup_getVolume"
+   },
+   {
+    "index": 387,
+    "name": "sxfmod_channelGroup_setPitch"
+   },
+   {
+    "index": 388,
+    "name": "sxfmod_channelGroup_getPitch"
+   },
+   {
+    "index": 389,
+    "name": "sxfmod_channelGroup_stop"
+   },
+   {
+    "index": 390,
+    "name": "sxfmod_channelGroup_overridePaused"
+   },
+   {
+    "index": 391,
+    "name": "sxfmod_channelGroup_overrideVolume"
+   },
+   {
+    "index": 392,
+    "name": "sxfmod_channelGroup_overrideFrequency"
+   },
+   {
+    "index": 393,
+    "name": "sxfmod_channelGroup_overridePan"
+   },
+   {
+    "index": 394,
+    "name": "sxfmod_channelGroup_overrideMute"
+   },
+   {
+    "index": 395,
+    "name": "sxfmod_channelGroup_override3DAttributes"
+   },
+   {
+    "index": 396,
+    "name": "sxfmod_channelGroup_addGroup"
+   },
+   {
+    "index": 397,
+    "name": "sxfmod_channelGroup_getNumGroups"
+   },
+   {
+    "index": 398,
+    "name": "sxfmod_channelGroup_getNumChannels"
+   },
+   {
+    "index": 399,
+    "name": "sxfmod_channelGroup_getSpectrum"
+   },
+   {
+    "index": 400,
+    "name": "sxfmod_channelGroup_overrideSpeakerMix"
+   },
+   {
+    "index": 401,
+    "name": "sxfmod_system_createDSPByType"
+   },
+   {
+    "index": 402,
+    "name": "sxfmod_system_playDSP"
+   },
+   {
+    "index": 403,
+    "name": "sxfmod_channelGroup_addDSP"
+   },
+   {
+    "index": 404,
+    "name": "sxfmod_channel_addDSP"
+   },
+   {
+    "index": 405,
+    "name": "sxfmod_dsp_release"
+   },
+   {
+    "index": 406,
+    "name": "sxfmod_dsp_remove"
+   },
+   {
+    "index": 407,
+    "name": "sxfmod_dsp_getNumInputs"
+   },
+   {
+    "index": 408,
+    "name": "sxfmod_dsp_getNumOutputs"
+   },
+   {
+    "index": 409,
+    "name": "sxfmod_dsp_setInputMix"
+   },
+   {
+    "index": 410,
+    "name": "sxfmod_dsp_getInputMix"
+   },
+   {
+    "index": 411,
+    "name": "sxfmod_dsp_setActive"
+   },
+   {
+    "index": 412,
+    "name": "sxfmod_dsp_getActive"
+   },
+   {
+    "index": 413,
+    "name": "sxfmod_dsp_setBypass"
+   },
+   {
+    "index": 414,
+    "name": "sxfmod_dsp_getBypass"
+   },
+   {
+    "index": 415,
+    "name": "sxfmod_dsp_reset"
+   },
+   {
+    "index": 416,
+    "name": "sxfmod_dsp_setParameter"
+   },
+   {
+    "index": 417,
+    "name": "sxfmod_dsp_getParameter"
+   },
+   {
+    "index": 418,
+    "name": "sxfmod_dsp_getNumParameters"
+   },
+   {
+    "index": 419,
+    "name": "sxfmod_dsp_getParameterInfo"
+   },
+   {
+    "index": 420,
+    "name": "sxfmod_dsp_showConfigDialog"
+   },
+   {
+    "index": 421,
+    "name": "sxfmod_dsp_getInfo"
+   },
+   {
+    "index": 422,
+    "name": "sxfmod_dsp_setDefaults"
+   },
+   {
+    "index": 423,
+    "name": "sxfmod_dsp_getDefaults"
+   },
+   {
+    "index": 424,
+    "name": "sxfmod_system_addDSP"
+   },
+   {
+    "index": 425,
+    "name": "sxfmod_channel_set3DSpread"
+   },
+   {
+    "index": 426,
+    "name": "sxfmod_channel_get3DSpread"
+   },
+   {
+    "index": 427,
+    "name": "sxfmod_system_createChannelGroup"
+   },
+   {
+    "index": 428,
+    "name": "sxfmod_system_createDSPByIndex"
+   },
+   {
+    "index": 429,
+    "name": "sxfmod_dsp_setOuputMix"
+   },
+   {
+    "index": 430,
+    "name": "sxfmod_dsp_getOutputMix"
+   },
+   {
+    "index": 431,
+    "name": "sxfmod_dsp_getType"
+   },
+   {
+    "index": 432,
+    "name": "create_chainman"
+   },
+   {
+    "index": 433,
+    "name": "download_file"
+   },
+   {
+    "index": 434,
+    "name": "submit_score"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   },
+   {
+    "index": 3,
+    "name": "font3"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "object1"
+   },
+   {
+    "index": 2,
+    "name": "sumo"
+   },
+   {
+    "index": 3,
+    "name": "bullet"
+   },
+   {
+    "index": 4,
+    "name": "blood"
+   },
+   {
+    "index": 5,
+    "name": "draw_overlay"
+   },
+   {
+    "index": 6,
+    "name": "blood_drop"
+   },
+   {
+    "index": 7,
+    "name": "court"
+   },
+   {
+    "index": 8,
+    "name": "arm"
+   },
+   {
+    "index": 9,
+    "name": "baby"
+   },
+   {
+    "index": 10,
+    "name": "enemy"
+   },
+   {
+    "index": 11,
+    "name": "woman"
+   },
+   {
+    "index": 12,
+    "name": "ball"
+   },
+   {
+    "index": 13,
+    "name": "cursor"
+   },
+   {
+    "index": 14,
+    "name": "smoke"
+   },
+   {
+    "index": 15,
+    "name": "car"
+   },
+   {
+    "index": 16,
+    "name": "sumolarge"
+   },
+   {
+    "index": 17,
+    "name": "title_indian"
+   },
+   {
+    "index": 18,
+    "name": "title_obj"
+   },
+   {
+    "index": 19,
+    "name": "kill_count"
+   },
+   {
+    "index": 20,
+    "name": "example1"
+   },
+   {
+    "index": 22,
+    "name": "sxms"
+   },
+   {
+    "index": 23,
+    "name": "visual1"
+   },
+   {
+    "index": 24,
+    "name": "constant"
+   },
+   {
+    "index": 25,
+    "name": "visual2"
+   },
+   {
+    "index": 26,
+    "name": "visual3"
+   },
+   {
+    "index": 27,
+    "name": "example2"
+   },
+   {
+    "index": 28,
+    "name": "objDSP"
+   },
+   {
+    "index": 30,
+    "name": "example3"
+   },
+   {
+    "index": 31,
+    "name": "powerup"
+   },
+   {
+    "index": 32,
+    "name": "qualitysettings"
+   },
+   {
+    "index": 33,
+    "name": "chainman"
+   },
+   {
+    "index": 34,
+    "name": "head"
+   },
+   {
+    "index": 35,
+    "name": "tank"
+   },
+   {
+    "index": 36,
+    "name": "hitable"
+   },
+   {
+    "index": 37,
+    "name": "laser"
+   },
+   {
+    "index": 38,
+    "name": "flame"
+   },
+   {
+    "index": 39,
+    "name": "grenade"
+   },
+   {
+    "index": 40,
+    "name": "rocket"
+   },
+   {
+    "index": 41,
+    "name": "weaponup"
+   },
+   {
+    "index": 42,
+    "name": "combothing"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room0"
+   },
+   {
+    "index": 2,
+    "name": "room2"
+   }
+  ]
+ }
+}

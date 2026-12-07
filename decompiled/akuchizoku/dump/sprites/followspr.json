@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 7,
+ "height": 7,
+ "bbox_left": 0,
+ "bbox_right": 6,
+ "bbox_bottom": 6,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 3,
+ "name": "followspr",
+ "index": 217,
+ "frame_count": 7,
+ "files": [
+  "followspr/0.png",
+  "followspr/1.png",
+  "followspr/2.png",
+  "followspr/3.png",
+  "followspr/4.png",
+  "followspr/5.png",
+  "followspr/6.png"
+ ]
+}

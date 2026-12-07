@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 96,
+ "bbox_left": 19,
+ "bbox_right": 43,
+ "bbox_bottom": 95,
+ "bbox_top": 20,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 64,
+ "origin_y": 64,
+ "name": "sprite15",
+ "index": 15,
+ "frame_count": 5,
+ "files": [
+  "sprite15/0.png",
+  "sprite15/1.png",
+  "sprite15/2.png",
+  "sprite15/3.png",
+  "sprite15/4.png"
+ ]
+}

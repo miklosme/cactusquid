@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 4,
+ "bbox_right": 22,
+ "bbox_bottom": 20,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "sprMosquitoBig",
+ "index": 95,
+ "frame_count": 4,
+ "files": [
+  "sprMosquitoBig/0.png",
+  "sprMosquitoBig/1.png",
+  "sprMosquitoBig/2.png",
+  "sprMosquitoBig/3.png"
+ ]
+}

@@ -1,0 +1,6 @@
+== 54E3A-2H4B4-178.exe: gm6 (Game Maker 6.x (gamedata magic at 1600000))
+header at 1600000, version 600
+OK 6.x {"sprites": 37, "backgrounds": 1, "sounds": 22, "scripts": 49, "fonts": 4, "objects": 64, "rooms": 21, "included_files": 3}
+Dec 07, 2026 12:59:43 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check 54E3A-2H4B4-178.gm6: LGM_OK Shader=0 Constants=-1 Script=49 Path=0 Sound=22 Background=1 Timeline=0 GmObject=64 Room=21 Include=3 Sprite=37 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=4

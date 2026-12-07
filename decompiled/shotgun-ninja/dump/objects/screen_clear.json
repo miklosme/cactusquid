@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 18,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "letter=0\r\nsound_play(complete)\r\nif gameplay.gunshots>0 or gameplay.grenadewaste>0 enemyscore=((gameplay.enemies-instance_number(enemy))*400)/(gameplay.gunshots+gameplay.grenadewaste) else enemyscore=gameplay.enemies*350\r\npowerupscore=(gameplay.powerups-instance_number(powerup))*100\r\nenemyscore=round(enemyscore)\r\nif !instance_exists(powerup) powerupscore+=5000\r\nif !instance_exists(enemy) and gameplay.enemies>0 enemyscore+=8000\r\nif gameplay.enemies-instance_number(enemy)>gameplay.gunshots+gameplay.grenadewaste enemyscore+=((gameplay.enemies-instance_number(enemy))-(gameplay.gunshots+gameplay.grenadewaste))*2500\r\ntimescore=10000-gameplay.time\r\nif timescore>8500 timescore+=(timescore-8500)*25\r\ndeathscore=-500*gameplay.deaths\r\nif deathscore=0 deathscore=2000\r\nammoscore=-20*gameplay.gunshots\r\nif ammoscore=0 ammoscore=1000\r\ngrenadescore=-50*gameplay.grenadewaste\r\nif grenadescore=0 grenadescore=1000\r\nmy_string=\"KILLS: \"+string(enemyscore)+\"#POWERUPS: \"+string(powerupscore)+\"#TIME: \"+string(timescore)+\"#DEATHS: \"+string(deathscore)+\"#GUNSHOTS: \"+string(ammoscore)+\"#GRENADES: \"+string(grenadescore)+\"#TOTAL: \"+string(enemyscore+powerupscore+timescore+deathscore+ammoscore+grenadescore)\r\nglobal.my_score+=enemyscore+powerupscore+timescore+deathscore+ammoscore+grenadescore",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(c64_red)\r\ndraw_rectangle(view_xview[0]+200,view_yview[0]+100,view_xview[0]+440,view_yview[0]+380,0)\r\ndraw_set_color(c64_orange)\r\ndraw_rectangle(view_xview[0]+206,view_yview[0]+108,view_xview[0]+434,view_yview[0]+372,1)\r\ndraw_rectangle(view_xview[0]+206,view_yview[0]+109,view_xview[0]+434,view_yview[0]+371,1)\r\ndraw_rectangle(view_xview[0]+207,view_yview[0]+110,view_xview[0]+433,view_yview[0]+370,1)\r\ndraw_rectangle(view_xview[0]+207,view_yview[0]+111,view_xview[0]+433,view_yview[0]+369,1)\r\nif letter<string_length(my_string) {letter+=0.5 if frac(letter)=0 sound_play(type)}\r\ndraw_text_transformed(view_xview[0]+216,view_yview[0]+124,string_copy(my_string,1,letter),2,4,0)\r\n/*enemyscore=(gameplay.enemies-instance_number(enemy))*100\r\npowerupscore=(gameplay.powerups-instance_number(powerup))*100\r\ntimescore=10000-gameplay.time\r\ndeathscore=-500*gameplay.deaths\r\nammoscore=-20*gameplay.gunshots\r\ngrenadescore=-50*gameplay.grenadewaste*/",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if letter<string_length(my_string) letter=string_length(my_string) else\r\n{\r\nscreen_fade()\r\nif room=room_last {jbfmod_close() sleep(500) game_end()} else room_goto_next()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if letter<string_length(my_string) letter=string_length(my_string) else\r\n{\r\nscreen_fade()\r\nif room=room_last {jbfmod_close() sleep(500) game_end()} else room_goto_next()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "screen_clear",
+ "index": 17,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": "message"
+}

@@ -1,0 +1,25 @@
+{
+ "version": 530,
+ "kind": 1,
+ "closed": 0,
+ "precision": 4,
+ "points": [
+  {
+   "x": 544.0,
+   "y": 512.0,
+   "speed": 100.0
+  },
+  {
+   "x": 464.0,
+   "y": 240.0,
+   "speed": 100.0
+  },
+  {
+   "x": 128.0,
+   "y": -32.0,
+   "speed": 100.0
+  }
+ ],
+ "name": "cross_right",
+ "index": 4
+}

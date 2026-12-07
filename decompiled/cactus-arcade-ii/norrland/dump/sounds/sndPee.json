@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "Pee.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndPee",
+ "index": 79,
+ "stored_compressed": true,
+ "file": "sndPee.wav"
+}

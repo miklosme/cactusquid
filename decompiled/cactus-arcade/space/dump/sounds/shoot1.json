@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "zap.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "shoot1",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "shoot1.wav"
+}

@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 142,
+ "height": 95,
+ "bbox_left": 1,
+ "bbox_right": 124,
+ "bbox_bottom": 94,
+ "bbox_top": 7,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 71,
+ "origin_y": 95,
+ "name": "sprWolfJump",
+ "index": 114,
+ "frame_count": 3,
+ "files": [
+  "sprWolfJump/0.png",
+  "sprWolfJump/1.png",
+  "sprWolfJump/2.png"
+ ]
+}

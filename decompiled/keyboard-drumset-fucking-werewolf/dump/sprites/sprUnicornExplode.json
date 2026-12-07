@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 88,
+ "bbox_right": 208,
+ "bbox_bottom": 125,
+ "bbox_top": 28,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 154,
+ "origin_y": 70,
+ "name": "sprUnicornExplode",
+ "index": 129,
+ "frame_count": 6,
+ "files": [
+  "sprUnicornExplode/0.png",
+  "sprUnicornExplode/1.png",
+  "sprUnicornExplode/2.png",
+  "sprUnicornExplode/3.png",
+  "sprUnicornExplode/4.png",
+  "sprUnicornExplode/5.png"
+ ]
+}

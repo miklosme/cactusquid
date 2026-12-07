@@ -1,0 +1,488 @@
+{
+ "gm_version": "6.x",
+ "game_id": 566834,
+ "trailing_bytes_after_parse": 6308,
+ "settings": {
+  "header_unknown": 0,
+  "raw_ints": [
+   600,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 2,
+   "name": "room2"
+  },
+  {
+   "index": 1,
+   "name": "room1"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "D3DX8.dll",
+   "extracted": false
+  },
+  {
+   "name": "jbfmod.dll",
+   "extracted": true
+  },
+  {
+   "name": "fmod.dll",
+   "extracted": true
+  },
+  {
+   "name": "pd-pos.xm",
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 12,
+  "backgrounds": 1,
+  "paths": 1,
+  "scripts": 50,
+  "fonts": 2,
+  "objects": 24,
+  "rooms": 3,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "sprite9"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   }
+  ],
+  "sounds": [],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   }
+  ],
+  "paths": [
+   {
+    "index": 0,
+    "name": "path0"
+   }
+  ],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_my_sprite"
+   },
+   {
+    "index": 1,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 2,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 3,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 4,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 5,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 6,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 7,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 8,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 9,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 10,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 11,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 12,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 13,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 14,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 15,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 16,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 17,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 18,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 19,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 20,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 21,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 22,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 23,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 24,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 25,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 26,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 27,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 28,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 29,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 30,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 49,
+    "name": "jbfmod_stop_song"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "particle"
+   },
+   {
+    "index": 2,
+    "name": "block"
+   },
+   {
+    "index": 3,
+    "name": "crystal"
+   },
+   {
+    "index": 7,
+    "name": "the_soul"
+   },
+   {
+    "index": 9,
+    "name": "transparent"
+   },
+   {
+    "index": 10,
+    "name": "cursor"
+   },
+   {
+    "index": 11,
+    "name": "button"
+   },
+   {
+    "index": 12,
+    "name": "red_button"
+   },
+   {
+    "index": 13,
+    "name": "yellow_button"
+   },
+   {
+    "index": 14,
+    "name": "interface"
+   },
+   {
+    "index": 15,
+    "name": "pointable"
+   },
+   {
+    "index": 16,
+    "name": "pants"
+   },
+   {
+    "index": 17,
+    "name": "shoes"
+   },
+   {
+    "index": 18,
+    "name": "shirt"
+   },
+   {
+    "index": 19,
+    "name": "head"
+   },
+   {
+    "index": 21,
+    "name": "red_barrier"
+   },
+   {
+    "index": 22,
+    "name": "blue_barrier"
+   },
+   {
+    "index": 23,
+    "name": "green_barrier"
+   },
+   {
+    "index": 24,
+    "name": "green_button"
+   },
+   {
+    "index": 25,
+    "name": "blue_button"
+   },
+   {
+    "index": 27,
+    "name": "intro"
+   },
+   {
+    "index": 29,
+    "name": "letter"
+   },
+   {
+    "index": 30,
+    "name": "poppenkast"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   },
+   {
+    "index": 2,
+    "name": "room2"
+   }
+  ]
+ }
+}

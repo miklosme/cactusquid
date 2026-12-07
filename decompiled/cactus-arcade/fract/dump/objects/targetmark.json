@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 17,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.5\r\nshot=0\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(master) \r\n{\r\nif master.object_index=segment\r\n{\r\nif master.split=1\r\n{\r\nx=master.x+lengthdir_x(master.sprite_width*0.5,master.image_angle) \r\ny=master.y+lengthdir_y(master.sprite_width*0.5,master.image_angle)\r\n}\r\nelse\r\n{\r\nx=master.x+lengthdir_x(master.sprite_width*0.25,master.image_angle) \r\ny=master.y+lengthdir_y(master.sprite_width*0.25,master.image_angle)\r\n}\r\n}\r\nelse\r\n{\r\nx=master.x+lengthdir_x(master.sprite_width*0.25,master.image_angle) \r\ny=master.y+lengthdir_y(master.sprite_width*0.25,master.image_angle)\r\n}\r\n}\r\nif instance_exists(player)\r\n{\r\nif player.x>x-2 and player.x<x+2 {if reload=0 and shot=0 sound_play(targetsnd) reload=20}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite(sprite_index,image_index,x,y)\r\nif instance_exists(player) \r\n{\r\nif reload>0 draw_sprite(target2,image_index,x,y) \r\ndraw_sprite(target2,image_index,player.x,y)\r\ndraw_sprite(sprite_index,image_index,x,player.y) \r\n}\r\nif reload>0 reload-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 67,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload=0 exit\r\nif shot=1 exit\r\nshot=1\r\nwith player {dir=180 repeat (6) {my_id=instance_create(x,y,homingshot) my_id.direction=dir my_id.speed=3 my_id.my_x=targetmark.x my_id.my_y=targetmark.y dir+=180/5}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress C"
+  }
+ ],
+ "name": "targetmark",
+ "index": 25,
+ "sprite_name": "sprite17",
+ "mask_name": null,
+ "parent_name": null
+}

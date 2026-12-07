@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 6,
+ "bbox_right": 9,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 0,
+ "name": "sprSpikeExtend",
+ "index": 21,
+ "frame_count": 5,
+ "files": [
+  "sprSpikeExtend/0.png",
+  "sprSpikeExtend/1.png",
+  "sprSpikeExtend/2.png",
+  "sprSpikeExtend/3.png",
+  "sprSpikeExtend/4.png"
+ ]
+}

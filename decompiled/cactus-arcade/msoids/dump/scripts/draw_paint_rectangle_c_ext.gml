@@ -1,0 +1,21 @@
+get_points()
+x1=my_x1-argument1+random(argument1*2)
+x2=my_x2-argument1+random(argument1*2)
+x3=my_x1-argument1+random(argument1*2)
+x4=my_x2-argument1+random(argument1*2)
+y1=my_y1-argument1+random(argument1*2)
+y2=my_y2-argument1+random(argument1*2)
+y3=my_y1-argument1+random(argument1*2)
+y4=my_y2-argument1+random(argument1*2)
+if argument0=1
+{
+draw_line(x1,y1+argument2,x4,y3+argument2)
+draw_line(x1,y1+argument2,x3,y4+argument2)
+draw_line(x2,y2+argument2,x4,y3+argument2)
+draw_line(x2,y2+argument2,x3,y4+argument2)
+}
+else
+{
+draw_triangle(x1,y1+argument2,x4,y3+argument2,x2,y2+argument2,argument0)
+draw_triangle(x1,y1+argument2,x3,y4+argument2,x2,y2+argument2,argument0)
+}

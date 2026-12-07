@@ -1,0 +1,878 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 2,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !variable_global_exists(\"gun\") global.gun=1\r\nd3d_start()\r\nz=0\r\nzdir=0\r\ndisplay_mouse_set(display_get_width()*0.5,display_get_height()*0.5)\r\nd3d_set_fog(1,c_black,0,0)\r\nd3d_set_lighting(0)\r\nzground=0\r\nzspeed=0\r\ndist=0\r\nstepreload=0\r\ndraw_x=0\r\ndraw_y=0\r\ndraw_z=0\r\ngundir=90\r\nreload=0\r\nreload2=0\r\nif room=credits_level message[0]=\"USER ID: CIVILIAN-65386\" else message[0]=\"USER ID: AGENT-65386\"\r\nmessage[2]=\"TEMPERATURE: -10°C\"\r\nmessage[1]=\"REGION: \"\r\nrandom_set_seed(room)\r\ni=0\r\nrepeat (3)\r\n{\r\nmessage[1]+=chr(round(65+random(25)))\r\nrepeat (3) message[1]+=string(floor(random(10))) \r\ni+=1\r\nif i<=2 message[1]+=\"-\"\r\n}\r\nif room=credits_level message[3]=\"ACTIVITY: FAILURE\" else message[3]=\"ACTIVITY: MISSION IN PROGRESS\"\r\nmessage[4]=\"STATUS: ALL FUNCTIONS NORMAL\"\r\nmessage[5]=\"ADJUST VISOR SENSITIVITY WITH + AND -\"\r\nletter=0\r\nmy_message=0\r\nalarm[0]=150\r\nglobal.number=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "letter=0\r\nif my_message<5 my_message+=1 else my_message=0\r\nalarm[0]=150",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "zdir+=(display_mouse_get_y()-display_get_height()*0.5)*global.ysense\r\nif zdir<-85 zdir=-85\r\nif zdir>85 zdir=85\r\ndirection-=(display_mouse_get_x()-display_get_width()*0.5)*global.xsense\r\ndisplay_mouse_set(display_get_width()*0.5,display_get_height()*0.5)\r\nzground=-100000\r\nif !mouse_check_button(mb_right) {if gundir>-45 gundir-=5}\r\nif reload>0 reload-=1\r\nif reload2>0 reload2-=1\r\nwith instance_nearest(x,y,legball)\r\n{\r\nif sndreload>0 sndreload-=1 else {sndreload=1 if point_distance(x,y,player.x,player.y)<1000 {sound_volume(flearun,1-point_distance(x,y,player.x,player.y)*0.001) sound_play(flearun)}}\r\n}\r\nif !place_meeting(x,y,box) {if z=zground {global.number=0}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if z<13 and z>-13 {if atmosphere.dead=0 {sound_play(nativekill) atmosphere.dead=1}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with angry_native"
+  },
+  {
+   "type": 4,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if zspeed<0.6 and z<other.z+400 and z>other.z-0.2 zspeed+=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with elevator"
+  },
+  {
+   "type": 4,
+   "subtype": 20,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if z<other.z+6 room_restart()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with legball"
+  },
+  {
+   "type": 4,
+   "subtype": 11,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if z<13 and z>-13 {if atmosphere.dead=0 {sound_play(nativekill) atmosphere.dead=1}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with native"
+  },
+  {
+   "type": 4,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.on=0 exit\r\nif z>other.z+4 or z<other.z-4 exit\r\nif dist>0 dist-=15 else {if room=room_last end_game() else room_goto_next()}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with door"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if z+zspeed>=other.z2-1 {if z=zground exit zground=other.z2} else {if z+10+zspeed>other.z2 zspeed=0}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with heightchanger"
+  },
+  {
+   "type": 5,
+   "subtype": 109,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.xsense=global.xsense*0.99\r\nglobal.ysense=global.ysense*0.99",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard subtract"
+  },
+  {
+   "type": 5,
+   "subtype": 107,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.xsense=global.xsense*1.01\r\nglobal.ysense=global.ysense*1.01",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard add"
+  },
+  {
+   "type": 5,
+   "subtype": 87,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "add_x=lengthdir_x(2,direction)\r\nadd_y=lengthdir_y(2,direction)\r\nif place_free(x+add_x,y) x+=add_x\r\nif place_free(x,y+add_y) y+=add_y",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard W"
+  },
+  {
+   "type": 5,
+   "subtype": 83,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "add_x=lengthdir_x(2,direction+180)\r\nadd_y=lengthdir_y(2,direction+180)\r\nif place_free(x+add_x,y) x+=add_x\r\nif place_free(x,y+add_y) y+=add_y",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard S"
+  },
+  {
+   "type": 5,
+   "subtype": 68,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "add_x=lengthdir_x(2,direction-90)\r\nadd_y=lengthdir_y(2,direction-90)\r\nif place_free(x+add_x,y) x+=add_x\r\nif place_free(x,y+add_y) y+=add_y",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard D"
+  },
+  {
+   "type": 5,
+   "subtype": 65,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "add_x=lengthdir_x(2,direction+90)\r\nadd_y=lengthdir_y(2,direction+90)\r\nif place_free(x+add_x,y) x+=add_x\r\nif place_free(x,y+add_y) y+=add_y",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard A"
+  },
+  {
+   "type": 6,
+   "subtype": 51,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.gun=1\r\n{\r\nif gundir<0 gundir+=5\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_right_button"
+  },
+  {
+   "type": 6,
+   "subtype": 50,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.gun=0 exit\r\nif reload>0 or reload2>0 exit\r\n\r\nif gundir>-45\r\n{\r\nsound_play(gunshoot)\r\nmy_id=instance_create(x+lengthdir_x(lengthdir_x(6,(zdir+gundir)+reload*0.4),direction)+lengthdir_x(0.5,direction-90),y+lengthdir_y(lengthdir_x(6,(zdir+gundir)+reload*0.4),direction)+lengthdir_y(0.5,direction-90),bullet)\r\nmy_id.speed=point_distance(0,0,lengthdir_x(lengthdir_x(8,(zdir+gundir)+reload*0.4),direction),lengthdir_y(lengthdir_x(8,(zdir+gundir)+reload*0.4),direction))\r\nmy_id.direction=direction\r\nmy_id.zdir=(zdir+gundir)+reload*0.4\r\nmy_id.zspeed=lengthdir_y(8,(zdir+gundir)+reload*0.4)\r\nmy_id.z=z+8+lengthdir_y(6,(zdir+gundir)+reload*0.4)-lengthdir_x(0.3,(zdir+gundir)+reload*0.4)\r\nreload=6\r\nreload2=20\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_button"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//draw_set_color(c_black)\r\n//draw_rectangle(0,0,room_width,room_height,0)\r\ndraw_x+=0.0075-random(0.015)\r\ndraw_y+=0.0075-random(0.015)\r\ndraw_z+=0.0075-random(0.015)\r\nif round(random(20))=1 draw_x=0\r\nif round(random(20))=1 draw_y=0\r\nif round(random(20))=1 draw_z=0\r\nif z>zground zspeed-=0.1\r\nif z+zspeed<=zground {if abs(zspeed)>1 sound_play(landsnd) zspeed=0 z=zground}\r\nz+=zspeed\r\nif z<-500 room_restart()\r\nd3d_set_projection(x+draw_x,y+draw_y,z+draw_z+8,x+lengthdir_x(lengthdir_x(4,zdir),direction),y+lengthdir_y(lengthdir_x(4,zdir),direction),z+8+lengthdir_y(4,zdir),0,0,1)\r\ndraw_set_color(c_white)\r\nif global.start=0 exit\r\nd3d_set_fog(1,background_color,0,dist)\r\nif room=startroom {if z>4 z=4 {if zspeed>0 zspeed=0} draw_set_color(c_dkgray) d3d_draw_floor(0,0,16,400,360,16,-1,1,1) draw_set_color(c_white)}\r\nif dist<400 dist+=5\r\nif stepreload>0 \r\n{\r\nstepreload-=1\r\n}\r\nelse\r\n{\r\nstepreload=8\r\nif z=zground\r\n{\r\nif keyboard_check(ord('A')) or keyboard_check(ord('D')) or keyboard_check(ord('S')) or keyboard_check(ord('W'))\r\n{\r\nsound_play(step)\r\n}\r\n}\r\n}\r\n//d3d_draw_floor(0,0,0,room_width,room_height,0,-1,1,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if z=zground {sound_play(jumpsnd) zspeed=2.8}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "end_game()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  }
+ ],
+ "name": "player",
+ "index": 0,
+ "sprite_name": "smallcircle",
+ "mask_name": "smallcircle",
+ "parent_name": null
+}

@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 9,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "letter=0\r\nstart=0\r\ny=420\r\nimage_xscale=2\r\nimage_yscale=2\r\nx=16\r\nimage_speed=0\r\nmessages=0\r\ncurrent=0\r\nfont=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start=0\r\n{\r\nif image_index<11 image_index+=0.5 else start=1\r\n}\r\nif start=2\r\n{\r\nif image_index>0 image_index-=0.5 else instance_destroy()\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_snap()\r\nif start=1\r\n{\r\nif letter<string_length(message[current]) {letter+=0.25 if frac(letter)=0 {if string_copy(message[current],letter,1)=\" \" do_nothing() else sound_play(textsnd)}}\r\nif font=0 draw_set_font(font0) else draw_set_font(font1)\r\ndraw_set_halign(fa_left)\r\ndraw_set_valign(fa_top)\r\ndraw_set_color(c_sheldon)\r\ndraw_text_transformed(x+font*4,y+font*4-2,string_upper(string_copy(message[current],1,letter)),2,2,0)\r\ndraw_text_transformed(x+font*4,y+font*4+2,string_upper(string_copy(message[current],1,letter)),2,2,0)\r\ndraw_text_transformed(x+font*4-2,y+font*4,string_upper(string_copy(message[current],1,letter)),2,2,0)\r\ndraw_text_transformed(x+font*4+2,y+font*4,string_upper(string_copy(message[current],1,letter)),2,2,0)\r\ndraw_set_color(make_color_rgb(252,200,200))\r\ndraw_text_transformed(x+font*4,y+font*4,string_upper(string_copy(message[current],1,letter)),2,2,0)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start<1 exit\r\nif letter>=string_length(message[current]) {if current<messages {current+=1 letter=0} else start=2} else letter=string_length(message[current])",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  }
+ ],
+ "name": "messager",
+ "index": 10,
+ "sprite_name": "bubblespr",
+ "mask_name": null,
+ "parent_name": null
+}

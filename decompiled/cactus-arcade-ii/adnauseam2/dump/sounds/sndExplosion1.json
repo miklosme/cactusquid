@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a4060.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndExplosion1",
+ "index": 3,
+ "stored_compressed": true,
+ "file": "sndExplosion1.wav"
+}

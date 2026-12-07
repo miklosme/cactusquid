@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 255,
+ "height": 267,
+ "bbox_left": 11,
+ "bbox_right": 239,
+ "bbox_bottom": 258,
+ "bbox_top": 6,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 127,
+ "origin_y": 133,
+ "name": "sprAscii3",
+ "index": 29,
+ "frame_count": 4,
+ "files": [
+  "sprAscii3/0.png",
+  "sprAscii3/1.png",
+  "sprAscii3/2.png",
+  "sprAscii3/3.png"
+ ]
+}

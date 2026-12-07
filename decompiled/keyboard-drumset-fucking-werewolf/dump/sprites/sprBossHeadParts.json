@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 115,
+ "bbox_right": 198,
+ "bbox_bottom": 125,
+ "bbox_top": 24,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 152,
+ "origin_y": 69,
+ "name": "sprBossHeadParts",
+ "index": 106,
+ "frame_count": 4,
+ "files": [
+  "sprBossHeadParts/0.png",
+  "sprBossHeadParts/1.png",
+  "sprBossHeadParts/2.png",
+  "sprBossHeadParts/3.png"
+ ]
+}

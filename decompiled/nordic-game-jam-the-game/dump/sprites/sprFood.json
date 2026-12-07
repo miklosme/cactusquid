@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 12,
+ "height": 12,
+ "bbox_left": 0,
+ "bbox_right": 11,
+ "bbox_bottom": 11,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 6,
+ "origin_y": 6,
+ "name": "sprFood",
+ "index": 11,
+ "frame_count": 8,
+ "files": [
+  "sprFood/0.png",
+  "sprFood/1.png",
+  "sprFood/2.png",
+  "sprFood/3.png",
+  "sprFood/4.png",
+  "sprFood/5.png",
+  "sprFood/6.png",
+  "sprFood/7.png"
+ ]
+}

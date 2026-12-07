@@ -1,0 +1,362 @@
+{
+ "version": 430,
+ "sprite": 92,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "dir=0\r\nh=0\r\non=0\r\nalarm[1]=360\r\nshake=0\r\n\r\nalarm[0]=20\r\nimage_alpha=0\r\n\r\nwith all {\r\nif object_index=objGameOver nothing=1 else instance_destroy()\r\n}\r\n\r\nsound_stop(sndMusic)\r\nsound_play(sndGameOver)\r\n\r\nwait=60\r\n\r\nglobal.surf=surface_create(room_width,room_height)\r\nsurface_set_target(global.surf)\r\ndraw_sprite(global.sprite,0,0,0)\r\nsurface_reset_target()\r\nmy_x=0\r\n\r\ndeathcause[0]=\"YOU DIED!\"\r\ndeathcause[1]=\"NOT ENOUGH ENERGY CUBES!\"\r\ndeathcause[2]=\"NOT ENOUGH VICTIMS!\"\r\ndeathcause[3]=\"DIDN'T PUSH THE KEYS FAST ENOUGH!\"\r\ndeathcause[4]=\"NOT ENOUGH SKELETON PARTS!\"\r\ndeathcause[5]=\"DIDN'T ASSEMBLE FAST ENOUGH!\"\r\ndeathcause[6]=\"DIDN'T KILL THE BOSS IN TIME!\"\r\ndeathtext=deathcause[global.deathcause]\r\njumble=0\r\njumbletext=\"\"\r\nrepeat (20) jumbletext+=chr(floor(random(255)))\r\nalarm[2]=100+random(20)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "jumble=100+random(10)\r\nalarm[0]=jumble+100+random(50)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[2]"
+  },
+  {
+   "type": 2,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with all instance_destroy()\r\nsound_stop(sndGameOver)\r\nroom=level1intro",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[1]"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\nsurface_set_target(global.surf)\r\nrepeat (4) {\r\nmyx=random(room_width)\r\nmyy=random(room_height)\r\nwidth=random(100)\r\nheight=random(100)\r\ndraw_sprite_part_ext(global.sprite,0,myx,myy,width,height,-width*0.5+random(room_width),-height*0.5+random(room_width),1,1,make_color_hsv(random(255),50,255),0.5+round(random(1))*0.5)\r\n}\r\nsurface_reset_target()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if jumble>0 {\r\njumble-=1\r\nrepeat (4) deathtext=string_replace(deathtext,chr(65+floor(random(65))),chr(65+floor(random(65))))\r\ndeathtext+=\"#\"+jumbletext\r\n} else {\r\ndeathtext=deathcause[global.deathcause]+\"#\"+jumbletext\r\n}\r\njumbletext=string_replace(jumbletext,chr(floor(random(255))),chr(floor(random(255))))\r\nif wait>0 {draw_set_blend_mode(bm_add) draw_surface(global.surf,my_x,0) draw_set_blend_mode(bm_normal) draw_surface_ext(global.surf,my_x,0,1,1,0,make_color_hsv(random(255),100,255),random(0.5)) my_x+=1 wait-=1 exit}\r\n\r\n/*my_y=48\r\nlast_y=48\r\ndraw_set_color(make_color_hsv(h,255,200+lengthdir_x(55,dir)))\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_color(c_white)\r\ndraw_rectangle(96,44,room_width-96,room_height-44,0)\r\nwhile my_y<room_height-48 {\r\nmy_y+=random(48)\r\nif my_y>room_height-48 my_y=room_height-48\r\ndraw_set_color(make_color_hsv(random(255),100,255))\r\nif round(random(12))=2 draw_set_color(c_white)\r\nif round(random(12))=2 draw_set_color(c_black)\r\ndraw_rectangle(100,last_y,room_width-100,my_y,0)\r\nlast_y=my_y\r\n}\r\nh+=13.37 if h>255 h-=255\r\ndir+=4\r\n\r\nif round(random(10))=2 {shake=10 image_xscale=0.95+random(0.1)}\r\nif round(random(10))=2 {shake=10 image_yscale=0.95+random(0.1)}\r\nif round(random(10))=2 {shake=10 image_angle=-2.5+random(5)}\r\n\r\n image_blend=make_color_hsv(random(255),255,255)\r\nif shake>0 shake-=1\r\ndraw_sprite_ext(sprite_index,image_index,x-shake+random(shake*2),y-shake+random(shake*2),image_xscale,image_yscale,image_angle,image_blend,image_alpha)*/\r\n\r\n\r\n\r\nif on=1 {\r\nmy_y=0\r\nlast_y=0\r\nwhile my_y<room_height {\r\nmy_y+=random(48)\r\ndraw_set_color(make_color_hsv(random(255),100,255))\r\nif round(random(12))=2 draw_set_color(c_white)\r\nif round(random(12))=2 draw_set_color(c_black)\r\ndraw_rectangle(0,last_y,room_width,my_y,0)\r\nlast_y=my_y\r\n}\r\n\r\nif round(random(10))=2 {shake=10 image_xscale=0.95+random(0.1)}\r\nif round(random(10))=2 {shake=10 image_yscale=0.95+random(0.1)}\r\nif round(random(10))=2 {shake=10 image_angle=-2.5+random(5)}\r\n\r\n image_blend=make_color_hsv(random(255),255,255)\r\nif shake>0 shake-=1\r\n}\r\n\r\ndraw_set_color(merge_color(c_red,c_maroon,0.5+lengthdir_x(0.5,dir)))\r\ndir+=5\r\n\r\n\r\n\r\nif image_alpha<1 image_alpha+=0.1\r\ndraw_sprite_ext(sprite_index,image_index,x-shake+random(shake*2),y-shake+random(shake*2),image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\ndraw_set_halign(fa_center)\r\ndraw_set_font(fntSinging)\r\ndraw_set_color(c_black)\r\ndraw_text(room_width/2-2,room_height*0.75,deathtext)\r\ndraw_text(room_width/2+2,room_height*0.75,deathtext)\r\ndraw_text(room_width/2,room_height*0.75-2,deathtext)\r\ndraw_text(room_width/2,room_height*0.75+2,deathtext)\r\ndraw_set_color(merge_color(c_red,c_orange,random(1)))\r\ndraw_text(room_width/2,room_height*0.75,deathtext)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "exit\r\nwith all instance_destroy()\r\nsound_stop(sndGameOver)\r\nsurface_free(global.surf)\r\nroom=level1intro\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sprite_delete(global.sprite)\r\nwith all instance_destroy()\r\nsound_stop(sndGameOver)\r\nsurface_free(global.surf)\r\nroom=level1intro\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objGameOver",
+ "index": 58,
+ "sprite_name": "sprGameover",
+ "mask_name": null,
+ "parent_name": null
+}

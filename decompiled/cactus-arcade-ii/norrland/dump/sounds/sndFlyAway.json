@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "loop.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndFlyAway",
+ "index": 16,
+ "stored_compressed": true,
+ "file": "sndFlyAway.wav"
+}

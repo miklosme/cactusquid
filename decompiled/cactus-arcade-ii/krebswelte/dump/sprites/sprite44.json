@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 482,
+ "height": 162,
+ "bbox_left": 0,
+ "bbox_right": 481,
+ "bbox_bottom": 161,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 34,
+ "origin_y": 34,
+ "name": "sprite44",
+ "index": 44,
+ "frame_count": 1,
+ "files": [
+  "sprite44/0.png"
+ ]
+}

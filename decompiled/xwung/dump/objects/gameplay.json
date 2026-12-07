@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "combo=0\r\ncombotime=0\r\nmy_score=0\r\ndir1=0\r\ndir2=0\r\nleft=0\r\nright=0\r\nup=0\r\ndown=0\r\nmy_dir=0\r\nreload=0\r\nv=0\r\ndraw=5.99\r\nbgm_init()\r\nsong=bgm_LoadMod(\"BDM.xm\")\r\nbgm_Play(song,1)\r\nalpha=1\r\nscoreshake=0\r\nlevel=0\r\n\r\nname=\"\"\r\nkeyboard_string=\"\"\r\nif file_exists(\"profile\")\r\n{\r\nmy_file=file_text_open_read(\"profile\")\r\nname=file_text_read_string(my_file)\r\nname=string_copy(name,1,12)\r\nfile_text_close(my_file)\r\n}\r\n\r\nif !file_exists(\"highscore\")\r\n{\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,\"0\")\r\nhighscore=0\r\nfile_text_close(my_file)\r\n}\r\nelse\r\n{\r\nmy_file=file_text_open_read(\"highscore\")\r\nhighscore=file_text_read_real(my_file)\r\nfile_text_close(my_file)\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(120))=2 left=0\r\nif round(random(120))=2 up=0 \r\nif round(random(120))=2 down=0\r\nif round(random(180))=2 left=1\r\nif round(random(180))=2 up=1 \r\nif round(random(180))=2 down=1\r\nif reload>0 reload-=1 else\r\n{\r\nreload=10\r\nif left=1\r\n{\r\nmy_id=instance_create(0,180,bgpiece)\r\nmy_id.diradd=dir1\r\nmy_id=instance_create(0,220,bgpiece)\r\nmy_id.diradd=dir2\r\nmy_id=instance_create(0,260,bgpiece)\r\nmy_id.diradd=-dir2\r\nmy_id=instance_create(0,300,bgpiece)\r\nmy_id.diradd=-dir1\r\n\r\nmy_id=instance_create(640,180,bgpiece)\r\nmy_id.diradd=-dir1\r\nmy_id.direction=180\r\nmy_id=instance_create(640,220,bgpiece)\r\nmy_id.diradd=-dir2\r\nmy_id.direction=180\r\nmy_id=instance_create(640,260,bgpiece)\r\nmy_id.diradd=dir2\r\nmy_id.direction=180\r\nmy_id=instance_create(640,300,bgpiece)\r\nmy_id.diradd=dir1\r\nmy_id.direction=180\r\n}\r\nif up=1\r\n{\r\nmy_id=instance_create(260,0,bgpiece)\r\nmy_id.diradd=dir1\r\nmy_id.direction=270\r\nmy_id=instance_create(300,0,bgpiece)\r\nmy_id.diradd=dir2\r\nmy_id.direction=270\r\nmy_id=instance_create(340,0,bgpiece)\r\nmy_id.diradd=-dir2\r\nmy_id.direction=270\r\nmy_id=instance_create(380,0,bgpiece)\r\nmy_id.diradd=-dir1\r\nmy_id.direction=270\r\n}\r\nif down=1\r\n{\r\nmy_id=instance_create(260,480,bgpiece)\r\nmy_id.diradd=-dir1\r\nmy_id.direction=90\r\nmy_id=instance_create(300,480,bgpiece)\r\nmy_id.diradd=-dir2\r\nmy_id.direction=90\r\nmy_id=instance_create(340,480,bgpiece)\r\nmy_id.diradd=dir2\r\nmy_id.direction=90\r\nmy_id=instance_create(380,480,bgpiece)\r\nmy_id.diradd=dir1\r\nmy_id.direction=90\r\ndir1+=-0.5+random(1)\r\ndir2+=-0.5+random(1)\r\nif dir1<-5 dir1=-5\r\nif dir1>5 dir1=5\r\nif dir2<-5 dir2=-5\r\nif dir2>5 dir2=5\r\n}\r\n}\r\nmy_dir+=4\r\nv=0.35+lengthdir_x(0.075,my_dir)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_font(font1)\r\n\r\nif name=\"\"\r\n{\r\ndraw_set_color(c_white)\r\nkeyboard_string=string_replace_all(keyboard_string,\"#\",\"\")\r\nif string_length(keyboard_string)>12 keyboard_string=string_copy(keyboard_string,1,12)\r\ndraw_set_valign(fa_center)\r\ndraw_set_halign(fa_center)\r\ndraw_set_font(font1)\r\ndraw_text(320,200,\"ENTER NAME:#\"+keyboard_string)\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\nexit\r\n}\r\n\r\nif instance_exists(player) \r\n{\r\nif alpha>0 alpha-=0.02\r\n}\r\nelse\r\n{\r\nif alpha<1 alpha+=0.02\r\n}\r\nif alpha>0\r\n{\r\ndraw_set_alpha(alpha)\r\nif draw>0 draw-=0.01 else draw=5.99\r\ndraw_set_color(c_red)\r\nif floor(draw)=5 draw_text(320,240,\"HIGHSCORE: \"+string(highscore)+\" points\")\r\nif floor(draw)=4 draw_text(320,240,\"LAST SCORE: \"+string(my_score)+\" points\")\r\nif floor(draw)=3 draw_text(320,240,\"PRESS ENTER TO START\")\r\nif floor(draw)=2 draw_text(320,240,\"GAME BY CACTUS\")\r\nif floor(draw)=1 draw_text(320,240,\"MUSIC BY JOHN MARWIN\")\r\nif floor(draw)=0 draw_text(320,240,\"PRESS F1 FOR ONLINE HIGHSCORES\")\r\ndraw_set_color(c_white)\r\ndraw_set_font(font2)\r\ndraw_text(320,190,\"xWUNG\")\r\n//draw_set_color(c_gray)\r\ndraw_line(210,225,430,225)\r\ndraw_line(210,228,430,228)\r\ndraw_set_alpha(1)\r\n}\r\nif alpha<1\r\n{\r\ndraw_set_alpha(1-alpha)\r\ndraw_set_halign(fa_center)\r\ndraw_set_color(make_color_hsv(0,0,150+scoreshake*3))\r\ndraw_set_font(font1)\r\nif scoreshake>0 scoreshake-=0.5\r\ndraw_text_transformed(320-scoreshake*0.15+random(scoreshake*0.3),16-scoreshake*0.15+random(scoreshake*0.3),string(my_score)+\" points\",1,1,random(scoreshake*0.25))\r\ndraw_set_alpha(1)\r\ndraw_set_color(c_white)\r\n}\r\nif combotime>0 combotime-=1 else \r\n{\r\nif combo>5\r\n{\r\nadd_score=100\r\nrepeat combo\r\n{\r\nif add_score<10000 add_score=add_score*1.3 else add_score+=2500\r\n}\r\nmy_score+=round(add_score/50)*50\r\nmy_id=instance_create(x,y,combodraw_obj)\r\nmy_id.value=round(add_score/50)*50\r\nscoreshake=30\r\n}\r\ncombo=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 112,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 807,
+     "kind": 0,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 0,
+     "exec_type": 1,
+     "function": "action_webpage",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "http://h1.ripway.com/cactussoft/xwung/highscore.php",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F1"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "exit\r\nwith boss instance_destroy()\r\nwith bosspart instance_destroy()\r\nwith bossturret instance_destroy()\r\nlevel+=1\r\ninstance_create(320,-180,boss)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "bgm_FadeVol(song,0,2000)\r\ndraw_set_alpha(1/50)\r\ndraw_set_color(c_black)\r\nrepeat (120)\r\n{\r\ndraw_rectangle(0,0,640,480,0)\r\nscreen_refresh()\r\nsleep(2000/120)\r\n}\r\n\r\nif name=\"\" game_end() else\r\n{\r\nif my_score>highscore\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/xwung/highscore.php\"+\"?action=set&&name=\"+name+\"&&score=\"+string(my_score)\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nhighscore=my_score\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,string(highscore))\r\nfile_text_close(my_file)\r\nsleep(500)\r\n}\r\n}\r\ngame_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\n\r\nif name=\"\" \r\n{\r\nif string_length(keyboard_string)>=1 \r\n{\r\nname=keyboard_string \r\nmy_file=file_text_open_write(\"profile\")\r\nfile_text_write_string(my_file,name)\r\nfile_text_close(my_file)\r\n}\r\nexit\r\n}\r\n\r\nif !instance_exists(player)\r\n{\r\nif my_score>highscore\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/xwung/highscore.php\"+\"?action=set&&name=\"+name+\"&&score=\"+string(my_score)\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nhighscore=my_score\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,string(highscore))\r\nfile_text_close(my_file)\r\n}\r\ninstance_create(320,240,player)\r\ninstance_create(320,240,sledge)\r\n//instance_create(320,240,duplicate)\r\nwith enemy {nodebris=1 instance_destroy()}\r\nwith bosspiece {restart=1 instance_destroy()}\r\nsound_play(sound0)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "gameplay",
+ "index": 4,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

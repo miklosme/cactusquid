@@ -1,0 +1,749 @@
+{
+ "gm_version": "7.0",
+ "game_id": 420283,
+ "trailing_bytes_after_parse": 9044,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   1,
+   0,
+   0,
+   100,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 2,
+   "name": "room2"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  },
+  {
+   "index": 1,
+   "name": "room1"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "trackthepattern.mod",
+   "meta": {
+    "version": 620,
+    "filename": "trackthepattern.mod",
+    "filepath": "E:\\Games\\wintermusic\\trackthepattern.mod",
+    "original": 1,
+    "original_size": 27996,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "downloaddll.dll",
+   "meta": {
+    "version": 620,
+    "filename": "downloaddll.dll",
+    "filepath": "E:\\Games\\ohst\\example\\downloaddll.dll",
+    "original": 1,
+    "original_size": 34816,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 52,
+  "sounds": 4,
+  "scripts": 39,
+  "fonts": 2,
+  "objects": 45,
+  "rooms": 3,
+  "included_files": 4
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprArmSegment"
+   },
+   {
+    "index": 1,
+    "name": "sprCenterSpr"
+   },
+   {
+    "index": 2,
+    "name": "sprExplosion"
+   },
+   {
+    "index": 3,
+    "name": "sprPlayer3"
+   },
+   {
+    "index": 4,
+    "name": "sprBullet"
+   },
+   {
+    "index": 6,
+    "name": "sprHit"
+   },
+   {
+    "index": 7,
+    "name": "sprDebris"
+   },
+   {
+    "index": 8,
+    "name": "sprDebris2"
+   },
+   {
+    "index": 9,
+    "name": "sprFace1"
+   },
+   {
+    "index": 10,
+    "name": "sprFace2"
+   },
+   {
+    "index": 11,
+    "name": "sprFace3"
+   },
+   {
+    "index": 12,
+    "name": "sprFace4"
+   },
+   {
+    "index": 14,
+    "name": "sprBgThing"
+   },
+   {
+    "index": 15,
+    "name": "sprBgThing2"
+   },
+   {
+    "index": 16,
+    "name": "sprTitle"
+   },
+   {
+    "index": 17,
+    "name": "sprBigBullet"
+   },
+   {
+    "index": 18,
+    "name": "sprShip1"
+   },
+   {
+    "index": 19,
+    "name": "sprShip2"
+   },
+   {
+    "index": 20,
+    "name": "sprShip3"
+   },
+   {
+    "index": 21,
+    "name": "sprShip4"
+   },
+   {
+    "index": 22,
+    "name": "sprFace5"
+   },
+   {
+    "index": 23,
+    "name": "sprCat"
+   },
+   {
+    "index": 24,
+    "name": "sprRat"
+   },
+   {
+    "index": 25,
+    "name": "sprElephant"
+   },
+   {
+    "index": 26,
+    "name": "sprAscii1"
+   },
+   {
+    "index": 27,
+    "name": "sprAscii2"
+   },
+   {
+    "index": 28,
+    "name": "sprLetters"
+   },
+   {
+    "index": 29,
+    "name": "sprAscii3"
+   },
+   {
+    "index": 30,
+    "name": "sprAscii4"
+   },
+   {
+    "index": 31,
+    "name": "sprAscii5"
+   },
+   {
+    "index": 32,
+    "name": "sprPorn1"
+   },
+   {
+    "index": 33,
+    "name": "sprPorn2"
+   },
+   {
+    "index": 34,
+    "name": "sprSyrringe"
+   },
+   {
+    "index": 35,
+    "name": "sprPill"
+   },
+   {
+    "index": 36,
+    "name": "sprMoney"
+   },
+   {
+    "index": 37,
+    "name": "sprViagra"
+   },
+   {
+    "index": 38,
+    "name": "sprCoin"
+   },
+   {
+    "index": 39,
+    "name": "sprGameOver"
+   },
+   {
+    "index": 40,
+    "name": "sprMeter1"
+   },
+   {
+    "index": 41,
+    "name": "sprMeter2"
+   },
+   {
+    "index": 42,
+    "name": "sprite42"
+   },
+   {
+    "index": 43,
+    "name": "sprPlayer1"
+   },
+   {
+    "index": 44,
+    "name": "sprPlayer4"
+   },
+   {
+    "index": 45,
+    "name": "sprPlayer2"
+   },
+   {
+    "index": 46,
+    "name": "sprPowerDown"
+   },
+   {
+    "index": 47,
+    "name": "sprPowerUp"
+   },
+   {
+    "index": 48,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 49,
+    "name": "sprMissile"
+   },
+   {
+    "index": 50,
+    "name": "sprEasy"
+   },
+   {
+    "index": 51,
+    "name": "sprHard"
+   },
+   {
+    "index": 52,
+    "name": "sprFace1"
+   },
+   {
+    "index": 53,
+    "name": "sprFace2"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 3,
+    "name": "sndExplosion1"
+   },
+   {
+    "index": 4,
+    "name": "sndBigexplosion1"
+   },
+   {
+    "index": 5,
+    "name": "sndBigexplosion2"
+   },
+   {
+    "index": 6,
+    "name": "sndSelect"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "turn_towards"
+   },
+   {
+    "index": 1,
+    "name": "draw_radial_blur"
+   },
+   {
+    "index": 2,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 3,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 4,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 5,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 10,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 15,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 16,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 21,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 25,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 26,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 27,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 29,
+    "name": "bgm_init"
+   },
+   {
+    "index": 30,
+    "name": "bgm_close"
+   },
+   {
+    "index": 31,
+    "name": "bgm_play"
+   },
+   {
+    "index": 32,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 33,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 34,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 35,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 36,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 37,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 38,
+    "name": "download_file"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objSegment"
+   },
+   {
+    "index": 1,
+    "name": "objEnemy1"
+   },
+   {
+    "index": 2,
+    "name": "objEnemy2"
+   },
+   {
+    "index": 3,
+    "name": "objGameplay"
+   },
+   {
+    "index": 4,
+    "name": "objExplosion"
+   },
+   {
+    "index": 5,
+    "name": "objPlayer3"
+   },
+   {
+    "index": 6,
+    "name": "objBullet"
+   },
+   {
+    "index": 7,
+    "name": "objHit"
+   },
+   {
+    "index": 8,
+    "name": "objEnemy"
+   },
+   {
+    "index": 9,
+    "name": "objDebris"
+   },
+   {
+    "index": 10,
+    "name": "objCenterShot"
+   },
+   {
+    "index": 11,
+    "name": "objCenterTrail"
+   },
+   {
+    "index": 12,
+    "name": "objEnemy3"
+   },
+   {
+    "index": 13,
+    "name": "objEnemyProjectile"
+   },
+   {
+    "index": 14,
+    "name": "objEnemy4"
+   },
+   {
+    "index": 15,
+    "name": "objEnemy5"
+   },
+   {
+    "index": 16,
+    "name": "objBgThing"
+   },
+   {
+    "index": 17,
+    "name": "objBigBullet"
+   },
+   {
+    "index": 18,
+    "name": "objAscii1"
+   },
+   {
+    "index": 19,
+    "name": "objAsciiBullet"
+   },
+   {
+    "index": 20,
+    "name": "objAscii5"
+   },
+   {
+    "index": 21,
+    "name": "objAscii3"
+   },
+   {
+    "index": 22,
+    "name": "objAscii4"
+   },
+   {
+    "index": 23,
+    "name": "objAscii2"
+   },
+   {
+    "index": 24,
+    "name": "objPorn2"
+   },
+   {
+    "index": 25,
+    "name": "objSyrringe"
+   },
+   {
+    "index": 26,
+    "name": "objPill"
+   },
+   {
+    "index": 27,
+    "name": "objViagra"
+   },
+   {
+    "index": 28,
+    "name": "objBoss"
+   },
+   {
+    "index": 29,
+    "name": "objPorn1"
+   },
+   {
+    "index": 30,
+    "name": "objCoin"
+   },
+   {
+    "index": 31,
+    "name": "objMoney"
+   },
+   {
+    "index": 32,
+    "name": "objPlayer1"
+   },
+   {
+    "index": 33,
+    "name": "objPlayer"
+   },
+   {
+    "index": 34,
+    "name": "objPlayer2"
+   },
+   {
+    "index": 35,
+    "name": "objPlayer4"
+   },
+   {
+    "index": 36,
+    "name": "objMissile"
+   },
+   {
+    "index": 37,
+    "name": "objSmoke"
+   },
+   {
+    "index": 38,
+    "name": "objPowerDown"
+   },
+   {
+    "index": 39,
+    "name": "objPowerUp"
+   },
+   {
+    "index": 40,
+    "name": "objInterface"
+   },
+   {
+    "index": 41,
+    "name": "objThing"
+   },
+   {
+    "index": 42,
+    "name": "objGameStart"
+   },
+   {
+    "index": 43,
+    "name": "objFace2"
+   },
+   {
+    "index": 44,
+    "name": "objFace1"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   },
+   {
+    "index": 2,
+    "name": "room2"
+   }
+  ]
+ }
+}

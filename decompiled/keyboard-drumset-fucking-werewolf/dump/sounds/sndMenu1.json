@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "menumove.wav",
+ "effects": 0,
+ "volume": 0.77,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndMenu1",
+ "index": 19,
+ "stored_compressed": true,
+ "file": "sndMenu1.wav"
+}

@@ -1,0 +1,74 @@
+== arcade.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 2, "fonts": 3, "objects": 4, "rooms": 1}
+Dec 07, 2026 1:01:40 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check arcade.gmk: LGM_OK Shader=0 Constants=-1 Script=0 Path=0 Sound=0 Background=0 Timeline=0 GmObject=4 Room=1 Include=0 Sprite=2 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=3
+== games/agency.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 39, "sounds": 34, "scripts": 7, "fonts": 5, "objects": 45, "rooms": 32}
+LateralGM check agency.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=45 Path=0 Constants=-1 Extension=0 Script=7 ExtensionPackages=-1 Font=5 Shader=0 Room=32 Timeline=0 Sound=34 Include=0 Sprite=39
+== games/clean.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 93, "backgrounds": 3, "sounds": 26, "paths": 8, "scripts": 56, "fonts": 8, "timelines": 2, "objects": 111, "rooms": 6, "included_files": 8}
+LateralGM check clean.gmk: LGM_OK Background=3 GameInformation=-1 GmObject=111 Path=8 Constants=-1 Extension=0 Script=56 ExtensionPackages=-1 Font=8 Shader=0 Room=6 Timeline=2 Sound=26 Include=8 Sprite=93
+== games/design.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 8, "sounds": 1, "scripts": 50, "fonts": 1, "objects": 15, "rooms": 1, "included_files": 3}
+LateralGM check design.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=15 Path=0 Constants=-1 Extension=0 Script=50 ExtensionPackages=-1 Font=1 Shader=0 Room=1 Timeline=0 Sound=1 Include=3 Sprite=8
+== games/fract.exe: gm6 (Game Maker 6.x (gamedata magic at 1600000))
+header at 1600000, version 600
+OK 6.x {"sprites": 22, "sounds": 12, "scripts": 43, "fonts": 4, "objects": 29, "rooms": 1, "included_files": 3}
+LateralGM check fract.gm6: LGM_OK Background=0 GameInformation=-1 GmObject=29 Path=0 Constants=-1 Extension=0 Script=43 ExtensionPackages=-1 Font=4 Shader=0 Room=1 Timeline=0 Sound=12 Include=3 Sprite=22
+== games/gcttc.exe: gm6 (Game Maker 6.x (gamedata magic at 800000))
+header at 800000, version 600
+OK 6.x {"sprites": 12, "backgrounds": 1, "paths": 1, "scripts": 50, "fonts": 2, "objects": 24, "rooms": 3, "included_files": 3}
+LateralGM check gcttc.gm6: LGM_OK Background=1 GameInformation=-1 GmObject=24 Path=1 Constants=-1 Extension=0 Script=50 ExtensionPackages=-1 Font=2 Shader=0 Room=3 Timeline=0 Sound=0 Include=3 Sprite=12
+== games/illegal.exe: gm6 (Game Maker 6.x (gamedata magic at 800000))
+header at 800000, version 600
+OK 6.x {"sprites": 37, "backgrounds": 1, "sounds": 22, "scripts": 49, "fonts": 4, "objects": 64, "rooms": 21, "included_files": 3}
+LateralGM check illegal.gm6: LGM_OK Background=1 GameInformation=-1 GmObject=64 Path=0 Constants=-1 Extension=0 Script=49 ExtensionPackages=-1 Font=4 Shader=0 Room=21 Timeline=0 Sound=22 Include=3 Sprite=37
+== games/minubeat.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 20, "sounds": 11, "scripts": 4, "fonts": 2, "objects": 15, "rooms": 1, "included_files": 1}
+LateralGM check minubeat.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=15 Path=0 Constants=-1 Extension=0 Script=4 ExtensionPackages=-1 Font=2 Shader=0 Room=1 Timeline=0 Sound=11 Include=1 Sprite=20
+== games/mondo.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 24, "sounds": 17, "scripts": 3, "fonts": 1, "objects": 64, "rooms": 12}
+LateralGM check mondo.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=64 Path=0 Constants=-1 Extension=0 Script=3 ExtensionPackages=-1 Font=1 Shader=0 Room=12 Timeline=0 Sound=17 Include=0 Sprite=24
+== games/msoids.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 6, "sounds": 3, "scripts": 57, "objects": 17, "rooms": 3, "included_files": 4}
+LateralGM check msoids.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=17 Path=0 Constants=-1 Extension=0 Script=57 ExtensionPackages=-1 Font=0 Shader=0 Room=3 Timeline=0 Sound=3 Include=4 Sprite=6
+== games/proto.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 26, "sounds": 11, "scripts": 82, "fonts": 6, "objects": 44, "rooms": 7, "included_files": 5}
+LateralGM check proto.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=44 Path=0 Constants=-1 Extension=0 Script=82 ExtensionPackages=-1 Font=6 Shader=0 Room=7 Timeline=0 Sound=11 Include=5 Sprite=26
+== games/psycho.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 32, "sounds": 11, "scripts": 40, "fonts": 3, "objects": 28, "rooms": 23, "included_files": 5}
+LateralGM check psycho.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=28 Path=0 Constants=-1 Extension=0 Script=40 ExtensionPackages=-1 Font=3 Shader=0 Room=23 Timeline=0 Sound=11 Include=5 Sprite=32
+== games/retro.exe: gm6 (Game Maker 6.x (gamedata magic at 700000))
+header at 700000, version 600
+OK 6.x {"sprites": 14, "backgrounds": 2, "sounds": 10, "scripts": 82, "fonts": 2, "objects": 16, "rooms": 1, "included_files": 7}
+LateralGM check retro.gm6: LGM_OK Background=2 GameInformation=-1 GmObject=16 Path=0 Constants=-1 Extension=0 Script=82 ExtensionPackages=-1 Font=2 Shader=0 Room=1 Timeline=0 Sound=10 Include=7 Sprite=14
+== games/seizure.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 31, "sounds": 9, "scripts": 223, "fonts": 4, "objects": 41, "rooms": 3, "included_files": 4}
+LateralGM check seizure.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=41 Path=0 Constants=-1 Extension=0 Script=223 ExtensionPackages=-1 Font=4 Shader=0 Room=3 Timeline=0 Sound=9 Include=4 Sprite=31
+== games/shotgun.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 35, "sounds": 11, "scripts": 55, "fonts": 2, "objects": 34, "rooms": 12, "included_files": 5}
+LateralGM check shotgun.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=34 Path=0 Constants=-1 Extension=0 Script=55 ExtensionPackages=-1 Font=2 Shader=0 Room=12 Timeline=0 Sound=11 Include=5 Sprite=35
+== games/space.exe: gm6 (Game Maker 6.x (gamedata magic at 800000))
+header at 800000, version 600
+OK 6.x {"sprites": 43, "backgrounds": 1, "sounds": 8, "scripts": 50, "fonts": 1, "objects": 38, "rooms": 1, "included_files": 3}
+LateralGM check space.gm6: LGM_OK Background=1 GameInformation=-1 GmObject=38 Path=0 Constants=-1 Extension=0 Script=50 ExtensionPackages=-1 Font=1 Shader=0 Room=1 Timeline=0 Sound=8 Include=3 Sprite=43
+== games/trash.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 16, "sounds": 5, "scripts": 42, "fonts": 13, "objects": 24, "rooms": 2, "included_files": 4}
+LateralGM check trash.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=24 Path=0 Constants=-1 Extension=0 Script=42 ExtensionPackages=-1 Font=13 Shader=0 Room=2 Timeline=0 Sound=5 Include=4 Sprite=16
+== games/xwung.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 15, "sounds": 4, "scripts": 37, "fonts": 4, "objects": 23, "rooms": 1, "included_files": 4}
+LateralGM check xwung.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=23 Path=0 Constants=-1 Extension=0 Script=37 ExtensionPackages=-1 Font=4 Shader=0 Room=1 Timeline=0 Sound=4 Include=4 Sprite=15

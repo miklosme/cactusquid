@@ -1,0 +1,497 @@
+{
+ "gm_version": "7.0",
+ "game_id": 157180,
+ "trailing_bytes_after_parse": 4940,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "BDM.XM",
+   "meta": {
+    "version": 620,
+    "filename": "BDM.XM",
+    "filepath": "E:\\Games\\BDM.XM",
+    "original": 1,
+    "original_size": 723708,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "downloaddll.dll",
+   "meta": {
+    "version": 620,
+    "filename": "downloaddll.dll",
+    "filepath": "E:\\Games\\ohst\\example\\downloaddll.dll",
+    "original": 1,
+    "original_size": 34816,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 15,
+  "sounds": 4,
+  "scripts": 37,
+  "fonts": 4,
+  "objects": 23,
+  "rooms": 1,
+  "included_files": 4
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "sprite9"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "sprite12"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "sound0"
+   },
+   {
+    "index": 1,
+    "name": "sound1"
+   },
+   {
+    "index": 2,
+    "name": "sound2"
+   },
+   {
+    "index": 3,
+    "name": "sound3"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 1,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 2,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 3,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 4,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 5,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 7,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 8,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 10,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 13,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 14,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 15,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 16,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 19,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 21,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 23,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 24,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 25,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 26,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 27,
+    "name": "bgm_init"
+   },
+   {
+    "index": 28,
+    "name": "bgm_close"
+   },
+   {
+    "index": 29,
+    "name": "bgm_play"
+   },
+   {
+    "index": 30,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 31,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 32,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 33,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 34,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 35,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 36,
+    "name": "download_file"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   },
+   {
+    "index": 3,
+    "name": "font3"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "sledge"
+   },
+   {
+    "index": 2,
+    "name": "enemy"
+   },
+   {
+    "index": 3,
+    "name": "debris"
+   },
+   {
+    "index": 4,
+    "name": "gameplay"
+   },
+   {
+    "index": 5,
+    "name": "rings"
+   },
+   {
+    "index": 6,
+    "name": "duplicate"
+   },
+   {
+    "index": 7,
+    "name": "expl"
+   },
+   {
+    "index": 8,
+    "name": "blip"
+   },
+   {
+    "index": 9,
+    "name": "numberdraw"
+   },
+   {
+    "index": 10,
+    "name": "bgpiece"
+   },
+   {
+    "index": 11,
+    "name": "combodraw_obj"
+   },
+   {
+    "index": 12,
+    "name": "hitbox2"
+   },
+   {
+    "index": 13,
+    "name": "boss"
+   },
+   {
+    "index": 14,
+    "name": "bosspart"
+   },
+   {
+    "index": 15,
+    "name": "bossturret"
+   },
+   {
+    "index": 16,
+    "name": "bosspiece"
+   },
+   {
+    "index": 17,
+    "name": "enemybullet"
+   },
+   {
+    "index": 18,
+    "name": "rocket"
+   },
+   {
+    "index": 19,
+    "name": "lethal"
+   },
+   {
+    "index": 20,
+    "name": "lethal2"
+   },
+   {
+    "index": 21,
+    "name": "bonus"
+   },
+   {
+    "index": 22,
+    "name": "smoke"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   }
+  ]
+ }
+}

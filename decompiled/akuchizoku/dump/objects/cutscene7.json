@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_x=0\r\nmy_dir=90\r\nposition=0\r\nchange=0\r\npos=0\r\n\r\nline[0]=\"Good evening,#stone!\"\r\nface[0]=dog_talk\r\nindex[0]=0\r\nbg[0]=0\r\nline[1]=\"You look good,#considering the#circumstances.\"\r\nface[1]=dog_talk\r\nindex[1]=0\r\nbg[1]=0\r\nline[2]=\"...\"\r\nface[2]=stone_talk\r\nindex[2]=1\r\nbg[2]=0\r\nline[3]=\"I'd like to#introduce you to#another wonder.\"\r\nface[3]=dog_talk\r\nindex[3]=0\r\nbg[3]=0\r\nline[4]=\"Your duplicate#found her for#us in Jamaica.\"\r\nface[4]=girl_talk\r\nindex[4]=0\r\nbg[4]=0\r\nline[5]=\"...\"\r\nface[5]=sgtstone_talk\r\nindex[5]=1\r\nbg[5]=0\r\nline[6]=\"She's another body#double it seems.\"\r\nface[6]=dog_talk\r\nindex[6]=0\r\nbg[6]=0\r\nline[7]=\"Another result#of your exposure#to that thing...\"\r\nface[7]=dog_talk\r\nindex[7]=0\r\nbg[7]=0\r\nline[8]=\"That thing you flew#into back in 66.\"\r\nface[8]=dog_talk\r\nindex[8]=0\r\nbg[8]=0\r\nline[9]=\"Onto the mission...\"\r\nface[9]=dog_talk\r\nindex[9]=0\r\nbg[9]=0\r\nline[10]=\"The attack#you're preventing#took place in#\"\r\nface[10]=dog_talk\r\nindex[10]=0\r\nbg[10]=0\r\nline[11]=\"Paris, year#3001.\"\r\nface[11]=dog_talk\r\nindex[11]=0\r\nbg[11]=0\r\nline[12]=\"Their target is#a global network#station.\"\r\nface[12]=dog_talk\r\nindex[12]=0\r\nbg[12]=0\r\nline[13]=\"Once there, they#will send out#a message.\"\r\nface[13]=dog_talk\r\nindex[13]=0\r\nbg[13]=0\r\nline[14]=\"We don't know#exactly what kind#of message.\"\r\nface[14]=dog_talk\r\nindex[14]=0\r\nbg[14]=0\r\nline[15]=\"Seems like those#who saw it died#instantly...\"\r\nface[15]=dog_talk\r\nindex[15]=0\r\nbg[15]=0\r\nline[16]=\"Huh?\"\r\nface[16]=sgtstone_talk\r\nindex[16]=1\r\nbg[16]=0\r\nline[17]=\"I'd fill you in#on the details, but#we have no time.\"\r\nface[17]=dog_talk\r\nindex[17]=0\r\nbg[17]=0\r\nline[18]=\"The attack force#is relatively#small.\"\r\nface[18]=dog_talk\r\nindex[18]=0\r\nbg[18]=0\r\nif global.difficulty=0 line[19]=\"There's two#guardians and five#heavy units.\"  else line[19]=\"There's two#guardians and two#heavy units.\" \r\nface[19]=dog_talk\r\nindex[19]=0\r\nbg[19]=0\r\nline[20]=\"But you've only#got five minutes#to destroy them.\"\r\nface[20]=dog_talk\r\nindex[20]=0\r\nbg[20]=0\r\nline[21]=\"...\"\r\nface[21]=sgtstone_talk\r\nindex[21]=1\r\nbg[21]=0\r\nline[22]=\"The atmosphere#is severly damaged,#and your ship\"\r\nface[22]=dog_talk\r\nindex[22]=0\r\nbg[22]=0\r\nline[23]=\"can't handle a#lot of exposure.\"\r\nface[23]=dog_talk\r\nindex[23]=0\r\nbg[23]=0\r\nline[24]=\"So, be quick,#stone.\"\r\nface[24]=dog_talk\r\nindex[24]=0\r\nbg[24]=0\r\nline[25]=\"...\"\r\nface[25]=sgtstone_talk\r\nindex[25]=0\r\nbg[25]=0\r\nline[26]=\"Now gear up,#and get ready!\"\r\nface[26]=dog_talk\r\nindex[26]=0\r\nbg[26]=0\r\nlength=26",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if change=0\r\n{\r\nif my_dir<180 and !instance_exists(fade_in) my_dir+=5\r\n}\r\nelse\r\n{\r\nif my_dir>90 my_dir-=5 else {change=0 position+=1}\r\n}\r\nif my_x>-1920 my_x-=2 else my_x=0\r\ndraw_sprite_ext(bgspr2,bg[position],round(my_x*0.25)*4,0,8,8,0,c_white,1)\r\ndraw_sprite_ext(face[position],index[position],round((640+lengthdir_x(640,my_dir))*0.25)*4,0,8,8,0,c_white,1)\r\ndraw_sprite_ext(bubble_spr,(my_dir-90)*0.1,0,0,8,8,0,c_white,1)\r\nif my_dir=180 and !instance_exists(fade_out)\r\n{\r\nif pos<string_length(line[position]) pos+=1\r\ndraw_set_color(c_yellow)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_text_transformed(205,372,string_upper(string_copy(line[position],1,pos)),4,4,0)\r\ndraw_set_halign(fa_left)\r\ndraw_set_valign(fa_top)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(fade_out) instance_create(x,y,fade_out)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if position=length \r\n{\r\nif !instance_exists(fade_out)\r\n{\r\ninstance_create(0,0,fade_out)\r\n}\r\nexit\r\n}\r\nif my_dir<180 or pos<string_length(line[position]) exit\r\nprevious=face[position]\r\nif face[position+1]=face[position] position+=1 else change=1\r\npos=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "cutscene7",
+ "index": 185,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

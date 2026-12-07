@@ -1,0 +1,6 @@
+== AN2Safe.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 52, "sounds": 4, "scripts": 39, "fonts": 2, "objects": 45, "rooms": 3, "included_files": 4}
+Dec 07, 2026 12:59:40 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check AN2Safe.gmk: LGM_OK Shader=0 Constants=-1 Script=39 Path=0 Sound=4 Background=0 Timeline=0 GmObject=45 Room=3 Include=4 Sprite=52 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=2

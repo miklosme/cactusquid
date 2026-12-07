@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a25951.wav",
+ "effects": 5,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "step",
+ "index": 1,
+ "stored_compressed": true,
+ "file": "step.wav"
+}

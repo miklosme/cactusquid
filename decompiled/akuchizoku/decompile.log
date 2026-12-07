@@ -1,0 +1,6 @@
+== akuchizoku.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 209, "backgrounds": 7, "sounds": 30, "scripts": 62, "fonts": 3, "timelines": 2, "objects": 180, "rooms": 16, "included_files": 6}
+Dec 07, 2026 12:59:41 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check akuchizoku.gmk: LGM_OK Shader=0 Constants=-1 Script=62 Path=0 Sound=30 Background=7 Timeline=2 GmObject=180 Room=16 Include=6 Sprite=209 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=3

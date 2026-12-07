@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 0,
+ "bbox_right": 15,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 16,
+ "name": "gundie",
+ "index": 79,
+ "frame_count": 9,
+ "files": [
+  "gundie/0.png",
+  "gundie/1.png",
+  "gundie/2.png",
+  "gundie/3.png",
+  "gundie/4.png",
+  "gundie/5.png",
+  "gundie/6.png",
+  "gundie/7.png",
+  "gundie/8.png"
+ ]
+}

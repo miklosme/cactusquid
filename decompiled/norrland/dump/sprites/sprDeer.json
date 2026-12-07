@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 5,
+ "bbox_right": 25,
+ "bbox_bottom": 31,
+ "bbox_top": 12,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 24,
+ "name": "sprDeer",
+ "index": 78,
+ "frame_count": 5,
+ "files": [
+  "sprDeer/0.png",
+  "sprDeer/1.png",
+  "sprDeer/2.png",
+  "sprDeer/3.png",
+  "sprDeer/4.png"
+ ]
+}

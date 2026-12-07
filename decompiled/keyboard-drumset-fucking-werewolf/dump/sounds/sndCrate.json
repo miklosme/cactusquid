@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "crate.wav",
+ "effects": 0,
+ "volume": 0.76,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndCrate",
+ "index": 22,
+ "stored_compressed": true,
+ "file": "sndCrate.wav"
+}

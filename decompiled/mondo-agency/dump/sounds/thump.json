@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a14615.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "thump",
+ "index": 29,
+ "stored_compressed": true,
+ "file": "thump.wav"
+}

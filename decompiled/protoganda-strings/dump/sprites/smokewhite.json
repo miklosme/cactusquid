@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 108,
+ "height": 81,
+ "bbox_left": 24,
+ "bbox_right": 87,
+ "bbox_bottom": 60,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 54,
+ "origin_y": 40,
+ "name": "smokewhite",
+ "index": 14,
+ "frame_count": 9,
+ "files": [
+  "smokewhite/0.png",
+  "smokewhite/1.png",
+  "smokewhite/2.png",
+  "smokewhite/3.png",
+  "smokewhite/4.png",
+  "smokewhite/5.png",
+  "smokewhite/6.png",
+  "smokewhite/7.png",
+  "smokewhite/8.png"
+ ]
+}

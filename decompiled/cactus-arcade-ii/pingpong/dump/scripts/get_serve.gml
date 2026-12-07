@@ -1,0 +1,5 @@
+if sprite_index=sprEnemy1Hit return sprEnemy1Serve
+if sprite_index=sprEnemy2Hit return sprEnemy2Serve
+if sprite_index=sprEnemy3Hit return sprEnemy3Serve
+if sprite_index=sprEnemy4Hit return sprEnemy4Serve
+if sprite_index=sprLeftPlayerHit return sprLeftPlayerServe

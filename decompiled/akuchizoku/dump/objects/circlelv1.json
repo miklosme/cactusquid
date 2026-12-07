@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 109,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 21,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "i=0\r\ny=240\r\nx=900\r\nrepeat (4)\r\n{\r\nmy_id=instance_create(x,y,skull)\r\nmy_id.dir=i*90\r\nmy_id.master=id\r\nmy_id.length=100\r\nmy_id.h=(i+1)*(255/6)\r\ni+=1\r\n}\r\nlength=0\r\ndir=0\r\nmy_dir=0\r\nenergie=60\r\nreload=100\r\nimage_xscale=4\r\nimage_yscale=4\r\nimage_speed=0.5\r\nalpha=0\r\nhurt_spr=sk1_wspr\r\nname='\"GUARDIAN \\#1\"'\r\nplayer_create.on=1\r\nready=0\r\nplayer_create.my_dir=0\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.master=id\r\nglobal.check=0\r\n\r\nwith skull\r\n{\r\nif master=global.master\r\n{\r\nglobal.check+=1\r\nx=master.x+lengthdir_x(length*master.length,master.dir+dir)\r\ny=master.y+lengthdir_y(length*master.length,master.dir+dir)\r\nmaster.energie=35\r\nif master.x>400 energie=25\r\n}\r\n}\r\n\r\n\r\n\r\nif global.check=0 \r\n{\r\nif energie<=0 \r\n{\r\nif sprite_index=skl1 \r\n{\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\nrepeat (4) \r\n{\r\nmy_id=instance_create(x,y,pickuprocket)\r\nmy_id.speed=1+random(1)\r\nmy_id.direction=random(360)\r\n}\r\nplayer_create.shake=16\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y,crazysmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\nsound_play(weirdsplode)\r\nimage_index=0 \r\nsprite_index=skl1die \r\nimage_speed=0.5 \r\nmotion_add(20,5)\r\n} \r\nif x<-100 {instance_destroy() instance_create(900,240,squarelv1)}\r\nmy_id=instance_create(x-16+random(32),y-16+random(32),crazysmoke) \r\nmy_id.vspeed=-random(3) \r\ngravity_direction=210 \r\ngravity=0.2 \r\nif y>420 {vspeed=-abs(vspeed) sound_play(launch)}\r\nexit\r\n} \r\nif reload=0 \r\n{\r\nmy_id=instance_create(x-16+random(32),y-16+random(32),abbullet) \r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y) \r\nmy_id.speed=0.75 \r\nwith my_id \r\n{\r\nif instance_exists(player) motion_add(point_direction(x,y,player.x,player.y),2.25) else motion_add(direction,2.25)\r\n}\r\n}\r\n}\r\n\r\nmy_dir+=4\r\ny+=lengthdir_x(1,my_dir)\r\nif x>400 {x-=2 energie=25  exit}\r\nready=1\r\nif length<1 {if length=0 {sound_play(expand) with skull {if master=global.master {sprite_index=headgrow image_speed=0.25}}} length+=0.01} else dir+=1\r\nif reload>0 reload-=1 else \r\n{\r\nsound_play(weirdshoot)\r\nreload=15\r\nwith skull\r\n{\r\nif master=global.master and length>0 and energie>0\r\n{\r\nmy_id=instance_create(x,y,abbullet)\r\nmy_id.direction=point_direction(master.x,master.y,x,y)\r\nmy_id.speed=3\r\nmy_id.hspeed=-abs(my_id.hspeed)\r\nmy_id.gravity_direction=180\r\nmy_id.gravity=0.05\r\nmy_id.friction=0.025\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with skull\r\n{\r\nmaster.alpha=0\r\n}\r\nimage_blend=merge_color(c_white,background_color,0.2)\r\ndraw_sprite_snap()\r\nif alpha>0\r\n{\r\nimage_alpha=alpha\r\nalpha-=0.25\r\nsprite=sprite_index\r\nsprite_index=hurt_spr\r\ndraw_sprite_snap()\r\nsprite_index=sprite\r\nimage_alpha=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "circlelv1",
+ "index": 75,
+ "sprite_name": "skl1",
+ "mask_name": null,
+ "parent_name": "boss"
+}

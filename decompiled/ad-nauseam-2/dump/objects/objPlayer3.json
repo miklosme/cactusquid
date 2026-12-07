@@ -1,0 +1,577 @@
+{
+ "version": 430,
+ "sprite": 3,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 33,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=0.8\r\nimage_yscale=0.8\r\nimage_speed=0.2\r\nreload=0\r\nobjGameplay.distance=20\r\nglobal.hitx=x\r\nglobal.hity=y\r\nsound_play(sndExplosion1)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objExplosion)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\nrepeat (10) \r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objDebris)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\nmy_id.image_blend=image_blend\r\n}\r\nstage=0\r\namount=1\r\nenergie=100",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<100 energie+=0.25\r\nif reload>0 reload-=1\r\nimage_angle=-hspeed*2+2-random(4)\r\nif !keyboard_check(vk_left) and !keyboard_check(vk_right)\r\n{\r\nif hspeed>0 hspeed-=1 else {if hspeed<-1 hspeed+=1 else hspeed=0}\r\n}\r\nif !keyboard_check(vk_up) and !keyboard_check(vk_down)\r\n{\r\nif vspeed>0 vspeed-=1 else {if vspeed<-1 vspeed+=1 else vspeed=0}\r\n}\r\nif objGameplay.level>20 and objGameplay.level<41\r\n{\r\nif stage=0 amount=0\r\nstage=1\r\nif amount<1 amount+=0.05 \r\nimage_blend=merge_color(c_white,c_black,amount)\r\n}\r\nif objGameplay.level<20 or objGameplay.level>40\r\n{\r\nif stage>0 amount=0\r\nstage=0\r\nif amount<1 amount+=0.05 \r\nimage_blend=merge_color(c_black,c_white,amount)\r\n}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nobjGameplay.distance=20\r\nglobal.hitx=x\r\nglobal.hity=y\r\nsound_play(sndExplosion1)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objExplosion)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\nrepeat (10) \r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objDebris)\r\nmy_id.direction=point_direction(y,x,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\nmy_id.image_blend=image_blend\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objEnemyProjectile"
+  },
+  {
+   "type": 4,
+   "subtype": 8,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nobjGameplay.distance=20\r\nglobal.hitx=x\r\nglobal.hity=y\r\nsound_play(sndExplosion1)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objExplosion)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\nrepeat (10) \r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objDebris)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\nmy_id.image_blend=image_blend\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objEnemy"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nobjGameplay.distance=20\r\nglobal.hitx=x\r\nglobal.hity=y\r\nsound_play(sndExplosion1)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objExplosion)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\nrepeat (10) \r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objDebris)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\nmy_id.image_blend=image_blend\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objSegment"
+  },
+  {
+   "type": 5,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>0 exit\r\nif keyboard_check(ord('X'))\r\n{\r\nif energie>1 energie-=1\r\nif energie>2\r\n{\r\nif speed>3 speed=3\r\nreload=2\r\nmy_id=instance_create(x,y-38,objBigBullet)\r\nmy_id.vspeed=-16\r\nmy_id.direction+=-5+random(10)\r\nmy_id.image_angle=my_id.direction\r\nmy_id=instance_create(x,y+32,objBullet)\r\nmy_id.vspeed=-16\r\nmy_id.image_angle=270-10+random(20)\r\nmy_id.direction=my_id.image_angle\r\n}\r\n}\r\nelse\r\n{\r\nenergie-=0.1\r\nmy_x=x-26\r\ndir=90+16\r\nreload=3\r\nrepeat (4)\r\n{\r\nmy_id=instance_create(my_x,y-32,objBullet)\r\nmy_id.vspeed=-16\r\nmy_id.image_angle=90\r\nmy_x+=16\r\nmy_id.direction=dir\r\nmy_id.image_angle=dir\r\ndir-=12\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard Z"
+  },
+  {
+   "type": 5,
+   "subtype": 88,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(ord('Z')) exit\r\nif reload=0 and energie>16\r\n{\r\nenergie-=16\r\nreload=30\r\nobjGameplay.distance=50\r\nglobal.hitx=x\r\nglobal.hity=y\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<600 motion_add(point_direction(global.hitx,global.hity,x,y),(600-dist)*0.3)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<600 motion_add(point_direction(global.hitx,global.hity,x,y),(600-dist)*0.1)\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard X"
+  },
+  {
+   "type": 5,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if vspeed<5 vspeed+=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard down"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hspeed<5 hspeed+=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if vspeed>-5 vspeed-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard up"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hspeed>-5 hspeed-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<20 x=20\r\nif x>620 x=620\r\nif y<20 y=20\r\nif y>460 y=460",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other intersect_boundary"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if objGameplay.level>40\r\n{\r\ndraw_sprite_ext(sprite_index,image_index,x+1,y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x-1,y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x,y+1,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x,y-1,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\n}\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPlayer3",
+ "index": 5,
+ "sprite_name": "sprPlayer3",
+ "mask_name": null,
+ "parent_name": "objPlayer"
+}

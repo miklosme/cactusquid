@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": -4,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 2,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "life=100",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "done=0\r\nif z<other.z2 and z-zspeed>other.z2\r\n{\r\ndone=1\r\nxspeed=lengthdir_x(speed,direction)\r\nyspeed=lengthdir_y(speed,direction)\r\nwhile z<other.z2\r\n{\r\nz-=zspeed*0.2\r\ny-=yspeed*0.5\r\nx-=xspeed*0.5\r\n}\r\nmy_id=instance_create(x,y,hit)\r\nmy_id.z=z\r\ninstance_destroy()\r\n}\r\n\r\nif z<other.z1 and z-zspeed>other.z1\r\n{\r\ndone=1\r\nxspeed=lengthdir_x(speed,direction)\r\nyspeed=lengthdir_y(speed,direction)\r\nwhile z>other.z1\r\n{\r\nz-=zspeed*0.2\r\ny-=yspeed*0.5\r\nx-=xspeed*0.5\r\n}\r\nmy_id=instance_create(x,y,hit)\r\nmy_id.z=z\r\ninstance_destroy()\r\n}\r\n\r\nif done=0 and z>other.z1 and z<other.z2\r\n{\r\nmove_contact_solid(speed,direction)\r\nmy_id=instance_create(x,y,hit)\r\nmy_id.z=z\r\ninstance_destroy()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with heightchanger"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=bullhit\r\n{\r\ninstance_destroy()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "z+=zspeed\r\nif life>0 life-=1 else instance_destroy()\r\nd3d_set_fog(0,0,0,0)\r\ndraw_set_color(merge_color(c_white,c_yellow,random(1)))\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(-zdir)\r\nd3d_transform_add_rotation_z(direction)\r\nd3d_transform_add_translation(x,y,z)\r\nd3d_draw_block(0,-0.075,-0.075,1,0.075,0.075,-1,1,1)\r\nd3d_transform_set_identity()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "bullet",
+ "index": 14,
+ "sprite_name": "smallcircle",
+ "mask_name": "smallcircle",
+ "parent_name": null
+}

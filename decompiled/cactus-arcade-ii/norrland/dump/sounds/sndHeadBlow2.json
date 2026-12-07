@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndHeadBlow2.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndHeadBlow2",
+ "index": 45,
+ "stored_compressed": true,
+ "file": "sndHeadBlow2.wav"
+}

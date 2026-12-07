@@ -1,0 +1,6 @@
+== FWA.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 115, "backgrounds": 7, "sounds": 23, "scripts": 16, "fonts": 6, "objects": 84, "rooms": 18}
+Dec 07, 2026 9:57:39 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check FWA.gmk: LGM_OK Shader=0 Constants=-1 Script=16 Path=0 Sound=23 Background=7 Timeline=0 GmObject=84 Room=18 Include=0 Sprite=115 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=6

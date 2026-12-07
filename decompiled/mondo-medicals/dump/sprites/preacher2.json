@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 128,
+ "height": 128,
+ "bbox_left": 49,
+ "bbox_right": 76,
+ "bbox_bottom": 127,
+ "bbox_top": 32,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "preacher2",
+ "index": 21,
+ "frame_count": 12,
+ "files": [
+  "preacher2/0.png",
+  "preacher2/1.png",
+  "preacher2/2.png",
+  "preacher2/3.png",
+  "preacher2/4.png",
+  "preacher2/5.png",
+  "preacher2/6.png",
+  "preacher2/7.png",
+  "preacher2/8.png",
+  "preacher2/9.png",
+  "preacher2/10.png",
+  "preacher2/11.png"
+ ]
+}

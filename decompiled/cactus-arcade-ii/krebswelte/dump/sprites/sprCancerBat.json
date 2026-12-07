@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 12,
+ "height": 12,
+ "bbox_left": 0,
+ "bbox_right": 11,
+ "bbox_bottom": 8,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 6,
+ "origin_y": 0,
+ "name": "sprCancerBat",
+ "index": 27,
+ "frame_count": 4,
+ "files": [
+  "sprCancerBat/0.png",
+  "sprCancerBat/1.png",
+  "sprCancerBat/2.png",
+  "sprCancerBat/3.png"
+ ]
+}

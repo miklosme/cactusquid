@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 9,
+ "height": 9,
+ "bbox_left": 0,
+ "bbox_right": 8,
+ "bbox_bottom": 8,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 4,
+ "origin_y": 4,
+ "name": "sprBigBlood",
+ "index": 14,
+ "frame_count": 8,
+ "files": [
+  "sprBigBlood/0.png",
+  "sprBigBlood/1.png",
+  "sprBigBlood/2.png",
+  "sprBigBlood/3.png",
+  "sprBigBlood/4.png",
+  "sprBigBlood/5.png",
+  "sprBigBlood/6.png",
+  "sprBigBlood/7.png"
+ ]
+}

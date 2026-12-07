@@ -1,0 +1,534 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 1,
+ "parent": -100,
+ "mask": 1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nactive=1\r\nmessage=\"Ted: Where's the my#bananas?\"\r\nsound_play(ted_speak)\r\nmessage_time=180\r\ndraw_set_color(c_white)\r\ndraw_set_font(font0)\r\nrooms=0\r\nprogress=0\r\nonfire=0\r\nnuts=0\r\nbananad=0\r\ndead=0\r\ncoconuted=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if dead>1 dead-=1\r\nif dead=1 \r\n{\r\nsprite_index=sprite21\r\nspeed=0\r\nmessage=\"\"\r\nmessage_time=0\r\nactive=0\r\nif !instance_exists(end_text) instance_create(320,480,end_text)\r\nexit\r\n}\r\nif message=\"ZZZZZZZ!!!\" and message_time>0 sprite_index=sprite22 else sprite_index=sprite0\r\nif message_time>0 {message_time-=1 active=0} else active=1\r\nif !keyboard_check(vk_up) and !keyboard_check(vk_left) or active=0 {image_speed=0}\r\nimage_angle=direction\r\nif keyboard_check(vk_up) speed=3\r\nif keyboard_check(vk_down) speed=-3\r\n\r\nif speed>0 or speed<0\r\n{ \r\nif active=0 {speed=0 image_speed=0 exit}\r\nimage_speed=0.1\r\n}\r\nif onfire>0\r\n{\r\nif onfire=1 \r\n{\r\nrepeat 20\r\ninstance_create(x-40+random(80),y-40+random(80),fire)\r\nrepeat 10\r\ninstance_create(x-60+random(120),y-60+random(120),blood)\r\ninstance_destroy()\r\nsound_play(explode)\r\n}\r\nelse onfire-=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 21,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if bananad=0\r\n{\r\nmessage=\"Ted: It's a ghost banana!#Waaaah!\"\r\nmessage_time=140\r\nbananad=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with ghost_banana"
+  },
+  {
+   "type": 4,
+   "subtype": 19,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if coconuted=0\r\n{\r\nmessage=\"Ted: I find the my#coconuts! I can throw them#with Z!!\"\r\nmessage_time=200\r\ncoconuted=1\r\n}\r\nif other.speed=0 {with other instance_destroy() nuts+=1 sound_play(click)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with coconut"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=0 exit\r\ndirection-=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=0 exit\r\ndirection+=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with temp instance_destroy()\r\nrepeat 5+random(10)//grass\r\n{\r\ninstance_create(random(room_width),random(room_height),grass)\r\n}\r\nif round(random(3))=1//flowers\r\n{\r\nrepeat 10+random(20) instance_create(random(room_width),random(room_height),flower)\r\n}\r\nif round(random(10))=1//coconuts\r\n{\r\nrepeat 1+random(10) instance_create(random(room_width),random(room_height),coconut)\r\n}\r\nbackground_color=make_color_hsv(0,180,random(100))\r\n\r\nif progress=0 and rooms>0//find tarry\r\n{\r\nif round(random(4))=1 instance_create(320-40+random(80),240-40+random(80),Tarry)\r\n}\r\nif progress=1 and rooms>10//find bootdisk\r\n{\r\nif round(random(4))=1 instance_create(320-40+random(80),240-40+random(80),bootdisk)\r\n}\r\nif progress=2 and rooms>15//find tarry\r\n{\r\nif round(random(4))=1 instance_create(320-40+random(80),240-40+random(80),Tarry)\r\n}\r\nif progress=3 and rooms>20//find note\r\n{\r\nif round(random(4))=1 instance_create(320-40+random(80),240-40+random(80),note)\r\n}\r\nif progress=4 and rooms>25//find Ped\r\n{\r\nif round(random(4))=1 instance_create(320-40+random(80),240-40+random(80),Ped)\r\n}\r\nif progress=5 and rooms>25//find Zed\r\n{\r\nif round(random(4))=1 instance_create(320-40+random(80),240-40+random(80),Zed)\r\n}\r\nif progress=6 and rooms>35//find lake\r\n{\r\nif round(random(4))=1 instance_create(320,240,lake)\r\n}\r\nif progress=7 and rooms>40//find Giant Jed\r\n{\r\nif round(random(4))=1 instance_create(320,240,Giant_Jed)\r\n}\r\nif progress=8 and rooms>50//die\r\n{\r\nif round(random(4))=1 tedfuzz.dead=30\r\n}\r\n\r\nif !instance_exists(important) and progress>1 and progress<8\r\n{\r\nif round(random(4))=1 instance_create(320-40+random(80),240-40+random(80),hostile)\r\nif round(random(6))=1 {repeat ceil(random(10)) instance_create(random(room_width),random(room_height),ghost_banana)}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>room_width x-=room_width\r\nif x<0 x+=room_width\r\nif y<0 y+=room_height\r\nif y>room_height y-=room_height\r\nrooms+=1\r\nroom_restart()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nif message_time>0 draw_text_ext_transformed(10,10,message,-1,-1,2.3,2.3,-2)\r\nif onfire>0\r\n{\r\nrepeat (round(random(4))) draw_sprite_ext(sprite7,floor(random(3)),x-30+random(60),y-30+random(60),0.5+random(0.5),0.5+random(0.5),random(4),c_white,1)\r\n}\r\nif dead=0 draw_text_ext_transformed(10,420,'coconuts:'+string(nuts),-1,-1,2.3,2.3,-2)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if nuts>0 and active=1\r\n{\r\nmy_bullet=instance_create(x,y,coconut)\r\nmy_bullet.direction=direction\r\nmy_bullet.speed=8\r\nnuts-=1\r\nsound_play(throw)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 10,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyrelease down"
+  },
+  {
+   "type": 10,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyrelease up"
+  }
+ ],
+ "name": "tedfuzz",
+ "index": 0,
+ "sprite_name": "sprite0",
+ "mask_name": "sprite1",
+ "parent_name": null
+}

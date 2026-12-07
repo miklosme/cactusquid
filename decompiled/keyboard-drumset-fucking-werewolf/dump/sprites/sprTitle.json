@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 849,
+ "height": 387,
+ "bbox_left": 54,
+ "bbox_right": 785,
+ "bbox_bottom": 293,
+ "bbox_top": 72,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 424,
+ "origin_y": 193,
+ "name": "sprTitle",
+ "index": 91,
+ "frame_count": 1,
+ "files": [
+  "sprTitle/0.png"
+ ]
+}

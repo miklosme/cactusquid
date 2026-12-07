@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 80,
+ "height": 60,
+ "bbox_left": 0,
+ "bbox_right": 79,
+ "bbox_bottom": 58,
+ "bbox_top": 13,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 40,
+ "origin_y": 30,
+ "name": "test_spr",
+ "index": 0,
+ "frame_count": 11,
+ "files": [
+  "test_spr/0.png",
+  "test_spr/1.png",
+  "test_spr/2.png",
+  "test_spr/3.png",
+  "test_spr/4.png",
+  "test_spr/5.png",
+  "test_spr/6.png",
+  "test_spr/7.png",
+  "test_spr/8.png",
+  "test_spr/9.png",
+  "test_spr/10.png"
+ ]
+}

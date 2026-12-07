@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//Since this \"obj\" is a bit complex, I made a \"simplified\" commented\r\n//version at the very bottom of this event.\r\n//You might want to read that first before trying to figure out how\r\n//this object works.\r\n\r\n//Create a DSP.  Type is Low Pass with index 0\r\nsxfmod_system_createDSPByType(sxms.FMOD_DSP_TYPE_LOWPASS,0);\r\n//Add the created DSP to the entire system\r\nsxfmod_system_addDSP(0);\r\n\r\n//A few types that this example will allow you to check out\r\n//Check out sxms_internal() for more.\r\ntype[0] = sxms.FMOD_DSP_TYPE_LOWPASS\r\ntype[1] = sxms.FMOD_DSP_TYPE_ITLOWPASS\r\ntype[2] = sxms.FMOD_DSP_TYPE_HIGHPASS\r\ntype[3] = sxms.FMOD_DSP_TYPE_ECHO\r\ntype[4] = sxms.FMOD_DSP_TYPE_FLANGE\r\ntype[5] = sxms.FMOD_DSP_TYPE_DISTORTION\r\ntype[6] = sxms.FMOD_DSP_TYPE_PARAMEQ\r\ntype[7] = sxms.FMOD_DSP_TYPE_PITCHSHIFT\r\ntype[8] = sxms.FMOD_DSP_TYPE_CHORUS\r\ntype[9] = sxms.FMOD_DSP_TYPE_REVERB\r\ntype[10] = sxms.FMOD_DSP_TYPE_ITECHO\r\n//Just text for drawing purposes\r\ntext[0] = \"LOWPASS\";\r\ntext[1] = \"ITLOWPASS\";\r\ntext[2] = \"HIGHPASS\";\r\ntext[3] = \"ECHO\";\r\ntext[4] = \"FLANGE\";\r\ntext[5] = \"DISTORTION\";\r\ntext[6] = \"PARAMEQ\";\r\ntext[7] = \"PITCHSHIFT\";\r\ntext[8] = \"CHORUS\";\r\ntext[9] = \"REVERB\";\r\ntext[10] = \"ITECHO\";\r\n//The number of different parameters for each type of DSP\r\n//Mainly used just for the drawing example\r\nnum[0] = 2;\r\nnum[1] = 2;\r\nnum[2] = 2;\r\nnum[3] = 5;\r\nnum[4] = 4;\r\nnum[5] = 1;\r\nnum[6] = 3;\r\nnum[7] = 4;\r\nnum[8] = 8;\r\nnum[9] = 6;\r\nnum[10] = 5;\r\n\r\nuse = 0;\r\n\r\nfor (i = 0; i < num[use]; i += 1) {\r\n    mini[i] = real(sxfmod_dsp_getParameterInfo(0,i,3));\r\n    maxi[i] = real(sxfmod_dsp_getParameterInfo(0,i,4));\r\n    curr[i] = sxfmod_dsp_getParameter(0,i);\r\n};\r\n\r\n\r\n//Alright, simple example 101.\r\n\r\n//To create a DSP, use the function\r\n//   sxfmod_system_createDSPByType()\r\n//There are many different type of \"pre-built\" DSP's to work with, check\r\n//sxms_internal() for the flags.\r\n\r\n//Once you've created a DSP, you need to attach it to either a channel\r\n//or the entire system for it to take effect.\r\n//To do so, you use either sxfmod_system_addDSP() or sxfmod_channel_addDSP().\r\n\r\n//By default, a DSP is set to \"active\" when you add it.  If you wish, you\r\n//can set the active state using sxfmod_dsp_setActive().\r\n\r\n//Each DSP has a set number of parameters you can effect.  The number of\r\n//parameters avaliable depend on the DSP type.  There are a set of\r\n//constants you can use to set a DSP's parameter.\r\n//I've also put additional information on the ranges for each parameter\r\n//in the sxms_internal() script.\r\n\r\n//Once you are done with a DSP, you can remove it via the sxfmod_dsp_remove()\r\n//script.  Note that this only removes it, it's not actually deleted.\r\n//This is so you could attach it to say, a different channel.\r\n//To actually DELETE the DSP, you need to use sxfmod_dsp_release()\r\n//DO NOT GET THESE CONFUSED!!",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//Remove a DSP from it's attached (or added) source\r\n//In this case, remove the DSP we had attached to the system chain\r\nsxfmod_dsp_remove(0);\r\n//Release or free the DSP, this completely clears/deletes it\r\nsxfmod_dsp_release(0);",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//This mainly allows us to interact with the nice GUI for the example\r\nif (mouse_check_button_pressed(mb_left)) {\r\n   if (mouse_y > 100 and mouse_x < 100) {\r\n      //If we selected a DSP\r\n      use = floor((mouse_y-100)/18);\r\n      if (use > 10) { use = 10; };\r\n      sxfmod_dsp_remove(0); //Remove previous\r\n      sxfmod_dsp_release(0); //Delete the previous\r\n      sxfmod_system_createDSPByType(type[use],0); //Make a new DSP, type depending on mouse location\r\n      sxfmod_system_addDSP(0); //Add DSP to the system chain\r\n      for (i = 0; i < num[use]; i += 1) { //Pull parameter info\r\n          mini[i] = real(sxfmod_dsp_getParameterInfo(0,i,3));\r\n          maxi[i] = real(sxfmod_dsp_getParameterInfo(0,i,4));\r\n          curr[i] = sxfmod_dsp_getParameter(0,i);\r\n      };\r\n   } else if (mouse_y > 100 and mouse_y < 281) {\r\n     //If we selected a parameter bar, this is used to set the parameter\r\n     pam = floor((mouse_x - 100)/30);\r\n     if (pam < num[use]) {\r\n        val = ((180 - (mouse_y - 100))/180)*(maxi[pam]-mini[pam]);\r\n        sxfmod_dsp_setParameter(0,pam,maxi[pam]-val);\r\n        curr[pam] = sxfmod_dsp_getParameter(0,pam);\r\n     };\r\n   };\r\n};",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "end_step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//Basically, draws our nice GUI\r\nfor (i = 0; i < 11; i += 1) {\r\n    draw_text(4,100+i*18,text[i]);\r\n};\r\ndraw_rectangle(0,100+use*18,100,100+use*18+18,1);\r\n\r\nfor (i = 0; i < num[use]; i += 1) {\r\n    draw_line(120+i*30,100,120+i*30,280);\r\n    draw_line(115+i*30,100+(((curr[i]-mini[i])/(maxi[i]-mini[i])*180)),125+i*30,100+(((curr[i]-mini[i])/(maxi[i]-mini[i]))*180));\r\n};",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objDSP",
+ "index": 28,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

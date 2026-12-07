@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 6,
+ "bbox_right": 30,
+ "bbox_bottom": 25,
+ "bbox_top": 6,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 16,
+ "name": "sprSmoke",
+ "index": 48,
+ "frame_count": 9,
+ "files": [
+  "sprSmoke/0.png",
+  "sprSmoke/1.png",
+  "sprSmoke/2.png",
+  "sprSmoke/3.png",
+  "sprSmoke/4.png",
+  "sprSmoke/5.png",
+  "sprSmoke/6.png",
+  "sprSmoke/7.png",
+  "sprSmoke/8.png"
+ ]
+}

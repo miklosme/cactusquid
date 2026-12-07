@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "vspeed=8\r\nfriction=0.15\r\nshot=0\r\nimage_speed=0.15\r\nimage_angle=random(360)\r\nh=random(255)\r\nv=155\r\nenergie=16",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(h,100,v+60-4+random(8))\r\nif vspeed=0\r\n{\r\nif shot=0\r\n{\r\nshot=1\r\ndir=random(360)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,objSegment)\r\nmy_id.master=id\r\nmy_id.image_angle=dir\r\nmy_id.segments=8\r\nmy_id.type=0\r\nmy_id.on=1\r\nmy_id.my_angle=dir\r\nmy_id.h=h\r\nmy_id.v=v-5\r\ndir+=45\r\n}\r\nfriction=0\r\n}\r\n}\r\nif friction=0 {if x<320 image_angle-=1 else image_angle+=1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\ndraw_sprite_ext(sprFace1,image_index,x,y,1,1,image_angle,c_white,image_alpha)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objEnemy1",
+ "index": 1,
+ "sprite_name": "sprCenterSpr",
+ "mask_name": null,
+ "parent_name": "objEnemy"
+}

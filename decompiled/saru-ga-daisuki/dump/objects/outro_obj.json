@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x=320\r\ny=240\r\nalarm[0]=420\r\nalarm[1]=480",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "game_restart()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[1]"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "visible=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(c_yellow)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\nif global.flowers=1 and global.bug=0\r\n{\r\ndraw_text(x,y,\"CONGRATULATIONS!##YOU SAVED THE NINJA AND HIS FLOWERS##THE DOCTOR HAD TURNED YOUR GIRLFRIEND#INTO A GIANT BUG!##LUCKY YOU DIDN'T KILL IT!##YOU GOT THE DOCTOR TO TURN#HER BACK INTO A MONKEY!\")\r\n}\r\nif global.flowers=0 and global.bug=0\r\n{\r\ndraw_text(x,y,\"CONGRATULATIONS!##YOU SAVED THE NINJA BUT NOT HIS FLOWERS##THE DOCTOR HAD TURNED YOUR GIRLFRIEND#INTO A GIANT BUG!##LUCKY YOU DIDN'T KILL IT!##YOU GOT THE DOCTOR TO TURN#HER BACK INTO A MONKEY!\")\r\n}\r\nif global.flowers=1 and global.bug=1\r\n{\r\ndraw_text(x,y,\"CONGRATULATIONS!##YOU SAVED THE NINJA AND HIS FLOWERS##THE DOCTOR HAD TURNED YOUR GIRLFRIEND#INTO A GIANT BUG!##UNFORTUNATELY, YOU KILLED IT...\")\r\n}\r\nif global.flowers=0 and global.bug=1\r\n{\r\ndraw_text(x,y,\"CONGRATULATIONS!##YOU SAVED THE NINJA BUT NOT HIS FLOWERS##THE DOCTOR HAD TURNED YOUR GIRLFRIEND#INTO A GIANT BUG!##UNFORTUNATELY, YOU KILLED IT...\")\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "outro_obj",
+ "index": 26,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

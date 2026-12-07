@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 52,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=4\r\nimage_speed=0.15\r\nenergie=2\r\n/*phase=0\r\nlimit1=0\r\nlimit2=0\r\nlimit3=0\r\nmyvspeed1=0\r\nmyvspeed2=0\r\nmyvspeed3=0*/\r\nmy_dir=random(360)\r\nhspeed=-8",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<=0\r\n{\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\nsound_play(expell)\r\ndir=0\r\nplayer_create.shake=6\r\nrepeat (6)\r\n{\r\nmy_id=instance_create(x-8,y,blood_splat)\r\nmy_id.direction=dir\r\nmy_id.speed=2\r\ndir+=360/6\r\n}\r\ndir=0\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x-8,y,smoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\ninstance_destroy()\r\nexit\r\n}\r\nif x<-80 instance_destroy()\r\n\r\ny+=lengthdir_x(2,my_dir)\r\nmy_dir+=4\r\n\r\nexit\r\nif phase=0 and x<limit1\r\n{\r\nvspeed=myvspeed1\r\nphase+=1\r\n}\r\n\r\nif phase=1 and x<limit2\r\n{\r\nvspeed=myvspeed2\r\nphase+=1\r\n}\r\n\r\nif phase=2 and x<limit3\r\n{\r\nvspeed=myvspeed3\r\nphase+=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "headfloat",
+ "index": 101,
+ "sprite_name": "headfloat_spr",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 60,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 21,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nimage_xscale=8\r\nimage_yscale=8\r\nspreload=0\r\nreload=0\r\nphase=1\r\nhurt_spr=wbeakboss\r\nenergie=500\r\nready=0\r\nname='\"SPINE UNIT\"#10:51 PM'",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hspeed>-4 \r\n{\r\nif round(random(2))=0 {my_id=instance_create(x+10*8,y+48*8,smoke) my_id.hspeed=-4-random(2) my_id.direction-=random(30)}\r\n}\r\nif energie<=0\r\n{\r\nif sprite_index=beakboss_spr\r\n{\r\nplayer_create.shake=24\r\nsound_play(hitsplode)\r\nsound_play(explode2)\r\nrepeat (8) {my_id=instance_create(x+29*8-32+random(64),y+11*8-24+random(48),explosion_fade) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.gravity=0.1 my_id.gravity_direction=90 my_id.speed=random(4)}\r\nrepeat (24)\r\n{\r\nmy_id=instance_create(x+29*8,y+11*8,blood_spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(12)\r\n}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x+29*8,y+11*8,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(12)\r\n}\r\nrepeat (6)\r\n{\r\nmy_id=instance_create(x+29*8,y+11*8,pickuprocket)\r\nmy_id.speed=2+random(2)\r\nmy_id.direction=random(360)\r\n}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x+29*8,y+11*8,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\ndir=0\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x+29*8,y+11*8,redsmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.hspeed-=4\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\nsprite_index=beakboss_dead\r\ninstance_create(x+29*8,y+11*8,bbupperjaw)\r\ninstance_create(x+29*8,y+11*8,bblowerjaw)\r\n}\r\nif hspeed>-4 hspeed-=0.1\r\nif x<-420 instance_destroy()\r\nfriction=0\r\nexit\r\n}\r\n\r\nif x>260 {hspeed=-2.5 energie=500 exit} else friction=0.15\r\nready=1\r\nif reload>0 reload-=1 else {image_speed=0.15 reload=600}\r\n\r\nif reload=340\r\n{\r\nsound_play(expell)\r\nmy_id=instance_create(x+39*8,y+22*8,firesmoke1)\r\nmy_id.image_blend=c_red\r\ndir=115\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x+38*8,y+21*8,blood_shot)\r\nmy_id.direction=dir\r\nmy_id.gravity=0.05\r\nmy_id.speed=6\r\ndir+=10\r\n}\r\n}\r\n\r\nif reload=280\r\n{\r\nsound_play(expell)\r\nmy_id=instance_create(x+36*8,y+25*8,firesmoke1)\r\nmy_id.image_blend=c_red\r\ndir=115\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x+35*8,y+24*8,blood_shot)\r\nmy_id.direction=dir\r\nmy_id.gravity=0.05\r\nmy_id.speed=6\r\ndir+=10\r\n}\r\n}\r\n\r\nif reload=220\r\n{\r\nsound_play(expell)\r\nmy_id=instance_create(x+33*8,y+28*8,firesmoke1)\r\nmy_id.image_blend=c_red\r\ndir=115\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x+32*8,y+27*8,blood_shot)\r\nmy_id.direction=dir\r\nmy_id.gravity=0.05\r\nmy_id.speed=6\r\ndir+=10\r\n}\r\n}\r\n\r\nif reload=100\r\n{\r\nsound_play(launch)\r\nsound_play(expell2)\r\nmy_id=instance_create(x+4*8,y+34*8,firesmoke1)\r\nmy_id.image_blend=c_red\r\ndir=115\r\nif phase=0 \r\n{\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x+1*8,y+31*8,blood_missile)\r\nmy_id.direction=dir\r\nmy_id.gravity=0.05\r\nmy_id.speed=3\r\nif instance_exists(player_obj) my_id.target=player_obj else my_id.target=-1000\r\ndir+=15\r\n}\r\nphase=1\r\n}\r\nelse\r\n{\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x+1*8,y+31*8,blood_bubble2)\r\nmy_id.direction=115-20+random(40)\r\nmy_id.speed=random(4)\r\nmy_id.sway=1+random(3)\r\n}\r\nphase=0\r\n}\r\n}\r\nif image_index>14 and image_index<26\r\n{\r\nif spreload>0 spreload-=1\r\nelse\r\n{\r\nsound_play(puke)\r\nmy_id=instance_create(x+26*8,y+80,big_blood_exp)\r\nmy_id.direction=190-spdir2\r\nmy_id.speed=4\r\nmy_id.my_dir=spdir1*2\r\nmy_id.depth=1\r\nspreload=8\r\nspdir1+=6\r\nspdir2+=3\r\n}\r\n}\r\nelse {spdir1=0 spdir2=10}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>260 or energie<=0 alpha=0\r\nsprite=sprite_index\r\ndraw_sprite_snap()\r\nif alpha>0 \r\n{\r\nalpha-=0.2\r\nimage_alpha=alpha\r\nsprite_index=hurt_spr\r\ndraw_sprite_snap()\r\nsprite_index=sprite\r\nimage_alpha=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "energie=-1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  }
+ ],
+ "name": "beakboss",
+ "index": 55,
+ "sprite_name": "beakboss_spr",
+ "mask_name": null,
+ "parent_name": "boss"
+}

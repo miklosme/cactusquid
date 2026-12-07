@@ -1,0 +1,13 @@
+[header]
+fileSize=7603481
+version=10
+compression=ZLIB
+encrypted=false
+gfx=false
+displayRect=[0, 0, 16000, 12000]
+width=16000
+widthPx=800
+height=12000
+heightPx=600
+frameCount=2
+frameRate=30

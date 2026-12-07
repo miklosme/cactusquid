@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 8,
+ "height": 8,
+ "bbox_left": 1,
+ "bbox_right": 6,
+ "bbox_bottom": 7,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprRocks",
+ "index": 82,
+ "frame_count": 7,
+ "files": [
+  "sprRocks/0.png",
+  "sprRocks/1.png",
+  "sprRocks/2.png",
+  "sprRocks/3.png",
+  "sprRocks/4.png",
+  "sprRocks/5.png",
+  "sprRocks/6.png"
+ ]
+}

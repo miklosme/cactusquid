@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 9,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 3,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "z=0\r\nstart_y=y\r\nz2=0\r\nz1=-2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_dir=x+16-player.x\r\ny=start_y+lengthdir_y(40,my_dir)\r\ndraw_set_color(image_blend)\r\nd3d_draw_block(x,y,-2,x+image_xscale*32,y+image_yscale*32,0,-1,1,1)\r\ndraw_set_alpha(0.2)\r\nd3d_draw_block(x,start_y-(y-start_y),-1.8,x+image_xscale*32,start_y-(y-start_y)+image_yscale*32,-0.2,-1,1,1)\r\ndraw_set_alpha(1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "yblock",
+ "index": 28,
+ "sprite_name": "floorspr",
+ "mask_name": null,
+ "parent_name": "heightchanger"
+}

@@ -1,0 +1,6 @@
+== prg2.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 10, "sounds": 5, "scripts": 50, "fonts": 1, "objects": 8, "rooms": 2, "included_files": 3}
+Dec 07, 2026 12:59:46 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check prg2.gmk: LGM_OK Shader=0 Constants=-1 Script=50 Path=0 Sound=5 Background=0 Timeline=0 GmObject=8 Room=2 Include=3 Sprite=10 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

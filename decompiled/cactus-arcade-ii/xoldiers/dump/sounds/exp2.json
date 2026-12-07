@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "explosion2.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "exp2",
+ "index": 1,
+ "stored_compressed": true,
+ "file": "exp2.wav"
+}

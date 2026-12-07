@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "pickupis01.wav",
+ "effects": 0,
+ "volume": 0.75,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndPickUp",
+ "index": 10,
+ "stored_compressed": true,
+ "file": "sndPickUp.wav"
+}

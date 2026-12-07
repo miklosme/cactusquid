@@ -1,0 +1,2300 @@
+{
+ "gm_version": "7.0",
+ "game_id": 169578,
+ "trailing_bytes_after_parse": 3160,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   100,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": [
+   [
+    "c_pink",
+    "make_color_hsv(250,100,255)"
+   ]
+  ]
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 5,
+   "name": "loadroom"
+  },
+  {
+   "index": 1,
+   "name": "room1"
+  },
+  {
+   "index": 2,
+   "name": "institute_intro"
+  },
+  {
+   "index": 6,
+   "name": "meeting_grant"
+  },
+  {
+   "index": 7,
+   "name": "the_hangar1"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  },
+  {
+   "index": 10,
+   "name": "hospital1"
+  },
+  {
+   "index": 11,
+   "name": "the_hangar2"
+  },
+  {
+   "index": 8,
+   "name": "level2_room"
+  },
+  {
+   "index": 15,
+   "name": "hospital2"
+  },
+  {
+   "index": 14,
+   "name": "the_hangar3"
+  },
+  {
+   "index": 4,
+   "name": "room4"
+  },
+  {
+   "index": 9,
+   "name": "room9"
+  },
+  {
+   "index": 13,
+   "name": "testroom"
+  },
+  {
+   "index": 12,
+   "name": "boss_editor"
+  },
+  {
+   "index": 3,
+   "name": "enemy_editor"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "supersound.dll",
+   "meta": {
+    "version": 620,
+    "filename": "supersound.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\supersoundsystem\\supersound.dll",
+    "original": 1,
+    "original_size": 162304,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "s1lv3.ogg",
+   "meta": {
+    "version": 620,
+    "filename": "s1lv3.ogg",
+    "filepath": "E:\\Games\\Akuchizoku\\Ready\\s1lv3.ogg",
+    "original": 1,
+    "original_size": 1309979,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "song2.ogg",
+   "meta": {
+    "version": 620,
+    "filename": "song2.ogg",
+    "filepath": "E:\\Games\\Akuchizoku\\song2.ogg",
+    "original": 1,
+    "original_size": 1391830,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "s4lv3.ogg",
+   "meta": {
+    "version": 620,
+    "filename": "s4lv3.ogg",
+    "filepath": "E:\\Games\\Akuchizoku\\Ready\\s4lv3.ogg",
+    "original": 1,
+    "original_size": 1592313,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "s5men.ogg",
+   "meta": {
+    "version": 620,
+    "filename": "s5men.ogg",
+    "filepath": "E:\\Games\\Akuchizoku\\Ready\\s5men.ogg",
+    "original": 1,
+    "original_size": 828559,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "s6lv1.ogg",
+   "meta": {
+    "version": 620,
+    "filename": "s6lv1.ogg",
+    "filepath": "E:\\Games\\Akuchizoku\\Ready\\s6lv1.ogg",
+    "original": 1,
+    "original_size": 1661176,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 209,
+  "backgrounds": 7,
+  "sounds": 30,
+  "scripts": 62,
+  "fonts": 3,
+  "timelines": 2,
+  "objects": 180,
+  "rooms": 16,
+  "included_files": 6
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "chopper_spr"
+   },
+   {
+    "index": 1,
+    "name": "giant_boss"
+   },
+   {
+    "index": 2,
+    "name": "blooddrop_spr"
+   },
+   {
+    "index": 3,
+    "name": "dead_giant"
+   },
+   {
+    "index": 4,
+    "name": "smoke_spr"
+   },
+   {
+    "index": 5,
+    "name": "bullet_spr"
+   },
+   {
+    "index": 6,
+    "name": "hit_spr"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "portrait_spr"
+   },
+   {
+    "index": 9,
+    "name": "missile_spr"
+   },
+   {
+    "index": 10,
+    "name": "enemyplane_spr"
+   },
+   {
+    "index": 11,
+    "name": "fallingman_spr"
+   },
+   {
+    "index": 12,
+    "name": "planepiece2_spr"
+   },
+   {
+    "index": 13,
+    "name": "planepiece1_spr"
+   },
+   {
+    "index": 14,
+    "name": "fallen_man"
+   },
+   {
+    "index": 15,
+    "name": "blooddrop2_spr"
+   },
+   {
+    "index": 16,
+    "name": "chopper_msk"
+   },
+   {
+    "index": 17,
+    "name": "beeboss_spr"
+   },
+   {
+    "index": 18,
+    "name": "bee_spr"
+   },
+   {
+    "index": 19,
+    "name": "deadbee"
+   },
+   {
+    "index": 20,
+    "name": "deadbeeboss"
+   },
+   {
+    "index": 21,
+    "name": "menuside_spr"
+   },
+   {
+    "index": 22,
+    "name": "submenuspr"
+   },
+   {
+    "index": 23,
+    "name": "fade_spr"
+   },
+   {
+    "index": 24,
+    "name": "fade2_spr"
+   },
+   {
+    "index": 25,
+    "name": "crawler_spr"
+   },
+   {
+    "index": 26,
+    "name": "hover_normal"
+   },
+   {
+    "index": 27,
+    "name": "greenspr"
+   },
+   {
+    "index": 28,
+    "name": "sprite28"
+   },
+   {
+    "index": 29,
+    "name": "sprite29"
+   },
+   {
+    "index": 30,
+    "name": "bloodhit_spr"
+   },
+   {
+    "index": 31,
+    "name": "dead_crawler"
+   },
+   {
+    "index": 32,
+    "name": "squid_spr"
+   },
+   {
+    "index": 33,
+    "name": "nrocketeer"
+   },
+   {
+    "index": 34,
+    "name": "bomb_spr"
+   },
+   {
+    "index": 35,
+    "name": "hover_puke"
+   },
+   {
+    "index": 36,
+    "name": "star_spr"
+   },
+   {
+    "index": 37,
+    "name": "blooddrop3_spr"
+   },
+   {
+    "index": 38,
+    "name": "goose_spr"
+   },
+   {
+    "index": 39,
+    "name": "bigbomb_spr"
+   },
+   {
+    "index": 40,
+    "name": "exp_spr1"
+   },
+   {
+    "index": 41,
+    "name": "hover_shoot"
+   },
+   {
+    "index": 42,
+    "name": "hover_die"
+   },
+   {
+    "index": 43,
+    "name": "enemyplane2_spr"
+   },
+   {
+    "index": 44,
+    "name": "missile2_spr"
+   },
+   {
+    "index": 46,
+    "name": "rsmoke"
+   },
+   {
+    "index": 47,
+    "name": "mcrawler_spr"
+   },
+   {
+    "index": 48,
+    "name": "dead_mcrawler"
+   },
+   {
+    "index": 49,
+    "name": "exp_spr2"
+   },
+   {
+    "index": 50,
+    "name": "bullet2_spr"
+   },
+   {
+    "index": 51,
+    "name": "rocketeer_msk"
+   },
+   {
+    "index": 52,
+    "name": "headfloat_spr"
+   },
+   {
+    "index": 53,
+    "name": "sprite53"
+   },
+   {
+    "index": 54,
+    "name": "grocketeer"
+   },
+   {
+    "index": 55,
+    "name": "menuside2_spr"
+   },
+   {
+    "index": 56,
+    "name": "birdman_spr"
+   },
+   {
+    "index": 57,
+    "name": "spinn_spinn"
+   },
+   {
+    "index": 58,
+    "name": "spinn_activate"
+   },
+   {
+    "index": 59,
+    "name": "neckboss_spr"
+   },
+   {
+    "index": 60,
+    "name": "beakboss_spr"
+   },
+   {
+    "index": 61,
+    "name": "sprite61"
+   },
+   {
+    "index": 62,
+    "name": "ghspr"
+   },
+   {
+    "index": 63,
+    "name": "bbspr"
+   },
+   {
+    "index": 64,
+    "name": "hnspr"
+   },
+   {
+    "index": 65,
+    "name": "hsspr"
+   },
+   {
+    "index": 66,
+    "name": "hpspr"
+   },
+   {
+    "index": 67,
+    "name": "tag_spr"
+   },
+   {
+    "index": 68,
+    "name": "hbullet_spr"
+   },
+   {
+    "index": 69,
+    "name": "sprite69"
+   },
+   {
+    "index": 70,
+    "name": "rocketship_spr"
+   },
+   {
+    "index": 71,
+    "name": "laserspr"
+   },
+   {
+    "index": 72,
+    "name": "sprite72"
+   },
+   {
+    "index": 73,
+    "name": "buildspr"
+   },
+   {
+    "index": 74,
+    "name": "gunrun"
+   },
+   {
+    "index": 75,
+    "name": "gunaim"
+   },
+   {
+    "index": 76,
+    "name": "mantower_spr"
+   },
+   {
+    "index": 77,
+    "name": "sprite77"
+   },
+   {
+    "index": 78,
+    "name": "jetpack_spr"
+   },
+   {
+    "index": 79,
+    "name": "gundie"
+   },
+   {
+    "index": 80,
+    "name": "sprite80"
+   },
+   {
+    "index": 81,
+    "name": "tree_person"
+   },
+   {
+    "index": 82,
+    "name": "tree_start"
+   },
+   {
+    "index": 83,
+    "name": "sprite83"
+   },
+   {
+    "index": 84,
+    "name": "sprite84"
+   },
+   {
+    "index": 85,
+    "name": "sprite85"
+   },
+   {
+    "index": 86,
+    "name": "sprite86"
+   },
+   {
+    "index": 87,
+    "name": "bearboss_spr"
+   },
+   {
+    "index": 88,
+    "name": "longlegs_spr"
+   },
+   {
+    "index": 89,
+    "name": "sprite89"
+   },
+   {
+    "index": 90,
+    "name": "lowblow_spr"
+   },
+   {
+    "index": 91,
+    "name": "cross_spr"
+   },
+   {
+    "index": 92,
+    "name": "teacup_spr"
+   },
+   {
+    "index": 95,
+    "name": "snail_spr"
+   },
+   {
+    "index": 96,
+    "name": "buss_spr"
+   },
+   {
+    "index": 99,
+    "name": "sprite99"
+   },
+   {
+    "index": 100,
+    "name": "sprite100"
+   },
+   {
+    "index": 101,
+    "name": "sprite101"
+   },
+   {
+    "index": 102,
+    "name": "sprite102"
+   },
+   {
+    "index": 103,
+    "name": "dot"
+   },
+   {
+    "index": 104,
+    "name": "water"
+   },
+   {
+    "index": 105,
+    "name": "head_die"
+   },
+   {
+    "index": 106,
+    "name": "sprite106"
+   },
+   {
+    "index": 107,
+    "name": "head_piece"
+   },
+   {
+    "index": 108,
+    "name": "wsmoke"
+   },
+   {
+    "index": 109,
+    "name": "skl1"
+   },
+   {
+    "index": 110,
+    "name": "skl1die"
+   },
+   {
+    "index": 111,
+    "name": "headgrow"
+   },
+   {
+    "index": 112,
+    "name": "sprite112"
+   },
+   {
+    "index": 113,
+    "name": "dot2"
+   },
+   {
+    "index": 114,
+    "name": "squareside"
+   },
+   {
+    "index": 115,
+    "name": "spinn_still"
+   },
+   {
+    "index": 116,
+    "name": "sprite116"
+   },
+   {
+    "index": 117,
+    "name": "sprite117"
+   },
+   {
+    "index": 118,
+    "name": "firespr"
+   },
+   {
+    "index": 119,
+    "name": "stone_talk"
+   },
+   {
+    "index": 120,
+    "name": "dog_talk"
+   },
+   {
+    "index": 121,
+    "name": "doctor_talk"
+   },
+   {
+    "index": 122,
+    "name": "bgspr"
+   },
+   {
+    "index": 123,
+    "name": "bubble_spr"
+   },
+   {
+    "index": 124,
+    "name": "sgtstone_talk"
+   },
+   {
+    "index": 125,
+    "name": "workers_talk"
+   },
+   {
+    "index": 126,
+    "name": "bgspr2"
+   },
+   {
+    "index": 127,
+    "name": "sprite127"
+   },
+   {
+    "index": 128,
+    "name": "sprite128"
+   },
+   {
+    "index": 129,
+    "name": "sprite129"
+   },
+   {
+    "index": 130,
+    "name": "sprite130"
+   },
+   {
+    "index": 131,
+    "name": "sprite131"
+   },
+   {
+    "index": 132,
+    "name": "cbs"
+   },
+   {
+    "index": 133,
+    "name": "sprite133"
+   },
+   {
+    "index": 134,
+    "name": "cgrow"
+   },
+   {
+    "index": 135,
+    "name": "sprite135"
+   },
+   {
+    "index": 136,
+    "name": "neckpiece_spr"
+   },
+   {
+    "index": 137,
+    "name": "eyeseg_spr"
+   },
+   {
+    "index": 139,
+    "name": "neckpiece2_spr"
+   },
+   {
+    "index": 140,
+    "name": "manturret_spr"
+   },
+   {
+    "index": 141,
+    "name": "eggboss"
+   },
+   {
+    "index": 142,
+    "name": "deadbear"
+   },
+   {
+    "index": 143,
+    "name": "bearsides_spr"
+   },
+   {
+    "index": 144,
+    "name": "tbnspr"
+   },
+   {
+    "index": 145,
+    "name": "emptyturret"
+   },
+   {
+    "index": 146,
+    "name": "tailextend_spr"
+   },
+   {
+    "index": 147,
+    "name": "nnspr"
+   },
+   {
+    "index": 149,
+    "name": "teacuptip"
+   },
+   {
+    "index": 150,
+    "name": "teacupground"
+   },
+   {
+    "index": 151,
+    "name": "longlegsdie"
+   },
+   {
+    "index": 152,
+    "name": "lowblowp1_spr"
+   },
+   {
+    "index": 154,
+    "name": "lowblowhit1"
+   },
+   {
+    "index": 155,
+    "name": "lowblowp2_spr"
+   },
+   {
+    "index": 156,
+    "name": "lowblowhit2"
+   },
+   {
+    "index": 157,
+    "name": "jetpack_dead"
+   },
+   {
+    "index": 158,
+    "name": "sprite158"
+   },
+   {
+    "index": 159,
+    "name": "fire_spr"
+   },
+   {
+    "index": 160,
+    "name": "sprite160"
+   },
+   {
+    "index": 161,
+    "name": "sprite161"
+   },
+   {
+    "index": 162,
+    "name": "eggboss_top_spr"
+   },
+   {
+    "index": 163,
+    "name": "eggboss_bottom_spr"
+   },
+   {
+    "index": 164,
+    "name": "eggboss_guns"
+   },
+   {
+    "index": 165,
+    "name": "upper_jaw"
+   },
+   {
+    "index": 166,
+    "name": "lower_jaw"
+   },
+   {
+    "index": 167,
+    "name": "beakboss_dead"
+   },
+   {
+    "index": 168,
+    "name": "wbeakboss"
+   },
+   {
+    "index": 169,
+    "name": "hatch_spr"
+   },
+   {
+    "index": 170,
+    "name": "pickup_rocket"
+   },
+   {
+    "index": 171,
+    "name": "pickup_coin"
+   },
+   {
+    "index": 173,
+    "name": "heart"
+   },
+   {
+    "index": 175,
+    "name": "weggboss"
+   },
+   {
+    "index": 176,
+    "name": "sprite176"
+   },
+   {
+    "index": 177,
+    "name": "sprite177"
+   },
+   {
+    "index": 178,
+    "name": "sprite178"
+   },
+   {
+    "index": 179,
+    "name": "bluespr"
+   },
+   {
+    "index": 180,
+    "name": "brownspr"
+   },
+   {
+    "index": 181,
+    "name": "blinkspr"
+   },
+   {
+    "index": 182,
+    "name": "skeletonspr"
+   },
+   {
+    "index": 183,
+    "name": "sprite183"
+   },
+   {
+    "index": 185,
+    "name": "sprite185"
+   },
+   {
+    "index": 186,
+    "name": "sprite186"
+   },
+   {
+    "index": 187,
+    "name": "sprite187"
+   },
+   {
+    "index": 190,
+    "name": "blinki"
+   },
+   {
+    "index": 191,
+    "name": "sprite191"
+   },
+   {
+    "index": 192,
+    "name": "growbig"
+   },
+   {
+    "index": 193,
+    "name": "growsmall"
+   },
+   {
+    "index": 194,
+    "name": "turret_lspr"
+   },
+   {
+    "index": 195,
+    "name": "turret_mgspr"
+   },
+   {
+    "index": 196,
+    "name": "turret_mpspr"
+   },
+   {
+    "index": 197,
+    "name": "turret_rotspr"
+   },
+   {
+    "index": 198,
+    "name": "turret_mirspr"
+   },
+   {
+    "index": 199,
+    "name": "turret_lrotspr"
+   },
+   {
+    "index": 200,
+    "name": "turret_sgspr"
+   },
+   {
+    "index": 201,
+    "name": "skull_talk"
+   },
+   {
+    "index": 202,
+    "name": "smallboss_spr1"
+   },
+   {
+    "index": 203,
+    "name": "bigboss_spr1"
+   },
+   {
+    "index": 204,
+    "name": "smallboss_spr2"
+   },
+   {
+    "index": 205,
+    "name": "smallboss_spr3"
+   },
+   {
+    "index": 206,
+    "name": "bigboss_spr2"
+   },
+   {
+    "index": 207,
+    "name": "hurt_lspr"
+   },
+   {
+    "index": 208,
+    "name": "hurt_mgspr"
+   },
+   {
+    "index": 209,
+    "name": "hurt_mpspr"
+   },
+   {
+    "index": 210,
+    "name": "hurt_rotspr"
+   },
+   {
+    "index": 211,
+    "name": "hurt_mirspr"
+   },
+   {
+    "index": 212,
+    "name": "hurt_lrotspr"
+   },
+   {
+    "index": 213,
+    "name": "hurt_sgspr"
+   },
+   {
+    "index": 214,
+    "name": "enbuildspr"
+   },
+   {
+    "index": 215,
+    "name": "enlaser"
+   },
+   {
+    "index": 216,
+    "name": "sprite216"
+   },
+   {
+    "index": 217,
+    "name": "followspr"
+   },
+   {
+    "index": 218,
+    "name": "sk1_wspr"
+   },
+   {
+    "index": 219,
+    "name": "girl_talk"
+   },
+   {
+    "index": 220,
+    "name": "pickup_laser"
+   },
+   {
+    "index": 222,
+    "name": "sprite222"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "explode"
+   },
+   {
+    "index": 1,
+    "name": "hitsplode"
+   },
+   {
+    "index": 2,
+    "name": "explode2"
+   },
+   {
+    "index": 3,
+    "name": "shoot"
+   },
+   {
+    "index": 4,
+    "name": "playerdie"
+   },
+   {
+    "index": 5,
+    "name": "expell"
+   },
+   {
+    "index": 6,
+    "name": "expell2"
+   },
+   {
+    "index": 7,
+    "name": "select"
+   },
+   {
+    "index": 8,
+    "name": "select2"
+   },
+   {
+    "index": 9,
+    "name": "shortshot"
+   },
+   {
+    "index": 10,
+    "name": "softsound"
+   },
+   {
+    "index": 11,
+    "name": "satelliteshoot"
+   },
+   {
+    "index": 12,
+    "name": "puke"
+   },
+   {
+    "index": 13,
+    "name": "satellitefire"
+   },
+   {
+    "index": 14,
+    "name": "longshot"
+   },
+   {
+    "index": 15,
+    "name": "launch"
+   },
+   {
+    "index": 16,
+    "name": "latch"
+   },
+   {
+    "index": 17,
+    "name": "lasersnd"
+   },
+   {
+    "index": 18,
+    "name": "weirdsplode"
+   },
+   {
+    "index": 19,
+    "name": "weirdshoot"
+   },
+   {
+    "index": 20,
+    "name": "expand"
+   },
+   {
+    "index": 21,
+    "name": "bombsnd"
+   },
+   {
+    "index": 22,
+    "name": "ringshoot"
+   },
+   {
+    "index": 23,
+    "name": "bomb2snd"
+   },
+   {
+    "index": 24,
+    "name": "hitground"
+   },
+   {
+    "index": 25,
+    "name": "pickupsnd"
+   },
+   {
+    "index": 26,
+    "name": "warpsnd"
+   },
+   {
+    "index": 27,
+    "name": "spaceshoot"
+   },
+   {
+    "index": 28,
+    "name": "spaceshort"
+   },
+   {
+    "index": 29,
+    "name": "changesnd"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   },
+   {
+    "index": 1,
+    "name": "background1"
+   },
+   {
+    "index": 2,
+    "name": "background2"
+   },
+   {
+    "index": 3,
+    "name": "background3"
+   },
+   {
+    "index": 4,
+    "name": "background4"
+   },
+   {
+    "index": 5,
+    "name": "background5"
+   },
+   {
+    "index": 6,
+    "name": "background6"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_sprite_snap"
+   },
+   {
+    "index": 1,
+    "name": "script1"
+   },
+   {
+    "index": 2,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 3,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 4,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 5,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 10,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 15,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 16,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 21,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 25,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 26,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 27,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 29,
+    "name": "bgm_init"
+   },
+   {
+    "index": 30,
+    "name": "bgm_close"
+   },
+   {
+    "index": 31,
+    "name": "bgm_play"
+   },
+   {
+    "index": 32,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 33,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 34,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 35,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 36,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 37,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 38,
+    "name": "shrink_piece"
+   },
+   {
+    "index": 39,
+    "name": "SS_Init"
+   },
+   {
+    "index": 40,
+    "name": "SS_LoadSound"
+   },
+   {
+    "index": 41,
+    "name": "SS_PlaySound"
+   },
+   {
+    "index": 42,
+    "name": "SS_LoopSound"
+   },
+   {
+    "index": 43,
+    "name": "SS_StopSound"
+   },
+   {
+    "index": 44,
+    "name": "SS_SetSoundFreq"
+   },
+   {
+    "index": 45,
+    "name": "SS_SetSoundPan"
+   },
+   {
+    "index": 46,
+    "name": "SS_SetSoundVol"
+   },
+   {
+    "index": 47,
+    "name": "SS_FreeSound"
+   },
+   {
+    "index": 48,
+    "name": "SS_IsSoundPlaying"
+   },
+   {
+    "index": 49,
+    "name": "SS_IsSoundLooping"
+   },
+   {
+    "index": 50,
+    "name": "SS_GetSoundVol"
+   },
+   {
+    "index": 51,
+    "name": "SS_GetSoundPan"
+   },
+   {
+    "index": 52,
+    "name": "SS_GetSoundFreq"
+   },
+   {
+    "index": 53,
+    "name": "SS_GetSoundPosition"
+   },
+   {
+    "index": 54,
+    "name": "SS_GetSoundLength"
+   },
+   {
+    "index": 55,
+    "name": "SS_SetSoundPosition"
+   },
+   {
+    "index": 56,
+    "name": "SS_IsHandleValid"
+   },
+   {
+    "index": 57,
+    "name": "SS_IsSoundPaused"
+   },
+   {
+    "index": 58,
+    "name": "SS_PauseSound"
+   },
+   {
+    "index": 59,
+    "name": "SS_ResumeSound"
+   },
+   {
+    "index": 60,
+    "name": "draw_line_scale"
+   },
+   {
+    "index": 61,
+    "name": "draw_dot_line"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "bosstitle"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   }
+  ],
+  "timelines": [
+   {
+    "index": 0,
+    "name": "level1_tl"
+   },
+   {
+    "index": 1,
+    "name": "level2_tl"
+   }
+  ],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "giant"
+   },
+   {
+    "index": 2,
+    "name": "blood_shot"
+   },
+   {
+    "index": 3,
+    "name": "smoke"
+   },
+   {
+    "index": 4,
+    "name": "bullet"
+   },
+   {
+    "index": 5,
+    "name": "blip"
+   },
+   {
+    "index": 6,
+    "name": "option"
+   },
+   {
+    "index": 7,
+    "name": "missile"
+   },
+   {
+    "index": 8,
+    "name": "enemy"
+   },
+   {
+    "index": 9,
+    "name": "enemy_shot"
+   },
+   {
+    "index": 10,
+    "name": "plane"
+   },
+   {
+    "index": 11,
+    "name": "back_plane"
+   },
+   {
+    "index": 12,
+    "name": "front_plane"
+   },
+   {
+    "index": 13,
+    "name": "falling_man"
+   },
+   {
+    "index": 14,
+    "name": "small_blood"
+   },
+   {
+    "index": 15,
+    "name": "beeboss"
+   },
+   {
+    "index": 16,
+    "name": "bee"
+   },
+   {
+    "index": 17,
+    "name": "menu_obj"
+   },
+   {
+    "index": 18,
+    "name": "fade_in"
+   },
+   {
+    "index": 19,
+    "name": "fade_out"
+   },
+   {
+    "index": 20,
+    "name": "level1"
+   },
+   {
+    "index": 21,
+    "name": "boss"
+   },
+   {
+    "index": 22,
+    "name": "crawler"
+   },
+   {
+    "index": 23,
+    "name": "piece_green"
+   },
+   {
+    "index": 24,
+    "name": "piece_editor"
+   },
+   {
+    "index": 25,
+    "name": "editcore"
+   },
+   {
+    "index": 27,
+    "name": "bg_piece"
+   },
+   {
+    "index": 28,
+    "name": "bg2"
+   },
+   {
+    "index": 31,
+    "name": "blood_splat"
+   },
+   {
+    "index": 32,
+    "name": "squid"
+   },
+   {
+    "index": 33,
+    "name": "hoverhead"
+   },
+   {
+    "index": 34,
+    "name": "rocketeer"
+   },
+   {
+    "index": 35,
+    "name": "satellite"
+   },
+   {
+    "index": 36,
+    "name": "star"
+   },
+   {
+    "index": 37,
+    "name": "object37"
+   },
+   {
+    "index": 38,
+    "name": "big_blood"
+   },
+   {
+    "index": 39,
+    "name": "blood_bomb"
+   },
+   {
+    "index": 40,
+    "name": "character_select"
+   },
+   {
+    "index": 41,
+    "name": "player_create"
+   },
+   {
+    "index": 42,
+    "name": "struts"
+   },
+   {
+    "index": 43,
+    "name": "strutsbomb"
+   },
+   {
+    "index": 44,
+    "name": "big_exp"
+   },
+   {
+    "index": 46,
+    "name": "redsmoke"
+   },
+   {
+    "index": 47,
+    "name": "blood_missile"
+   },
+   {
+    "index": 48,
+    "name": "player_obj"
+   },
+   {
+    "index": 49,
+    "name": "missileplane"
+   },
+   {
+    "index": 50,
+    "name": "mcrawler"
+   },
+   {
+    "index": 51,
+    "name": "skeletonbullet"
+   },
+   {
+    "index": 53,
+    "name": "woman"
+   },
+   {
+    "index": 54,
+    "name": "spinn"
+   },
+   {
+    "index": 55,
+    "name": "beakboss"
+   },
+   {
+    "index": 56,
+    "name": "firesmoke1"
+   },
+   {
+    "index": 57,
+    "name": "big_blood_exp"
+   },
+   {
+    "index": 58,
+    "name": "gaim"
+   },
+   {
+    "index": 59,
+    "name": "wbullet"
+   },
+   {
+    "index": 60,
+    "name": "birdman"
+   },
+   {
+    "index": 61,
+    "name": "bblip"
+   },
+   {
+    "index": 62,
+    "name": "laser"
+   },
+   {
+    "index": 63,
+    "name": "runner"
+   },
+   {
+    "index": 64,
+    "name": "gundrop"
+   },
+   {
+    "index": 65,
+    "name": "object65"
+   },
+   {
+    "index": 66,
+    "name": "bosspiece"
+   },
+   {
+    "index": 67,
+    "name": "ballboss"
+   },
+   {
+    "index": 68,
+    "name": "object68"
+   },
+   {
+    "index": 69,
+    "name": "bg3"
+   },
+   {
+    "index": 70,
+    "name": "bgpiece"
+   },
+   {
+    "index": 71,
+    "name": "bgtree"
+   },
+   {
+    "index": 72,
+    "name": "board"
+   },
+   {
+    "index": 73,
+    "name": "glassfloor"
+   },
+   {
+    "index": 74,
+    "name": "skull"
+   },
+   {
+    "index": 75,
+    "name": "circlelv1"
+   },
+   {
+    "index": 76,
+    "name": "abbullet"
+   },
+   {
+    "index": 77,
+    "name": "debris"
+   },
+   {
+    "index": 78,
+    "name": "crazysmoke"
+   },
+   {
+    "index": 79,
+    "name": "loadobj"
+   },
+   {
+    "index": 80,
+    "name": "squarelv1"
+   },
+   {
+    "index": 81,
+    "name": "square_piece"
+   },
+   {
+    "index": 82,
+    "name": "bombbullet"
+   },
+   {
+    "index": 83,
+    "name": "object83"
+   },
+   {
+    "index": 84,
+    "name": "skeletonsuper"
+   },
+   {
+    "index": 85,
+    "name": "firebullet"
+   },
+   {
+    "index": 86,
+    "name": "cutscene1"
+   },
+   {
+    "index": 87,
+    "name": "cutscene2"
+   },
+   {
+    "index": 88,
+    "name": "cutscene3"
+   },
+   {
+    "index": 89,
+    "name": "yellowsmoke"
+   },
+   {
+    "index": 90,
+    "name": "cancerpiss"
+   },
+   {
+    "index": 91,
+    "name": "cancerbaby"
+   },
+   {
+    "index": 92,
+    "name": "neckboss"
+   },
+   {
+    "index": 93,
+    "name": "neckpiece"
+   },
+   {
+    "index": 94,
+    "name": "neckeye"
+   },
+   {
+    "index": 95,
+    "name": "bossturret"
+   },
+   {
+    "index": 96,
+    "name": "manturret"
+   },
+   {
+    "index": 97,
+    "name": "twobears"
+   },
+   {
+    "index": 98,
+    "name": "bearhalf"
+   },
+   {
+    "index": 99,
+    "name": "necktail"
+   },
+   {
+    "index": 100,
+    "name": "teacup"
+   },
+   {
+    "index": 101,
+    "name": "headfloat"
+   },
+   {
+    "index": 102,
+    "name": "longlegs"
+   },
+   {
+    "index": 103,
+    "name": "lowblow"
+   },
+   {
+    "index": 104,
+    "name": "lowblow_rightbit"
+   },
+   {
+    "index": 105,
+    "name": "lowblow_leftbit"
+   },
+   {
+    "index": 106,
+    "name": "explosion_fade"
+   },
+   {
+    "index": 107,
+    "name": "fire"
+   },
+   {
+    "index": 108,
+    "name": "spark"
+   },
+   {
+    "index": 109,
+    "name": "blood_spark"
+   },
+   {
+    "index": 110,
+    "name": "blood_bubble"
+   },
+   {
+    "index": 111,
+    "name": "blood_bubble2"
+   },
+   {
+    "index": 112,
+    "name": "player_shot"
+   },
+   {
+    "index": 113,
+    "name": "bbupperjaw"
+   },
+   {
+    "index": 114,
+    "name": "bblowerjaw"
+   },
+   {
+    "index": 115,
+    "name": "jetpack"
+   },
+   {
+    "index": 116,
+    "name": "hatch"
+   },
+   {
+    "index": 117,
+    "name": "level"
+   },
+   {
+    "index": 118,
+    "name": "coin"
+   },
+   {
+    "index": 119,
+    "name": "pickuprocket"
+   },
+   {
+    "index": 120,
+    "name": "eggboss_center"
+   },
+   {
+    "index": 121,
+    "name": "eggboss_bottom"
+   },
+   {
+    "index": 122,
+    "name": "eggboss_top"
+   },
+   {
+    "index": 123,
+    "name": "eggboss_enigma"
+   },
+   {
+    "index": 124,
+    "name": "level1_end"
+   },
+   {
+    "index": 125,
+    "name": "endofdemo"
+   },
+   {
+    "index": 126,
+    "name": "piece"
+   },
+   {
+    "index": 127,
+    "name": "piece_blue"
+   },
+   {
+    "index": 128,
+    "name": "piece_brown"
+   },
+   {
+    "index": 129,
+    "name": "skeleton"
+   },
+   {
+    "index": 130,
+    "name": "skeleton_editor"
+   },
+   {
+    "index": 131,
+    "name": "lvl2_enemy1"
+   },
+   {
+    "index": 132,
+    "name": "lvl2_enemy2"
+   },
+   {
+    "index": 133,
+    "name": "object133"
+   },
+   {
+    "index": 134,
+    "name": "rblip"
+   },
+   {
+    "index": 135,
+    "name": "greenshot"
+   },
+   {
+    "index": 136,
+    "name": "pinkshot"
+   },
+   {
+    "index": 137,
+    "name": "dirshot"
+   },
+   {
+    "index": 138,
+    "name": "lvl2_squid"
+   },
+   {
+    "index": 139,
+    "name": "pinkdelay"
+   },
+   {
+    "index": 141,
+    "name": "greendelay"
+   },
+   {
+    "index": 142,
+    "name": "level2"
+   },
+   {
+    "index": 143,
+    "name": "lvl2_barracuda"
+   },
+   {
+    "index": 144,
+    "name": "grenade"
+   },
+   {
+    "index": 145,
+    "name": "lvl2_enemy3"
+   },
+   {
+    "index": 146,
+    "name": "growshot"
+   },
+   {
+    "index": 147,
+    "name": "lvl2_crab"
+   },
+   {
+    "index": 148,
+    "name": "lvl2_plane"
+   },
+   {
+    "index": 149,
+    "name": "frontback_grow"
+   },
+   {
+    "index": 150,
+    "name": "frontback_burst"
+   },
+   {
+    "index": 151,
+    "name": "gothrough_shotgunaim"
+   },
+   {
+    "index": 152,
+    "name": "gothrough_shotgun"
+   },
+   {
+    "index": 153,
+    "name": "hover_grenade"
+   },
+   {
+    "index": 154,
+    "name": "hover_ring"
+   },
+   {
+    "index": 155,
+    "name": "slide_shotgun"
+   },
+   {
+    "index": 156,
+    "name": "slide_grow"
+   },
+   {
+    "index": 157,
+    "name": "backwards_shotgun"
+   },
+   {
+    "index": 158,
+    "name": "backwards_grenade"
+   },
+   {
+    "index": 159,
+    "name": "gothrough_nothing"
+   },
+   {
+    "index": 160,
+    "name": "cutscene4"
+   },
+   {
+    "index": 161,
+    "name": "cutscene5"
+   },
+   {
+    "index": 162,
+    "name": "lvl3_boss1"
+   },
+   {
+    "index": 163,
+    "name": "object163"
+   },
+   {
+    "index": 164,
+    "name": "boss1_lvl3"
+   },
+   {
+    "index": 165,
+    "name": "bosseditor_lvl3"
+   },
+   {
+    "index": 166,
+    "name": "lturret"
+   },
+   {
+    "index": 167,
+    "name": "bturret"
+   },
+   {
+    "index": 168,
+    "name": "mgturret"
+   },
+   {
+    "index": 169,
+    "name": "mpturret"
+   },
+   {
+    "index": 170,
+    "name": "rotturret"
+   },
+   {
+    "index": 171,
+    "name": "mirturret"
+   },
+   {
+    "index": 172,
+    "name": "lrotturret"
+   },
+   {
+    "index": 173,
+    "name": "sgturret"
+   },
+   {
+    "index": 174,
+    "name": "lvl3core"
+   },
+   {
+    "index": 175,
+    "name": "smallboss_edit"
+   },
+   {
+    "index": 176,
+    "name": "enemy_laser"
+   },
+   {
+    "index": 177,
+    "name": "mgshot"
+   },
+   {
+    "index": 178,
+    "name": "homingshot"
+   },
+   {
+    "index": 179,
+    "name": "object179"
+   },
+   {
+    "index": 180,
+    "name": "boss2_lvl3"
+   },
+   {
+    "index": 181,
+    "name": "boss3_lvl3"
+   },
+   {
+    "index": 182,
+    "name": "boss4_lvl3"
+   },
+   {
+    "index": 183,
+    "name": "boss5_lvl3"
+   },
+   {
+    "index": 184,
+    "name": "cutscene6"
+   },
+   {
+    "index": 185,
+    "name": "cutscene7"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   },
+   {
+    "index": 2,
+    "name": "institute_intro"
+   },
+   {
+    "index": 3,
+    "name": "enemy_editor"
+   },
+   {
+    "index": 4,
+    "name": "room4"
+   },
+   {
+    "index": 5,
+    "name": "loadroom"
+   },
+   {
+    "index": 6,
+    "name": "meeting_grant"
+   },
+   {
+    "index": 7,
+    "name": "the_hangar1"
+   },
+   {
+    "index": 8,
+    "name": "level2_room"
+   },
+   {
+    "index": 9,
+    "name": "room9"
+   },
+   {
+    "index": 10,
+    "name": "hospital1"
+   },
+   {
+    "index": 11,
+    "name": "the_hangar2"
+   },
+   {
+    "index": 12,
+    "name": "boss_editor"
+   },
+   {
+    "index": 13,
+    "name": "testroom"
+   },
+   {
+    "index": 14,
+    "name": "the_hangar3"
+   },
+   {
+    "index": 15,
+    "name": "hospital2"
+   }
+  ]
+ }
+}

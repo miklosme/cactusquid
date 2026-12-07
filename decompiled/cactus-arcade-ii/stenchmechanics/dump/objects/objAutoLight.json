@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 28,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=1\r\nimage_speed=0\r\nimage_index=1\r\nstart_y=y\r\nwhile place_free(x,y+1)\r\n{\r\ny+=8\r\n}\r\nlight_y=y\r\ny=start_y",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()\r\nif on=1\r\n{\r\ndraw_set_blend_mode(bm_add)\r\ndraw_set_color(make_color_hsv(0,0,30))\r\ndraw_rectangle(x+8,y+24,x+24,light_y+24,0)\r\ndraw_set_blend_mode(bm_normal)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objAutoLight",
+ "index": 26,
+ "sprite_name": "sprLight",
+ "mask_name": null,
+ "parent_name": null
+}

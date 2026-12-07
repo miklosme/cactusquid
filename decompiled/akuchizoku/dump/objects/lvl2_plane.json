@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 28,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": 21,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.25\r\nmy_id=instance_create(x+-88,y+0,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+-72,y+0,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+-56,y+0,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+-24,y+-24,127)\r\nmy_id.image_xscale=8\r\nmy_id.image_yscale=8\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+-96,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+-80,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+-64,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+-48,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+48,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+64,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+80,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+0,y+96,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+48,y+0,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+64,y+0,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+80,y+0,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+96,y+0,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+80,y+-40,127)\r\nmy_id.image_xscale=4\r\nmy_id.image_yscale=4\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+80,y+24,127)\r\nmy_id.image_xscale=4\r\nmy_id.image_yscale=4\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+-80,y+-24,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+-80,y+24,127)\r\nmy_id.image_xscale=2\r\nmy_id.image_yscale=2\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+-80,y+16,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+-72,y+16,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+-72,y+-8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+-80,y+-8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+-32,y+0,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+-32,y+8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+-40,y+0,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+-40,y+8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=0\r\nmy_id=instance_create(x+40,y+0,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+40,y+8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+80,y+-8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+88,y+-8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+96,y+-8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+104,y+-8,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+104,y+16,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+96,y+16,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+88,y+16,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+80,y+16,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+8,y+-32,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+0,y+-32,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+8,y+40,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+0,y+40,127)\r\nmy_id.image_xscale=1\r\nmy_id.image_yscale=1\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.shade=1\r\nmy_id=instance_create(x+8,y+-88,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=14\r\nmy_id=instance_create(x+-56,y+-88,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=15\r\nmy_id=instance_create(x+-24,y+-24,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=8\r\nmy_id=instance_create(x+-88,y+-56,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=2\r\nmy_id=instance_create(x+-88,y+8,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=3\r\nmy_id=instance_create(x+40,y+8,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=3\r\nmy_id=instance_create(x+-56,y+40,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=15\r\nmy_id=instance_create(x+8,y+40,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=14\r\nmy_id=instance_create(x+64,y+-64,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=16\r\nmy_id=instance_create(x+64,y+16,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=17\r\nmy_id=instance_create(x+40,y+-56,129)\r\nmy_id.master=id\r\nmy_id.my_x=my_id.x-x\r\nmy_id.my_y=my_id.y-y\r\nmy_id.image_index=2\r\nimage_xscale=4\r\nimage_yscale=4\r\nenergie=0\r\nmaxreload=280\r\nlimit=180\r\nreload2=0\r\nmy_dir=0\r\nreload=280\r\nphase=1\r\nweak=0\r\nname='\"DER AAL\"#00:23'\r\nready=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>0 and y>0 and x<640 and y<480\r\n{\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\nrepeat (4)\r\n{\r\nmy_id=instance_create(x,y,pickuprocket)\r\nmy_id.speed=1+random(2)\r\nmy_id.direction=random(360)\r\n}\r\nplayer_create.shake=16\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>limit {motion_add(point_direction(x,y,190+random(640),random(360)),0.2) with piece {if visible=0 {if floor(random(6))=0 {if round(random(1))=0 {my_id=instance_create(x+image_xscale*4,y+image_yscale*4,smoke) my_id.vspeed=-random(3)} visible=1}}}}\r\nif reload<limit and reload>0\r\n{\r\nif speed>0 speed-=0.1 else speed=0\r\nif phase=0\r\n{\r\nif reload2>0 reload2-=1 else \r\n{\r\nsound_play(spaceshoot)\r\nreload2=4\r\nmy_id=instance_create(x+8,y+8,dirshot)\r\nmy_id.direction=180+lengthdir_x(60,my_dir)\r\nmy_id.image_index=my_id.direction/22.5\r\nmy_id.h=50\r\nmy_id.speed=6\r\nmy_id=instance_create(x+8,y+8,dirshot)\r\nmy_id.direction=180-lengthdir_x(60,my_dir)\r\nmy_id.image_index=my_id.direction/22.5\r\nmy_id.h=50\r\nmy_id.speed=6\r\nmy_dir+=17\r\n}\r\n}\r\nif phase=1\r\n{\r\nif reload2>0 reload2-=1 else \r\n{\r\nsound_play(spaceshort)\r\nreload2=110\r\nstart=0\r\nrepeat (6)\r\n{\r\nmy_id=instance_create(x+8,y+8,grenade)\r\nmy_id.direction=180-20+random(40)\r\nmy_id.speed=4\r\nmy_id.stype=greenshot\r\nmy_id.sspeed=6\r\nmy_id.alarm[0]+=start\r\nmy_dir+=360/12\r\nstart+=8\r\n}\r\n\r\n}\r\n}\r\n}\r\nglobal.my_id=id\r\nwith piece\r\n{\r\nif master=global.my_id {speed=global.my_id.speed direction=global.my_id.direction}\r\n}\r\nwith skeleton\r\n{\r\nif master=global.my_id {speed=global.my_id.speed direction=global.my_id.direction}\r\n}\r\nif speed>2 speed=2\r\nif reload>0 reload-=1 else {sound_play(hitground) my_dir=0 reload=maxreload if phase<1 phase+=1 else phase=0}\r\nif reload=limit sound_play(hitground)\r\nif reload<limit {with piece {if floor(random(6))=0 and visible=1 {if round(random(1))=0 {my_id=instance_create(x+image_xscale*4,y+image_yscale*4,redsmoke) my_id.vspeed=-random(3)} visible=0}}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 35,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.hit=1 or rocketeer.shot=0 exit\r\nif energie>0 {energie-=1 exit}\r\nglobal.my_id=id\r\nwith piece\r\n{\r\nif master=global.my_id \r\n{\r\ninstance_destroy()\r\nif round(random(2)) my_id=instance_create(x,y,rblip) else my_id=instance_create(x,y,blood_splat)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\n}\r\n}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,blood_spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(8)\r\n}\r\nsound_play(hitsplode)\r\nsound_play(hitground)\r\n/*repeat (8)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\ninstance_create(x,y,pickuprocket)*/\r\nrepeat (4) {my_id=instance_create(x-16+random(32),y-12+random(24),explosion_fade) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.gravity=0.1 my_id.gravity_direction=90 my_id.speed=random(4)}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(6)\r\n}\r\n//player_create.shake=12\r\ndir=0\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x-8,y,smoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\n\r\ninstance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with satellite"
+  },
+  {
+   "type": 4,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(explode)\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,blood_spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=4+random(6)\r\n}\r\nwith other\r\n{\r\ninstance_destroy()\r\ndir=random(360)\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x,y,smoke)\r\nmy_id.direction=dir\r\nmy_id.speed=1\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/5\r\n}\r\nsound_play(hitsplode)\r\n}\r\nglobal.my_id=id\r\nwith piece\r\n{\r\nif master=global.my_id \r\n{\r\nif image_xscale>8\r\n{\r\nshrink_piece()\r\n}\r\n}\r\n}\r\nwith piece\r\n{\r\nif master=global.my_id \r\n{\r\ninstance_destroy()\r\nif round(random(2)) my_id=instance_create(x,y,rblip) else my_id=instance_create(x,y,blood_splat)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\n}\r\n}\r\ninstance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with missile"
+  },
+  {
+   "type": 4,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(explode)\r\nwith other {instance_destroy() instance_create(x,y,blip)}\r\nif energie>0 {energie-=1 exit}\r\nglobal.my_id=id\r\nwith piece\r\n{\r\nif master=global.my_id \r\n{\r\ninstance_destroy()\r\nif round(random(2)) my_id=instance_create(x,y,rblip) else my_id=instance_create(x,y,blood_splat)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\n}\r\n}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,blood_spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(8)\r\n}\r\nsound_play(hitsplode)\r\nsound_play(hitground)\r\n/*repeat (8)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\ninstance_create(x,y,pickuprocket)*/\r\nrepeat (4) {my_id=instance_create(x-16+random(32),y-12+random(24),explosion_fade) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.gravity=0.1 my_id.gravity_direction=90 my_id.speed=random(4)}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(6)\r\n}\r\n//player_create.shake=12\r\ndir=0\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x-8,y,smoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\n\r\ninstance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload<limit {with piece {if visible=0 {sprite=sprite_index sprite_index=blinkspr draw_sprite_snap() sprite_index=sprite}}}\r\nwith skeleton {if image_index=8 or image_index=9 {master.x=x+24 master.y=y+24}}\r\ndraw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "lvl2_plane",
+ "index": 148,
+ "sprite_name": "sprite28",
+ "mask_name": null,
+ "parent_name": "boss"
+}

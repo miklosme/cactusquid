@@ -1,0 +1,273 @@
+{
+ "gm_version": "7.0",
+ "game_id": 743470,
+ "trailing_bytes_after_parse": 796,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 1,
+   "name": "rmTitle"
+  },
+  {
+   "index": 3,
+   "name": "rmLevel1"
+  },
+  {
+   "index": 4,
+   "name": "rmLevel2"
+  },
+  {
+   "index": 0,
+   "name": "rmLevel3"
+  },
+  {
+   "index": 5,
+   "name": "rmLevel4"
+  },
+  {
+   "index": 2,
+   "name": "rmLevel5"
+  },
+  {
+   "index": 7,
+   "name": "rmLevel6"
+  },
+  {
+   "index": 6,
+   "name": "rmLevel7"
+  },
+  {
+   "index": 8,
+   "name": "rmLevel8"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 12,
+  "backgrounds": 1,
+  "sounds": 1,
+  "objects": 15,
+  "rooms": 9
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprPlayer"
+   },
+   {
+    "index": 1,
+    "name": "sprPickUp"
+   },
+   {
+    "index": 2,
+    "name": "sprGamma"
+   },
+   {
+    "index": 3,
+    "name": "sprSkull"
+   },
+   {
+    "index": 4,
+    "name": "sprVertWall"
+   },
+   {
+    "index": 5,
+    "name": "sprHorWall"
+   },
+   {
+    "index": 6,
+    "name": "sprCannon"
+   },
+   {
+    "index": 7,
+    "name": "sprRadar"
+   },
+   {
+    "index": 8,
+    "name": "sprSlippery"
+   },
+   {
+    "index": 9,
+    "name": "sprBullet"
+   },
+   {
+    "index": 10,
+    "name": "sprVertDoor"
+   },
+   {
+    "index": 11,
+    "name": "sprHorDoor"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "music"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   }
+  ],
+  "paths": [],
+  "scripts": [],
+  "fonts": [],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objPlayer"
+   },
+   {
+    "index": 1,
+    "name": "objSurfacer"
+   },
+   {
+    "index": 2,
+    "name": "objCreatePlayers"
+   },
+   {
+    "index": 3,
+    "name": "objPickUp"
+   },
+   {
+    "index": 4,
+    "name": "objDebris"
+   },
+   {
+    "index": 5,
+    "name": "objGamma"
+   },
+   {
+    "index": 6,
+    "name": "objVertWall"
+   },
+   {
+    "index": 7,
+    "name": "objHorWall"
+   },
+   {
+    "index": 8,
+    "name": "objCannon"
+   },
+   {
+    "index": 9,
+    "name": "objEnemyBullet"
+   },
+   {
+    "index": 10,
+    "name": "objDangerous"
+   },
+   {
+    "index": 11,
+    "name": "objRadar"
+   },
+   {
+    "index": 12,
+    "name": "objSlippery"
+   },
+   {
+    "index": 13,
+    "name": "objVertDoor"
+   },
+   {
+    "index": 14,
+    "name": "objHorDoor"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "rmLevel3"
+   },
+   {
+    "index": 1,
+    "name": "rmTitle"
+   },
+   {
+    "index": 2,
+    "name": "rmLevel5"
+   },
+   {
+    "index": 3,
+    "name": "rmLevel1"
+   },
+   {
+    "index": 4,
+    "name": "rmLevel2"
+   },
+   {
+    "index": 5,
+    "name": "rmLevel4"
+   },
+   {
+    "index": 6,
+    "name": "rmLevel7"
+   },
+   {
+    "index": 7,
+    "name": "rmLevel6"
+   },
+   {
+    "index": 8,
+    "name": "rmLevel8"
+   }
+  ]
+ }
+}

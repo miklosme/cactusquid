@@ -1,0 +1,6 @@
+== evac.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 16, "scripts": 37, "fonts": 1, "objects": 16, "rooms": 5}
+Dec 07, 2026 12:59:40 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check evac.gmk: LGM_OK Shader=0 Constants=-1 Script=37 Path=0 Sound=0 Background=0 Timeline=0 GmObject=16 Room=5 Include=0 Sprite=16 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

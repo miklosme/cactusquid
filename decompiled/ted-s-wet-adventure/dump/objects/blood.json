@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 9,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1,
+ "persistent": 0,
+ "parent": 6,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "scalex=1+random(0.75)\r\nscaley=1+random(0.75)\r\nimage_xscale=0.1\r\nimage_yscale=0.1\r\nimage_angle=random(360)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(6))=1 image_angle+=-1+random(2)\r\nif image_xscale<scalex image_xscale+=0.15\r\nif image_yscale<scaley image_yscale+=0.15",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "blood",
+ "index": 9,
+ "sprite_name": "sprite9",
+ "mask_name": null,
+ "parent_name": "temp"
+}

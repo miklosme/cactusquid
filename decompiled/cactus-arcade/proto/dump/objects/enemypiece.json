@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "zspeed=0\r\nzgravity=0.05\r\nfriction=0.01\r\nstart=1\r\ngravity=0.15\r\ngravity_direction=270\r\nalarm[0]=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "direction+=-30+random(60)\r\nspeed=1+random(5)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y>320 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start=1 {start=0 exit}\r\nd3d_set_lighting(1)\r\nd3d_light_define_point(1,x-100,y-100,z+100,9999999,c_white)\r\nd3d_light_enable(1,1)\r\nd3d_light_define_point(2,x+100,y+100,z+100,9999999,c_white)\r\nd3d_light_enable(2,1)\r\ndraw_set_color(color)\r\nz-=zspeed\r\nzspeed+=zgravity \r\nyangle+=hspeed*2\r\nif zspeed<5 xangle+=zspeed else xangle+=5\r\nyangle+=vspeed*2\r\nif type=0 d3d_set_shading(1) else d3d_set_shading(0)\r\nd3d_transform_set_identity()\r\nif rotorder=0\r\n{\r\nd3d_transform_add_rotation_x(xangle)\r\nd3d_transform_add_rotation_y(yangle)\r\nd3d_transform_add_rotation_z(zangle)\r\n}\r\nif rotorder=1\r\n{\r\nd3d_transform_add_rotation_y(yangle)\r\nd3d_transform_add_rotation_x(xangle)\r\nd3d_transform_add_rotation_z(zangle)\r\n}\r\nif rotorder=2\r\n{\r\nd3d_transform_add_rotation_y(-90)\r\nd3d_transform_add_rotation_x(xangle)\r\nd3d_transform_add_rotation_y(yangle)\r\nd3d_transform_add_rotation_z(zangle)\r\n}\r\nd3d_transform_add_translation(x,y,z)\r\nif right=1\r\n{\r\nif type=0 d3d_draw_block(-xsize,-ysize*ycentered,-zsize,xsize*xcentered,ysize,zsize*zcentered,-1,1,1,)\r\nif type=1 d3d_draw_ellipsoid(-xsize,-ysize*ycentered,-zsize,xsize*xcentered,ysize,zsize*zcentered,-1,1,1,12)\r\nif type=2 d3d_draw_cone(-xsize,-ysize*ycentered,-zsize,xsize*xcentered,ysize,zsize*zcentered,-1,1,1,1,12)\r\nif type=3 d3d_draw_cylinder(-xsize,-ysize*ycentered,-zsize,xsize*xcentered,ysize,zsize*zcentered,-1,1,1,1,12)\r\n}\r\nelse\r\n{\r\nif type=0 d3d_draw_block(-xsize*xcentered,-ysize*ycentered,-zsize,xsize,ysize,zsize*zcentered,-1,1,1,)\r\nif type=1 d3d_draw_ellipsoid(-xsize*xcentered,-ysize*ycentered,-zsize,xsize,ysize,zsize*zcentered,-1,1,1,12)\r\nif type=2 d3d_draw_cone(-xsize*xcentered,-ysize*ycentered,-zsize,xsize,ysize,zsize*zcentered,-1,1,1,1,12)\r\nif type=3 d3d_draw_cylinder(-xsize*xcentered,-ysize*ycentered,-zsize,xsize,ysize,zsize*zcentered,-1,1,1,1,12)\r\n}\r\nd3d_transform_set_identity()\r\nif z<-9000 instance_destroy()\r\nd3d_set_shading(1)\r\nd3d_set_lighting(0)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "enemypiece",
+ "index": 37,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

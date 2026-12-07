@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 26,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 23,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "select=floor(random(2.99))\r\nif select=0 {bgm_FadeVol(global.song1,100,1) bgm_Play(global.song1,1) global.current=global.song1}\r\nif select=1 {bgm_FadeVol(global.song2,100,1) bgm_Play(global.song2,1) global.current=global.song2}\r\nif select=2 {bgm_FadeVol(global.song3,100,1) bgm_Play(global.song3,1) global.current=global.song3}\r\ndraw_set_color(c_black)\r\ndraw_rectangle(-1,-1,641,481,0)\r\nscreen_refresh()\r\nalarm[0]=200\r\nvspeed=8\r\nwith objEnemy instance_destroy()\r\nimage_blend=global.miscolor\r\nxscale=2\r\nyscale=3\r\nimage_xscale=5\r\ndisplay_mouse_set(336,236)\r\nview_xview[0]=x-304\r\nview_yview[0]=y-156\r\nalpha=1\r\ny-=100\r\nwidth=800+round(random(2816/32))*32\r\nglobal.width=width\r\nstart_x=room_width/2-width*0.5\r\nballoons=round(random(1))\r\nchutes=round(random(1))\r\nrepeat (width/32)\r\n{\r\ninstance_create(start_x,448,objBlock)\r\nif round(random(5))=1 create_something(start_x)\r\nif round(random(3))=1 instance_create(start_x,0,objZombie)\r\nif round(random(10))=1 and balloons=1 instance_create(start_x,0,objBalloon)\r\nstart_x+=32\r\n}\r\nrepeat (8)\r\n{\r\ninstance_create(start_x,448,objBlock)\r\nstart_x+=32\r\n}\r\nimage_xscale=2\r\nimage_yscale=3\r\nsprite_index=sprEgg\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(explode3)\r\nsound_play(explode2)\r\nrepeat(7) instance_create(x-image_xscale*16+random(image_xscale*32),y-image_yscale*16+random(image_yscale*32),objExplosion)\r\nrepeat(4) {my_id=instance_create(x-16+random(32),y-16+random(32),objBigExplosion) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=3 my_id.vspeed=-abs(my_id.vspeed)}\r\nrepeat(3) {my_id=instance_create(x-16+random(32),y-20+random(40),objChunk) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=random(5) my_id.vspeed=-abs(my_id.vspeed) my_id.image_blend=image_blend}\r\ninstance_create(x,y-20,global.character)\r\n\r\nglobal.my_x=x\r\nglobal.my_y=y\r\nwith objEnemy\r\n{\r\nif point_distance(x,y,global.my_x,global.my_y)<120\r\n{\r\nrepeat(6) instance_create(x-16+random(32),y-16+random(32),objExplosion)\r\nrepeat(10) {my_id=instance_create(x-16+random(32),y-16+random(32),objBlood) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=5}\r\nrepeat(8) {my_id=instance_create(x-16+random(32),y-20+random(40),objChunk) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=random(5) my_id.vspeed=-abs(my_id.vspeed) my_id.image_blend=image_blend}\r\ninstance_destroy()\r\n}\r\n}\r\n\r\nwith objMisc\r\n{\r\nif point_distance(x,y,global.my_x,global.my_y)<120\r\n{\r\nrepeat(15) instance_create(x-image_xscale*16+random(image_xscale*32),y-image_yscale*16+random(image_yscale*32),objExplosion)\r\nrepeat(8) {my_id=instance_create(x-16+random(32),y-16+random(32),objBigExplosion) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=5}\r\nrepeat(10) {my_id=instance_create(x-16+random(32),y-20+random(40),objChunk) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=random(5) my_id.vspeed=-abs(my_id.vspeed) my_id.image_blend=image_blend}\r\n\r\nglobal.my_x=x\r\nglobal.my_y=y\r\nwith objEnemy\r\n{\r\ndist=point_distance(x,y,global.my_x,global.my_y)\r\nif dist<=64\r\n{\r\nrepeat(6) instance_create(x-16+random(32),y-16+random(32),objExplosion)\r\nrepeat(10) {my_id=instance_create(x-16+random(32),y-16+random(32),objBlood) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=5}\r\nrepeat(8) {my_id=instance_create(x-16+random(32),y-20+random(40),objChunk) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=random(5) my_id.vspeed=-abs(my_id.vspeed) my_id.image_blend=image_blend}\r\ninstance_destroy()\r\n}\r\nif dist>64 and dist<160\r\n{\r\nrepeat (2) set_sprite()\r\nrepeat(10) {my_id=instance_create(x-16+random(32),y-16+random(32),objBlood) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=5}\r\nenergie=0\r\n}\r\n}\r\ninstance_destroy()\r\n}\r\n}\r\ninstance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if xscale<2 xscale+=0.1\r\nif yscale<3 yscale+=0.1\r\nprevious=view_xview[0]\r\nview_xview[0]=(x+mouse_x)/2-320\r\nview_yview[0]=(y+mouse_y)/2-160\r\nif view_yview[0]>800-320 view_yview[0]=800-320\r\nbackground_y[0]=view_yview[0]\r\nbackground_y[1]=view_yview[0]+10\r\nbackground_x[0]+=view_xview[0]-previous\r\nbackground_x[1]+=view_xview[0]-previous",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 10,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.on=0 exit\r\nother.on=0\r\nif energie>0 {energie-=1 exit}\r\nsound_play(explode3)\r\nsound_play(explode2)\r\nrepeat(15) instance_create(x-image_xscale*16+random(image_xscale*32),y-image_yscale*16+random(image_yscale*32),objExplosion)\r\nrepeat(8) {my_id=instance_create(x-16+random(32),y-16+random(32),objBigExplosion) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=5}\r\nrepeat(10) {my_id=instance_create(x-16+random(32),y-20+random(40),objChunk) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=random(5) my_id.vspeed=-abs(my_id.vspeed) my_id.image_blend=image_blend}\r\n\r\nglobal.my_x=x\r\nglobal.my_y=y\r\nwith objEnemy\r\n{\r\ndist=point_distance(x,y,global.my_x,global.my_y)\r\nif dist<=84\r\n{\r\nrepeat(6) instance_create(x-16+random(32),y-16+random(32),objExplosion)\r\nrepeat(10) {my_id=instance_create(x-16+random(32),y-16+random(32),objBlood) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=5}\r\nrepeat(8) {my_id=instance_create(x-16+random(32),y-20+random(40),objChunk) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=random(5) my_id.vspeed=-abs(my_id.vspeed) my_id.image_blend=image_blend}\r\ninstance_destroy()\r\n}\r\nif dist>84 and dist<160\r\n{\r\nrepeat (2) set_sprite()\r\nrepeat(10) {my_id=instance_create(x-16+random(32),y-16+random(32),objBlood) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=5}\r\nenergie=0\r\n}\r\n}\r\ninstance_destroy()\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBullet"
+  },
+  {
+   "type": 4,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !place_free(x,y+vspeed) {move_contact_solid(direction,speed) speed=0} else {move_bounce_solid(0) speed*=0.5}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBlock"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x,y,xscale,yscale,image_angle,image_blend,image_alpha)\r\nif alpha>0\r\n{\r\nalpha-=0.05\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(view_xview[0]-1,view_yview[0]-1,view_xview[0]+641,view_yview[0]+321,0)\r\ndraw_set_alpha(1)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPlayerEgg",
+ "index": 23,
+ "sprite_name": "sprMisc",
+ "mask_name": "sprite23",
+ "parent_name": null
+}

@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a65594.wav",
+ "effects": 16,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "squid_sound",
+ "index": 23,
+ "stored_compressed": true,
+ "file": "squid_sound.wav"
+}

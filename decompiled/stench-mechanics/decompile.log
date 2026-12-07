@@ -1,0 +1,6 @@
+== stench.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 67, "backgrounds": 2, "sounds": 6, "scripts": 39, "fonts": 2, "objects": 63, "rooms": 19, "included_files": 4}
+Dec 07, 2026 12:59:50 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check stench.gmk: LGM_OK Shader=0 Constants=-1 Script=39 Path=0 Sound=6 Background=2 Timeline=0 GmObject=63 Room=19 Include=4 Sprite=67 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=2

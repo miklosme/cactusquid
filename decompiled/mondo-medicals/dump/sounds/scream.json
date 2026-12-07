@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a31252.wav",
+ "effects": 17,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "scream",
+ "index": 2,
+ "stored_compressed": true,
+ "file": "scream.wav"
+}

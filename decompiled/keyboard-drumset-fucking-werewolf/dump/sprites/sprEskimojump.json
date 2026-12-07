@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 128,
+ "bbox_left": 5,
+ "bbox_right": 86,
+ "bbox_bottom": 127,
+ "bbox_top": 26,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 60,
+ "origin_y": 64,
+ "name": "sprEskimojump",
+ "index": 47,
+ "frame_count": 11,
+ "files": [
+  "sprEskimojump/0.png",
+  "sprEskimojump/1.png",
+  "sprEskimojump/2.png",
+  "sprEskimojump/3.png",
+  "sprEskimojump/4.png",
+  "sprEskimojump/5.png",
+  "sprEskimojump/6.png",
+  "sprEskimojump/7.png",
+  "sprEskimojump/8.png",
+  "sprEskimojump/9.png",
+  "sprEskimojump/10.png"
+ ]
+}

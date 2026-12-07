@@ -1,0 +1,2485 @@
+{
+ "version": 541,
+ "caption": "",
+ "width": 640,
+ "height": 320,
+ "speed": 60,
+ "persistent": 0,
+ "bg_color": 0,
+ "draw_bg_color": 1,
+ "creation_code": "",
+ "backgrounds": [
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": 0,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": "background0"
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  }
+ ],
+ "enable_views": true,
+ "views": [
+  {
+   "visible": 1,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 320,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 1280,
+   "port_h": 640,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  }
+ ],
+ "instances": [
+  {
+   "x": 488,
+   "y": 80,
+   "object": 17,
+   "id": 103415,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 80,
+   "object": 17,
+   "id": 103417,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 80,
+   "object": 17,
+   "id": 103419,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 96,
+   "object": 17,
+   "id": 103434,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 96,
+   "object": 17,
+   "id": 103436,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 96,
+   "object": 17,
+   "id": 103440,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 96,
+   "object": 17,
+   "id": 103444,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 96,
+   "object": 17,
+   "id": 103446,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 80,
+   "object": 17,
+   "id": 103454,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 80,
+   "object": 17,
+   "id": 103456,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 80,
+   "object": 17,
+   "id": 103458,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 80,
+   "object": 17,
+   "id": 103459,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 80,
+   "object": 17,
+   "id": 103461,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 80,
+   "object": 17,
+   "id": 103466,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 112,
+   "object": 17,
+   "id": 103498,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 112,
+   "object": 17,
+   "id": 103509,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 96,
+   "object": 17,
+   "id": 103541,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 160,
+   "object": 17,
+   "id": 103594,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 128,
+   "object": 17,
+   "id": 103602,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 208,
+   "object": 17,
+   "id": 103610,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 160,
+   "object": 17,
+   "id": 103619,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 144,
+   "object": 17,
+   "id": 103623,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 144,
+   "object": 17,
+   "id": 103658,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 128,
+   "object": 17,
+   "id": 103661,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 160,
+   "object": 17,
+   "id": 103668,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 192,
+   "object": 17,
+   "id": 103670,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 160,
+   "object": 17,
+   "id": 103680,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 144,
+   "object": 17,
+   "id": 103682,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 80,
+   "object": 17,
+   "id": 103699,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 80,
+   "object": 17,
+   "id": 103701,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 80,
+   "object": 17,
+   "id": 103703,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 80,
+   "object": 17,
+   "id": 103705,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 80,
+   "object": 17,
+   "id": 103707,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 80,
+   "object": 17,
+   "id": 103709,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 96,
+   "object": 17,
+   "id": 103711,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 144,
+   "object": 17,
+   "id": 103717,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 160,
+   "object": 17,
+   "id": 103719,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 176,
+   "object": 17,
+   "id": 103721,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 192,
+   "object": 17,
+   "id": 103723,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 208,
+   "object": 17,
+   "id": 103796,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 208,
+   "object": 17,
+   "id": 103798,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 160,
+   "object": 17,
+   "id": 103818,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 144,
+   "object": 17,
+   "id": 103820,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 96,
+   "object": 17,
+   "id": 103830,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 96,
+   "object": 17,
+   "id": 103834,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 112,
+   "object": 17,
+   "id": 103836,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 176,
+   "object": 17,
+   "id": 103846,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 192,
+   "object": 17,
+   "id": 103852,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 112,
+   "object": 17,
+   "id": 103868,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 208,
+   "object": 17,
+   "id": 103905,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 192,
+   "object": 17,
+   "id": 103907,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 128,
+   "object": 17,
+   "id": 103915,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 160,
+   "object": 17,
+   "id": 103940,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 176,
+   "object": 17,
+   "id": 103944,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 192,
+   "object": 17,
+   "id": 103966,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 176,
+   "object": 17,
+   "id": 103968,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 192,
+   "object": 17,
+   "id": 103975,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 160,
+   "object": 17,
+   "id": 104005,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 176,
+   "object": 17,
+   "id": 104007,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 128,
+   "object": 17,
+   "id": 104016,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 96,
+   "object": 17,
+   "id": 104024,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 128,
+   "object": 17,
+   "id": 104030,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 112,
+   "object": 17,
+   "id": 104032,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 96,
+   "object": 17,
+   "id": 104038,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 112,
+   "object": 17,
+   "id": 104040,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 144,
+   "object": 17,
+   "id": 104048,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 96,
+   "object": 17,
+   "id": 104069,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 96,
+   "object": 17,
+   "id": 104080,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 96,
+   "object": 17,
+   "id": 104096,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 96,
+   "object": 17,
+   "id": 104098,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 208,
+   "object": 17,
+   "id": 104112,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 144,
+   "object": 17,
+   "id": 104122,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 128,
+   "object": 17,
+   "id": 104124,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 112,
+   "object": 17,
+   "id": 104175,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 160,
+   "object": 17,
+   "id": 104196,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 176,
+   "object": 17,
+   "id": 104212,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 208,
+   "object": 17,
+   "id": 104217,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 192,
+   "object": 17,
+   "id": 104218,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 176,
+   "object": 17,
+   "id": 104220,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 128,
+   "object": 17,
+   "id": 104224,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 192,
+   "object": 17,
+   "id": 104236,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 176,
+   "object": 17,
+   "id": 104238,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 160,
+   "object": 17,
+   "id": 104240,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 128,
+   "object": 17,
+   "id": 104244,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 112,
+   "object": 17,
+   "id": 104248,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 208,
+   "object": 17,
+   "id": 104267,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 208,
+   "object": 17,
+   "id": 104271,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 208,
+   "object": 17,
+   "id": 104276,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 208,
+   "object": 17,
+   "id": 104278,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 192,
+   "object": 17,
+   "id": 104286,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 192,
+   "object": 17,
+   "id": 104290,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 192,
+   "object": 17,
+   "id": 104299,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 192,
+   "object": 17,
+   "id": 104301,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 192,
+   "object": 17,
+   "id": 104304,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 192,
+   "object": 17,
+   "id": 104306,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 192,
+   "object": 17,
+   "id": 104308,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 176,
+   "object": 17,
+   "id": 104322,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 176,
+   "object": 17,
+   "id": 104324,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 176,
+   "object": 17,
+   "id": 104331,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 176,
+   "object": 17,
+   "id": 104335,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 176,
+   "object": 17,
+   "id": 104336,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 176,
+   "object": 17,
+   "id": 104337,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 176,
+   "object": 17,
+   "id": 104344,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 160,
+   "object": 17,
+   "id": 104358,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 160,
+   "object": 17,
+   "id": 104366,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 160,
+   "object": 17,
+   "id": 104368,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 160,
+   "object": 17,
+   "id": 104370,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 176,
+   "object": 17,
+   "id": 104375,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 160,
+   "object": 17,
+   "id": 104380,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 112,
+   "object": 17,
+   "id": 104402,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 128,
+   "object": 17,
+   "id": 104404,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 472,
+   "y": 144,
+   "object": 17,
+   "id": 104406,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 144,
+   "object": 17,
+   "id": 104411,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 128,
+   "object": 17,
+   "id": 104418,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 144,
+   "object": 17,
+   "id": 104419,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 112,
+   "object": 17,
+   "id": 104434,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 440,
+   "y": 112,
+   "object": 17,
+   "id": 104438,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 112,
+   "object": 17,
+   "id": 104443,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 144,
+   "object": 17,
+   "id": 104449,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 160,
+   "object": 17,
+   "id": 104464,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 144,
+   "object": 17,
+   "id": 104469,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 144,
+   "object": 17,
+   "id": 104478,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 112,
+   "object": 17,
+   "id": 104482,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 112,
+   "object": 17,
+   "id": 104484,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 96,
+   "object": 17,
+   "id": 104493,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 112,
+   "object": 17,
+   "id": 104497,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 456,
+   "y": 80,
+   "object": 17,
+   "id": 104506,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 192,
+   "object": 17,
+   "id": 104510,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 520,
+   "y": 208,
+   "object": 17,
+   "id": 104512,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 112,
+   "object": 17,
+   "id": 104513,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 128,
+   "object": 17,
+   "id": 104514,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 128,
+   "object": 17,
+   "id": 104519,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 312,
+   "y": 144,
+   "object": 17,
+   "id": 104522,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 376,
+   "y": 128,
+   "object": 17,
+   "id": 104523,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 392,
+   "y": 128,
+   "object": 17,
+   "id": 104524,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 408,
+   "y": 128,
+   "object": 17,
+   "id": 104526,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 424,
+   "y": 128,
+   "object": 17,
+   "id": 104528,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 488,
+   "y": 144,
+   "object": 17,
+   "id": 104529,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 504,
+   "y": 144,
+   "object": 17,
+   "id": 104537,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 328,
+   "y": 208,
+   "object": 17,
+   "id": 104539,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 344,
+   "y": 208,
+   "object": 17,
+   "id": 104541,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 360,
+   "y": 208,
+   "object": 17,
+   "id": 104543,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 296,
+   "y": 208,
+   "object": 17,
+   "id": 104545,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 280,
+   "y": 208,
+   "object": 17,
+   "id": 104546,
+   "creation_code": "",
+   "object_name": "enemysoldier"
+  },
+  {
+   "x": 48,
+   "y": 128,
+   "object": 2,
+   "id": 100203,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 128,
+   "object": 2,
+   "id": 100204,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 128,
+   "object": 2,
+   "id": 100205,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 136,
+   "object": 2,
+   "id": 100206,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 136,
+   "object": 2,
+   "id": 100207,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 48,
+   "y": 136,
+   "object": 2,
+   "id": 100208,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 48,
+   "y": 144,
+   "object": 2,
+   "id": 100209,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 64,
+   "y": 144,
+   "object": 2,
+   "id": 100210,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 80,
+   "y": 144,
+   "object": 2,
+   "id": 100211,
+   "creation_code": "",
+   "object_name": "player"
+  },
+  {
+   "x": 576,
+   "y": 136,
+   "object": 9,
+   "id": 103318,
+   "creation_code": "",
+   "object_name": "castle"
+  },
+  {
+   "x": 576,
+   "y": 96,
+   "object": 12,
+   "id": 104547,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 592,
+   "y": 96,
+   "object": 12,
+   "id": 104548,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 608,
+   "y": 96,
+   "object": 12,
+   "id": 104549,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 608,
+   "y": 112,
+   "object": 12,
+   "id": 104550,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 608,
+   "y": 128,
+   "object": 12,
+   "id": 104551,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 608,
+   "y": 144,
+   "object": 12,
+   "id": 104552,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 608,
+   "y": 160,
+   "object": 12,
+   "id": 104553,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 608,
+   "y": 176,
+   "object": 12,
+   "id": 104554,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 592,
+   "y": 176,
+   "object": 12,
+   "id": 104555,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 176,
+   "object": 12,
+   "id": 104556,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 192,
+   "object": 12,
+   "id": 104557,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 208,
+   "object": 12,
+   "id": 104558,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 224,
+   "object": 12,
+   "id": 104559,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 256,
+   "object": 12,
+   "id": 104561,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 80,
+   "object": 12,
+   "id": 104565,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 64,
+   "object": 12,
+   "id": 104566,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 48,
+   "object": 12,
+   "id": 104567,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 32,
+   "object": 12,
+   "id": 104568,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 248,
+   "y": 192,
+   "object": 8,
+   "id": 104597,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 184,
+   "object": 8,
+   "id": 104598,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 176,
+   "object": 8,
+   "id": 104599,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 168,
+   "object": 8,
+   "id": 104600,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 160,
+   "object": 8,
+   "id": 104601,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 152,
+   "object": 8,
+   "id": 104602,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 144,
+   "object": 8,
+   "id": 104603,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 136,
+   "object": 8,
+   "id": 104604,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 128,
+   "object": 8,
+   "id": 104605,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 120,
+   "object": 8,
+   "id": 104606,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 112,
+   "object": 8,
+   "id": 104607,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 104,
+   "object": 8,
+   "id": 104608,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 96,
+   "object": 8,
+   "id": 104609,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 88,
+   "object": 8,
+   "id": 104610,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 200,
+   "object": 8,
+   "id": 104611,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 248,
+   "y": 80,
+   "object": 8,
+   "id": 104612,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 80,
+   "object": 8,
+   "id": 104616,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 88,
+   "object": 8,
+   "id": 104617,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 96,
+   "object": 8,
+   "id": 104618,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 104,
+   "object": 8,
+   "id": 104619,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 112,
+   "object": 8,
+   "id": 104620,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 120,
+   "object": 8,
+   "id": 104621,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 128,
+   "object": 8,
+   "id": 104622,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 136,
+   "object": 8,
+   "id": 104623,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 144,
+   "object": 8,
+   "id": 104624,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 152,
+   "object": 8,
+   "id": 104625,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 160,
+   "object": 8,
+   "id": 104626,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 168,
+   "object": 8,
+   "id": 104627,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 176,
+   "object": 8,
+   "id": 104628,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 184,
+   "object": 8,
+   "id": 104629,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 192,
+   "object": 8,
+   "id": 104632,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 536,
+   "y": 200,
+   "object": 8,
+   "id": 104633,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 576,
+   "y": 160,
+   "object": 8,
+   "id": 104651,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 576,
+   "y": 120,
+   "object": 8,
+   "id": 104652,
+   "creation_code": "",
+   "object_name": "tankleft"
+  },
+  {
+   "x": 256,
+   "y": 56,
+   "object": 18,
+   "id": 104676,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 288,
+   "y": 56,
+   "object": 18,
+   "id": 104677,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 320,
+   "y": 56,
+   "object": 18,
+   "id": 104678,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 352,
+   "y": 56,
+   "object": 18,
+   "id": 104679,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 384,
+   "y": 56,
+   "object": 18,
+   "id": 104680,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 416,
+   "y": 56,
+   "object": 18,
+   "id": 104681,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 448,
+   "y": 56,
+   "object": 18,
+   "id": 104682,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 480,
+   "y": 56,
+   "object": 18,
+   "id": 104683,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 512,
+   "y": 56,
+   "object": 18,
+   "id": 104684,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 512,
+   "y": 216,
+   "object": 18,
+   "id": 104703,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 480,
+   "y": 216,
+   "object": 18,
+   "id": 104712,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 448,
+   "y": 216,
+   "object": 18,
+   "id": 104713,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 416,
+   "y": 216,
+   "object": 18,
+   "id": 104714,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 384,
+   "y": 216,
+   "object": 18,
+   "id": 104715,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 352,
+   "y": 216,
+   "object": 18,
+   "id": 104716,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 320,
+   "y": 216,
+   "object": 18,
+   "id": 104717,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 288,
+   "y": 216,
+   "object": 18,
+   "id": 104718,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 256,
+   "y": 216,
+   "object": 18,
+   "id": 104719,
+   "creation_code": "",
+   "object_name": "barracks"
+  },
+  {
+   "x": 560,
+   "y": 32,
+   "object": 12,
+   "id": 104726,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 544,
+   "y": 32,
+   "object": 12,
+   "id": 104727,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 528,
+   "y": 32,
+   "object": 12,
+   "id": 104728,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 512,
+   "y": 32,
+   "object": 12,
+   "id": 104729,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 496,
+   "y": 32,
+   "object": 12,
+   "id": 104730,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 480,
+   "y": 32,
+   "object": 12,
+   "id": 104731,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 464,
+   "y": 32,
+   "object": 12,
+   "id": 104732,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 448,
+   "y": 32,
+   "object": 12,
+   "id": 104733,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 432,
+   "y": 32,
+   "object": 12,
+   "id": 104734,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 416,
+   "y": 32,
+   "object": 12,
+   "id": 104735,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 400,
+   "y": 32,
+   "object": 12,
+   "id": 104736,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 384,
+   "y": 32,
+   "object": 12,
+   "id": 104737,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 368,
+   "y": 32,
+   "object": 12,
+   "id": 104738,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 352,
+   "y": 32,
+   "object": 12,
+   "id": 104739,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 336,
+   "y": 32,
+   "object": 12,
+   "id": 104740,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 320,
+   "y": 32,
+   "object": 12,
+   "id": 104741,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 304,
+   "y": 32,
+   "object": 12,
+   "id": 104742,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 288,
+   "y": 32,
+   "object": 12,
+   "id": 104743,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 272,
+   "y": 32,
+   "object": 12,
+   "id": 104744,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 256,
+   "y": 32,
+   "object": 12,
+   "id": 104745,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 240,
+   "y": 32,
+   "object": 12,
+   "id": 104746,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 224,
+   "y": 32,
+   "object": 12,
+   "id": 104747,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 208,
+   "y": 16,
+   "object": 12,
+   "id": 104748,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 224,
+   "y": 16,
+   "object": 12,
+   "id": 104749,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 192,
+   "y": 0,
+   "object": 12,
+   "id": 104750,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 208,
+   "y": 0,
+   "object": 12,
+   "id": 104751,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 576,
+   "y": 240,
+   "object": 12,
+   "id": 104756,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 560,
+   "y": 256,
+   "object": 12,
+   "id": 104757,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 544,
+   "y": 256,
+   "object": 12,
+   "id": 104758,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 528,
+   "y": 256,
+   "object": 12,
+   "id": 104759,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 512,
+   "y": 256,
+   "object": 12,
+   "id": 104760,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 496,
+   "y": 256,
+   "object": 12,
+   "id": 104761,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 480,
+   "y": 256,
+   "object": 12,
+   "id": 104762,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 464,
+   "y": 256,
+   "object": 12,
+   "id": 104763,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 448,
+   "y": 256,
+   "object": 12,
+   "id": 104764,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 432,
+   "y": 256,
+   "object": 12,
+   "id": 104765,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 416,
+   "y": 256,
+   "object": 12,
+   "id": 104766,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 400,
+   "y": 256,
+   "object": 12,
+   "id": 104767,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 384,
+   "y": 256,
+   "object": 12,
+   "id": 104768,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 368,
+   "y": 256,
+   "object": 12,
+   "id": 104769,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 352,
+   "y": 256,
+   "object": 12,
+   "id": 104770,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 336,
+   "y": 256,
+   "object": 12,
+   "id": 104771,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 320,
+   "y": 256,
+   "object": 12,
+   "id": 104772,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 304,
+   "y": 256,
+   "object": 12,
+   "id": 104773,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 272,
+   "y": 256,
+   "object": 12,
+   "id": 104777,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 288,
+   "y": 256,
+   "object": 12,
+   "id": 104778,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 256,
+   "y": 256,
+   "object": 12,
+   "id": 104779,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 224,
+   "y": 272,
+   "object": 12,
+   "id": 104782,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 208,
+   "y": 288,
+   "object": 12,
+   "id": 104784,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 224,
+   "y": 256,
+   "object": 12,
+   "id": 104785,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 240,
+   "y": 256,
+   "object": 12,
+   "id": 104786,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 208,
+   "y": 272,
+   "object": 12,
+   "id": 104787,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 192,
+   "y": 288,
+   "object": 12,
+   "id": 104788,
+   "creation_code": "",
+   "object_name": "block"
+  },
+  {
+   "x": 48,
+   "y": 192,
+   "object": 0,
+   "id": 100003,
+   "creation_code": "",
+   "object_name": "controller"
+  }
+ ],
+ "tiles": [],
+ "name": "laststand",
+ "index": 13
+}

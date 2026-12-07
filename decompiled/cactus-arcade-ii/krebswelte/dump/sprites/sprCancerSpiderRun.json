@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 13,
+ "height": 8,
+ "bbox_left": 0,
+ "bbox_right": 12,
+ "bbox_bottom": 7,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 6,
+ "origin_y": 0,
+ "name": "sprCancerSpiderRun",
+ "index": 26,
+ "frame_count": 4,
+ "files": [
+  "sprCancerSpiderRun/0.png",
+  "sprCancerSpiderRun/1.png",
+  "sprCancerSpiderRun/2.png",
+  "sprCancerSpiderRun/3.png"
+ ]
+}

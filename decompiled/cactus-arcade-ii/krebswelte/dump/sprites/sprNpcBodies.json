@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 2,
+ "bbox_right": 13,
+ "bbox_bottom": 11,
+ "bbox_top": 6,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 0,
+ "name": "sprNpcBodies",
+ "index": 8,
+ "frame_count": 12,
+ "files": [
+  "sprNpcBodies/0.png",
+  "sprNpcBodies/1.png",
+  "sprNpcBodies/2.png",
+  "sprNpcBodies/3.png",
+  "sprNpcBodies/4.png",
+  "sprNpcBodies/5.png",
+  "sprNpcBodies/6.png",
+  "sprNpcBodies/7.png",
+  "sprNpcBodies/8.png",
+  "sprNpcBodies/9.png",
+  "sprNpcBodies/10.png",
+  "sprNpcBodies/11.png"
+ ]
+}

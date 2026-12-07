@@ -1,0 +1,6 @@
+== ultramission/ultramission.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 30, "sounds": 12, "scripts": 43, "fonts": 3, "objects": 31, "rooms": 10}
+Dec 07, 2026 12:59:51 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check ultramission.gmk: LGM_OK Shader=0 Constants=-1 Script=43 Path=0 Sound=12 Background=0 Timeline=0 GmObject=31 Room=10 Include=0 Sprite=30 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=3

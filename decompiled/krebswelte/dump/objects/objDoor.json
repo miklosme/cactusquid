@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 16,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 5,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "alarm[0]=100\r\nimage_speed=0\r\nwith objWall {if place_meeting(x,y,objDoor) instance_destroy()}\r\nalpha=1\r\nwith parEnemy {if place_meeting(x,y,objNextDoor) instance_destroy()}\r\nstart=0\r\nreload=30\r\ngameover=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.players>0\r\n{\r\ninstance_create(144,160,objGallery)\r\n}\r\nelse image_speed=0.5",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(objPlayer) and !instance_exists(objGallery)\r\n{\r\nif alarm[0]>0 or image_speed>0 exit\r\nif reload>0 {reload-=1 exit}\r\nif start=1 and objNextDoor.alpha=0\r\n{\r\nif global.players>1 {delete_player() instance_create(144,160,objGallery)} else {if global.players=1 {delete_player() set_weapons() instance_create(x,y,objPlayer)}}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nimage_index=7\r\ninstance_create(x,y,objPlayer)\r\nstart=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if alpha>0\r\n{\r\nalpha-=0.01\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(-1,-1,641,481,0)\r\ndraw_set_alpha(1)\r\n}\r\nelse {depth=1 with objNextDoor depth=1}\r\ndraw_my_sprite()\r\nif global.players<=0 and !instance_exists(objPlayer) and objNextDoor.alpha=0 and reload=0 {global.seed=0 gameover=1 room_persistent=0 draw_set_halign(fa_center) draw_set_font(font0) draw_set_color(c_white) draw_text(320,200,\"G A M E   O V E R##Please try again!\") draw_set_halign(fa_left)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.players<=0 and !instance_exists(objPlayer) and objNextDoor.alpha=0 and reload=0 {\r\nif file_exists(\"gamedata\") file_delete(\"gamedata\")\r\ndraw_set_alpha(0.05)\r\ndraw_set_color(c_black)\r\nrepeat (50) {\r\ndraw_rectangle(-1,-1,641,481,0)\r\nscreen_refresh()\r\nsleep(10)\r\n}\r\ndraw_set_alpha(1)\r\nwith all {if persistent=0 instance_destroy()}\r\n\r\nroom=Menu\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.players<=0 and !instance_exists(objPlayer) and objNextDoor.alpha=0 and reload=0 {\r\nif file_exists(\"gamedata\") file_delete(\"gamedata\")\r\ndraw_set_alpha(0.05)\r\ndraw_set_color(c_black)\r\nrepeat (50) {\r\ndraw_rectangle(-1,-1,641,481,0)\r\nscreen_refresh()\r\nsleep(10)\r\n}\r\ndraw_set_alpha(1)\r\nwith all {if persistent=0 instance_destroy()}\r\nroom=Menu\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objDoor",
+ "index": 8,
+ "sprite_name": "sprGate",
+ "mask_name": "mskPlayer",
+ "parent_name": null
+}

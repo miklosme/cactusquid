@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 160,
+ "height": 160,
+ "bbox_left": 10,
+ "bbox_right": 139,
+ "bbox_bottom": 144,
+ "bbox_top": 5,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprite12",
+ "index": 12,
+ "frame_count": 1,
+ "files": [
+  "sprite12/0.png"
+ ]
+}

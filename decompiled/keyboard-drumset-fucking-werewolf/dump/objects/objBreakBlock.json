@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 49,
+ "solid": 1,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 1,
+ "mask": 4,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "angle=-15+random(30)\r\nmy_x=0\r\nmy_y=0\r\nimage_index=x*(1/32)\r\nimage_speed=0.15\r\nblocky=y\r\non=0\r\nimage_xscale=2\r\nimage_yscale=2\r\nsprite_index=choose(sprIceblock01,sprIceblock02,sprIceblockbreak,sprIceblockspike)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nrepeat (12) {\r\nmy_id=instance_create(x+random(32),y+random(32),objIceSmoke)\r\nmy_id.direction=point_direction(x+16,y+16,my_id.x,my_id.y)\r\nmy_id.speed=1+random(2)\r\nmy_id.image_angle=my_id.direction\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\nif y>room_height+64 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x+my_x+16-on+random(on*2),blocky+my_y+12-on+random(on*2),image_xscale,image_yscale,angle,image_blend,image_alpha)\r\nmy_x+=0.2-random(0.4)\r\nmy_y+=0.2-random(0.4)\r\nif round(random(30))=2 my_x=0\r\nif round(random(30))=2 my_y=0\r\nif on>0 {\r\non+=0.1\r\nangle+=-1+random(2)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objBreakBlock",
+ "index": 7,
+ "sprite_name": "sprIceblockbreak",
+ "mask_name": "sprBlock",
+ "parent_name": "objBlock"
+}

@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 112,
+ "height": 28,
+ "bbox_left": 0,
+ "bbox_right": 111,
+ "bbox_bottom": 27,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 48,
+ "origin_y": 14,
+ "name": "sprRifle",
+ "index": 42,
+ "frame_count": 10,
+ "files": [
+  "sprRifle/0.png",
+  "sprRifle/1.png",
+  "sprRifle/2.png",
+  "sprRifle/3.png",
+  "sprRifle/4.png",
+  "sprRifle/5.png",
+  "sprRifle/6.png",
+  "sprRifle/7.png",
+  "sprRifle/8.png",
+  "sprRifle/9.png"
+ ]
+}

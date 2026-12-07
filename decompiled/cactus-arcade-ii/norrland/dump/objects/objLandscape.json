@@ -1,0 +1,61 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 0,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.level=22 {\r\nlake_x1=400+random(300)\r\ninstance_create(lake_x1,0,objInvisibleWall)\r\nlake_x2=1500+random(300)\r\ninstance_create(lake_x2-16,0,objInvisibleWall)\r\n}\r\nif global.level=1 {\r\n\r\nstart_y=global.last_y\r\nlast_y=start_y\r\ndirt_x1=0\r\ndirt_x2=1024\r\ni=0\r\nrepeat (room_width*(1/32))\r\n{\r\nmy_id=instance_create(i*32,start_y,objBlock)\r\nif i*32<dirt_x2 my_id.image_blend=make_color_hsv(0,50,160-(last_y)*0.15-5+random(10)) else my_id.image_blend=make_color_hsv(100,50,160-(start_y)*0.15-5+random(10))\r\nif i>0 {\r\nif start_y<last_y {\r\nmy_id=instance_create(i*32-16,last_y-16,objBlockSmall)\r\nif i*32<dirt_x2 my_id.image_blend=make_color_hsv(0,50,160-(last_y)*0.15-5+random(10)) else my_id.image_blend=make_color_hsv(100,50,160-(start_y)*0.15-5+random(10))\r\n}\r\nif start_y>last_y {\r\nmy_id=instance_create(i*32,start_y-16,objBlockSmall)\r\nif i*32<dirt_x2 my_id.image_blend=make_color_hsv(0,50,160-(last_y)*0.15-5+random(10)) else my_id.image_blend=make_color_hsv(100,50,160-(last_y)*0.15-5+random(10))\r\n}\r\n}\r\nlast_y=start_y\r\nii=1\r\nrepeat (ceil((480-(start_y+32))*(1/32))) {\r\ntile_add(background2,0,0,32,32,i*32,start_y+ii*32,0)\r\nif i*32<dirt_x2 tile_set_blend(tile_layer_find(0,i*32,start_y+ii*32),make_color_hsv(0,50,160-(start_y+ii*32)*0.15-5+random(10))) else tile_set_blend(tile_layer_find(0,i*32,start_y+ii*32),make_color_hsv(100,50,160-(start_y+ii*32)*0.15-5+random(10)))\r\nii+=1\r\n}\r\ni+=1\r\nif round(random(1)) and (i*32>dirt_x2) start_y+=round(-2+round(random(4)))*32\r\nif start_y<160 start_y=160\r\nif start_y>448 start_y=448\r\nglobal.last_y=start_y\r\n}\r\n\r\nmy_id=instance_create(128,0,objPlayerCar)\r\nwith my_id move_contact_solid(270,1000)\r\n\r\n\r\n}\r\n\r\nelse {\r\n\r\nstart_y=global.last_y\r\nlast_y=start_y\r\nif global.level<22 or global.level>22 {\r\ni=0\r\nrepeat (room_width*(1/32))\r\n{\r\nmy_id=instance_create(i*32,start_y,objBlock)\r\nmy_id.image_blend=make_color_hsv(100,50,160-(start_y)*0.15-5+random(10))\r\nif i>0 {\r\nif start_y<last_y {\r\nmy_id=instance_create(i*32-16,last_y-16,objBlockSmall)\r\nmy_id.image_blend=make_color_hsv(100,50,160-(start_y)*0.15-5+random(10))\r\n}\r\nif start_y>last_y {\r\nmy_id=instance_create(i*32,start_y-16,objBlockSmall)\r\nmy_id.image_blend=make_color_hsv(100,50,160-(last_y)*0.15-5+random(10))\r\n}\r\n}\r\nlast_y=start_y\r\nii=1\r\nrepeat (ceil((480-(start_y+32))*(1/32))) {\r\ntile_add(background2,0,0,32,32,i*32,start_y+ii*32,0)\r\ntile_set_blend(tile_layer_find(0,i*32,start_y+ii*32),make_color_hsv(100,50,160-(start_y+ii*32)*0.15-5+random(10)))\r\nii+=1\r\n}\r\ni+=1\r\nif round(random(1)) start_y+=round(-2+round(random(4)))*32\r\nif start_y<160 start_y=160\r\nif start_y>448 start_y=448\r\nglobal.last_y=start_y\r\n}\r\n} else {\r\n\r\n\r\n\r\n\r\ni=0\r\nrepeat (room_width*(1/32))\r\n{\r\nif i*32>lake_x1 and (i-1)*32<lake_x1 start_y+=32\r\nif start_y>448 start_y=448\r\nif i*32<lake_x1 or i*32>lake_x2 {\r\nmy_id=instance_create(i*32,start_y,objBlock)\r\nif (i*32>lake_x1-48 and i*32<lake_x2) or (i*32<lake_x2+48 and i*32>lake_x1) my_id.image_blend=make_color_hsv(0,50,160-(start_y)*0.15-5+random(10)) else my_id.image_blend=make_color_hsv(100,50,160-(start_y)*0.15-5+random(10))\r\nif i>0 {\r\nif start_y<last_y {\r\nmy_id=instance_create(i*32-16,last_y-16,objBlockSmall)\r\nif (i*32>lake_x1-48 and i*32<lake_x2) or (i*32<lake_x2+48 and i*32>lake_x1) my_id.image_blend=make_color_hsv(0,50,160-(start_y)*0.15-5+random(10)) else my_id.image_blend=make_color_hsv(100,50,160-(start_y)*0.15-5+random(10))\r\n}\r\nif start_y>last_y {\r\nmy_id=instance_create(i*32,start_y-16,objBlockSmall)\r\nif (i*32>lake_x1-48 and i*32<lake_x2) or (i*32<lake_x2+48 and i*32>lake_x1) my_id.image_blend=make_color_hsv(0,50,160-(last_y)*0.15-5+random(10)) else my_id.image_blend=make_color_hsv(100,50,160-(last_y)*0.15-5+random(10))\r\n}\r\n}\r\nlast_y=start_y\r\nii=1\r\nrepeat (ceil((480-(start_y+32))*(1/32))) {\r\ntile_add(background2,0,0,32,32,i*32,start_y+ii*32,0)\r\nif (i*32>lake_x1-48 and i*32<lake_x2) or (i*32<lake_x2+48 and i*32>lake_x1) tile_set_blend(tile_layer_find(0,i*32,start_y+ii*32),make_color_hsv(0,50,160-(start_y+ii*32)*0.15-5+random(10))) else tile_set_blend(tile_layer_find(0,i*32,start_y+ii*32),make_color_hsv(100,50,160-(start_y+ii*32)*0.15-5+random(10)))\r\nii+=1\r\n}\r\ni+=1\r\nif round(random(1)) start_y+=round(-2+round(random(4)))*32\r\nif start_y<160 start_y=160\r\nif start_y>448 start_y=448\r\n}\r\nelse {\r\nmy_id=instance_create(i*32,start_y,objBlock)\r\nmy_id.image_blend=make_color_hsv(150,100,140-(start_y)*0.15-5+random(10))\r\nlast_y=start_y\r\nii=1\r\nrepeat (ceil((480-(start_y+32))*(1/32))) {\r\ntile_add(background2,0,0,32,32,i*32,start_y+ii*32,0)\r\ntile_set_blend(tile_layer_find(0,i*32,start_y+ii*32),make_color_hsv(150,100,140-(start_y+ii*32)*0.15-5+random(10)))\r\nii+=1\r\n}\r\ni+=1\r\n}\r\nglobal.last_y=start_y\r\n}\r\n\r\n\r\n\r\n\r\n\r\n}\r\n}\r\n\r\n\r\nif global.level=22 {\r\ninstance_create(lake_x1-64,0,objGoFishing)\r\ninstance_create(lake_x1+128,0,objBoat)\r\n}\r\n//animal=10\r\n\r\nif global.level=13 mushrooms=1 else mushrooms=0\r\nif global.level=21 bears=1 else bears=0\r\nif global.level=11 birds=1 else birds=0\r\nrocks=round(random(1.2))\r\nif global.level=6 or global.level=26 mooses=1 else mooses=0\r\nif global.level=15 deers=1 else deers=0\r\nif global.level=19 wolves=1 else wolves=0\r\nif global.level=17 or global.level=3 or global.level=12 twigtree=1 else twigtree=0\r\nif global.level=3 rabbits=1 else rabbits=0\r\nif global.level=2 or global.level=14 or global.level=23 instance_create(300+random(room_width-600),-10,objMosquitoAttack)\r\nif global.level=18 instance_create(300+random(room_width-600),-10,objClimbTree)\r\nif global.level=10 or global.level=23 {\r\ninstance_create(300+random(room_width-600),-10,objFoodAttack)\r\n}\r\nif global.level=4 or global.level=8 or global.level=12 or global.level=16 or global.level=20 or global.level=24 or global.level=28 {\r\ninstance_create(300+random(room_width-600),-10,objSleepAttack)\r\n}\r\nif global.level=23 or global.level=5 {\r\ninstance_create(300+random(room_width-600),-10,objBeerAttack)\r\n}\r\nif global.level=7 or global.level=25 {\r\ninstance_create(300+random(room_width-600),-10,objShitAttack)\r\n}\r\nif global.level=9 or global.level=25 {\r\ninstance_create(300+random(room_width-600),-10,objPeeAttack)\r\n}\r\nif global.level=14 {\r\ninstance_create(300+random(room_width-600),-10,objPornAttack)\r\n}\r\n\r\nif global.level=22 {\r\nrocks=0\r\n}\r\n\r\n\r\nif mushrooms=1 {\r\nrepeat (3+random(10)) {\r\ninstance_create(random(room_width),0,objMushroom)\r\n}\r\n}\r\n\r\nif bears=1 {\r\nrepeat (1+random(3)) {\r\ninstance_create(520+random(room_width-520),0,choose(objBear,objBearCub))\r\n}\r\n}\r\n\r\nif mooses=1 {\r\nrepeat (1+random(4)) {\r\ninstance_create(520+random(room_width-520),0,objMoose)\r\n}\r\n}\r\n\r\nif wolves=1 {\r\nrepeat (1+random(2)) {\r\ninstance_create(520+random(room_width-520),0,objWolf)\r\n}\r\n}\r\n\r\nif deers=1 {\r\nrepeat (1+random(4)) {\r\ninstance_create(520+random(room_width-520),0,objDeer)\r\n}\r\n}\r\n\r\nif twigtree=1 {\r\nrepeat (1) {\r\ninstance_create(520+random(room_width-520),0,objTwigTree)\r\n}\r\n}\r\n\r\nif rabbits=1 {\r\nrepeat (1+random(5)) {\r\ninstance_create(520+random(room_width-520),0,objRabbit)\r\n}\r\n}\r\n\r\nif birds=1 {\r\nrepeat (3+random(20)) {\r\ninstance_create(300+random(room_width-300),0,objBird)\r\n}\r\n}\r\n\r\nif rocks=1 {\r\nrepeat (10+random(20)) {\r\ninstance_create(random(room_width),0,objRocks)\r\n}\r\n}\r\n\r\nif global.level=1 instance_create(128,0,objPlayer) else instance_create(0,0,objPlayer)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  }
+ ],
+ "name": "objLandscape",
+ "index": 62,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

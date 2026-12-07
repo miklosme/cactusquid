@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "enhörnings_DÖDEN.wav",
+ "effects": 0,
+ "volume": 0.89,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndUnicornCry",
+ "index": 9,
+ "stored_compressed": true,
+ "file": "sndUnicornCry.wav"
+}

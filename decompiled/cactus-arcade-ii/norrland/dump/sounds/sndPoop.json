@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "Poop.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndPoop",
+ "index": 80,
+ "stored_compressed": true,
+ "file": "sndPoop.wav"
+}

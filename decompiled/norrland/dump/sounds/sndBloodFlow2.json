@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndBloodFlow2.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndBloodFlow2",
+ "index": 42,
+ "stored_compressed": true,
+ "file": "sndBloodFlow2.wav"
+}

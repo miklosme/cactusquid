@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 3,
+ "solid": 0,
+ "visible": 1,
+ "depth": 3,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player)\r\n{\r\ngameplay.level+=0.05\r\ngameplay.my_score+=1\r\ngameplay.merge=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(color_get_hue(image_blend),color_get_saturation(image_blend),200+random(55))\r\nimage_xscale+=image_xscale*0.1\r\nimage_yscale+=image_yscale*0.1\r\nif image_xscale>70 instance_destroy()\r\ndirection=point_direction(x,y,320,240)\r\nif point_distance(x,y,320,240)>3 speed=3 else speed=0\r\nimage_angle+=image_xscale*0.1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "dead",
+ "index": 3,
+ "sprite_name": "sprite3",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 9,
+ "height": 9,
+ "bbox_left": 0,
+ "bbox_right": 8,
+ "bbox_bottom": 8,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 4,
+ "origin_y": 4,
+ "name": "sprite69",
+ "index": 69,
+ "frame_count": 12,
+ "files": [
+  "sprite69/0.png",
+  "sprite69/1.png",
+  "sprite69/2.png",
+  "sprite69/3.png",
+  "sprite69/4.png",
+  "sprite69/5.png",
+  "sprite69/6.png",
+  "sprite69/7.png",
+  "sprite69/8.png",
+  "sprite69/9.png",
+  "sprite69/10.png",
+  "sprite69/11.png"
+ ]
+}

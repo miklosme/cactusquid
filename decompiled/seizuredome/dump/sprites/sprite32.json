@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 20,
+ "bbox_left": 1,
+ "bbox_right": 36,
+ "bbox_bottom": 18,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 10,
+ "name": "sprite32",
+ "index": 32,
+ "frame_count": 10,
+ "files": [
+  "sprite32/0.png",
+  "sprite32/1.png",
+  "sprite32/2.png",
+  "sprite32/3.png",
+  "sprite32/4.png",
+  "sprite32/5.png",
+  "sprite32/6.png",
+  "sprite32/7.png",
+  "sprite32/8.png",
+  "sprite32/9.png"
+ ]
+}

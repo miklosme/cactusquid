@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndMosquitoBig2.wav",
+ "effects": 9,
+ "volume": 0.92,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndMosquito",
+ "index": 70,
+ "stored_compressed": true,
+ "file": "sndMosquito.wav"
+}

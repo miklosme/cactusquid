@@ -1,0 +1,702 @@
+{
+ "gm_version": "7.0",
+ "game_id": 832390,
+ "trailing_bytes_after_parse": 6048,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 0,
+   "name": "Title"
+  },
+  {
+   "index": 2,
+   "name": "10yrs"
+  },
+  {
+   "index": 4,
+   "name": "after"
+  },
+  {
+   "index": 6,
+   "name": "asteroids"
+  },
+  {
+   "index": 5,
+   "name": "planetx"
+  },
+  {
+   "index": 1,
+   "name": "game1"
+  },
+  {
+   "index": 3,
+   "name": "Story"
+  },
+  {
+   "index": 7,
+   "name": "note"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "fmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "fmod.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\jbfmod\\fmod.dll",
+    "original": 1,
+    "original_size": 161280,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "jbfmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "jbfmod.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\jbfmod\\jbfmod.dll",
+    "original": 1,
+    "original_size": 60928,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "mega_heli.xm",
+   "meta": {
+    "version": 620,
+    "filename": "mega_heli.xm",
+    "filepath": "E:\\Games\\wintermusic\\Misc\\mega_heli.xm",
+    "original": 1,
+    "original_size": 19104,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 33,
+  "backgrounds": 3,
+  "sounds": 5,
+  "scripts": 53,
+  "fonts": 1,
+  "objects": 29,
+  "rooms": 8,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprSpiderWalk"
+   },
+   {
+    "index": 1,
+    "name": "sprMask"
+   },
+   {
+    "index": 2,
+    "name": "sprSpiderTrans1"
+   },
+   {
+    "index": 3,
+    "name": "sprSpiderTrans2"
+   },
+   {
+    "index": 4,
+    "name": "sprShipTrans2"
+   },
+   {
+    "index": 5,
+    "name": "sprShipTrans1"
+   },
+   {
+    "index": 6,
+    "name": "sprShip"
+   },
+   {
+    "index": 7,
+    "name": "sprSex"
+   },
+   {
+    "index": 8,
+    "name": "sprBlock"
+   },
+   {
+    "index": 9,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 10,
+    "name": "sprSpiderMask"
+   },
+   {
+    "index": 11,
+    "name": "sprShot"
+   },
+   {
+    "index": 12,
+    "name": "sprShot2"
+   },
+   {
+    "index": 13,
+    "name": "sprShot3"
+   },
+   {
+    "index": 14,
+    "name": "sprHouse"
+   },
+   {
+    "index": 15,
+    "name": "sprHuman"
+   },
+   {
+    "index": 16,
+    "name": "sprWoman"
+   },
+   {
+    "index": 17,
+    "name": "sprGrave1"
+   },
+   {
+    "index": 18,
+    "name": "sprGrave2"
+   },
+   {
+    "index": 19,
+    "name": "sprComet"
+   },
+   {
+    "index": 20,
+    "name": "sprSun"
+   },
+   {
+    "index": 21,
+    "name": "sprHumanDie"
+   },
+   {
+    "index": 22,
+    "name": "sprSpaceMan"
+   },
+   {
+    "index": 23,
+    "name": "sprSpaceFuck"
+   },
+   {
+    "index": 24,
+    "name": "spr30yrs"
+   },
+   {
+    "index": 25,
+    "name": "sprStory"
+   },
+   {
+    "index": 26,
+    "name": "sprStory2"
+   },
+   {
+    "index": 27,
+    "name": "sprBeam"
+   },
+   {
+    "index": 28,
+    "name": "sprSuit"
+   },
+   {
+    "index": 29,
+    "name": "sprPlanetX"
+   },
+   {
+    "index": 30,
+    "name": "sprite30"
+   },
+   {
+    "index": 31,
+    "name": "sprInstructions"
+   },
+   {
+    "index": 32,
+    "name": "sprNote"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "shoot"
+   },
+   {
+    "index": 1,
+    "name": "blow"
+   },
+   {
+    "index": 2,
+    "name": "step"
+   },
+   {
+    "index": 3,
+    "name": "blow2"
+   },
+   {
+    "index": 4,
+    "name": "shoot2"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   },
+   {
+    "index": 1,
+    "name": "background1"
+   },
+   {
+    "index": 2,
+    "name": "background2"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_outline"
+   },
+   {
+    "index": 1,
+    "name": "draw_my_sprite"
+   },
+   {
+    "index": 2,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 3,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 4,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 5,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 6,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 7,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 8,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 9,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 10,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 11,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 12,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 13,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 14,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 15,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 16,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 17,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 18,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 19,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 20,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 21,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 22,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 23,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 24,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 25,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 26,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 27,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 28,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 29,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 30,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 49,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 50,
+    "name": "jbfmod_stop_song"
+   },
+   {
+    "index": 100,
+    "name": "draw_outline_ext"
+   },
+   {
+    "index": 101,
+    "name": "draw_my_sprite_ext"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objVehicle"
+   },
+   {
+    "index": 1,
+    "name": "objSpaceMan"
+   },
+   {
+    "index": 2,
+    "name": "objBlock"
+   },
+   {
+    "index": 3,
+    "name": "object3"
+   },
+   {
+    "index": 4,
+    "name": "objSmoke"
+   },
+   {
+    "index": 5,
+    "name": "drawer"
+   },
+   {
+    "index": 6,
+    "name": "objHouse"
+   },
+   {
+    "index": 7,
+    "name": "objSun"
+   },
+   {
+    "index": 8,
+    "name": "objMan"
+   },
+   {
+    "index": 9,
+    "name": "objWoman"
+   },
+   {
+    "index": 10,
+    "name": "objSex"
+   },
+   {
+    "index": 11,
+    "name": "objSpaceFuck"
+   },
+   {
+    "index": 12,
+    "name": "obj10yrs"
+   },
+   {
+    "index": 13,
+    "name": "objStory"
+   },
+   {
+    "index": 14,
+    "name": "objStory2"
+   },
+   {
+    "index": 15,
+    "name": "objGrave1"
+   },
+   {
+    "index": 16,
+    "name": "objGrave2"
+   },
+   {
+    "index": 17,
+    "name": "objBeam"
+   },
+   {
+    "index": 18,
+    "name": "objPlayer"
+   },
+   {
+    "index": 19,
+    "name": "objSuit"
+   },
+   {
+    "index": 20,
+    "name": "objNPC"
+   },
+   {
+    "index": 21,
+    "name": "objShot"
+   },
+   {
+    "index": 22,
+    "name": "objDead"
+   },
+   {
+    "index": 23,
+    "name": "objShot1"
+   },
+   {
+    "index": 24,
+    "name": "objPlanetX"
+   },
+   {
+    "index": 25,
+    "name": "objAsteroid"
+   },
+   {
+    "index": 26,
+    "name": "objAsteroidsGameplay"
+   },
+   {
+    "index": 27,
+    "name": "objNote"
+   },
+   {
+    "index": 28,
+    "name": "objInstructions"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "Title"
+   },
+   {
+    "index": 1,
+    "name": "game1"
+   },
+   {
+    "index": 2,
+    "name": "10yrs"
+   },
+   {
+    "index": 3,
+    "name": "Story"
+   },
+   {
+    "index": 4,
+    "name": "after"
+   },
+   {
+    "index": 5,
+    "name": "planetx"
+   },
+   {
+    "index": 6,
+    "name": "asteroids"
+   },
+   {
+    "index": 7,
+    "name": "note"
+   }
+  ]
+ }
+}

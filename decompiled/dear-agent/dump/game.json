@@ -1,0 +1,609 @@
+{
+ "gm_version": "7.0",
+ "game_id": 786341,
+ "trailing_bytes_after_parse": 2860,
+ "settings": {
+  "raw_ints": [
+   702,
+   0,
+   0,
+   1,
+   1,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   255,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 7,
+   "name": "rmInstructions"
+  },
+  {
+   "index": 6,
+   "name": "rmBetween"
+  },
+  {
+   "index": 3,
+   "name": "rmLevel1"
+  },
+  {
+   "index": 2,
+   "name": "rmLevel2"
+  },
+  {
+   "index": 4,
+   "name": "rmLevel3"
+  },
+  {
+   "index": 5,
+   "name": "rmLevel4"
+  },
+  {
+   "index": 0,
+   "name": "rmIntro1"
+  },
+  {
+   "index": 1,
+   "name": "rmIntro2"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 32,
+  "backgrounds": 1,
+  "sounds": 16,
+  "scripts": 36,
+  "fonts": 1,
+  "objects": 28,
+  "rooms": 8
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprBlock"
+   },
+   {
+    "index": 1,
+    "name": "sprFluid"
+   },
+   {
+    "index": 2,
+    "name": "sprPlayer"
+   },
+   {
+    "index": 3,
+    "name": "sprPlayerMask"
+   },
+   {
+    "index": 4,
+    "name": "sprPlayerJump"
+   },
+   {
+    "index": 5,
+    "name": "sprPlayerShoot"
+   },
+   {
+    "index": 6,
+    "name": "sprLaser"
+   },
+   {
+    "index": 7,
+    "name": "sprSparks"
+   },
+   {
+    "index": 8,
+    "name": "sprBlockBreak"
+   },
+   {
+    "index": 9,
+    "name": "sprBomb"
+   },
+   {
+    "index": 10,
+    "name": "sprExplosion"
+   },
+   {
+    "index": 11,
+    "name": "sprGiant"
+   },
+   {
+    "index": 12,
+    "name": "sprGiantFall"
+   },
+   {
+    "index": 13,
+    "name": "sprPlayerFalling"
+   },
+   {
+    "index": 14,
+    "name": "sprGiantMask"
+   },
+   {
+    "index": 15,
+    "name": "sprIcons"
+   },
+   {
+    "index": 16,
+    "name": "sprMonster"
+   },
+   {
+    "index": 17,
+    "name": "sprMonsterMask"
+   },
+   {
+    "index": 18,
+    "name": "sprMonsterFall"
+   },
+   {
+    "index": 19,
+    "name": "sprMonsterFire"
+   },
+   {
+    "index": 20,
+    "name": "sprTalking"
+   },
+   {
+    "index": 21,
+    "name": "sprDoor"
+   },
+   {
+    "index": 22,
+    "name": "sprPhone"
+   },
+   {
+    "index": 23,
+    "name": "objEquipment"
+   },
+   {
+    "index": 24,
+    "name": "sprWinLose"
+   },
+   {
+    "index": 25,
+    "name": "sprMoney"
+   },
+   {
+    "index": 26,
+    "name": "sprDrugs"
+   },
+   {
+    "index": 27,
+    "name": "sprPlayerAppear"
+   },
+   {
+    "index": 28,
+    "name": "sprCage"
+   },
+   {
+    "index": 29,
+    "name": "sprTeleporterOff"
+   },
+   {
+    "index": 30,
+    "name": "sprTeleporterOn"
+   },
+   {
+    "index": 31,
+    "name": "sprDirt"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "sndJump"
+   },
+   {
+    "index": 1,
+    "name": "sndLand"
+   },
+   {
+    "index": 2,
+    "name": "sndAppear"
+   },
+   {
+    "index": 3,
+    "name": "sndExplode1"
+   },
+   {
+    "index": 4,
+    "name": "sndExplode2"
+   },
+   {
+    "index": 5,
+    "name": "sndExplode3"
+   },
+   {
+    "index": 6,
+    "name": "sndExplode4"
+   },
+   {
+    "index": 7,
+    "name": "sndTeleport"
+   },
+   {
+    "index": 8,
+    "name": "sndTeleportActivate"
+   },
+   {
+    "index": 9,
+    "name": "sndUnlock"
+   },
+   {
+    "index": 10,
+    "name": "sndCall"
+   },
+   {
+    "index": 11,
+    "name": "sndThrow"
+   },
+   {
+    "index": 12,
+    "name": "sndLaser"
+   },
+   {
+    "index": 13,
+    "name": "sndFireBreath"
+   },
+   {
+    "index": 14,
+    "name": "sndThrow"
+   },
+   {
+    "index": 15,
+    "name": "sndPickup"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 1,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 2,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 3,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 4,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 5,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 7,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 8,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 10,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 13,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 14,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 15,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 16,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 19,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 21,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 23,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 24,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 25,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 26,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 27,
+    "name": "bgm_init"
+   },
+   {
+    "index": 28,
+    "name": "bgm_close"
+   },
+   {
+    "index": 29,
+    "name": "bgm_play"
+   },
+   {
+    "index": 30,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 31,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 32,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 33,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 34,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 35,
+    "name": "bgm_SetLibDir"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objFluid"
+   },
+   {
+    "index": 1,
+    "name": "objBlock"
+   },
+   {
+    "index": 2,
+    "name": "objDirt"
+   },
+   {
+    "index": 3,
+    "name": "objNext"
+   },
+   {
+    "index": 4,
+    "name": "objPlayer"
+   },
+   {
+    "index": 5,
+    "name": "objLaser"
+   },
+   {
+    "index": 6,
+    "name": "objSparks"
+   },
+   {
+    "index": 7,
+    "name": "objBomb"
+   },
+   {
+    "index": 8,
+    "name": "objBreak"
+   },
+   {
+    "index": 9,
+    "name": "objCivilian"
+   },
+   {
+    "index": 10,
+    "name": "objExplosion"
+   },
+   {
+    "index": 11,
+    "name": "objGiant"
+   },
+   {
+    "index": 12,
+    "name": "objHud"
+   },
+   {
+    "index": 13,
+    "name": "objBombPickup"
+   },
+   {
+    "index": 14,
+    "name": "objMonster"
+   },
+   {
+    "index": 15,
+    "name": "objFire"
+   },
+   {
+    "index": 16,
+    "name": "objDoor"
+   },
+   {
+    "index": 17,
+    "name": "objEquipment"
+   },
+   {
+    "index": 18,
+    "name": "objBurnable"
+   },
+   {
+    "index": 20,
+    "name": "objBatteryPickup"
+   },
+   {
+    "index": 21,
+    "name": "objEnemy"
+   },
+   {
+    "index": 22,
+    "name": "objMoney"
+   },
+   {
+    "index": 23,
+    "name": "objDrugs"
+   },
+   {
+    "index": 25,
+    "name": "objEsc"
+   },
+   {
+    "index": 26,
+    "name": "objAppear"
+   },
+   {
+    "index": 27,
+    "name": "objCage"
+   },
+   {
+    "index": 28,
+    "name": "objDisappear"
+   },
+   {
+    "index": 29,
+    "name": "objInstructions"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "rmIntro1"
+   },
+   {
+    "index": 1,
+    "name": "rmIntro2"
+   },
+   {
+    "index": 2,
+    "name": "rmLevel2"
+   },
+   {
+    "index": 3,
+    "name": "rmLevel1"
+   },
+   {
+    "index": 4,
+    "name": "rmLevel3"
+   },
+   {
+    "index": 5,
+    "name": "rmLevel4"
+   },
+   {
+    "index": 6,
+    "name": "rmBetween"
+   },
+   {
+    "index": 7,
+    "name": "rmInstructions"
+   }
+  ]
+ }
+}

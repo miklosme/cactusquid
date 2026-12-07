@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 105,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.4\r\nimage_xscale=2\r\nimage_yscale=2\r\ncurrent=0\r\ndir=0\r\nsprite_index=sprSinging\r\n\r\ntext[0]=\"I got to, got to, got to go\"\r\ntext[1]=\"To some place\"\r\ntext[2]=\"far away\"\r\ntext[3]=\"USA\"\r\ntext[4]=\"There I'll stay\"\r\ntext[5]=\"til the end of days\"\r\ntext[6]=\"I got to, got to, got to go\"\r\ntext[7]=\"To some place\"\r\ntext[8]=\"far away\"\r\ntext[9]=\"USA\"\r\ntext[10]=\"There I'll stay\"\r\ntext[11]=\"til the end of days\"\r\ntext[12]=\"I got to, got to, got to go\"\r\ntext[13]=\"To some place\"\r\ntext[14]=\"far away\"\r\ntext[15]=\"USA\"\r\ntext[16]=\"There I'll stay\"\r\ntext[17]=\"til the end of days\"\r\ntext[18]=\"I'll always\"\r\ntext[19]=\"be around\"\r\ntext[20]=\"sounds so gay\"\r\ntext[21]=\"I'll always\"\r\ntext[22]=\"be around\"\r\ntext[23]=\"just sounds so gay\"\r\ntext[24]=\"I\"\r\ntext[25]=\"Will always\"\r\ntext[26]=\"Be around\"\r\ntext[27]=\"Just sounds\"\r\ntext[28]=\"So gay\"\r\ntext[29]=\"I\"\r\ntext[30]=\"Will always\"\r\ntext[31]=\"Be around\"\r\ntext[32]=\"Just sounds\"\r\ntext[33]=\"So gay\"\r\ntext[34]=\"I will\"\r\ntext[35]=\"Always be the\"\r\ntext[36]=\"Same one\"\r\ntext[37]=\"Always try to\"\r\ntext[38]=\"Blame one\"\r\ntext[39]=\"Time for me to go\"\r\ntext[40]=\"I will\"\r\ntext[41]=\"Always be the\"\r\ntext[42]=\"Same one\"\r\ntext[43]=\"Always try to\"\r\ntext[44]=\"Blame one\"\r\ntext[45]=\"Time for me to go\"\r\ntext[46]=\"I will\"\r\ntext[47]=\"Always be the\"\r\ntext[48]=\"Same one\"\r\ntext[49]=\"Always try to\"\r\ntext[50]=\"Blame one\"\r\ntext[51]=\"Time for me to go\"\r\n\r\nlimit=51\r\n\r\nstart[0]=910\r\nstop[0]=2750\r\nstart[1]=2750\r\nstop[1]=3970\r\nstart[2]=3970\r\nstop[2]=5590\r\nstart[3]=5590\r\nstop[3]=7190\r\nstart[4]=7190\r\nstop[4]=8400\r\nstart[5]=8400\r\nstop[5]=10700\r\nstart[6]=13920\r\nstop[6]=15750\r\nstart[7]=15750\r\nstop[7]=16930\r\nstart[8]=16930\r\nstop[8]=18510\r\nstart[9]=18510\r\nstop[9]=20160\r\nstart[10]=20160\r\nstop[10]=21400\r\nstart[11]=21400\r\nstop[11]=23000\r\nstart[12]=26770\r\nstop[12]=28690\r\nstart[13]=28690\r\nstop[13]=29920\r\nstart[14]=29920\r\nstop[14]=31500\r\nstart[15]=31500\r\nstop[15]=33070\r\nstart[16]=33070\r\nstop[16]=34350\r\nstart[17]=34350\r\nstop[17]=36570\r\nstart[18]=41270\r\nstop[18]=42830\r\nstart[19]=42830\r\nstop[19]=44500\r\nstart[20]=44500\r\nstop[20]=47770\r\nstart[21]=47770\r\nstop[21]=49360\r\nstart[22]=49360\r\nstop[22]=50510\r\nstart[23]=50510\r\nstop[23]=54430\r\nstart[24]=55000\r\nstop[24]=57980\r\nstart[25]=57980\r\nstop[25]=59960\r\nstart[26]=59960\r\nstop[26]=64350\r\nstart[27]=64350\r\nstop[27]=65900\r\nstart[28]=65900\r\nstop[28]=68040\r\nstart[29]=68040\r\nstop[29]=70850\r\nstart[30]=70850\r\nstop[30]=72940\r\nstart[31]=72940\r\nstop[31]=77370\r\nstart[32]=77370\r\nstop[32]=78870\r\nstart[33]=78870\r\nstop[33]=80960\r\nstart[34]=93970\r\nstop[34]=95570\r\nstart[35]=95570\r\nstop[35]=97290\r\nstart[36]=97290\r\nstop[36]=98830\r\nstart[37]=98830\r\nstop[37]=100500\r\nstart[38]=100500\r\nstop[38]=102090\r\nstart[39]=102090\r\nstop[39]=106950\r\nstart[40]=106950\r\nstop[40]=108730\r\nstart[41]=108730\r\nstop[41]=110160\r\nstart[42]=110160\r\nstop[42]=111760\r\nstart[43]=111760\r\nstop[43]=113500\r\nstart[44]=113500\r\nstop[44]=115170\r\nstart[45]=115170\r\nstop[45]=119930\r\nstart[46]=119930\r\nstop[46]=121510\r\nstart[47]=121510\r\nstop[47]=123210\r\nstart[48]=123210\r\nstop[48]=124730\r\nstart[49]=124730\r\nstop[49]=126500\r\nstart[50]=126500\r\nstop[50]=127950\r\nstart[51]=127950\r\nstop[51]=133030\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if room=level2intro or room=level3intro or room=level3D or room=level6 or room=level5intro or room=level5cutscene or room=level5 or room=rmGameOver or room=rmEnd exit\r\n\r\nsprite_index=sprScreaming \r\nimage_speed=0.25\r\nif room=level3 {\r\nif current_time-objTimer.start>stop[current] current+=1\r\nif current_time-objTimer.start>start[current] and current_time-objTimer.start<stop[current]  {\r\ntext[current]=string_lower(text[current])\r\ndraw_set_halign(fa_left)\r\n/*draw_set_color(c_black)\r\ndraw_rectangle(x+64,y-7,x+72+string_width(text[current])*2,y+27,0)*/\r\n/*draw_set_color(c_black)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle)-1,y+lengthdir_y(68,image_angle),text[current],1.25,1.25,image_angle)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle)+1,y+lengthdir_y(68,image_angle),text[current],1.25,1.25,image_angle)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle),y+lengthdir_y(68,image_angle)+1,text[current],1.25,1.25,image_angle)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle),y+lengthdir_y(68,image_angle)-1,text[current],1.25,1.25,image_angle)*/\r\nwith objGhost {\r\ndraw_set_font(fntSinging)\r\ndraw_set_color(c_white)\r\ndraw_set_alpha(0.8+lengthdir_x(0.1,dir))\r\ndir+=5\r\ndraw_text_transformed(x+48,y-20+lengthdir_x(6,dir),objNewDennis.text[objNewDennis.current],1,1,0)\r\ndraw_set_alpha(1)\r\n}\r\n}\r\nexit\r\n}\r\n\r\nif current<=limit{\r\nif current_time-objTimer.start>stop[current] current+=1\r\nif current>limit exit\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,y-1,room_width,y+21,0)\r\nif current_time-objTimer.start>start[current] and current_time-objTimer.start<stop[current]  {\r\nif room=level2 text[current]=string_upper(text[current]) else text[current]=string_lower(text[current])\r\ndraw_set_font(fntSinging)\r\ndraw_set_halign(fa_left)\r\n/*draw_set_color(c_black)\r\ndraw_rectangle(x+64,y-7,x+72+string_width(text[current])*2,y+27,0)*/\r\n/*draw_set_color(c_black)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle)-1,y+lengthdir_y(68,image_angle),text[current],1.25,1.25,image_angle)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle)+1,y+lengthdir_y(68,image_angle),text[current],1.25,1.25,image_angle)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle),y+lengthdir_y(68,image_angle)+1,text[current],1.25,1.25,image_angle)\r\ndraw_text_transformed(x+lengthdir_x(68,image_angle),y+lengthdir_y(68,image_angle)-1,text[current],1.25,1.25,image_angle)*/\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(x+60,y-1,text[current],1,1,0)\r\n/*draw_set_color(c_green)\r\ndraw_text_transformed(x+62,y+70,text[current],1.5,1.5,image_angle)*/\r\n} else {image_speed=0 image_speed=0 image_index=6}\r\n}\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objNewDennis",
+ "index": 66,
+ "sprite_name": "sprBalloon",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "color=make_color_hsv(random(255),100,120)\r\nwait=150\r\nstart=10",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start>0 start-=1\r\ndraw_set_color(color)\r\ndraw_rectangle(100,48,room_width-100,room_height-48,0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_font(font2)\r\ndraw_set_color(c_black)\r\ndraw_text(room_width/2-5,room_height/2-5,global.text)\r\ndraw_set_color(c_white)\r\ndraw_text(room_width/2,room_height/2,global.text)\r\ndraw_set_font(font5)\r\ndraw_set_color(c_black)\r\ndraw_text(room_width/2-1,room_height*0.8,global.subtext)\r\ndraw_text(room_width/2+1,room_height*0.8,global.subtext)\r\ndraw_text(room_width/2,room_height*0.8-1,global.subtext)\r\ndraw_text(room_width/2,room_height*0.8+1,global.subtext)\r\ndraw_set_color(c_white)\r\ndraw_text(room_width/2,room_height*0.8,global.subtext)\r\nif wait>0 wait-=1 else room_goto(global.my_room)\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start>0 exit\r\nwait=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objMessager",
+ "index": 43,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

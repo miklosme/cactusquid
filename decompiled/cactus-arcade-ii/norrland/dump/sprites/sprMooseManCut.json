@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 3,
+ "bbox_right": 23,
+ "bbox_bottom": 23,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "sprMooseManCut",
+ "index": 67,
+ "frame_count": 9,
+ "files": [
+  "sprMooseManCut/0.png",
+  "sprMooseManCut/1.png",
+  "sprMooseManCut/2.png",
+  "sprMooseManCut/3.png",
+  "sprMooseManCut/4.png",
+  "sprMooseManCut/5.png",
+  "sprMooseManCut/6.png",
+  "sprMooseManCut/7.png",
+  "sprMooseManCut/8.png"
+ ]
+}

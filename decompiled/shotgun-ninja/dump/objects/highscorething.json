@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 18,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "letter=0\r\nsound_play(complete)\r\nmy_string=\"MISSION COMPLETE!#SCORE: \"+string(global.my_score)+\"#HISCORE: \"+string(global.highscore)+\"#TIME: \"+string(round(global.time/60))+\" SECONDS##GAME BY CACTUS#MUSIC BY GOTO8O/HT\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(c64_red)\r\ndraw_rectangle(view_xview[0]+200,view_yview[0]+100,view_xview[0]+440,view_yview[0]+380,0)\r\ndraw_set_color(c64_orange)\r\ndraw_rectangle(view_xview[0]+206,view_yview[0]+108,view_xview[0]+434,view_yview[0]+372,1)\r\ndraw_rectangle(view_xview[0]+206,view_yview[0]+109,view_xview[0]+434,view_yview[0]+371,1)\r\ndraw_rectangle(view_xview[0]+207,view_yview[0]+110,view_xview[0]+433,view_yview[0]+370,1)\r\ndraw_rectangle(view_xview[0]+207,view_yview[0]+111,view_xview[0]+433,view_yview[0]+369,1)\r\nif letter<string_length(my_string) {letter+=0.5 if frac(letter)=0 sound_play(type)}\r\ndraw_text_transformed(view_xview[0]+216,view_yview[0]+124,string_copy(my_string,1,letter),2,4,0)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "screen_fade()\r\nif global.my_score>global.highscore submit_score()\r\ngame_restart()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "highscorething",
+ "index": 29,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": "message"
+}

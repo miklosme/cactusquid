@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 5,
+ "solid": 0,
+ "visible": 1,
+ "depth": 10,
+ "persistent": 0,
+ "parent": 3,
+ "mask": 5,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_angle=random(360)\r\namount=0\r\nenergie=30",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(explode3)\r\ninstance_create(x,y,objRings)\r\ndir=image_angle\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,objExplode)\r\nmy_id.direction=dir\r\nmy_id.speed=8\r\nmy_id.image_angle=dir\r\ndir+=45\r\n}\r\ninstance_create(x,y,objCore)\r\nobjGameplay.destroyed+=1\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x+lengthdir_x(10,dir),y+lengthdir_y(10,dir),objMine)\r\ndir+=45\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\n\r\nif amount<1 amount+=0.01 else \r\n{\r\nglobal.x=x\r\nglobal.y=y\r\nglobal.my_id=id\r\nalpha=draw_get_alpha()\r\ndraw_set_alpha(1)\r\ndraw_set_color(merge_color(c_white,background_color,0.8-random(0.1)))\r\nwith objTank\r\n{\r\nif point_distance(x,y,global.x,global.y)<220\r\n{\r\ntarget=global.my_id\r\ndir=point_direction(x,y,target.x,target.y)\r\nif speed>0\r\n{\r\nif beam>0 beam-=0.1\r\n}\r\nelse\r\n{\r\nif beam<3 beam+=0.1\r\n}\r\nbreload=2\r\ndraw_dotline(target.x,target.y,x,y,beam*2)\r\nif reload>0 reload-=beam\r\n}\r\n}\r\nwith objStar\r\n{\r\nif point_distance(x,y,global.x,global.y)<220\r\n{\r\ntarget=global.my_id\r\ndir=point_direction(x,y,target.x,target.y)\r\nif beam<1.5 beam+=0.05\r\nbreload=2\r\nreload-=beam\r\ndraw_dotline(target.x,target.y,x,y,beam*2)\r\nimage_angle+=beam*0.2\r\n}\r\n}\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_white)\r\n}\r\ndraw_cube(x-16*amount,y-16*amount,x+16*amount,y+16*amount,0.03*amount,image_angle)\r\ndraw_cylinder(x,y,12*amount,0.08*amount,0.03*amount)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPowerPlant",
+ "index": 7,
+ "sprite_name": "sprPowerPlant",
+ "mask_name": "sprPowerPlant",
+ "parent_name": "objEnemy"
+}

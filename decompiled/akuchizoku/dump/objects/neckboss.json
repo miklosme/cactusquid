@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 59,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 21,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "stretch=0\r\nmy_id1=id\r\ni=0\r\nrepeat (4)\r\n{\r\nmy_id=instance_create(x,y,neckpiece)\r\nmy_id.target=my_id1\r\nmy_id.angle=i\r\ni+=10\r\nmy_id1=my_id\r\n}\r\nmy_id=instance_create(x,y,neckeye)\r\nmy_id.target=my_id1\r\nmy_id.angle=i\r\nimage_xscale=8\r\nimage_yscale=8\r\nimage_speed=0.2\r\nmy_dir=0\r\namount=1.5\r\non=0\r\nturret=0\r\ninstance_create(x,y,bossturret)\r\ninstance_create(x,y,manturret)\r\ninstance_create(x,y,necktail)\r\ntail=0\r\nphase=0\r\nalarm[0]=500\r\nenergie=300\r\nhurt_spr=nnspr\r\nalpha=0\r\nready=0\r\nname='\"EYE UNIT\"#11:25 PM'",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<=0 exit\r\nif phase<2 phase+=1 else phase=0\r\nif phase=1\r\n{\r\non=1\r\ntail=0\r\nalarm[0]=600\r\n}\r\nif phase=2\r\n{\r\non=0\r\ntail=1\r\nalarm[0]=240+75\r\nnecktail.my_dir=0\r\n}\r\nif phase=0\r\n{\r\non=0\r\nphase=0\r\nalarm[0]=100\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<=0\r\n{\r\nmanturret.energie=-1\r\nif x>-220 {x-=2} else {with neckpiece instance_destroy() with bossturret instance_destroy() with necktail instance_destroy() with manturret instance_destroy() instance_destroy() exit}\r\nif stretch<1 stretch+=0.05 else stretch=1\r\nif amount>-2.8 amount-=0.1\r\ntail=1\r\nturret=0\r\nexit\r\n}\r\namount=3+lengthdir_x(1,my_dir)\r\nmy_dir+=2\r\nif on=1\r\n{\r\nif alarm[0]<60 turret=1\r\nif stretch<1 stretch+=0.05 else stretch=1\r\n}\r\nelse\r\n{\r\nturret=0\r\nif stretch>0 stretch-=0.05 else stretch=0\r\n}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>360 {x-=2 energie=300 alpha=0} else ready=1\r\ndraw_sprite_snap()\r\nif alpha>0 and energie>0\r\n{\r\nsprite=sprite_index\r\nalpha-=0.2\r\nimage_alpha=alpha\r\nsprite_index=hurt_spr\r\ndraw_sprite_snap()\r\nsprite_index=sprite\r\nimage_alpha=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "exit\r\nenergie=-1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  }
+ ],
+ "name": "neckboss",
+ "index": 92,
+ "sprite_name": "neckboss_spr",
+ "mask_name": null,
+ "parent_name": "boss"
+}

@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 19,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=2\r\nimage_yscale=2\r\ntype=floor(random(5))\r\nlife=600",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(type*55,random(255),255)\r\nimage_xscale=2+lengthdir_y(0.5,image_angle)\r\nimage_yscale=image_xscale\r\nimage_angle-=3\r\nif life>0 life-=1 else instance_destroy()\r\nif instance_exists(player)\r\n{\r\nif point_distance(x,y,player.x,player.y)<120\r\n{\r\nfriction=0\r\nspeed=16\r\ndirection=point_direction(x,y,player.x,player.y)\r\n}\r\nelse friction=0.2\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nsound_play(psound)\r\ndir=0\r\nrepeat (20)\r\n{\r\nmy_id=instance_create(x,y,blood)\r\nmy_id.image_blend=c_yellow\r\nmy_id.direction=dir\r\nmy_id.speed=10\r\nmy_id.image_angle=dir\r\ndir+=18\r\n}\r\nif type=0 {global.home=1 player.alarm[0]=1200}\r\nif type=1 {global.speedup=0.5 player.alarm[1]=1000}\r\nif type=2 {global.weak=1 player.alarm[2]=800}\r\nif type=3 {global.explup=1 player.alarm[3]=1000}\r\nif type=4 {global.bounce=1 player.alarm[4]=1200}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player"
+  }
+ ],
+ "name": "powerup",
+ "index": 31,
+ "sprite_name": "sprite19",
+ "mask_name": null,
+ "parent_name": null
+}

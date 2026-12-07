@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "step.wav",
+ "effects": 5,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndStep",
+ "index": 28,
+ "stored_compressed": true,
+ "file": "sndStep.wav"
+}

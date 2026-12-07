@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a9303.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "ringshoot",
+ "index": 22,
+ "stored_compressed": true,
+ "file": "ringshoot.wav"
+}

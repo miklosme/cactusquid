@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 121,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.25\r\nimage_xscale=8\r\nimage_yscale=7\r\nimage_blend=make_color_hsv(0,150,120)\r\ny=240\r\nimage_index=1\r\nsound_play(sndFallAsleep)\r\nbackground_color=make_color_hsv(160,100,60)\r\nimage_index=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.level=20 {\r\nglobal.text=string_upper(\"Ja drömde att#nån annan styrde#mina armar!\")\r\nglobal.subtext=\"I DREAMT SOMEONE WAS#CONTROLLING MY ARMS!\"\r\nglobal.my_room=rmBeatYourself\r\nroom_goto(rmMessage) exit\r\n}\r\nif global.level=28 {\r\nglobal.text=string_upper(\"Ja råkade sätta#kniven i huvet,#otäck dröm!\")\r\nglobal.subtext=\"I ACCIDENTALLY PUT A KNIFE#IN MY HEAD, SCARY DREAM!\"\r\nglobal.my_room=rmStabHead\r\nroom_goto(rmMessage) exit\r\n}\r\n//----------------------------------------\\\\\r\nif global.level=24 {\r\nglobal.text=string_upper(\"Ja drömde att ja#spela rysk roulette!\")\r\nglobal.subtext=\"I DREAMT I PLAYED#RUSSIAN ROULETTE!\"\r\nglobal.my_room=rmRoulette\r\nroom_goto(rmMessage) exit\r\n}\r\nif global.level=16 {\r\nglobal.text=string_upper(\"Ja körde#bil i drömmen#de gick jättefort!\")\r\nglobal.subtext=\"I DROVE A CAR IN MY DREAM,#IT WENT REALLY FAST!\"\r\nglobal.my_room=rmCar\r\nroom_goto(rmMessage) exit\r\n}\r\nif global.level=8 {\r\nglobal.text=string_upper(\"Ja drömde att#ja va en fågel!\")\r\nglobal.subtext=\"I DREAMT I WAS A BIRD!\"\r\nglobal.my_room=rmChicken\r\nroom_goto(rmMessage) exit\r\n}\r\nif global.level=12 {\r\nglobal.text=string_upper(\"I min dröm va#ja djupt ner i#mörka havet!\")\r\nglobal.subtext=\"IN MY DREAM I WAS DOWN#DEEP UNDER THE SEA!\"\r\nglobal.my_room=rmFishes\r\nroom_goto(rmMessage) exit\r\n}\r\nif global.level=4 {\r\nglobal.text=string_upper(\"Ja drömde nån#jävel tvinga mig#å dansa!\")\r\nglobal.subtext=\"I DREAMT SOME BASTARD#FORCED ME TO DANCE!\"\r\nglobal.my_room=rmDance\r\nroom_goto(rmMessage) exit\r\n}\r\nroom_goto(rmForrest1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(random(255),150,120)\r\ndraw_snap()\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objFallAsleep",
+ "index": 100,
+ "sprite_name": "sprFallAsleep",
+ "mask_name": null,
+ "parent_name": null
+}

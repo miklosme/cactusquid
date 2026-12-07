@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 6,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "target_x=x\r\ntarget_y=round(random(320))\r\nimage_speed=0\r\nalpha=0\r\nreload=100\r\nbig_reload=100\r\nimage_blend=c_red\r\nelectro=30",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if alpha<1 alpha+=0.05 else alpha=1\r\nif x=target_x and y=target_y\r\n{\r\nif reload=100 instance_create(x,y,enemy2)\r\nif reload>0 {reload-=1 image_blend=c_white exit} else\r\n{\r\nreload=100\r\n}\r\nimage_blend=c_red\r\nchance=floor(random(2))\r\nif chance=0 target_x=round(random(room_width)) else target_y=round(random(room_height))\r\n}\r\nelse\r\n{\r\nif x>target_x x-=1\r\nif x<target_x x+=1\r\nif y<target_y y+=1\r\nif y>target_y y-=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 15,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(obj_p) exit\r\nif image_blend=c_red exit\r\ninstance_destroy()\r\nrepeat(32) instance_create(x-48+random(96),y-48+random(96),glim)\r\ngameplay.blow=1 \r\nif instance_exists(obj_p) gameplay.the_score+=100\r\ngameplay.hits+=1\r\nstart_x=x\r\nstart_y=y\r\nif other.player=1\r\n{\r\nrepeat (abs(p1.x-x)/8)\r\n{\r\nmy_id=instance_create(start_x,y,dot)\r\nmy_id.image_xscale=6\r\nif p1.x>x start_x+=8 else start_x-=8\r\n}\r\nrepeat (abs(p1.y-y)/8)\r\n{\r\nmy_id=instance_create(p1.x,start_y,dot)\r\nmy_id.image_yscale=6\r\nif p1.y>y start_y+=8 else start_y-=8\r\n}\r\ninstance_create(p1.x,p1.y,cross)\r\n}\r\nelse\r\n{\r\nrepeat (abs(p2.x-x)/8)\r\n{\r\nmy_id=instance_create(start_x,p2.y,dot)\r\nmy_id.image_xscale=6\r\nif p2.x>x start_x+=8 else start_x-=8\r\n}\r\nrepeat (abs(p2.y-y)/8)\r\n{\r\nmy_id=instance_create(x,start_y,dot)\r\nmy_id.image_yscale=6\r\nif p2.y>y start_y+=8 else start_y-=8\r\n}\r\ninstance_create(p2.x,p2.y,cross)\r\n}\r\ninstance_create(x,y,cross)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with laser"
+  },
+  {
+   "type": 4,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(obj_p) exit\r\nif image_blend=c_red or other.image_blend=c_red\r\n{\r\nif other.image_blend=c_white gameplay.hits+=1\r\nother.image_blend=c_red \r\nother.direction=point_direction(other.x,other.y,instance_nearest(x,y,obj_p).x,instance_nearest(x,y,obj_p).y)\r\nother.speed=2\r\nexit\r\n}\r\nwith other instance_destroy()\r\ninstance_destroy()\r\nrepeat(32) instance_create(x-48+random(96),y-48+random(96),glim)\r\ngameplay.blow=1 \r\nif instance_exists(obj_p) gameplay.the_score+=100\r\ngameplay.hits+=1\r\nstart_x=x\r\nstart_y=y\r\nif other.player=1\r\n{\r\nrepeat (abs(p1.x-x)/8)\r\n{\r\nmy_id=instance_create(start_x,y,dot)\r\nmy_id.image_xscale=6\r\nif p1.x>x start_x+=8 else start_x-=8\r\n}\r\nrepeat (abs(p1.y-y)/8)\r\n{\r\nmy_id=instance_create(p1.x,start_y,dot)\r\nmy_id.image_yscale=6\r\nif p1.y>y start_y+=8 else start_y-=8\r\n}\r\ninstance_create(p1.x,p1.y,cross)\r\n}\r\nelse\r\n{\r\nrepeat (abs(p2.x-x)/8)\r\n{\r\nmy_id=instance_create(start_x,p2.y,dot)\r\nmy_id.image_xscale=6\r\nif p2.x>x start_x+=8 else start_x-=8\r\n}\r\nrepeat (abs(p2.y-y)/8)\r\n{\r\nmy_id=instance_create(x,start_y,dot)\r\nmy_id.image_yscale=6\r\nif p2.y>y start_y+=8 else start_y-=8\r\n}\r\ninstance_create(p2.x,p2.y,cross)\r\n}\r\ninstance_create(x,y,cross)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  }
+ ],
+ "name": "enemy1",
+ "index": 3,
+ "sprite_name": "sprite2",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 8,
+ "height": 8,
+ "bbox_left": 1,
+ "bbox_right": 7,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 0,
+ "name": "sprSpaceMan",
+ "index": 22,
+ "frame_count": 4,
+ "files": [
+  "sprSpaceMan/0.png",
+  "sprSpaceMan/1.png",
+  "sprSpaceMan/2.png",
+  "sprSpaceMan/3.png"
+ ]
+}

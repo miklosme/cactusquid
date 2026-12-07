@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 108,
+ "height": 81,
+ "bbox_left": 24,
+ "bbox_right": 87,
+ "bbox_bottom": 60,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 54,
+ "origin_y": 40,
+ "name": "sprite15",
+ "index": 15,
+ "frame_count": 9,
+ "files": [
+  "sprite15/0.png",
+  "sprite15/1.png",
+  "sprite15/2.png",
+  "sprite15/3.png",
+  "sprite15/4.png",
+  "sprite15/5.png",
+  "sprite15/6.png",
+  "sprite15/7.png",
+  "sprite15/8.png"
+ ]
+}

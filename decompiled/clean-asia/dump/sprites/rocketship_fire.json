@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 0,
+ "bbox_right": 8,
+ "bbox_bottom": 52,
+ "bbox_top": 11,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 32,
+ "name": "rocketship_fire",
+ "index": 93,
+ "frame_count": 4,
+ "files": [
+  "rocketship_fire/0.png",
+  "rocketship_fire/1.png",
+  "rocketship_fire/2.png",
+  "rocketship_fire/3.png"
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 18,
+ "bbox_left": 1,
+ "bbox_right": 14,
+ "bbox_bottom": 17,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 9,
+ "name": "sprDancing",
+ "index": 18,
+ "frame_count": 8,
+ "files": [
+  "sprDancing/0.png",
+  "sprDancing/1.png",
+  "sprDancing/2.png",
+  "sprDancing/3.png",
+  "sprDancing/4.png",
+  "sprDancing/5.png",
+  "sprDancing/6.png",
+  "sprDancing/7.png"
+ ]
+}

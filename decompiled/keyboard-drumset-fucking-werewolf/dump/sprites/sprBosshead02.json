@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 100,
+ "bbox_right": 208,
+ "bbox_bottom": 125,
+ "bbox_top": 28,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 154,
+ "origin_y": 70,
+ "name": "sprBosshead02",
+ "index": 76,
+ "frame_count": 12,
+ "files": [
+  "sprBosshead02/0.png",
+  "sprBosshead02/1.png",
+  "sprBosshead02/2.png",
+  "sprBosshead02/3.png",
+  "sprBosshead02/4.png",
+  "sprBosshead02/5.png",
+  "sprBosshead02/6.png",
+  "sprBosshead02/7.png",
+  "sprBosshead02/8.png",
+  "sprBosshead02/9.png",
+  "sprBosshead02/10.png",
+  "sprBosshead02/11.png"
+ ]
+}

@@ -1,0 +1,6 @@
+== twa.exe: gm6 (Game Maker 6.x (gamedata magic at 800000))
+header at 800000, version 600
+OK 6.x {"sprites": 27, "sounds": 11, "fonts": 1, "objects": 27, "rooms": 2}
+Dec 07, 2026 12:59:50 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check twa.gm6: LGM_OK Shader=0 Constants=-1 Script=0 Path=0 Sound=11 Background=0 Timeline=0 GmObject=27 Room=2 Include=0 Sprite=27 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

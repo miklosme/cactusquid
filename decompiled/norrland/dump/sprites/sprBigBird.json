@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 128,
+ "height": 136,
+ "bbox_left": 8,
+ "bbox_right": 119,
+ "bbox_bottom": 127,
+ "bbox_top": 16,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 64,
+ "origin_y": 68,
+ "name": "sprBigBird",
+ "index": 30,
+ "frame_count": 10,
+ "files": [
+  "sprBigBird/0.png",
+  "sprBigBird/1.png",
+  "sprBigBird/2.png",
+  "sprBigBird/3.png",
+  "sprBigBird/4.png",
+  "sprBigBird/5.png",
+  "sprBigBird/6.png",
+  "sprBigBird/7.png",
+  "sprBigBird/8.png",
+  "sprBigBird/9.png"
+ ]
+}

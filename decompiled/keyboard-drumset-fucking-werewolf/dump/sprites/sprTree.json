@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 2,
+ "bbox_right": 22,
+ "bbox_bottom": 23,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 24,
+ "name": "sprTree",
+ "index": 33,
+ "frame_count": 5,
+ "files": [
+  "sprTree/0.png",
+  "sprTree/1.png",
+  "sprTree/2.png",
+  "sprTree/3.png",
+  "sprTree/4.png"
+ ]
+}

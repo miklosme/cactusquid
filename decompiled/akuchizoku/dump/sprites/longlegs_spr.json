@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 64,
+ "bbox_left": 12,
+ "bbox_right": 24,
+ "bbox_bottom": 63,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 32,
+ "name": "longlegs_spr",
+ "index": 88,
+ "frame_count": 7,
+ "files": [
+  "longlegs_spr/0.png",
+  "longlegs_spr/1.png",
+  "longlegs_spr/2.png",
+  "longlegs_spr/3.png",
+  "longlegs_spr/4.png",
+  "longlegs_spr/5.png",
+  "longlegs_spr/6.png"
+ ]
+}

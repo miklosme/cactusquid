@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 48,
+ "bbox_left": 7,
+ "bbox_right": 40,
+ "bbox_bottom": 39,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 8,
+ "name": "deadbear",
+ "index": 142,
+ "frame_count": 10,
+ "files": [
+  "deadbear/0.png",
+  "deadbear/1.png",
+  "deadbear/2.png",
+  "deadbear/3.png",
+  "deadbear/4.png",
+  "deadbear/5.png",
+  "deadbear/6.png",
+  "deadbear/7.png",
+  "deadbear/8.png",
+  "deadbear/9.png"
+ ]
+}

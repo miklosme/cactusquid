@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 5,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 10,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "check=0\r\nmy_i[0]=instance_create(x+-12,y+-180,sblock)\r\nmy_i[1]=instance_create(x+-12,y+12,sblock)\r\nmy_i[2]=instance_create(x+12,y+12,sblock)\r\nmy_i[3]=instance_create(x+-12,y+-12,sblock)\r\nmy_i[4]=instance_create(x+12,y+-12,sblock)\r\nmy_i[5]=instance_create(x+-12,y+-60,sblock)\r\nmy_i[6]=instance_create(x+12,y+-60,sblock)\r\nmy_i[7]=instance_create(x+12,y+-108,sblock)\r\nmy_i[8]=instance_create(x+-12,y+-108,sblock)\r\nmy_i[9]=instance_create(x+-12,y+-156,sblock)\r\nmy_i[10]=instance_create(x+12,y+-156,sblock)\r\nmy_i[11]=instance_create(x+12,y+-180,sblock)\r\nmy_i[12]=instance_create(x+36,y+-180,sblock)\r\nmy_i[13]=instance_create(x+-36,y+-180,sblock)\r\nmy_i[14]=instance_create(x+-12,y+60,sblock)\r\nmy_i[15]=instance_create(x+12,y+60,sblock)\r\nmy_i[16]=instance_create(x+-36,y+108,sblock)\r\nmy_i[17]=instance_create(x+-60,y+108,sblock)\r\nmy_i[18]=instance_create(x+12,y+108,sblock)\r\nmy_i[19]=instance_create(x+-12,y+108,sblock)\r\nmy_i[20]=instance_create(x+36,y+108,sblock)\r\nmy_i[21]=instance_create(x+60,y+108,sblock)\r\nmy_i[22]=instance_create(x+-12,y+156,sblock)\r\nmy_i[23]=instance_create(x+-36,y+132,sblock)\r\nmy_i[24]=instance_create(x+-36,y+156,sblock)\r\nmy_i[25]=instance_create(x+36,y+156,sblock)\r\nmy_i[26]=instance_create(x+12,y+156,sblock)\r\nmy_i[27]=instance_create(x+36,y+132,sblock)\r\nmy_i[28]=instance_create(x+-12,y+180,sblock)\r\ninstance_create(x-12,y+180,grenader)\r\nmy_i[29]=instance_create(x+12,y+180,sblock)\r\ninstance_create(x+12,y+180,grenader)\r\nmy_i[30]=instance_create(x+60,y+-36,sblock)\r\ninstance_create(x+60,y-36,enemy_gun)\r\nmy_i[31]=instance_create(x+108,y+-36,sblock)\r\nmy_id=instance_create(x+108,y-36,enemy_wgun)\r\nmy_id.rate=1\r\nmy_i[32]=instance_create(x+156,y+-36,sblock)\r\nmy_id=instance_create(x+156,y-36,enemy_wgun)\r\nmy_id.rate=1\r\nmy_i[33]=instance_create(x+204,y+-36,sblock)\r\nmy_i[34]=instance_create(x+204,y+-12,sblock)\r\nmy_i[35]=instance_create(x+-60,y+-36,sblock)\r\nmy_id=instance_create(x-60,y-36,enemy_gun)\r\nmy_i[36]=instance_create(x+-108,y+-36,sblock)\r\nmy_id=instance_create(x-108,y-36,enemy_wgun)\r\nmy_id.dir_change=-1\r\nmy_id.rate=1\r\nmy_i[37]=instance_create(x+-156,y+-36,sblock)\r\nmy_id=instance_create(x-156,y-36,enemy_wgun)\r\nmy_id.dir_change=-1\r\nmy_id.rate=1\r\nmy_i[38]=instance_create(x+-204,y+-36,sblock)\r\nmy_i[39]=instance_create(x+-204,y+-12,sblock)\r\npieces=40\r\ni=0\r\nrepeat pieces\r\n{\r\nmy_i[i].target=id\r\nmy_i[i].energie=2\r\nmy_i[i].image_blend=c_silver\r\nmy_i[i].my_color=c_silver\r\ni+=1\r\n}\r\nmy_dir=0\r\nstart=0\r\nimage_blend=c_red\r\nalarm[0]=600\r\ntarget_x=random(640)\r\ntarget_y=random(480)\r\nalarm[1]=200\r\ndir=0\r\nshoot=0\r\nreload=0\r\nimage_speed=0.2\r\nf_reload=150\r\ns_dir=270\r\nglobal.enemy4=\"MECHANICAL/CARRIER\"\r\nglobal.enemy4_time=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_id=instance_create(x,y,pblow)\r\nmy_id.image_blend=c_blue\r\nmy_id=instance_create(x,y,pripple)\r\nmy_id.my_color=c_blue\r\nmy_id=instance_create(x,y,screen_shake)\r\nmy_id.shake_minus=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 2,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "shots=0 shoot=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[1]"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "target_x=100+random(440)\r\ntarget_y=80+random(320)\r\nalarm[0]=120",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if check=1 {check=0 check_glass()}\r\nglobal.enemy4_time+=1\r\nif start=0 exit\r\nif my_dir<-hspeed*5 my_dir+=0.1\r\nif my_dir>-hspeed*5 my_dir-=0.1\r\ni=0\r\ndead=0\r\nif !instance_exists(egun)\r\n{\r\nif f_reload>0 f_reload-=1 else \r\n{\r\nif s_dir=-90\r\n{\r\nsound_play(big_shoot)\r\nrepeat (36)\r\n{\r\nmy_id=instance_create(x,y,grenade_shot)\r\nmy_id.direction=s_dir\r\nmy_id.speed=4\r\ns_dir+=10\r\nf_reload=45\r\n}\r\ns_dir-=360\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y,grenade_shot)\r\nmy_id.direction=s_dir\r\nmy_id.speed=3\r\ns_dir+=360/12\r\nf_reload=45\r\n}\r\n}\r\nelse\r\n{\r\nsound_play(enemy_shoot)\r\nmy_id=instance_create(x,y,grenade_shot)\r\nmy_id.direction=s_dir\r\nmy_id.speed=3\r\nmy_id=instance_create(x,y,grenade_shot)\r\nmy_id.direction=s_dir-120\r\nmy_id.speed=3\r\nmy_id=instance_create(x,y,grenade_shot)\r\nmy_id.direction=s_dir-240\r\nmy_id.speed=3\r\ns_dir-=10\r\nif s_dir>-90 f_reload=10 else f_reload=45\r\n}\r\n}\r\n}\r\nrepeat pieces\r\n{\r\nif !instance_exists(my_i[i]) dead+=1 else\r\n{\r\nmy_i[i].x=x+lengthdir_x(my_i[i].dist,my_i[i].dir+my_dir)\r\nmy_i[i].y=y+lengthdir_y(my_i[i].dist,my_i[i].dir+my_dir)\r\nmy_i[i].image_angle=my_dir\r\n}\r\ni+=1\r\n}\r\nif dead=pieces \r\n{\r\nif image_xscale>0 image_xscale-=0.025 else instance_destroy()\r\nimage_yscale=image_xscale\r\n}\r\nmotion_add(point_direction(x,y,target_x,target_y),0.05)\r\nif speed>2 speed=2\r\nif point_distance(x,y,target_x,target_y)<2\r\n{\r\ntarget_x=100+random(440)\r\ntarget_y=80+random(320)\r\nalarm[0]=120\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "metal_ship4",
+ "index": 58,
+ "sprite_name": "sprite2",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 48,
+ "bbox_left": 0,
+ "bbox_right": 47,
+ "bbox_bottom": 43,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 24,
+ "name": "sprBigBullet",
+ "index": 17,
+ "frame_count": 5,
+ "files": [
+  "sprBigBullet/0.png",
+  "sprBigBullet/1.png",
+  "sprBigBullet/2.png",
+  "sprBigBullet/3.png",
+  "sprBigBullet/4.png"
+ ]
+}

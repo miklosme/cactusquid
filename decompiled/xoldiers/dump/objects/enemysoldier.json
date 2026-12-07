@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 12,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 28,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.2\r\nenergie=0\r\nalarm[0]=1\r\nmy_vspeed=0\r\nmy_hspeed=0\r\nimage_blend=c_green\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player) exit\r\ntarget=instance_nearest(x,y,player)\r\n\r\nchance=round(random(1))\r\nif chance=0 {if target.y<y my_vspeed=-0.25 else my_vspeed=0.25 my_hspeed=0}\r\nif chance=1 {if target.x<x my_hspeed=-0.25 else my_hspeed=0.25 my_vspeed=0}\r\nalarm[0]=30",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player) or !instance_exists(castle) {image_speed=0 exit}\r\ntarget=instance_nearest(x,y,player)\r\nif target.x<x\r\n{\r\nsprite_index=sprEnemySoldier\r\nif target.x>x-80 and target.x<x and target.y>y-5 and target.y<y+5 \r\n{\r\nimage_index=0\r\nif reload>0 {reload-=1 exit} else\r\n{\r\ncontroller.sh1=1 \r\nreload=120\r\nmy_id=instance_create(x-8,y,enemybullet)\r\nmy_id.hspeed=-2\r\nmy_id.image_blend=c_lime\r\n}\r\n}\r\n}\r\nelse\r\n{\r\nsprite_index=sprPlayer\r\nif target.x<x+80 and target.x>x and target.y>y-5 and target.y<y+5 \r\n{\r\nimage_index=0\r\nif reload>0 {reload-=1 exit} else\r\n{\r\ncontroller.sh1=1 \r\nreload=120\r\nmy_id=instance_create(x+13,y,enemybullet)\r\nmy_id.hspeed=2\r\nmy_id.image_blend=c_lime\r\n}\r\n}\r\n}\r\n\r\nif place_free(x+my_hspeed,y) x+=my_hspeed else {alarm[0]=1 my_hspeed=0} \r\nif place_free(x,y+my_vspeed) y+=my_vspeed else {alarm[0]=1 my_vspeed=0} \r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nrepeat (5) {my_id=instance_create(x,y,miniexplosion) my_id.image_blend=c_red my_id.image_speed=0.5}\r\ncontroller.combotime=100\r\nsound_play(kill)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_my_sprite()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "enemysoldier",
+ "index": 17,
+ "sprite_name": "sprEnemySoldier",
+ "mask_name": "maskSoldier",
+ "parent_name": null
+}

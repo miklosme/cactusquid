@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "Intro2.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndIntro2",
+ "index": 82,
+ "stored_compressed": true,
+ "file": "sndIntro2.wav"
+}

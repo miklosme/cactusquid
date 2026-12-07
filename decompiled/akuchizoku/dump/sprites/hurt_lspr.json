@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 25,
+ "height": 25,
+ "bbox_left": 0,
+ "bbox_right": 24,
+ "bbox_bottom": 20,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "hurt_lspr",
+ "index": 207,
+ "frame_count": 5,
+ "files": [
+  "hurt_lspr/0.png",
+  "hurt_lspr/1.png",
+  "hurt_lspr/2.png",
+  "hurt_lspr/3.png",
+  "hurt_lspr/4.png"
+ ]
+}

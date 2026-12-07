@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 7,
+ "height": 7,
+ "bbox_left": 0,
+ "bbox_right": 6,
+ "bbox_bottom": 6,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 3,
+ "name": "sprSmallBlood",
+ "index": 13,
+ "frame_count": 8,
+ "files": [
+  "sprSmallBlood/0.png",
+  "sprSmallBlood/1.png",
+  "sprSmallBlood/2.png",
+  "sprSmallBlood/3.png",
+  "sprSmallBlood/4.png",
+  "sprSmallBlood/5.png",
+  "sprSmallBlood/6.png",
+  "sprSmallBlood/7.png"
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 11,
+ "solid": 1,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_index=floor(random(7))\r\nif round(random(3))=2 image_index=2\r\nif image_index=0 {global.name=\"EGG\" image_blend=c_white}\r\nif image_index=1 {global.name='\"SAUCE\"' image_blend=merge_color(c_olive,c_yellow,0.5)}\r\nif image_index=2 {\r\nimage_blend=merge_color(c_maroon,c_gray,random(0.5))\r\nglobal.name=choose('\"SALAMI\"','\"HAM\"','\"BEEF\"','\"SAUSAGE\"','\"MEAT\"')\r\n}\r\nif image_index=3 {image_blend=c_green global.name=\"SALLAD\"}\r\nif image_index=4 {image_blend=c_white global.name=\"ONION\"}\r\nif image_index=5 {image_blend=c_olive global.name=\"POTATO\"}\r\nif image_index=6 {image_blend=c_white global.name=\"FORK\"}\r\nif image_index=7 {image_blend=c_white global.name=\"KNIFE\"}\r\nimage_xscale=8\r\nimage_yscale=8\r\ny=-50\r\nvspeed=4\r\nimage_speed=0\r\nwait=3",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if wait>0 wait-=1\r\nif vspeed>0 {\r\nx=round(mouse_x*0.1)*10\r\nif x<64 x=64\r\nif x>room_width-64 x=room_width-64\r\n} else exit\r\nif !place_free(x,y) {\r\nif speed>0 {\r\nif place_free(room_width*0.5,-50) and wait=0 instance_create(room_width*0.5,-50,objFood) else {\r\nwith objSurfacer {\r\ncolor1=make_color_hsv(random(255),150,150)\r\ncolor2=make_color_hsv(random(255),150,200)\r\nrepeat(180) {\r\nsurface_set_target(surf)\r\ndraw_set_color(color1)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_color(c_dkgray)\r\ndraw_text_transformed(room_width/4+2,room_height/4+2,\"NORDIC GAME JAM#SANDWICH DELUXE\",2.5,4,0)\r\ndraw_set_color(color2)\r\ndraw_text_transformed(room_width/4,room_height/4,\"NORDIC GAME JAM#SANDWICH DELUXE\",2.5,4,0)\r\ndraw_set_valign(fa_top)\r\nsurface_reset_target()\r\nmy_x1+=-0.2+random(0.4)\r\nmy_x2+=-0.2+random(0.4)\r\nif round(random(60))=2 my_x1=3-random(6)\r\nif round(random(60))=2 my_x2=3-random(6)\r\ndraw_surface_ext(surf,0,0,2,2,0,c_white,0.25)\r\ndraw_surface_ext(surf,my_x1,0,2,2,0,c_lime,0.08)\r\ndraw_surface_ext(surf,my_x2,0,2,2,0,c_red,0.08)\r\nscreen_refresh()\r\nsleep(3000/180)\r\n}\r\n}\r\nsound_stop(sndEat)\r\nroom=rmGameJam\r\n}\r\n}\r\nspeed=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "objFood",
+ "index": 10,
+ "sprite_name": "sprFood",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndPunch2.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndPunch2",
+ "index": 58,
+ "stored_compressed": true,
+ "file": "sndPunch2.wav"
+}

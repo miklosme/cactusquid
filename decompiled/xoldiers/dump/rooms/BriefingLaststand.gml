@@ -1,0 +1,7 @@
+// room BriefingLaststand creation code
+// (none)
+
+// instance 100266 (briefing at 320,112) creation code
+text[0]="ATTENTION XOLDIERS! THE ENEMY#HAS MADE THEIR FINAL STAND HERE! ONCE#WE'VE ELIMINATED THE ENEMY HERE#NOTHING STANDS IN THE WAY OF OUR FINAL,#GLORIOUS VICTORY IN THEIR CAPITAL! "
+global.mission="THE FINAL STAND"
+texts=0

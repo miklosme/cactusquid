@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 8,
+ "bbox_right": 23,
+ "bbox_bottom": 31,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 16,
+ "name": "sprEnemyMove",
+ "index": 5,
+ "frame_count": 4,
+ "files": [
+  "sprEnemyMove/0.png",
+  "sprEnemyMove/1.png",
+  "sprEnemyMove/2.png",
+  "sprEnemyMove/3.png"
+ ]
+}

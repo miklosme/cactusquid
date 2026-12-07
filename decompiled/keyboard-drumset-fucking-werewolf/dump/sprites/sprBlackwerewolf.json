@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 43,
+ "bbox_right": 104,
+ "bbox_bottom": 238,
+ "bbox_top": 177,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 69,
+ "origin_y": 240,
+ "name": "sprBlackwerewolf",
+ "index": 78,
+ "frame_count": 1,
+ "files": [
+  "sprBlackwerewolf/0.png"
+ ]
+}

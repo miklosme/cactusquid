@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 80,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.25\r\nindex=0\r\ncurrent=0\r\ni=0\r\nrepeat (6) {\r\nbutton[i]=choose(vk_up,vk_down,vk_left,vk_right)\r\ni+=1\r\nmy_x[i]=0\r\nmy_y[i]=0\r\n}\r\nimage_xscale=3\r\nimage_yscale=3\r\n\r\nmyx=0\r\nmyy=0\r\nshake=0\r\n\r\non=1\r\nalarm[0]=20\r\nblinks=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=!on\r\nif blinks>0 {blinks-=1 alarm[0]=20}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if current<6 {\r\nif keyboard_lastkey=button[current] {\r\nkeyboard_lastkey=\"\"\r\ncurrent+=1\r\nshake=10\r\nsound_play(choose(sndAssemble1,sndAssemble2,sndAssemble3))\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if current>0 draw_sprite_ext(sprite_index,current-1,x+myx+shake-random(shake*2),y+myy+shake-random(shake*2),5,5,image_angle,image_blend,image_alpha)\r\nif shake>0 shake-=1\r\ni=0\r\nrepeat (6) {\r\nif current>i add=1 else add=0\r\ndraw_sprite_ext(sprSkeletonparts,i*2+add,x+my_x[i],y+240+my_y[i],image_xscale,image_yscale,0,c_white,1)\r\nmy_x[i]+=1-random(2)\r\nmy_y[i]+=1-random(2)\r\n\r\nif round(random(30))=2 my_x[i]=0\r\nif round(random(30))=2 my_y[i]=0\r\ni+=1\r\n}\r\n\r\n\r\ni=current\r\nrepeat (6-current) {\r\nif button[i]=vk_left angle=180\r\nif button[i]=vk_right angle=0\r\nif button[i]=vk_up angle=90\r\nif button[i]=vk_down angle=270\r\ndraw_sprite_ext(sprArrow,image_index,x-73*image_xscale+i*(30*image_xscale)+my_x[i],y+120+my_y[i],2.5,2.5,angle,c_white,1)\r\ni+=1\r\n}\r\n\r\ndraw_set_font(fntTitleScreen)\r\ndraw_set_halign(fa_center)\r\ndraw_set_color(c_black)\r\nif on draw_text_transformed(room_width/2-2,y+114,\"ASSEMBLE YOUR WEAPON\",2.5,2.5,0)\r\nif on draw_text_transformed(room_width/2+2,y+114,\"ASSEMBLE YOUR WEAPON\",2.5,2.5,0)\r\nif on draw_text_transformed(room_width/2,y+114-2,\"ASSEMBLE YOUR WEAPON\",2.5,2.5,0)\r\nif on draw_text_transformed(room_width/2,y+114+2,\"ASSEMBLE YOUR WEAPON\",2.5,2.5,0)\r\ndraw_set_color(merge_color(c_lime,c_yellow,random(1)))\r\nif on draw_text_transformed(room_width/2,y+114,\"ASSEMBLE YOUR WEAPON\",2.5,2.5,0)\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objSkeleton",
+ "index": 50,
+ "sprite_name": "sprSkeletongun",
+ "mask_name": null,
+ "parent_name": null
+}

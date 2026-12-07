@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 16,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 17,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_dir=0\r\nreload=0\r\nactive=0\r\nenergie=10\r\nshoot=30\r\ndepth=-y*(1/16)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>0 reload-=1 else\r\n{\r\nif !instance_exists(player) {active=0 exit}\r\nreload=10\r\nif !collision_line(x,y,player.x,player.y,block,0,1) active=1 else {shoot=30 active=0}\r\n}\r\nif energie<=0\r\n{\r\nsound_play(explsnd)\r\ninstance_create(x+8,y+8,explosion)\r\nrepeat (16) instance_create(x,y,spark)\r\nobjSurfacer.distance=30\r\nglobal.hitx=x\r\nglobal.hity=y\r\ninstance_destroy()\r\nif collector.shake<5 collector.shake=5\r\n}\r\nif active=1\r\n{\r\nif shoot>0 shoot-=1 else\r\n{\r\nsound_play(shoot1)\r\nshoot=4\r\nmy_id=instance_create(x+8+lengthdir_x(6,my_dir),y+4+lengthdir_y(3,my_dir),ebullet)\r\nmy_id.direction=my_dir-3+random(6)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.speed=8\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=0\r\n{\r\nif my_dir<360 my_dir+=1 else my_dir=0\r\n}\r\nelse\r\n{\r\nif instance_exists(player) dir = point_direction(x,y,player.x,player.y) else {my_dir=dir active=0}\r\n\r\nif my_dir-dir > 180 then dir = 360 + dir\r\nif dir-my_dir > 180 then dir = dir - 360\r\n\r\nif my_dir > dir then my_dir -=5\r\nif my_dir < dir my_dir +=5\r\n}\r\nif my_dir<0 my_dir+=360 if my_dir>360 my_dir-=360\r\nif my_dir>=0 and my_dir<180 draw_sprite(sprite17,0,x+8+lengthdir_x(6,my_dir),y+4+lengthdir_y(3,my_dir))\r\ndraw_outline(sprite_index,image_index,x,y)\r\nif my_dir>=180 draw_outline(sprite17,0,x+8+lengthdir_x(6,my_dir),y+4+lengthdir_y(3,my_dir))",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "turret",
+ "index": 16,
+ "sprite_name": "sprite16",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

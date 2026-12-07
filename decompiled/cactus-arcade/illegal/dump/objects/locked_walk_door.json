@@ -1,0 +1,61 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 1,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 1,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(ball) and !instance_exists(water)\r\n{\r\ninstance_destroy()\r\ninstance_create(x,y,walker_door)\r\n}\r\nimage_alpha=0.5+random(0.5)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "locked_walk_door",
+ "index": 54,
+ "sprite_name": "sprite1",
+ "mask_name": null,
+ "parent_name": "wall"
+}

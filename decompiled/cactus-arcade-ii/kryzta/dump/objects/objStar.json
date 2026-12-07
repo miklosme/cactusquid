@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 3,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_angle=random(360)\r\ndist=0\r\nbeam=0\r\nbreload=0\r\nfraction=0\r\nimage_xscale=4\r\nimage_yscale=4\r\nenergie=1\r\nlength=0\r\nreload=0\r\nsize=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "dir=image_angle\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,objExplode)\r\nmy_id.direction=dir\r\nmy_id.speed=4\r\nmy_id.image_angle=dir\r\ndir+=45\r\n}\r\nsound_play(explode2)\r\ninstance_create(x,y,objSledge)\r\nobjGameplay.destroyed+=1\r\nrepeat (6)\r\n{\r\nmy_id=instance_create(x+lengthdir_x(10,dir),y+lengthdir_y(10,dir),objMine)\r\ndir+=60\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if breload>0 breload-=1 else {beam=0}\r\nif fraction<1 fraction+=0.05 else fraction=0\r\nif length>=80\r\n{\r\nif reload>0 reload-=1 else\r\n{\r\nreload=30\r\nmy_id=instance_create(x,y,objMissile)\r\nmy_id.speed=1\r\nmy_id.parent=id\r\nmy_id.direction=random(360)\r\nsound_play(launch)\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_angle+=0.5\r\nalpha=draw_get_alpha()\r\ndraw_set_alpha(0.8-(length*0.005)-random(0.2))\r\nif point_distance(x,y,objPlayer.x,objPlayer.y)<160\r\n{\r\nif length<80 length+=10\r\n}\r\nelse\r\n{\r\nif length>0 length-=1\r\n}\r\ndraw_star(x,y,image_angle,length,0.03)\r\ndraw_set_alpha(alpha)\r\ndraw_cylinder(x,y,8*size,0.03*size,0)\r\nif size<1 size+=0.01",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objStar",
+ "index": 8,
+ "sprite_name": "sprBullet",
+ "mask_name": null,
+ "parent_name": "objEnemy"
+}

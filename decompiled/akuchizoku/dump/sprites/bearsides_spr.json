@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 30,
+ "bbox_bottom": 31,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 0,
+ "name": "bearsides_spr",
+ "index": 143,
+ "frame_count": 2,
+ "files": [
+  "bearsides_spr/0.png",
+  "bearsides_spr/1.png"
+ ]
+}

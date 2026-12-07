@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 16,
+ "bbox_left": 0,
+ "bbox_right": 31,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 8,
+ "name": "sprMisc",
+ "index": 26,
+ "frame_count": 6,
+ "files": [
+  "sprMisc/0.png",
+  "sprMisc/1.png",
+  "sprMisc/2.png",
+  "sprMisc/3.png",
+  "sprMisc/4.png",
+  "sprMisc/5.png"
+ ]
+}

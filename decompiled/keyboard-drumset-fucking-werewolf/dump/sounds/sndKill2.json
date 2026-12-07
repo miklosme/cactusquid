@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "kill2.wav",
+ "effects": 0,
+ "volume": 0.87,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndKill2",
+ "index": 24,
+ "stored_compressed": true,
+ "file": "sndKill2.wav"
+}

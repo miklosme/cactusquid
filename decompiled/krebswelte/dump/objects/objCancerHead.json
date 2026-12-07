@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 30,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": 18,
+ "mask": 31,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(random(255),60+random(100),60+random(100))\r\nimage_xscale=1\r\nimage_yscale=1\r\nif round(random(1)) {image_xscale=-1 hspeed=abs(hspeed)}\r\nalarm[0]=30+random(100)\r\nimage_speed=0\r\nenergie=150\r\nenergie2=50\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(10))=2 and hspeed=0 {hspeed=-0.5+round(random(1)) alarm[0]=30+random(60)} else {alarm[0]=100+random(30) hspeed=0 image_speed=0 image_index=0}\r\nimage_xscale=-1+round(random(1))*2\r\nif hspeed<0 image_xscale=-1 \r\nif hspeed>0 image_xscale=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if speed>0 {image_speed=abs(hspeed)*0.25 if place_free(x+hspeed*10,y+1) or (!place_free(x+hspeed,y)) {hspeed=0 image_speed=0 image_index=0}}\r\n\r\n\r\nif !instance_exists(objPlayer) exit\r\nif round(objPlayer.y*0.25)*4=round(y*0.25)*4 \r\n{\r\nif reload>0 reload-=1 else {\r\nreload=30\r\nif point_distance(x,y,objPlayer.x,objPlayer.y)<120\r\n{\r\nalarm[0]=100\r\nif objPlayer.x<x {image_xscale=-1 hspeed=-1} else {image_xscale=1 hspeed=1}\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie2>other.energie energie2-=other.energie else \r\n{\r\nexplode(x,y+2)\r\nexplode(x-4,y+8)\r\nexplode(x+4,y+8)\r\nexplode_walls()\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x-4+random(8),y,objCancerSpider)\r\nmy_id.vspeed=-2-random(1)\r\nmy_id.direction+=-20+random(40)\r\n}\r\nrepeat (5+round(random(20)))\r\n{\r\nmy_id=instance_create(x,y+5,objCoin)\r\nmy_id.vspeed=-1-random(0.5)\r\nmy_id.direction+=-30+random(60)\r\nmy_id.value=my_id.value*5\r\n}\r\ninstance_destroy()\r\n}\r\nwith other \r\n{\r\nif image_index>=4\r\n{\r\nexplode(x,y) \r\nexplode_walls()\r\ninstance_destroy()\r\n}\r\nif image_index=2\r\n{\r\ninstance_destroy()\r\ninstance_create(x,y,objExplosion)\r\n}\r\nif image_index<2 or image_index=3\r\n{\r\ninstance_destroy()\r\ninstance_create(x,y,objSmoke)\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objProjectile"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_my_sprite()\r\n/*draw_sprite_ext(sprNpcHeads,head,x,y-index,image_xscale,image_yscale,0,color,1)\r\ndraw_sprite_ext(sprNpcBodies,torso+index,x,y-index,image_xscale,image_yscale,0,color,1)\r\ndraw_sprite_ext(sprNpcLegs,legs+index,x,y-index,image_xscale,image_yscale,0,color,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objCancerHead",
+ "index": 32,
+ "sprite_name": "sprCancerHead",
+ "mask_name": "msk16x16",
+ "parent_name": "objCancer"
+}

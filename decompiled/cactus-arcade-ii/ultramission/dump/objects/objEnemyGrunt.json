@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 26,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": 17,
+ "mask": 6,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nmy_dir=0\r\nmy_gun=instance_create(x,y,shotgun)\r\nreload=random(10)\r\ndirection=round(random(4))*90\r\ndir=direction\r\ndist=8\r\nenergie=1\r\nactive=0\r\nalarm[0]=100+random(50)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "alarm[0]=100-random(25)\r\nif round(random(1))\r\n{\r\ndirection=90*floor(random(4))\r\nspeed=round(random(1))*2\r\nif !place_free(x+lengthdir_x(8,direction),y+lengthdir_y(8,direction)) {speed=0 image_speed=0}\r\nif hspeed>0 image_xscale=1 else image_xscale=-1\r\nif speed>0 image_speed=0.2 else image_speed=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<4 hspeed=abs(hspeed)\r\nif x>room_width-4 hspeed=-abs(hspeed)\r\nif y<4 vspeed=abs(vspeed)\r\nif y>room_height-4 vspeed=-abs(vspeed)\r\nif hspeed>0 image_xscale=1 \r\nif hspeed<0 image_xscale=-1\r\ndepth=-y*(1/16)\r\nif !place_free(x+lengthdir_x(8,direction),y+lengthdir_y(8,direction)) {speed=0 image_speed=0}\r\nif speed=0 image_index=0\r\nif energie<=0\r\n{\r\nsound_play(die)\r\ni=0\r\nrepeat (16) instance_create(x,y,blood)\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x,y,limbs)\r\nmy_id.sprite_index=sprite29\r\nmy_id.image_index=i\r\nmy_id.direction=18+i*72\r\nmy_id.speed=3\r\ni+=1\r\n}\r\ninstance_destroy()\r\n}\r\nif !instance_exists(player) exit\r\nif reload>0 reload-=1 else\r\n{\r\nif !instance_exists(player) {active=0 exit}\r\nreload=10\r\nif !collision_line(x,y,player.x,player.y,block,0,1) active=1 else {shoot=30 active=0}\r\n}\r\n\r\nif active=1 {\r\ndist=8\r\ndir=point_direction(x,y,player.x,player.y)\r\nmy_gun.x=x+lengthdir_x(8,dir)\r\nmy_gun.y=y+lengthdir_y(3,dir)\r\nmy_gun.image_angle=dir\r\nif dir>90 and dir<270 my_gun.image_yscale=-1 else my_gun.image_yscale=1\r\nif shoot>0 shoot-=1 else\r\n{\r\nsound_play(shoot3)\r\nshoot=45\r\nrepeat (5) {\r\nmy_id=instance_create(my_gun.x+lengthdir_x(12,dir),my_gun.y+lengthdir_y(12,my_dir),ebullet)\r\nmy_id.direction=dir-4+random(8)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.speed=7+random(2)\r\n}\r\n}\r\n} else {\r\ndist=8\r\ndir=direction\r\nmy_gun.x=x+lengthdir_x(8,dir)\r\nmy_gun.y=y+lengthdir_y(3,dir)\r\nmy_gun.image_angle=dir\r\nif dir>90 and dir<270 my_gun.image_yscale=-1 else my_gun.image_yscale=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(step)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if dir>=0 and dir<180 draw_enemy_gun()\r\ndraw_outline(sprite_index,image_index,x,y)\r\nif dir>=180 draw_enemy_gun()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objEnemyGrunt",
+ "index": 27,
+ "sprite_name": "sprite26",
+ "mask_name": "sprite6",
+ "parent_name": "enemy"
+}

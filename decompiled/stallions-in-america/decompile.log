@@ -1,0 +1,6 @@
+== SIA.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 39, "backgrounds": 1, "sounds": 9, "scripts": 41, "fonts": 1, "objects": 32, "rooms": 4}
+Dec 07, 2026 12:59:49 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check SIA.gmk: LGM_OK Shader=0 Constants=-1 Script=41 Path=0 Sound=9 Background=1 Timeline=0 GmObject=32 Room=4 Include=0 Sprite=39 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 128,
+ "bbox_left": 14,
+ "bbox_right": 92,
+ "bbox_bottom": 80,
+ "bbox_top": 20,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 49,
+ "origin_y": 42,
+ "name": "sprBat",
+ "index": 59,
+ "frame_count": 9,
+ "files": [
+  "sprBat/0.png",
+  "sprBat/1.png",
+  "sprBat/2.png",
+  "sprBat/3.png",
+  "sprBat/4.png",
+  "sprBat/5.png",
+  "sprBat/6.png",
+  "sprBat/7.png",
+  "sprBat/8.png"
+ ]
+}

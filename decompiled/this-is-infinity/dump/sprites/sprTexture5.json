@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 0,
+ "bbox_right": 31,
+ "bbox_bottom": 31,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprTexture5",
+ "index": 4,
+ "frame_count": 10,
+ "files": [
+  "sprTexture5/0.png",
+  "sprTexture5/1.png",
+  "sprTexture5/2.png",
+  "sprTexture5/3.png",
+  "sprTexture5/4.png",
+  "sprTexture5/5.png",
+  "sprTexture5/6.png",
+  "sprTexture5/7.png",
+  "sprTexture5/8.png",
+  "sprTexture5/9.png"
+ ]
+}

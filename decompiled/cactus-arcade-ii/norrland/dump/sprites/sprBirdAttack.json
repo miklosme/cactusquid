@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 128,
+ "height": 64,
+ "bbox_left": 1,
+ "bbox_right": 126,
+ "bbox_bottom": 63,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprBirdAttack",
+ "index": 114,
+ "frame_count": 2,
+ "files": [
+  "sprBirdAttack/0.png",
+  "sprBirdAttack/1.png"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 49,
+ "bbox_left": 0,
+ "bbox_right": 47,
+ "bbox_bottom": 47,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 24,
+ "name": "sprite8",
+ "index": 11,
+ "frame_count": 1,
+ "files": [
+  "sprite8/0.png"
+ ]
+}

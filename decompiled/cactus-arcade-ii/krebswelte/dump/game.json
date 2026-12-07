@@ -1,0 +1,962 @@
+{
+ "gm_version": "7.0",
+ "game_id": 137389,
+ "trailing_bytes_after_parse": 10828,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 4,
+   "name": "room4"
+  },
+  {
+   "index": 3,
+   "name": "Menu"
+  },
+  {
+   "index": 0,
+   "name": "GamePlay"
+  },
+  {
+   "index": 1,
+   "name": "GunShop"
+  },
+  {
+   "index": 2,
+   "name": "room2"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "jbfmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "jbfmod.dll",
+    "filepath": "C:\\Spel\\BACKUP\\krebsupdate\\Songs\\jbfmod.dll",
+    "original": 1,
+    "original_size": 60928,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "fmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "fmod.dll",
+    "filepath": "C:\\Spel\\BACKUP\\krebsupdate\\Songs\\fmod.dll",
+    "original": 1,
+    "original_size": 161280,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "endless.mod",
+   "meta": {
+    "version": 620,
+    "filename": "endless.mod",
+    "filepath": "C:\\Spel\\BACKUP\\krebsupdate\\Songs\\endless.mod",
+    "original": 1,
+    "original_size": 15528,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 59,
+  "backgrounds": 1,
+  "sounds": 16,
+  "scripts": 80,
+  "fonts": 3,
+  "objects": 36,
+  "rooms": 5,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprGuns1"
+   },
+   {
+    "index": 1,
+    "name": "sprGuns2"
+   },
+   {
+    "index": 2,
+    "name": "sprGuns3"
+   },
+   {
+    "index": 3,
+    "name": "sprGuns4"
+   },
+   {
+    "index": 4,
+    "name": "sprPlayer"
+   },
+   {
+    "index": 5,
+    "name": "mskPlayer"
+   },
+   {
+    "index": 6,
+    "name": "sprChest"
+   },
+   {
+    "index": 7,
+    "name": "sprNpcHeads"
+   },
+   {
+    "index": 8,
+    "name": "sprNpcBodies"
+   },
+   {
+    "index": 9,
+    "name": "sprNpcLegs"
+   },
+   {
+    "index": 10,
+    "name": "sprExplosion"
+   },
+   {
+    "index": 11,
+    "name": "sprMisc"
+   },
+   {
+    "index": 12,
+    "name": "sprWall"
+   },
+   {
+    "index": 13,
+    "name": "sprShot"
+   },
+   {
+    "index": 14,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprGate"
+   },
+   {
+    "index": 17,
+    "name": "sprKey"
+   },
+   {
+    "index": 18,
+    "name": "sprJetPack"
+   },
+   {
+    "index": 19,
+    "name": "sprSpikes"
+   },
+   {
+    "index": 20,
+    "name": "sprMine"
+   },
+   {
+    "index": 21,
+    "name": "sprSpikeExtend"
+   },
+   {
+    "index": 22,
+    "name": "sprTurret"
+   },
+   {
+    "index": 23,
+    "name": "sprPlayerCrouch"
+   },
+   {
+    "index": 24,
+    "name": "sprCancerBeast"
+   },
+   {
+    "index": 25,
+    "name": "sprCancerSpiderStill"
+   },
+   {
+    "index": 26,
+    "name": "sprCancerSpiderRun"
+   },
+   {
+    "index": 27,
+    "name": "sprCancerBat"
+   },
+   {
+    "index": 28,
+    "name": "sprCancerBatFly"
+   },
+   {
+    "index": 29,
+    "name": "sprCancerApe"
+   },
+   {
+    "index": 30,
+    "name": "sprCancerHead"
+   },
+   {
+    "index": 31,
+    "name": "msk16x16"
+   },
+   {
+    "index": 32,
+    "name": "sprDeadBeast"
+   },
+   {
+    "index": 33,
+    "name": "sprSpiderMask"
+   },
+   {
+    "index": 34,
+    "name": "sprCoin"
+   },
+   {
+    "index": 36,
+    "name": "sprFaces"
+   },
+   {
+    "index": 37,
+    "name": "sprFacesHair"
+   },
+   {
+    "index": 38,
+    "name": "sprFacesEyes"
+   },
+   {
+    "index": 39,
+    "name": "sprite39"
+   },
+   {
+    "index": 40,
+    "name": "sprFacesMouths"
+   },
+   {
+    "index": 41,
+    "name": "sprFacesNecks"
+   },
+   {
+    "index": 43,
+    "name": "sprFacesShoulders"
+   },
+   {
+    "index": 44,
+    "name": "sprite44"
+   },
+   {
+    "index": 45,
+    "name": "sprGuns1big"
+   },
+   {
+    "index": 46,
+    "name": "sprGuns2big"
+   },
+   {
+    "index": 47,
+    "name": "sprGuns3big"
+   },
+   {
+    "index": 48,
+    "name": "sprGuns4big"
+   },
+   {
+    "index": 49,
+    "name": "sprSelect"
+   },
+   {
+    "index": 50,
+    "name": "sprDealer"
+   },
+   {
+    "index": 51,
+    "name": "sprMercenary"
+   },
+   {
+    "index": 52,
+    "name": "sprPlayerPortrait"
+   },
+   {
+    "index": 53,
+    "name": "sprGallery"
+   },
+   {
+    "index": 54,
+    "name": "sprItems"
+   },
+   {
+    "index": 55,
+    "name": "sprGrenade"
+   },
+   {
+    "index": 56,
+    "name": "sprArrow"
+   },
+   {
+    "index": 57,
+    "name": "sprCancerApeSpit"
+   },
+   {
+    "index": 58,
+    "name": "sprBanana"
+   },
+   {
+    "index": 59,
+    "name": "sprCredits"
+   },
+   {
+    "index": 60,
+    "name": "sprMenu"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "expl3"
+   },
+   {
+    "index": 1,
+    "name": "expl1"
+   },
+   {
+    "index": 2,
+    "name": "expl2"
+   },
+   {
+    "index": 3,
+    "name": "jump1"
+   },
+   {
+    "index": 4,
+    "name": "shoot3"
+   },
+   {
+    "index": 5,
+    "name": "shoot2"
+   },
+   {
+    "index": 6,
+    "name": "rlauncher"
+   },
+   {
+    "index": 7,
+    "name": "shoot1"
+   },
+   {
+    "index": 8,
+    "name": "glauncher"
+   },
+   {
+    "index": 9,
+    "name": "open1"
+   },
+   {
+    "index": 10,
+    "name": "sndkey"
+   },
+   {
+    "index": 11,
+    "name": "sndmercenary"
+   },
+   {
+    "index": 12,
+    "name": "sndpickup"
+   },
+   {
+    "index": 13,
+    "name": "sndselect"
+   },
+   {
+    "index": 14,
+    "name": "rmstart"
+   },
+   {
+    "index": 15,
+    "name": "sndreload"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "Tiles1"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "set_properties"
+   },
+   {
+    "index": 1,
+    "name": "create_gun_sprite"
+   },
+   {
+    "index": 2,
+    "name": "init_gun_sprite"
+   },
+   {
+    "index": 3,
+    "name": "init_words"
+   },
+   {
+    "index": 4,
+    "name": "init_suffix"
+   },
+   {
+    "index": 5,
+    "name": "set_gun_name"
+   },
+   {
+    "index": 6,
+    "name": "draw_my_sprite"
+   },
+   {
+    "index": 7,
+    "name": "draw_this_sprite"
+   },
+   {
+    "index": 8,
+    "name": "shoot"
+   },
+   {
+    "index": 9,
+    "name": "explode"
+   },
+   {
+    "index": 10,
+    "name": "explode_walls"
+   },
+   {
+    "index": 11,
+    "name": "draw_sprite_outline"
+   },
+   {
+    "index": 12,
+    "name": "create_npc_sprite"
+   },
+   {
+    "index": 13,
+    "name": "create_level"
+   },
+   {
+    "index": 14,
+    "name": "wall_check"
+   },
+   {
+    "index": 15,
+    "name": "init_dialogue"
+   },
+   {
+    "index": 16,
+    "name": "draw_dialogue"
+   },
+   {
+    "index": 17,
+    "name": "set_properties_shop"
+   },
+   {
+    "index": 18,
+    "name": "draw_gun"
+   },
+   {
+    "index": 19,
+    "name": "draw_sprite_filling"
+   },
+   {
+    "index": 20,
+    "name": "get_type"
+   },
+   {
+    "index": 21,
+    "name": "yes_no"
+   },
+   {
+    "index": 22,
+    "name": "dollar"
+   },
+   {
+    "index": 23,
+    "name": "set_weapons"
+   },
+   {
+    "index": 24,
+    "name": "init_players"
+   },
+   {
+    "index": 25,
+    "name": "add_player"
+   },
+   {
+    "index": 26,
+    "name": "delete_player"
+   },
+   {
+    "index": 27,
+    "name": "select_player"
+   },
+   {
+    "index": 28,
+    "name": "save_game"
+   },
+   {
+    "index": 29,
+    "name": "add_zeros"
+   },
+   {
+    "index": 30,
+    "name": "load_game"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 49,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 50,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 51,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 52,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 53,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 54,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 55,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 56,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 57,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 58,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 59,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 60,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 61,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 62,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 63,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 64,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 65,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 66,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 67,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 68,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 69,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 70,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 71,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 72,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 73,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 74,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 75,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 76,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 77,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 78,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 79,
+    "name": "jbfmod_stop_song"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objNpc"
+   },
+   {
+    "index": 1,
+    "name": "objWall"
+   },
+   {
+    "index": 2,
+    "name": "objPlayer"
+   },
+   {
+    "index": 3,
+    "name": "objProjectile"
+   },
+   {
+    "index": 4,
+    "name": "objSmoke"
+   },
+   {
+    "index": 5,
+    "name": "objExplosion"
+   },
+   {
+    "index": 6,
+    "name": "objLevel"
+   },
+   {
+    "index": 7,
+    "name": "objDetail"
+   },
+   {
+    "index": 8,
+    "name": "objDoor"
+   },
+   {
+    "index": 9,
+    "name": "objNextDoor"
+   },
+   {
+    "index": 10,
+    "name": "objKey"
+   },
+   {
+    "index": 11,
+    "name": "objChest"
+   },
+   {
+    "index": 12,
+    "name": "objTurret"
+   },
+   {
+    "index": 13,
+    "name": "objEnemyProjectile"
+   },
+   {
+    "index": 14,
+    "name": "objSpikes"
+   },
+   {
+    "index": 15,
+    "name": "objMine"
+   },
+   {
+    "index": 16,
+    "name": "objSpike"
+   },
+   {
+    "index": 17,
+    "name": "parEnemy"
+   },
+   {
+    "index": 18,
+    "name": "objCancer"
+   },
+   {
+    "index": 19,
+    "name": "objCancerBeast"
+   },
+   {
+    "index": 20,
+    "name": "objDeadBeast"
+   },
+   {
+    "index": 21,
+    "name": "objCancerSpider"
+   },
+   {
+    "index": 22,
+    "name": "objCancerBat"
+   },
+   {
+    "index": 23,
+    "name": "objShop"
+   },
+   {
+    "index": 24,
+    "name": "objDealer"
+   },
+   {
+    "index": 25,
+    "name": "objCoin"
+   },
+   {
+    "index": 26,
+    "name": "objGallery"
+   },
+   {
+    "index": 27,
+    "name": "objMercenary"
+   },
+   {
+    "index": 28,
+    "name": "objBomb"
+   },
+   {
+    "index": 29,
+    "name": "objMenu"
+   },
+   {
+    "index": 30,
+    "name": "objBanana"
+   },
+   {
+    "index": 31,
+    "name": "objCancerApe"
+   },
+   {
+    "index": 32,
+    "name": "objCancerHead"
+   },
+   {
+    "index": 33,
+    "name": "objLoad"
+   },
+   {
+    "index": 34,
+    "name": "object34"
+   },
+   {
+    "index": 35,
+    "name": "object35"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "GamePlay"
+   },
+   {
+    "index": 1,
+    "name": "GunShop"
+   },
+   {
+    "index": 2,
+    "name": "room2"
+   },
+   {
+    "index": 3,
+    "name": "Menu"
+   },
+   {
+    "index": 4,
+    "name": "room4"
+   }
+  ]
+ }
+}

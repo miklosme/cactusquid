@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 1,
+ "extension": ".mid",
+ "filename": "seinfeld.mid",
+ "effects": 5,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndGreg",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "sndGreg.mid"
+}

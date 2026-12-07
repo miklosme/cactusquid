@@ -1,0 +1,578 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -5,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "playername=global.playername\r\njbfmod_init(3,16);\r\nmusic=floor(random(3))\r\nif music=0 jbfmod_load_song(1,\"c64_v2.mod\");\r\nif music=1 jbfmod_load_song(1,\"death.xm\");\r\nif music=2 jbfmod_load_song(1,\"digitalb.mod\");\r\njbfmod_play_song(1);\r\njbfmod_set_master_volume(355)\r\nif !file_exists('retro2.bh')\r\n{\r\nmy_file=file_text_open_write('retro2.bh')\r\nfile_text_write_string(my_file,'0')\r\nfile_text_close(my_file)\r\n}\r\nmy_file=file_text_open_read('retro2.bh')\r\nhighscore=file_text_read_string(my_file)\r\nhighscore=real(highscore)\r\nhighscore=highscore/768\r\nif frac(highscore)>0 game_end()\r\nfile_text_close(my_file)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "level=60\r\nexplosion=0\r\nreload=1\r\nalarm[0]=30*room_speed\r\ntime_slow=0\r\nbounce=0\r\nhoming=0\r\ncontrols=0\r\nselect=0\r\nup[0]='Laser'\r\nup[1]='Multibomb'\r\nup[2]='Homing Bullets'\r\nup[3]='Time Slow'\r\nopt[0]='START GAME'\r\nopt[1]='CONTROLS:#MOUSE'\r\nopt[2]='MUSIC'\r\nopt[3]='SUBMIT SCORE'\r\nopt[4]='VIEW HIGHSCORES'\r\nopt[5]='QUIT'\r\nsize=0\r\nsize_change=0.25\r\ngamescore=0\r\nulevel=0\r\nfgamescore=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "reload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if fgamescore<gamescore fgamescore+=5\r\nif fgamescore>gamescore fgamescore=gamescore\r\nif round(random(level))=2 \r\n{\r\nchance=floor(random(3))\r\nif chance=0 instance_create(random(room_width),-16,enemy1)\r\nif chance=1 instance_create(random(room_width),-16,enemy2)\r\nif chance=2 instance_create(random(room_width),-16,enemy3)\r\n}\r\nif round(random(400))=2 and reload=0\r\n{\r\ninstance_create(random(room_width),-16,upgrade)\r\nreload=1\r\nalarm[0]=30*room_speed\r\n}\r\nif explosion>0\r\n{\r\nexplosion-=1\r\nbackground_color=merge_color(c_black,c_white,explosion/10)\r\n}\r\nif time_slow>0\r\n{\r\nif room_speed>30 room_speed-=1\r\ntime_slow-=1\r\n}\r\nelse\r\n{\r\nif room_speed<60 room_speed+=1\r\n}\r\nif bounce>0 bounce-=1\r\nif round(random(2000))=2 and reload=1\r\n{\r\ninstance_create(random(room_width),-16,pu)\r\n}\r\nif homing>0 homing-=1\r\nif music=0 opt[2]='MUSIC: C64 V2'\r\nif music=1 opt[2]='MUSIC: DEATH JOURNEY'\r\nif music=2 opt[2]='MUSIC: DIGITAL BASS-LINE'\r\nif controls=0 opt[1]='CONTROLS: MOUSE'\r\nif controls=1 opt[1]='CONTROLS: KEYBOARD'",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if size<0 size_change=0.25\r\nif size>5 size_change=-0.25\r\nsize+=size_change\r\nif !instance_exists(player)\r\n{\r\ndraw_set_color(c_white)\r\ndraw_set_font(font1)\r\ndraw_text(182,233,\"USER : \" +string_upper(global.playername) +\"    HIGHSCORE : \" +string(highscore))\r\ndraw_set_font(font0)\r\ndraw_sprite(title_spr,0,400,200)\r\nnumber=0\r\ndraw_y=0\r\nrepeat (6)\r\n{\r\nif select=number draw_set_color(c_white) else draw_set_color(c_gray)\r\ndraw_text(456,259+draw_y,opt[number])\r\ndraw_y+=22\r\nnumber+=1\r\n}\r\n}\r\n\r\nif instance_exists(player)\r\n{\r\ndraw_set_color(c_white)\r\ndraw_set_font(font1)\r\ndraw_text(62,52,\"SCORE:\")\r\ndraw_text(126,52,fgamescore)\r\ndraw_text(62,66,\"UPGRADES:\")\r\ndraw_text(126,66,ulevel)\r\ndraw_set_font(font0)\r\nif player.target>0\r\n{\r\ndraw_set_color(c_black)\r\ndraw_rectangle(60,548,61+((player.target/1200)*150),570,0)\r\ndraw_set_color(c_white)\r\ndraw_rectangle(60,548,61+((player.target/1200)*150),570,1)\r\n}\r\nif bounce>0\r\n{\r\ndraw_set_color(c_black)\r\ndraw_rectangle(60+((800-32)/4)*1,548,61+((800-32)/4)*1+((bounce/1200)*150),570,0)\r\ndraw_set_color(c_white)\r\ndraw_rectangle(60+((800-32)/4)*1,548,61+((800-32)/4)*1+((bounce/1200)*150),570,1)\r\n}\r\nif homing>0\r\n{\r\ndraw_set_color(c_black)\r\ndraw_rectangle(60+((800-32)/4)*2,548,61+((800-32)/4)*2+((homing/1200)*150),570,0)\r\ndraw_set_color(c_white)\r\ndraw_rectangle(60+((800-32)/4)*2,548,61+((800-32)/4)*2+((homing/1200)*150),570,1)\r\n}\r\nif time_slow>0\r\n{\r\ndraw_set_color(c_black)\r\ndraw_rectangle(60+((800-32)/4)*3,548,61+((800-32)/4)*3+((time_slow/600)*150),570,0)\r\ndraw_set_color(c_white)\r\ndraw_rectangle(60+((800-32)/4)*3,548,61+((800-32)/4)*3+((time_slow/600)*150),570,1)\r\n}\r\n}\r\n\r\nnumber=0\r\nrepeat (4)\r\n{\r\ndraw_set_color(c_gray)\r\nif instance_exists(player) {if number=0 and player.target>0 draw_set_color(c_white)}\r\nif number=1 and bounce>0 draw_set_color(c_white)\r\nif number=2 and homing>0 draw_set_color(c_white)\r\nif number=3 and time_slow>0 draw_set_color(c_white)\r\ndraw_text(64+((800-32)/4)*number,550,up[number])\r\nnumber+=1\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player)\r\n{\r\nif select<5 select+=1 else select=0\r\nsound_play(menu1)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  },
+  {
+   "type": 9,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player)\r\n{\r\nif select>0 select-=1 else select=5\r\nsound_play(menu1)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress up"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player) {with player instance_destroy()} else game_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player)\r\n{\r\nif select=0\r\n{\r\nsound_play(start)\r\nulevel=0\r\nif instance_number(enemies)>0 sound_play(expload)\r\nif controls=0 instance_create(400,512,player_mouse)\r\nif controls=1 instance_create(400,512,player_keyboard)\r\nwith enemies \r\n{\r\ninstance_destroy()\r\n}\r\nwith upgrade\r\n{\r\nrepeat 32\r\n{\r\nmy_particle=instance_create(x,y,bullet)\r\nmy_particle.direction=random(360)\r\nmy_particle.speed=3+random(8)\r\n}\r\ninstance_destroy()\r\n}\r\nwith pu\r\n{\r\nrepeat 32\r\n{\r\nmy_particle=instance_create(x,y,bullet)\r\nmy_particle.direction=random(360)\r\nmy_particle.speed=3+random(8)\r\n}\r\ninstance_destroy()\r\n}\r\nlevel=60\r\ngamescore=0\r\n}\r\nif select=1 {sound_play(menu2) if controls=0 controls=1 else controls=0}\r\nif select=2 \r\n{\r\nsound_play(menu2)\r\nif music<2 music+=1 else music=0\r\nif music=0 jbfmod_load_song(1,\"c64_v2.mod\");\r\nif music=1 jbfmod_load_song(1,\"death.xm\");\r\nif music=2 jbfmod_load_song(1,\"digitalb.mod\");\r\njbfmod_play_song(1);\r\njbfmod_set_master_volume(355)\r\n}\r\nif select=3 {sound_play(menu2) send_highscore()}\r\nif select=5 {sound_play(menu2) game_end()}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 612,
+     "kind": 0,
+     "can_be_relative": 0,
+     "is_question": 1,
+     "applies_to_something": 1,
+     "exec_type": 1,
+     "function": "action_if_variable",
+     "code": "",
+     "arg_count": 3,
+     "arg_kinds": [
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "select",
+      "4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 422,
+     "kind": 1,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 0,
+     "exec_type": 0,
+     "function": "",
+     "code": "",
+     "arg_count": 0,
+     "arg_kinds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 807,
+     "kind": 0,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 0,
+     "exec_type": 1,
+     "function": "action_webpage",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "http://h1.ripway.com/cactussoft/retroIIscores.php",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 332,
+     "kind": 0,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 0,
+     "exec_type": 1,
+     "function": "action_end_game",
+     "code": "",
+     "arg_count": 0,
+     "arg_kinds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 424,
+     "kind": 2,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 0,
+     "exec_type": 0,
+     "function": "",
+     "code": "",
+     "arg_count": 0,
+     "arg_kinds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "gameplay",
+ "index": 2,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

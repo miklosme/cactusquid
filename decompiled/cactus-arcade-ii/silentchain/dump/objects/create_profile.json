@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "init_profile()\r\ndraw_x=0\r\ndraw_y=0\r\nalpha=0\r\nstart=0\r\ntv=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_font(font1)\r\ndraw_set_color(c_white)\r\ndraw_set_halign(fa_center)\r\nkeyboard_string=string_replace_all(keyboard_string,\"#\",\"\")\r\nif string_length(keyboard_string)>12 keyboard_string=string_copy(keyboard_string,1,16)\r\nif start=1 \r\n{\r\nif alpha>0 alpha-=0.05 else room_goto_next()\r\n}\r\nif start=0\r\n{\r\nif alpha<1 alpha+=0.01\r\n}\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_dkgray)\r\ndraw_rectangle(0,201,640,217,0)\r\ndraw_set_color(c_white)\r\ndraw_text(320+draw_x,200+draw_y,\"ENTER YOUR HANDLE:\")\r\nif global.name=\"\"\r\n{\r\nif keyboard_string=\"\" \r\n{\r\nif tv>0 tv-=0.02\r\ndraw_set_color(make_color_hsv(0,0,tv*60))\r\ndraw_rectangle(0,219,640,235,0)\r\ndraw_set_color(c_ltgray)\r\n} \r\nelse \r\n{\r\nif tv<1 tv+=0.05\r\ndraw_set_color(make_color_hsv(0,0,tv*60))\r\ndraw_rectangle(0,219,640,235,0)\r\ndraw_set_color(c_ltgray)\r\ndraw_text(320+draw_x,217+draw_y,keyboard_string)\r\n}\r\n}\r\nelse\r\n{\r\nif tv<1 tv+=0.02\r\ndraw_set_color(make_color_hsv(0,0,tv*60))\r\ndraw_rectangle(0,219,640,235,0)\r\ndraw_set_color(c_ltgray)\r\ndraw_text(320+draw_x,217+draw_y,global.name)\r\n}\r\ndraw_set_alpha(1)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.name=\"\" \r\n{\r\nif string_length(keyboard_string)>=1 \r\n{\r\nglobal.name=keyboard_string \r\nmy_file=file_text_open_write(\"profile\")\r\nfile_text_write_string(my_file,global.name)\r\nfile_text_close(my_file)\r\nstart=1\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "create_profile",
+ "index": 10,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

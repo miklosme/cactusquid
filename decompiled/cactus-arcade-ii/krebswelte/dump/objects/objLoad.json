@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -100,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "init_dialogue()\r\njbfmod_init(3,16)\r\njbfmod_load_song(1,\"endless.mod\")\r\njbfmod_set_master_volume(255)\r\njbfmod_set_looping(1)\r\njbfmod_play_song(1)\r\nroom_goto_next()\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with objNpc\r\n{\r\nif amount>0 draw_dialogue(x+8,y-8,amount,string_upper(global.line[line]))\r\n}\r\nwith objMercenary\r\n{\r\nif taken=0\r\n{\r\nif amount>0 draw_dialogue(x+8,y-8,amount,string_upper(\"I'm $\"+dollar(price)))\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "jbfmod_stop_song(1)\r\njbfmod_close()\r\ndraw_set_alpha(0.05)\r\ndraw_set_color(c_black)\r\nrepeat (50) {\r\ndraw_rectangle(-1,-1,641,481,0)\r\nscreen_refresh()\r\nsleep(10)\r\n}\r\ndraw_set_alpha(1)\r\nsleep(1000)\r\ngame_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  }
+ ],
+ "name": "objLoad",
+ "index": 33,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

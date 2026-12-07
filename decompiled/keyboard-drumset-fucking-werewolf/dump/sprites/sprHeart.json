@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 48,
+ "bbox_left": 8,
+ "bbox_right": 63,
+ "bbox_bottom": 47,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 23,
+ "origin_y": 18,
+ "name": "sprHeart",
+ "index": 65,
+ "frame_count": 8,
+ "files": [
+  "sprHeart/0.png",
+  "sprHeart/1.png",
+  "sprHeart/2.png",
+  "sprHeart/3.png",
+  "sprHeart/4.png",
+  "sprHeart/5.png",
+  "sprHeart/6.png",
+  "sprHeart/7.png"
+ ]
+}

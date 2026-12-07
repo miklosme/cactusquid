@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.name=\"\"\r\nkeyboard_string=\"\"\r\nif file_exists(\"profile\")\r\n{\r\nmy_file=file_text_open_read(\"profile\")\r\nglobal.name=file_text_read_string(my_file)\r\nglobal.name=string_copy(global.name,1,12)\r\nfile_text_close(my_file)\r\n}\r\n\r\nif !file_exists(\"times\")\r\n{\r\nmy_file=file_text_open_write(\"times\")\r\nfile_text_write_string(my_file,\"99999999\")\r\nglobal.besttime=99999999\r\nfile_text_close(my_file)\r\n}\r\nelse\r\n{\r\nmy_file=file_text_open_read(\"times\")\r\nglobal.besttime=file_text_read_real(my_file)\r\nfile_text_close(my_file)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.name=\"\"\r\n{\r\n\r\nkeyboard_string=string_replace_all(keyboard_string,\"#\",\"\")\r\nif string_length(keyboard_string)>12 keyboard_string=string_copy(keyboard_string,1,12)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_font(font0)\r\ndraw_set_color(c_ltgray)\r\ndraw_text(320,170,\"WARNING: EXPLICIT CONTENT!\")\r\ndraw_set_font(font1)\r\ndraw_set_color(c_white)\r\ndraw_text(320,200,\"ENTER NAME: \"+keyboard_string)\r\ndraw_set_color(c_ltgray)\r\ndraw_text(320,230,\"GAME: cactus / MUSIC: goto80\")\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\nexit\r\n}\r\nelse room_goto_next()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.name=\"\" \r\n{\r\nif string_length(keyboard_string)>=3 \r\n{\r\nglobal.name=keyboard_string \r\nmy_file=file_text_open_write(\"profile\")\r\nfile_text_write_string(my_file,global.name)\r\nfile_text_close(my_file)\r\n}\r\nroom_goto_next()\r\nexit\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objGameStart",
+ "index": 42,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

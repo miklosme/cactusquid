@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 72,
+ "bbox_left": 4,
+ "bbox_right": 21,
+ "bbox_bottom": 71,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 72,
+ "name": "sprHouse",
+ "index": 9,
+ "frame_count": 1,
+ "files": [
+  "sprHouse/0.png"
+ ]
+}

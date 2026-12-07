@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "bgm_Init()\r\nglobal.song1=bgm_LoadMod(\"lamb_-_day_and_night.xm\")\r\nglobal.song2=bgm_LoadMod(\"lamb_-_mind_validator.xm\")\r\nbgm_Play(global.song1,1)\r\n\r\nglobal.lights=0\r\nglobal.findcorpse1=0\r\nglobal.findcorpse2=0\r\nglobal.foundblood=0\r\nglobal.patologist=0\r\nglobal.worker=0\r\n\r\nglobal.exposed=0\r\n\r\nglobal.x4y8lights=0\r\nglobal.x3y7lights=0\r\nglobal.x3y6lights=0\r\nglobal.x3y4lights=0\r\nglobal.x5y9lights=0\r\nglobal.x5y7lights=0\r\nglobal.x4y7lights=0\r\n\r\nglobal.theend=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_halign(fa_center)\r\ndraw_set_font(font1)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(512,96,\"STENCH MECHANICS\",4,8,0)\r\ndraw_set_font(font0)\r\ndraw_set_color(c_ltgray)\r\ndraw_text_transformed(510,256,\"GAME BY CACTUS  MUSIC BY LAMB\",4,8,0)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "bgm_FadeVol(global.song1,0,1500)\r\nfade_out()\r\nsleep(1000)\r\nbgm_Stop(global.song1)\r\nbgm_Play(global.song2,1)\r\nroom_goto_next()\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objTitle",
+ "index": 41,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

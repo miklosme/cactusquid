@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 36,
+ "bbox_left": 15,
+ "bbox_right": 77,
+ "bbox_bottom": 32,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 0,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprExit",
+ "index": 18,
+ "frame_count": 1,
+ "files": [
+  "sprExit/0.png"
+ ]
+}

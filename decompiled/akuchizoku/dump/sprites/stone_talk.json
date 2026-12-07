@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 80,
+ "height": 60,
+ "bbox_left": 39,
+ "bbox_right": 79,
+ "bbox_bottom": 59,
+ "bbox_top": 7,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "stone_talk",
+ "index": 119,
+ "frame_count": 4,
+ "files": [
+  "stone_talk/0.png",
+  "stone_talk/1.png",
+  "stone_talk/2.png",
+  "stone_talk/3.png"
+ ]
+}

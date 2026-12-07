@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 96,
+ "bbox_left": 8,
+ "bbox_right": 35,
+ "bbox_bottom": 95,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 48,
+ "name": "sprAnimalBreathe",
+ "index": 36,
+ "frame_count": 10,
+ "files": [
+  "sprAnimalBreathe/0.png",
+  "sprAnimalBreathe/1.png",
+  "sprAnimalBreathe/2.png",
+  "sprAnimalBreathe/3.png",
+  "sprAnimalBreathe/4.png",
+  "sprAnimalBreathe/5.png",
+  "sprAnimalBreathe/6.png",
+  "sprAnimalBreathe/7.png",
+  "sprAnimalBreathe/8.png",
+  "sprAnimalBreathe/9.png"
+ ]
+}

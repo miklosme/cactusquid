@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 35,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 13,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "energie=2\r\nimage_speed=0.15+random(0.1)\r\nimage_xscale=0.25\r\nimage_yscale=0.25\r\non=1\r\nreload=random(2)\r\ngravity=0.05\r\nshot=0\r\ntarget=-1101\r\nfriction=0.01",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if image_xscale<0.95 image_xscale+=0.02 else image_xscale=0.95\r\nimage_yscale=image_xscale\r\nif shot=0 and length>0\r\n{\r\nshot=1\r\nlength-=1\r\nmy_id=instance_create(x,y,objPill)\r\nmy_id.target=id\r\nmy_id.direction=random(360)\r\nmy_id.speed=random(3)\r\nmy_id.length=length\r\n}\r\nif instance_exists(target)\r\n{\r\ndir=point_direction(x,y,target.x,target.y)\r\nimage_angle=dir\r\nwhile point_distance(x,y,target.x,target.y)>32*image_xscale\r\n{\r\nx+=lengthdir_x(2,dir)\r\ny+=lengthdir_y(2,dir)\r\nmotion_add(dir,0.1)\r\n}\r\n}\r\nelse \r\n{\r\ndirection+=-10+random(20)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  }
+ ],
+ "name": "objPill",
+ "index": 26,
+ "sprite_name": "sprPill",
+ "mask_name": null,
+ "parent_name": "objEnemyProjectile"
+}

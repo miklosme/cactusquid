@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 8,
+ "bbox_left": 0,
+ "bbox_right": 47,
+ "bbox_bottom": 6,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 2,
+ "origin_y": 4,
+ "name": "sprSunBeam",
+ "index": 20,
+ "frame_count": 3,
+ "files": [
+  "sprSunBeam/0.png",
+  "sprSunBeam/1.png",
+  "sprSunBeam/2.png"
+ ]
+}

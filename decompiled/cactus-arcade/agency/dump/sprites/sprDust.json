@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 2,
+ "bbox_right": 12,
+ "bbox_bottom": 13,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "sprDust",
+ "index": 0,
+ "frame_count": 7,
+ "files": [
+  "sprDust/0.png",
+  "sprDust/1.png",
+  "sprDust/2.png",
+  "sprDust/3.png",
+  "sprDust/4.png",
+  "sprDust/5.png",
+  "sprDust/6.png"
+ ]
+}

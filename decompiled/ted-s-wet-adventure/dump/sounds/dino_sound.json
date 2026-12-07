@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "dino.wav",
+ "effects": 2,
+ "volume": 0.87,
+ "pan": 0.0,
+ "preload": true,
+ "name": "dino_sound",
+ "index": 5,
+ "stored_compressed": true,
+ "file": "dino_sound.wav"
+}

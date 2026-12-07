@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 3,
+ "height": 3,
+ "bbox_left": 0,
+ "bbox_right": 2,
+ "bbox_bottom": 2,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 1,
+ "origin_y": 1,
+ "name": "hbullet_spr",
+ "index": 68,
+ "frame_count": 8,
+ "files": [
+  "hbullet_spr/0.png",
+  "hbullet_spr/1.png",
+  "hbullet_spr/2.png",
+  "hbullet_spr/3.png",
+  "hbullet_spr/4.png",
+  "hbullet_spr/5.png",
+  "hbullet_spr/6.png",
+  "hbullet_spr/7.png"
+ ]
+}

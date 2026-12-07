@@ -1,0 +1,78 @@
+== CactusArcadeII/arcade.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 1, "sounds": 5, "fonts": 3, "objects": 1, "rooms": 1}
+Dec 07, 2026 9:53:19 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check arcade.gmk: LGM_OK Shader=0 Constants=-1 Script=0 Path=0 Sound=5 Background=0 Timeline=0 GmObject=1 Room=1 Include=0 Sprite=1 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=3
+== CactusArcadeII/games/adnauseam2.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 52, "sounds": 4, "scripts": 39, "fonts": 2, "objects": 45, "rooms": 3, "included_files": 4}
+LateralGM check adnauseam2.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=45 Path=0 Constants=-1 Extension=0 Script=39 ExtensionPackages=-1 Font=2 Shader=0 Room=3 Timeline=0 Sound=4 Include=4 Sprite=52
+== CactusArcadeII/games/blockon.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 15, "sounds": 6, "scripts": 37, "fonts": 1, "objects": 15, "rooms": 7, "included_files": 3}
+LateralGM check blockon.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=15 Path=0 Constants=-1 Extension=0 Script=37 ExtensionPackages=-1 Font=1 Shader=0 Room=7 Timeline=0 Sound=6 Include=3 Sprite=15
+== CactusArcadeII/games/evac.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 16, "scripts": 37, "fonts": 1, "objects": 16, "rooms": 5}
+LateralGM check evac.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=16 Path=0 Constants=-1 Extension=0 Script=37 ExtensionPackages=-1 Font=1 Shader=0 Room=5 Timeline=0 Sound=0 Include=0 Sprite=16
+== CactusArcadeII/games/gamma4.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 12, "backgrounds": 1, "sounds": 1, "objects": 15, "rooms": 9}
+LateralGM check gamma4.gmk: LGM_OK Background=1 GameInformation=-1 GmObject=15 Path=0 Constants=-1 Extension=0 Script=0 ExtensionPackages=-1 Font=0 Shader=0 Room=9 Timeline=0 Sound=1 Include=0 Sprite=12
+== CactusArcadeII/games/krebswelte.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 59, "backgrounds": 1, "sounds": 16, "scripts": 80, "fonts": 3, "objects": 36, "rooms": 5, "included_files": 3}
+LateralGM check krebswelte.gmk: LGM_OK Background=1 GameInformation=-1 GmObject=36 Path=0 Constants=-1 Extension=0 Script=80 ExtensionPackages=-1 Font=3 Shader=0 Room=5 Timeline=0 Sound=16 Include=3 Sprite=59
+== CactusArcadeII/games/kryzta.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 9, "sounds": 6, "scripts": 44, "fonts": 1, "objects": 17, "rooms": 2, "included_files": 4}
+LateralGM check kryzta.gmk: Exception in thread "main" org.lateralgm.file.GmFormatException: java.io.IOException: Unexpected end of file reached at filepos: 4262
+== CactusArcadeII/games/norrland.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 130, "backgrounds": 6, "sounds": 83, "scripts": 2, "fonts": 6, "objects": 122, "rooms": 33}
+LateralGM check norrland.gmk: LGM_OK Background=6 GameInformation=-1 GmObject=122 Path=0 Constants=-1 Extension=0 Script=2 ExtensionPackages=-1 Font=6 Shader=0 Room=33 Timeline=0 Sound=83 Include=0 Sprite=130
+== CactusArcadeII/games/pingpong.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 25, "sounds": 10, "scripts": 45, "fonts": 2, "objects": 24, "rooms": 7, "included_files": 3}
+LateralGM check pingpong.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=24 Path=0 Constants=-1 Extension=0 Script=45 ExtensionPackages=-1 Font=2 Shader=0 Room=7 Timeline=0 Sound=10 Include=4 Sprite=25
+== CactusArcadeII/games/precision.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 24, "backgrounds": 4, "sounds": 5, "scripts": 50, "fonts": 2, "objects": 16, "rooms": 8, "included_files": 4}
+LateralGM check precision.gmk: LGM_OK Background=4 GameInformation=-1 GmObject=16 Path=0 Constants=-1 Extension=0 Script=50 ExtensionPackages=-1 Font=2 Shader=0 Room=8 Timeline=0 Sound=5 Include=4 Sprite=24
+== CactusArcadeII/games/protogandaii.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 12, "sounds": 7, "scripts": 51, "fonts": 1, "objects": 11, "rooms": 2, "included_files": 3}
+LateralGM check protogandaii.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=11 Path=0 Constants=-1 Extension=0 Script=51 ExtensionPackages=-1 Font=1 Shader=0 Room=2 Timeline=0 Sound=7 Include=3 Sprite=12
+== CactusArcadeII/games/retro4.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 6, "sounds": 1, "scripts": 40, "fonts": 3, "objects": 11, "rooms": 2}
+LateralGM check retro4.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=11 Path=0 Constants=-1 Extension=0 Script=40 ExtensionPackages=-1 Font=3 Shader=0 Room=2 Timeline=0 Sound=1 Include=0 Sprite=6
+== CactusArcadeII/games/silentchain.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 3, "sounds": 2, "scripts": 53, "fonts": 2, "objects": 10, "rooms": 2, "included_files": 5}
+LateralGM check silentchain.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=10 Path=0 Constants=-1 Extension=0 Script=53 ExtensionPackages=-1 Font=2 Shader=0 Room=2 Timeline=0 Sound=2 Include=5 Sprite=3
+== CactusArcadeII/games/spacefuck.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 33, "backgrounds": 3, "sounds": 5, "scripts": 53, "fonts": 1, "objects": 29, "rooms": 8, "included_files": 3}
+LateralGM check spacefuck.gmk: LGM_OK Background=3 GameInformation=-1 GmObject=29 Path=0 Constants=-1 Extension=0 Script=53 ExtensionPackages=-1 Font=1 Shader=0 Room=8 Timeline=0 Sound=5 Include=3 Sprite=33
+== CactusArcadeII/games/stallionsinamerica.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 39, "backgrounds": 1, "sounds": 9, "scripts": 41, "fonts": 1, "objects": 32, "rooms": 4}
+LateralGM check stallionsinamerica.gmk: LGM_OK Background=1 GameInformation=-1 GmObject=32 Path=0 Constants=-1 Extension=0 Script=41 ExtensionPackages=-1 Font=1 Shader=0 Room=4 Timeline=0 Sound=9 Include=0 Sprite=39
+== CactusArcadeII/games/stenchmechanics.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 67, "backgrounds": 2, "sounds": 6, "scripts": 39, "fonts": 2, "objects": 63, "rooms": 19, "included_files": 4}
+LateralGM check stenchmechanics.gmk: LGM_OK Background=2 GameInformation=-1 GmObject=63 Path=0 Constants=-1 Extension=0 Script=39 ExtensionPackages=-1 Font=2 Shader=0 Room=19 Timeline=0 Sound=6 Include=4 Sprite=67
+== CactusArcadeII/games/thisisinfinity.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 23, "sounds": 3, "scripts": 38, "fonts": 1, "objects": 20, "rooms": 7}
+LateralGM check thisisinfinity.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=20 Path=0 Constants=-1 Extension=0 Script=38 ExtensionPackages=-1 Font=1 Shader=0 Room=7 Timeline=0 Sound=3 Include=0 Sprite=23
+== CactusArcadeII/games/ultramission.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 30, "sounds": 12, "scripts": 43, "fonts": 3, "objects": 31, "rooms": 10}
+LateralGM check ultramission.gmk: LGM_OK Background=0 GameInformation=-1 GmObject=31 Path=0 Constants=-1 Extension=0 Script=43 ExtensionPackages=-1 Font=3 Shader=0 Room=10 Timeline=0 Sound=12 Include=0 Sprite=30
+== CactusArcadeII/games/xoldiers.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 24, "backgrounds": 1, "sounds": 9, "scripts": 53, "fonts": 3, "objects": 37, "rooms": 30}
+LateralGM check xoldiers.gmk: LGM_OK Background=1 GameInformation=-1 GmObject=37 Path=0 Constants=-1 Extension=0 Script=53 ExtensionPackages=-1 Font=3 Shader=0 Room=30 Timeline=0 Sound=9 Include=0 Sprite=24

@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 20,
+ "height": 32,
+ "bbox_left": 0,
+ "bbox_right": 17,
+ "bbox_bottom": 31,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 16,
+ "name": "sprTurret",
+ "index": 34,
+ "frame_count": 11,
+ "files": [
+  "sprTurret/0.png",
+  "sprTurret/1.png",
+  "sprTurret/2.png",
+  "sprTurret/3.png",
+  "sprTurret/4.png",
+  "sprTurret/5.png",
+  "sprTurret/6.png",
+  "sprTurret/7.png",
+  "sprTurret/8.png",
+  "sprTurret/9.png",
+  "sprTurret/10.png"
+ ]
+}

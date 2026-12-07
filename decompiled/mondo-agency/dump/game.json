@@ -1,0 +1,863 @@
+{
+ "gm_version": "7.0",
+ "game_id": 996761,
+ "trailing_bytes_after_parse": 3768,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   1,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   1
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 4,
+   "name": "menuroom"
+  },
+  {
+   "index": 12,
+   "name": "startroom"
+  },
+  {
+   "index": 2,
+   "name": "toptobottom_talk"
+  },
+  {
+   "index": 9,
+   "name": "toptobottom_title"
+  },
+  {
+   "index": 0,
+   "name": "toptobottom_level"
+  },
+  {
+   "index": 3,
+   "name": "shortdistance_talk"
+  },
+  {
+   "index": 10,
+   "name": "shortdistance_title"
+  },
+  {
+   "index": 1,
+   "name": "shortdistance_level"
+  },
+  {
+   "index": 26,
+   "name": "getgun_talk"
+  },
+  {
+   "index": 27,
+   "name": "getgun_title"
+  },
+  {
+   "index": 21,
+   "name": "getgun_level"
+  },
+  {
+   "index": 31,
+   "name": "shields_talk"
+  },
+  {
+   "index": 32,
+   "name": "shields_title"
+  },
+  {
+   "index": 30,
+   "name": "shields_level"
+  },
+  {
+   "index": 28,
+   "name": "tower_talk"
+  },
+  {
+   "index": 29,
+   "name": "tower_title"
+  },
+  {
+   "index": 20,
+   "name": "tower_level"
+  },
+  {
+   "index": 15,
+   "name": "village_talk"
+  },
+  {
+   "index": 16,
+   "name": "village_title"
+  },
+  {
+   "index": 8,
+   "name": "village_level"
+  },
+  {
+   "index": 17,
+   "name": "infected_talk"
+  },
+  {
+   "index": 18,
+   "name": "infected_title"
+  },
+  {
+   "index": 7,
+   "name": "infected_level"
+  },
+  {
+   "index": 13,
+   "name": "relativity_talk"
+  },
+  {
+   "index": 14,
+   "name": "relativity_title"
+  },
+  {
+   "index": 11,
+   "name": "relativity_level"
+  },
+  {
+   "index": 24,
+   "name": "president_talk"
+  },
+  {
+   "index": 25,
+   "name": "president_title"
+  },
+  {
+   "index": 22,
+   "name": "president_level"
+  },
+  {
+   "index": 23,
+   "name": "credits_talk"
+  },
+  {
+   "index": 19,
+   "name": "credits_title"
+  },
+  {
+   "index": 5,
+   "name": "credits_level"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 39,
+  "sounds": 34,
+  "scripts": 7,
+  "fonts": 5,
+  "objects": 45,
+  "rooms": 32
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprDust"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "smallcircle"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprHUD"
+   },
+   {
+    "index": 5,
+    "name": "screen_spr"
+   },
+   {
+    "index": 6,
+    "name": "facetalk"
+   },
+   {
+    "index": 7,
+    "name": "facetalk3"
+   },
+   {
+    "index": 8,
+    "name": "static"
+   },
+   {
+    "index": 9,
+    "name": "floorspr"
+   },
+   {
+    "index": 10,
+    "name": "gradient"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "sprCursor"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "native_appear"
+   },
+   {
+    "index": 15,
+    "name": "native_run"
+   },
+   {
+    "index": 16,
+    "name": "native_walk"
+   },
+   {
+    "index": 17,
+    "name": "native_die"
+   },
+   {
+    "index": 18,
+    "name": "poweroff"
+   },
+   {
+    "index": 19,
+    "name": "credits_spr"
+   },
+   {
+    "index": 20,
+    "name": "aim"
+   },
+   {
+    "index": 21,
+    "name": "bullsprite"
+   },
+   {
+    "index": 22,
+    "name": "bullhit"
+   },
+   {
+    "index": 23,
+    "name": "poweronline"
+   },
+   {
+    "index": 24,
+    "name": "blood"
+   },
+   {
+    "index": 25,
+    "name": "facetalk2"
+   },
+   {
+    "index": 26,
+    "name": "facetalk4"
+   },
+   {
+    "index": 27,
+    "name": "broken_screen"
+   },
+   {
+    "index": 28,
+    "name": "spr_wall_hor"
+   },
+   {
+    "index": 29,
+    "name": "spr_wall_vert"
+   },
+   {
+    "index": 30,
+    "name": "frame"
+   },
+   {
+    "index": 31,
+    "name": "towermask"
+   },
+   {
+    "index": 32,
+    "name": "facetalk5"
+   },
+   {
+    "index": 33,
+    "name": "sprite33"
+   },
+   {
+    "index": 34,
+    "name": "black_screen"
+   },
+   {
+    "index": 35,
+    "name": "deadHUD"
+   },
+   {
+    "index": 36,
+    "name": "hostileactivity"
+   },
+   {
+    "index": 37,
+    "name": "facetalk6"
+   },
+   {
+    "index": 38,
+    "name": "cheat"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "whitenoise"
+   },
+   {
+    "index": 1,
+    "name": "jumpsnd"
+   },
+   {
+    "index": 2,
+    "name": "landsnd"
+   },
+   {
+    "index": 3,
+    "name": "breathing"
+   },
+   {
+    "index": 4,
+    "name": "wind"
+   },
+   {
+    "index": 5,
+    "name": "step"
+   },
+   {
+    "index": 6,
+    "name": "speech"
+   },
+   {
+    "index": 7,
+    "name": "endspeech"
+   },
+   {
+    "index": 8,
+    "name": "nativestep"
+   },
+   {
+    "index": 9,
+    "name": "textsnd"
+   },
+   {
+    "index": 10,
+    "name": "bgnoise"
+   },
+   {
+    "index": 11,
+    "name": "clicksnd"
+   },
+   {
+    "index": 12,
+    "name": "loadscream1"
+   },
+   {
+    "index": 13,
+    "name": "loadscream2"
+   },
+   {
+    "index": 14,
+    "name": "loadscream3"
+   },
+   {
+    "index": 15,
+    "name": "hurtscream"
+   },
+   {
+    "index": 16,
+    "name": "screenbreak"
+   },
+   {
+    "index": 17,
+    "name": "gunshoot"
+   },
+   {
+    "index": 18,
+    "name": "hitsnd"
+   },
+   {
+    "index": 19,
+    "name": "nativehit"
+   },
+   {
+    "index": 20,
+    "name": "nativedie"
+   },
+   {
+    "index": 21,
+    "name": "confirmed"
+   },
+   {
+    "index": 22,
+    "name": "flearun"
+   },
+   {
+    "index": 23,
+    "name": "bugdie"
+   },
+   {
+    "index": 24,
+    "name": "sound24"
+   },
+   {
+    "index": 25,
+    "name": "speech2"
+   },
+   {
+    "index": 26,
+    "name": "launch"
+   },
+   {
+    "index": 27,
+    "name": "jump2"
+   },
+   {
+    "index": 28,
+    "name": "wind2"
+   },
+   {
+    "index": 29,
+    "name": "thump"
+   },
+   {
+    "index": 30,
+    "name": "lastspeech"
+   },
+   {
+    "index": 31,
+    "name": "nativestart"
+   },
+   {
+    "index": 32,
+    "name": "nativekill"
+   },
+   {
+    "index": 33,
+    "name": "endsong"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "check_mail"
+   },
+   {
+    "index": 1,
+    "name": "get_mission"
+   },
+   {
+    "index": 2,
+    "name": "end_game"
+   },
+   {
+    "index": 3,
+    "name": "set_fullscreen"
+   },
+   {
+    "index": 4,
+    "name": "turn_towards"
+   },
+   {
+    "index": 5,
+    "name": "script5"
+   },
+   {
+    "index": 6,
+    "name": "president_add_state"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   },
+   {
+    "index": 3,
+    "name": "font3"
+   },
+   {
+    "index": 4,
+    "name": "font4"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "atmosphere"
+   },
+   {
+    "index": 2,
+    "name": "box"
+   },
+   {
+    "index": 3,
+    "name": "heightchanger"
+   },
+   {
+    "index": 4,
+    "name": "door"
+   },
+   {
+    "index": 5,
+    "name": "robot"
+   },
+   {
+    "index": 6,
+    "name": "appearfloor"
+   },
+   {
+    "index": 7,
+    "name": "floorobj"
+   },
+   {
+    "index": 8,
+    "name": "button"
+   },
+   {
+    "index": 9,
+    "name": "menu"
+   },
+   {
+    "index": 10,
+    "name": "textfield"
+   },
+   {
+    "index": 11,
+    "name": "native"
+   },
+   {
+    "index": 12,
+    "name": "pillar"
+   },
+   {
+    "index": 13,
+    "name": "credits"
+   },
+   {
+    "index": 14,
+    "name": "bullet"
+   },
+   {
+    "index": 15,
+    "name": "hit"
+   },
+   {
+    "index": 16,
+    "name": "switch"
+   },
+   {
+    "index": 17,
+    "name": "give_gun"
+   },
+   {
+    "index": 18,
+    "name": "talker"
+   },
+   {
+    "index": 19,
+    "name": "floorblood"
+   },
+   {
+    "index": 20,
+    "name": "legball"
+   },
+   {
+    "index": 21,
+    "name": "infected"
+   },
+   {
+    "index": 22,
+    "name": "launchball"
+   },
+   {
+    "index": 23,
+    "name": "disappearblock"
+   },
+   {
+    "index": 24,
+    "name": "room_fill"
+   },
+   {
+    "index": 25,
+    "name": "wall_rot"
+   },
+   {
+    "index": 26,
+    "name": "wall_rot2"
+   },
+   {
+    "index": 27,
+    "name": "relocation"
+   },
+   {
+    "index": 28,
+    "name": "yblock"
+   },
+   {
+    "index": 29,
+    "name": "xblock"
+   },
+   {
+    "index": 30,
+    "name": "wall_hor"
+   },
+   {
+    "index": 31,
+    "name": "wall_vert"
+   },
+   {
+    "index": 32,
+    "name": "elevator"
+   },
+   {
+    "index": 33,
+    "name": "tower"
+   },
+   {
+    "index": 34,
+    "name": "activator"
+   },
+   {
+    "index": 35,
+    "name": "president"
+   },
+   {
+    "index": 36,
+    "name": "deaddroid"
+   },
+   {
+    "index": 37,
+    "name": "angry_native"
+   },
+   {
+    "index": 38,
+    "name": "nativeinvasion"
+   },
+   {
+    "index": 39,
+    "name": "ripple"
+   },
+   {
+    "index": 40,
+    "name": "pillar2"
+   },
+   {
+    "index": 41,
+    "name": "bodyguard"
+   },
+   {
+    "index": 42,
+    "name": "pillar3"
+   },
+   {
+    "index": 43,
+    "name": "transparenthor"
+   },
+   {
+    "index": 44,
+    "name": "transparentvert"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "toptobottom_level"
+   },
+   {
+    "index": 1,
+    "name": "shortdistance_level"
+   },
+   {
+    "index": 2,
+    "name": "toptobottom_talk"
+   },
+   {
+    "index": 3,
+    "name": "shortdistance_talk"
+   },
+   {
+    "index": 4,
+    "name": "menuroom"
+   },
+   {
+    "index": 5,
+    "name": "credits_level"
+   },
+   {
+    "index": 7,
+    "name": "infected_level"
+   },
+   {
+    "index": 8,
+    "name": "village_level"
+   },
+   {
+    "index": 9,
+    "name": "toptobottom_title"
+   },
+   {
+    "index": 10,
+    "name": "shortdistance_title"
+   },
+   {
+    "index": 11,
+    "name": "relativity_level"
+   },
+   {
+    "index": 12,
+    "name": "startroom"
+   },
+   {
+    "index": 13,
+    "name": "relativity_talk"
+   },
+   {
+    "index": 14,
+    "name": "relativity_title"
+   },
+   {
+    "index": 15,
+    "name": "village_talk"
+   },
+   {
+    "index": 16,
+    "name": "village_title"
+   },
+   {
+    "index": 17,
+    "name": "infected_talk"
+   },
+   {
+    "index": 18,
+    "name": "infected_title"
+   },
+   {
+    "index": 19,
+    "name": "credits_title"
+   },
+   {
+    "index": 20,
+    "name": "tower_level"
+   },
+   {
+    "index": 21,
+    "name": "getgun_level"
+   },
+   {
+    "index": 22,
+    "name": "president_level"
+   },
+   {
+    "index": 23,
+    "name": "credits_talk"
+   },
+   {
+    "index": 24,
+    "name": "president_talk"
+   },
+   {
+    "index": 25,
+    "name": "president_title"
+   },
+   {
+    "index": 26,
+    "name": "getgun_talk"
+   },
+   {
+    "index": 27,
+    "name": "getgun_title"
+   },
+   {
+    "index": 28,
+    "name": "tower_talk"
+   },
+   {
+    "index": 29,
+    "name": "tower_title"
+   },
+   {
+    "index": 30,
+    "name": "shields_level"
+   },
+   {
+    "index": 31,
+    "name": "shields_talk"
+   },
+   {
+    "index": 32,
+    "name": "shields_title"
+   }
+  ]
+ }
+}

@@ -1,0 +1,819 @@
+{
+ "gm_version": "7.0",
+ "game_id": 320116,
+ "trailing_bytes_after_parse": 5372,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   1,
+   0,
+   100,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": [
+   [
+    "c_sheldon",
+    "make_color_rgb(60,87,105)"
+   ]
+  ]
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 22,
+   "name": "room22"
+  },
+  {
+   "index": 1,
+   "name": "room1"
+  },
+  {
+   "index": 2,
+   "name": "room2"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  },
+  {
+   "index": 3,
+   "name": "room3"
+  },
+  {
+   "index": 4,
+   "name": "room4"
+  },
+  {
+   "index": 5,
+   "name": "room5"
+  },
+  {
+   "index": 21,
+   "name": "room21"
+  },
+  {
+   "index": 6,
+   "name": "room6"
+  },
+  {
+   "index": 8,
+   "name": "room8"
+  },
+  {
+   "index": 7,
+   "name": "room7"
+  },
+  {
+   "index": 9,
+   "name": "room9"
+  },
+  {
+   "index": 11,
+   "name": "room11"
+  },
+  {
+   "index": 10,
+   "name": "room10"
+  },
+  {
+   "index": 12,
+   "name": "room12"
+  },
+  {
+   "index": 14,
+   "name": "room14"
+  },
+  {
+   "index": 13,
+   "name": "room13"
+  },
+  {
+   "index": 16,
+   "name": "room16"
+  },
+  {
+   "index": 15,
+   "name": "room15"
+  },
+  {
+   "index": 17,
+   "name": "room17"
+  },
+  {
+   "index": 19,
+   "name": "room19"
+  },
+  {
+   "index": 18,
+   "name": "room18"
+  },
+  {
+   "index": 20,
+   "name": "room20"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "lost_behind_a_chimney.xm",
+   "meta": {
+    "version": 620,
+    "filename": "lost_behind_a_chimney.xm",
+    "filepath": "E:\\Games\\wintermusic\\Misc\\lost_behind_a_chimney.xm",
+    "original": 1,
+    "original_size": 13011,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "little_nintendofairy.xm",
+   "meta": {
+    "version": 620,
+    "filename": "little_nintendofairy.xm",
+    "filepath": "E:\\Games\\wintermusic\\Misc\\little_nintendofairy.xm",
+    "original": 1,
+    "original_size": 19502,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "nintendo_heroes_.xm",
+   "meta": {
+    "version": 620,
+    "filename": "nintendo_heroes_.xm",
+    "filepath": "E:\\Games\\wintermusic\\Misc\\nintendo_heroes_.xm",
+    "original": 1,
+    "original_size": 5192,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 32,
+  "sounds": 11,
+  "scripts": 40,
+  "fonts": 3,
+  "objects": 28,
+  "rooms": 23,
+  "included_files": 5
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprP1"
+   },
+   {
+    "index": 1,
+    "name": "sprP2"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprSpikes"
+   },
+   {
+    "index": 6,
+    "name": "sprSpikes2"
+   },
+   {
+    "index": 7,
+    "name": "sprDeath"
+   },
+   {
+    "index": 8,
+    "name": "butterflyspr"
+   },
+   {
+    "index": 9,
+    "name": "bubblespr"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprSpike"
+   },
+   {
+    "index": 12,
+    "name": "trans"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "pumpspr"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprP3"
+   },
+   {
+    "index": 20,
+    "name": "sprite20"
+   },
+   {
+    "index": 21,
+    "name": "bunnyspr"
+   },
+   {
+    "index": 22,
+    "name": "sprite22"
+   },
+   {
+    "index": 23,
+    "name": "sprite23"
+   },
+   {
+    "index": 24,
+    "name": "sprite24"
+   },
+   {
+    "index": 25,
+    "name": "sprP3punch"
+   },
+   {
+    "index": 26,
+    "name": "sprite26"
+   },
+   {
+    "index": 27,
+    "name": "sprite27"
+   },
+   {
+    "index": 28,
+    "name": "sprite28"
+   },
+   {
+    "index": 30,
+    "name": "sprite30"
+   },
+   {
+    "index": 31,
+    "name": "sprite31"
+   },
+   {
+    "index": 32,
+    "name": "splash_screen"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "jump"
+   },
+   {
+    "index": 1,
+    "name": "step"
+   },
+   {
+    "index": 2,
+    "name": "die"
+   },
+   {
+    "index": 3,
+    "name": "textsnd"
+   },
+   {
+    "index": 4,
+    "name": "change"
+   },
+   {
+    "index": 5,
+    "name": "expell"
+   },
+   {
+    "index": 6,
+    "name": "spikefall"
+   },
+   {
+    "index": 7,
+    "name": "select"
+   },
+   {
+    "index": 8,
+    "name": "punch"
+   },
+   {
+    "index": 9,
+    "name": "magicsnd"
+   },
+   {
+    "index": 10,
+    "name": "gunshot"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_snap"
+   },
+   {
+    "index": 1,
+    "name": "do_nothing"
+   },
+   {
+    "index": 4,
+    "name": "restart"
+   },
+   {
+    "index": 5,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 6,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 7,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 9,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 10,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 11,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 13,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 15,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 16,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 17,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 18,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 23,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 25,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 26,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 27,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 28,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 29,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 30,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 31,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 32,
+    "name": "bgm_init"
+   },
+   {
+    "index": 33,
+    "name": "bgm_close"
+   },
+   {
+    "index": 34,
+    "name": "bgm_play"
+   },
+   {
+    "index": 35,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 36,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 37,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 38,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 39,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 40,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 41,
+    "name": "draw_snap2"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "object0"
+   },
+   {
+    "index": 1,
+    "name": "P1"
+   },
+   {
+    "index": 2,
+    "name": "spikes"
+   },
+   {
+    "index": 3,
+    "name": "block"
+   },
+   {
+    "index": 5,
+    "name": "P2"
+   },
+   {
+    "index": 6,
+    "name": "dangerous"
+   },
+   {
+    "index": 7,
+    "name": "death"
+   },
+   {
+    "index": 8,
+    "name": "spikes2"
+   },
+   {
+    "index": 9,
+    "name": "butterfly"
+   },
+   {
+    "index": 10,
+    "name": "messager"
+   },
+   {
+    "index": 11,
+    "name": "shirley"
+   },
+   {
+    "index": 12,
+    "name": "player"
+   },
+   {
+    "index": 13,
+    "name": "spike"
+   },
+   {
+    "index": 14,
+    "name": "pump"
+   },
+   {
+    "index": 15,
+    "name": "saver"
+   },
+   {
+    "index": 16,
+    "name": "shift"
+   },
+   {
+    "index": 17,
+    "name": "objcolor1"
+   },
+   {
+    "index": 18,
+    "name": "bgthing"
+   },
+   {
+    "index": 19,
+    "name": "bgcontrol"
+   },
+   {
+    "index": 20,
+    "name": "P3"
+   },
+   {
+    "index": 21,
+    "name": "bunny"
+   },
+   {
+    "index": 22,
+    "name": "shift2"
+   },
+   {
+    "index": 23,
+    "name": "objcolor2"
+   },
+   {
+    "index": 24,
+    "name": "P4"
+   },
+   {
+    "index": 25,
+    "name": "castle"
+   },
+   {
+    "index": 26,
+    "name": "P5"
+   },
+   {
+    "index": 27,
+    "name": "object27"
+   },
+   {
+    "index": 28,
+    "name": "object28"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   },
+   {
+    "index": 2,
+    "name": "room2"
+   },
+   {
+    "index": 3,
+    "name": "room3"
+   },
+   {
+    "index": 4,
+    "name": "room4"
+   },
+   {
+    "index": 5,
+    "name": "room5"
+   },
+   {
+    "index": 6,
+    "name": "room6"
+   },
+   {
+    "index": 7,
+    "name": "room7"
+   },
+   {
+    "index": 8,
+    "name": "room8"
+   },
+   {
+    "index": 9,
+    "name": "room9"
+   },
+   {
+    "index": 10,
+    "name": "room10"
+   },
+   {
+    "index": 11,
+    "name": "room11"
+   },
+   {
+    "index": 12,
+    "name": "room12"
+   },
+   {
+    "index": 13,
+    "name": "room13"
+   },
+   {
+    "index": 14,
+    "name": "room14"
+   },
+   {
+    "index": 15,
+    "name": "room15"
+   },
+   {
+    "index": 16,
+    "name": "room16"
+   },
+   {
+    "index": 17,
+    "name": "room17"
+   },
+   {
+    "index": 18,
+    "name": "room18"
+   },
+   {
+    "index": 19,
+    "name": "room19"
+   },
+   {
+    "index": 20,
+    "name": "room20"
+   },
+   {
+    "index": 21,
+    "name": "room21"
+   },
+   {
+    "index": 22,
+    "name": "room22"
+   }
+  ]
+ }
+}

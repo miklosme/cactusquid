@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "reload=15\r\nbackground_color=make_color_hsv(random(255),random(255),random(255))\r\ncometcolor=make_color_hsv(random(255),random(255),random(255))\r\ntextcolor1=make_color_hsv(random(255),random(255),255)\r\nsize=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.name=\"\" exit\r\nif !instance_exists(tank) and !instance_exists(cn_piece)\r\n{\r\nif reload>0 reload-=1 else \r\n{\r\nwith comet\r\n{\r\ninstance_destroy()\r\nmy_id=instance_create(x,y,explosion)\r\nmy_id.xspace=image_xscale*100\r\nmy_id.yspace=image_yscale*100\r\n}\r\nsound_play(sound0)\r\nroom_restart()\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 5,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "background_color=make_color_hsv(random(255),random(255),random(255))\r\ncometcolor=make_color_hsv(random(255),random(255),random(255))\r\ntextcolor1=make_color_hsv(random(255),random(255),255)\r\nwith tank\r\n{\r\ncolor1=make_color_hsv(random(255),random(255),50+random(215))\r\ncolor2=make_color_hsv(random(255),random(255),100+random(155))\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard space"
+  },
+  {
+   "type": 7,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "jbfmod_init(3,16)\r\njbfmod_load_song(1,\"test.xm\")\r\njbfmod_play_song(1)\r\njbfmod_set_looping(1)\r\nglobal.name=\"\"\r\nkeyboard_string=\"\"\r\nif file_exists(\"profile\")\r\n{\r\nmy_file=file_text_open_read(\"profile\")\r\nglobal.name=file_text_read_string(my_file)\r\nglobal.name=string_copy(global.name,1,12)\r\nfile_text_close(my_file)\r\n}\r\nelse {reload=0 with cn_piece instance_destroy()}\r\n\r\nif !file_exists(\"highscore\")\r\n{\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,\"0\")\r\nglobal.highscore=0\r\nfile_text_close(my_file)\r\n}\r\nelse\r\n{\r\nmy_file=file_text_open_read(\"highscore\")\r\nglobal.highscore=file_text_read_real(my_file)\r\nfile_text_close(my_file)\r\n}\r\nglobal.my_score=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other game_start"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.name=\"\"\r\n{\r\ndraw_set_color(make_color_hsv(random(255),random(255),255))\r\nkeyboard_string=string_replace_all(keyboard_string,\"#\",\"\")\r\nif string_length(keyboard_string)>12 keyboard_string=string_copy(keyboard_string,1,12)\r\ndraw_text_paint_size(320-string_length(\"enter name\")*16,180,\"ENTER NAME:\",2,1)\r\ndraw_text_paint_size(320-string_length(keyboard_string)*16,220,keyboard_string,2,1)\r\nexit\r\n}\r\n\r\nif !instance_exists(tank) \r\n{\r\nif size<1 size+=0.05\r\ndraw_set_color(make_color_hsv(random(255),random(255),255)) draw_text_paint_size(320-string_length(\"PRESS ENTER\")*(16*size),290,\"PRESS ENTER\",3,size)\r\ndraw_text_paint(320-string_length(\"HS \"+string(global.highscore))*16,430,\"HS \"+string(global.highscore),3)\r\n}\r\nelse\r\n{\r\ndraw_set_color(make_color_hsv(random(255),random(255),255)) draw_text_paint(320-string_length(\"S \"+string(global.my_score))*16,430,\"S \"+string(global.my_score),3)\r\nif size>0 {size-=0.1 draw_text_paint_size(320-string_length(\"PRESS ENTER\")*(16*size),290,\"PRESS ENTER\",3,size)}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "jbfmod_stop_song(1)\r\njbfmod_close()\r\ndisplay_reset()\r\nsleep(100)\r\ngame_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(tank) exit\r\nif global.name=\"\" \r\n{\r\nif string_length(keyboard_string)>=1 \r\n{\r\nglobal.name=keyboard_string \r\nmy_file=file_text_open_write(\"profile\")\r\nfile_text_write_string(my_file,global.name)\r\nfile_text_close(my_file)\r\n}\r\nexit\r\n}\r\nif global.my_score>global.highscore\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/msoids/highscore.php\"+\"?action=set&&name=\"+global.name+\"&&score=\"+string(global.my_score)\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nglobal.highscore=global.my_score\r\nfile_delete(\"highscore\")\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,string(global.highscore))\r\nfile_text_close(my_file)\r\n}\r\nwith cn_piece {direction=point_direction(320,240,x,y) speed=24}\r\ninstance_create(320,240,tank)\r\nglobal.my_score=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "gameplay",
+ "index": 7,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

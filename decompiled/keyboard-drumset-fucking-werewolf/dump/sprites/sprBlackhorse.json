@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 25,
+ "bbox_right": 136,
+ "bbox_bottom": 136,
+ "bbox_top": 10,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 63,
+ "origin_y": 55,
+ "name": "sprBlackhorse",
+ "index": 79,
+ "frame_count": 1,
+ "files": [
+  "sprBlackhorse/0.png"
+ ]
+}

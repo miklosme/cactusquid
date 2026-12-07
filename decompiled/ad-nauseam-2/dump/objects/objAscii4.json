@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 30,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.15+random(0.05)\r\nimage_xscale=0.9+random(0.1)\r\nimage_yscale=image_xscale\r\nammo=4\r\nstage=0\r\nenergie=38\r\nreload=0\r\nimage_blend=c_black\r\nstart_x=x",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>0 reload-=1\r\nif reload=0\r\n{\r\nreload=5\r\nrepeat (2)\r\n{\r\nmy_id=instance_create(x+lengthdir_x(40,image_angle+90),y+lengthdir_y(40,image_angle+90),objAsciiBullet)\r\nmy_id.direction=direction-15+random(30)-180\r\nmy_id.speed=3+random(1)\r\nmy_id.gravity=0.1\r\nmy_id=instance_create(x+lengthdir_x(40,image_angle+135),y+lengthdir_y(40,image_angle+135),objAsciiBullet)\r\nmy_id.direction=direction-15+random(30)-180\r\nmy_id.speed=3+random(1)\r\nmy_id.gravity=0.1\r\nmy_id=instance_create(x+lengthdir_x(40,image_angle+45),y+lengthdir_y(40,image_angle+45),objAsciiBullet)\r\nmy_id.direction=direction-15+random(30)-180\r\nmy_id.speed=3+random(1)\r\nmy_id.gravity=0.1\r\n}\r\n}\r\nimage_angle=direction+90\r\nif stage=0\r\n{\r\nmotion_add(point_direction(x,y,320,1000),0.3)\r\nif y>280 stage+=1\r\n}\r\nif stage=1\r\n{\r\nif start_x<320 motion_add(point_direction(0,480,x,y),0.3) else motion_add(point_direction(640,480,x,y),0.3)\r\n}\r\n\r\nif speed>3 speed-=0.5",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if stage=1 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  }
+ ],
+ "name": "objAscii4",
+ "index": 22,
+ "sprite_name": "sprAscii4",
+ "mask_name": null,
+ "parent_name": "objEnemy"
+}

@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 400,
+ "height": 300,
+ "bbox_left": 15,
+ "bbox_right": 384,
+ "bbox_bottom": 289,
+ "bbox_top": 10,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "court_spr",
+ "index": 7,
+ "frame_count": 8,
+ "files": [
+  "court_spr/0.png",
+  "court_spr/1.png",
+  "court_spr/2.png",
+  "court_spr/3.png",
+  "court_spr/4.png",
+  "court_spr/5.png",
+  "court_spr/6.png",
+  "court_spr/7.png"
+ ]
+}

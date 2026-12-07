@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 192,
+ "height": 128,
+ "bbox_left": 28,
+ "bbox_right": 154,
+ "bbox_bottom": 126,
+ "bbox_top": 33,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 60,
+ "origin_y": 96,
+ "name": "sprFalling",
+ "index": 29,
+ "frame_count": 12,
+ "files": [
+  "sprFalling/0.png",
+  "sprFalling/1.png",
+  "sprFalling/2.png",
+  "sprFalling/3.png",
+  "sprFalling/4.png",
+  "sprFalling/5.png",
+  "sprFalling/6.png",
+  "sprFalling/7.png",
+  "sprFalling/8.png",
+  "sprFalling/9.png",
+  "sprFalling/10.png",
+  "sprFalling/11.png"
+ ]
+}

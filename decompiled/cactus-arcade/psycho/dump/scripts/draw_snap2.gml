@@ -1,0 +1,7 @@
+d3d_set_fog(1,c_sheldon,0,0)
+draw_sprite_ext(sprite_index,image_index,round(x*0.5)*2-2,round(y*0.5)*2-2,image_xscale,image_yscale,image_angle,c_sheldon,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round(x*0.5)*2+2,round(y*0.5)*2+2,image_xscale,image_yscale,image_angle,c_sheldon,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round(x*0.5)*2+2,round(y*0.5)*2-2,image_xscale,image_yscale,image_angle,c_sheldon,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round(x*0.5)*2-2,round(y*0.5)*2+2,image_xscale,image_yscale,image_angle,c_sheldon,image_alpha)
+d3d_set_fog(0,0,0,0)
+draw_sprite_ext(sprite_index,image_index,round(x*0.5)*2,round(y*0.5)*2,image_xscale,image_yscale,image_angle,image_blend,image_alpha)

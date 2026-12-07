@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 74,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "shot=0\r\nimage_speed=0.2\r\nimage_yscale=4\r\nimage_xscale=4\r\nenergie=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<=0\r\n{\r\nif sprite_index=gunrun or sprite_index=gunaim\r\n{\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y-32,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=160-random(140)\r\n}\r\nmy_id=instance_create(x,y,pickuprocket)\r\nmy_id.direction=80-random(20)\r\nplayer_create.shake=8\r\nplayer_create.exp1=1\r\nsprite_index=gundie\r\nimage_index=1\r\nimage_speed=0.25\r\ndir=0\r\nmy_id=instance_create(x+12,y-9*4,gundrop)\r\nmy_id.direction=45+random(90)\r\nmy_id.speed=2+random(2)\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y-12*4,redsmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=2\r\nmy_id.hspeed-=4\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\n}\r\nx-=4\r\nif x<-60 instance_destroy()\r\nexit\r\n}\r\nif x<my_x and sprite_index=gunrun {image_index+=0.1 x+=2} else \r\n{\r\nif sprite_index=gunrun\r\n{\r\nwith runner {if x<my_x and sprite_index=gunrun global.rtest=1}\r\nif global.rtest=0\r\n{\r\nimage_index=1\r\nsprite_index=gunaim\r\n}\r\n}\r\nelse\r\n{\r\nif shot=0\r\n{\r\nx-=image_index*0.5\r\nif image_index>=8 \r\n{\r\nmy_speed=4\r\nplayer_create.exp2=1\r\nrepeat (5)\r\n{\r\nmy_id=instance_create(x,y-22*4,small_blood)\r\nmy_id.vspeed=-my_speed\r\nmy_id.hspeed=-my_speed*0.15\r\nmy_id.gravity_direction=270\r\nmy_id.gravity=0.05\r\nmy_speed+=0.5\r\n}\r\nshot=1\r\n}\r\n}\r\nelse {x-=4 if x<-60 instance_destroy()}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=gunaim or sprite_index=gundie image_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()\r\nglobal.rtest=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "runner",
+ "index": 63,
+ "sprite_name": "gunrun",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

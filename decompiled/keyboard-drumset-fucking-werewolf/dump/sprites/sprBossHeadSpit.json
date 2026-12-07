@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 52,
+ "bbox_right": 140,
+ "bbox_bottom": 123,
+ "bbox_top": 42,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 100,
+ "origin_y": 92,
+ "name": "sprBossHeadSpit",
+ "index": 61,
+ "frame_count": 6,
+ "files": [
+  "sprBossHeadSpit/0.png",
+  "sprBossHeadSpit/1.png",
+  "sprBossHeadSpit/2.png",
+  "sprBossHeadSpit/3.png",
+  "sprBossHeadSpit/4.png",
+  "sprBossHeadSpit/5.png"
+ ]
+}

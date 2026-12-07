@@ -1,0 +1,619 @@
+{
+ "gm_version": "7.0",
+ "game_id": 302859,
+ "trailing_bytes_after_parse": 8296,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 2,
+   "name": "introduction"
+  },
+  {
+   "index": 4,
+   "name": "roomtitle"
+  },
+  {
+   "index": 10,
+   "name": "preachroom"
+  },
+  {
+   "index": 0,
+   "name": "level1"
+  },
+  {
+   "index": 1,
+   "name": "level2"
+  },
+  {
+   "index": 11,
+   "name": "level3"
+  },
+  {
+   "index": 3,
+   "name": "level4"
+  },
+  {
+   "index": 6,
+   "name": "level5"
+  },
+  {
+   "index": 7,
+   "name": "level6"
+  },
+  {
+   "index": 9,
+   "name": "level7"
+  },
+  {
+   "index": 12,
+   "name": "level8"
+  },
+  {
+   "index": 13,
+   "name": "lastroom"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 24,
+  "sounds": 17,
+  "scripts": 3,
+  "fonts": 1,
+  "objects": 64,
+  "rooms": 12
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "hudspr"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "tvhead2_spr"
+   },
+   {
+    "index": 10,
+    "name": "tvhead1_spr"
+   },
+   {
+    "index": 11,
+    "name": "ornament_spr"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 20,
+    "name": "sprite20"
+   },
+   {
+    "index": 21,
+    "name": "preacher2"
+   },
+   {
+    "index": 22,
+    "name": "preacher1"
+   },
+   {
+    "index": 23,
+    "name": "hud2spr"
+   },
+   {
+    "index": 24,
+    "name": "preacher3"
+   },
+   {
+    "index": 25,
+    "name": "sprite25"
+   },
+   {
+    "index": 26,
+    "name": "sprite26"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "breath"
+   },
+   {
+    "index": 1,
+    "name": "step"
+   },
+   {
+    "index": 2,
+    "name": "scream"
+   },
+   {
+    "index": 3,
+    "name": "opendoor"
+   },
+   {
+    "index": 4,
+    "name": "closedoor"
+   },
+   {
+    "index": 5,
+    "name": "buzz"
+   },
+   {
+    "index": 6,
+    "name": "tick"
+   },
+   {
+    "index": 7,
+    "name": "approve"
+   },
+   {
+    "index": 8,
+    "name": "deny"
+   },
+   {
+    "index": 9,
+    "name": "completed"
+   },
+   {
+    "index": 10,
+    "name": "switchpos"
+   },
+   {
+    "index": 11,
+    "name": "crush"
+   },
+   {
+    "index": 12,
+    "name": "speech"
+   },
+   {
+    "index": 13,
+    "name": "broadend"
+   },
+   {
+    "index": 14,
+    "name": "push"
+   },
+   {
+    "index": 16,
+    "name": "push2"
+   },
+   {
+    "index": 17,
+    "name": "gunshot"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_sprite_camera"
+   },
+   {
+    "index": 1,
+    "name": "draw_sprite_camera2"
+   },
+   {
+    "index": 2,
+    "name": "get_lines"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player_obj"
+   },
+   {
+    "index": 1,
+    "name": "horwall"
+   },
+   {
+    "index": 2,
+    "name": "vertwall"
+   },
+   {
+    "index": 3,
+    "name": "hud"
+   },
+   {
+    "index": 4,
+    "name": "horwall_dissappear0"
+   },
+   {
+    "index": 5,
+    "name": "vertwall_dissappear0"
+   },
+   {
+    "index": 6,
+    "name": "door_bottom"
+   },
+   {
+    "index": 7,
+    "name": "trigger_1type1"
+   },
+   {
+    "index": 8,
+    "name": "trigger_1type"
+   },
+   {
+    "index": 9,
+    "name": "trigger_0type"
+   },
+   {
+    "index": 10,
+    "name": "trigger_0type1"
+   },
+   {
+    "index": 11,
+    "name": "transparent_horwall"
+   },
+   {
+    "index": 12,
+    "name": "trigger_2type1"
+   },
+   {
+    "index": 13,
+    "name": "trigger_2type"
+   },
+   {
+    "index": 14,
+    "name": "horwall_dissappear1"
+   },
+   {
+    "index": 15,
+    "name": "horwall_dissappear2"
+   },
+   {
+    "index": 16,
+    "name": "vertwall_dissappear1"
+   },
+   {
+    "index": 17,
+    "name": "vertwall_dissappear2"
+   },
+   {
+    "index": 18,
+    "name": "lock1"
+   },
+   {
+    "index": 19,
+    "name": "lock2"
+   },
+   {
+    "index": 20,
+    "name": "lock0"
+   },
+   {
+    "index": 21,
+    "name": "unlock0"
+   },
+   {
+    "index": 22,
+    "name": "unlock1"
+   },
+   {
+    "index": 23,
+    "name": "unlock2"
+   },
+   {
+    "index": 24,
+    "name": "horslidedoor"
+   },
+   {
+    "index": 25,
+    "name": "vertslidedoor"
+   },
+   {
+    "index": 26,
+    "name": "tvhead"
+   },
+   {
+    "index": 27,
+    "name": "npc"
+   },
+   {
+    "index": 28,
+    "name": "ornament"
+   },
+   {
+    "index": 29,
+    "name": "hiddenvert"
+   },
+   {
+    "index": 31,
+    "name": "phorwall"
+   },
+   {
+    "index": 32,
+    "name": "pvertwall"
+   },
+   {
+    "index": 33,
+    "name": "arrow"
+   },
+   {
+    "index": 34,
+    "name": "object34"
+   },
+   {
+    "index": 35,
+    "name": "intro"
+   },
+   {
+    "index": 36,
+    "name": "door_right"
+   },
+   {
+    "index": 37,
+    "name": "pushoververt"
+   },
+   {
+    "index": 38,
+    "name": "pushoverhor"
+   },
+   {
+    "index": 39,
+    "name": "showtitle"
+   },
+   {
+    "index": 40,
+    "name": "transparent_vertwall"
+   },
+   {
+    "index": 41,
+    "name": "mirror_direction"
+   },
+   {
+    "index": 42,
+    "name": "reset_hit"
+   },
+   {
+    "index": 43,
+    "name": "number"
+   },
+   {
+    "index": 44,
+    "name": "fading_vertwall"
+   },
+   {
+    "index": 45,
+    "name": "fading_horwall"
+   },
+   {
+    "index": 48,
+    "name": "left_top"
+   },
+   {
+    "index": 49,
+    "name": "right_top"
+   },
+   {
+    "index": 50,
+    "name": "left_bottom"
+   },
+   {
+    "index": 51,
+    "name": "right_bottom"
+   },
+   {
+    "index": 52,
+    "name": "controls"
+   },
+   {
+    "index": 53,
+    "name": "movings"
+   },
+   {
+    "index": 54,
+    "name": "instructions_obj"
+   },
+   {
+    "index": 55,
+    "name": "preacher"
+   },
+   {
+    "index": 56,
+    "name": "player"
+   },
+   {
+    "index": 57,
+    "name": "hud2"
+   },
+   {
+    "index": 58,
+    "name": "button1"
+   },
+   {
+    "index": 59,
+    "name": "button2"
+   },
+   {
+    "index": 60,
+    "name": "distance_vertwall"
+   },
+   {
+    "index": 61,
+    "name": "door_top"
+   },
+   {
+    "index": 62,
+    "name": "trigger_door_jump_left"
+   },
+   {
+    "index": 63,
+    "name": "decept_piece"
+   },
+   {
+    "index": 64,
+    "name": "rotate_buttons"
+   },
+   {
+    "index": 65,
+    "name": "number2"
+   },
+   {
+    "index": 66,
+    "name": "preacher_npc"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "level1"
+   },
+   {
+    "index": 1,
+    "name": "level2"
+   },
+   {
+    "index": 2,
+    "name": "introduction"
+   },
+   {
+    "index": 3,
+    "name": "level4"
+   },
+   {
+    "index": 4,
+    "name": "roomtitle"
+   },
+   {
+    "index": 6,
+    "name": "level5"
+   },
+   {
+    "index": 7,
+    "name": "level6"
+   },
+   {
+    "index": 9,
+    "name": "level7"
+   },
+   {
+    "index": 10,
+    "name": "preachroom"
+   },
+   {
+    "index": 11,
+    "name": "level3"
+   },
+   {
+    "index": 12,
+    "name": "level8"
+   },
+   {
+    "index": 13,
+    "name": "lastroom"
+   }
+  ]
+ }
+}

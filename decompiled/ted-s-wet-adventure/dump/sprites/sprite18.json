@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 174,
+ "height": 174,
+ "bbox_left": 11,
+ "bbox_right": 163,
+ "bbox_bottom": 159,
+ "bbox_top": 24,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 91,
+ "origin_y": 97,
+ "name": "sprite18",
+ "index": 18,
+ "frame_count": 1,
+ "files": [
+  "sprite18/0.png"
+ ]
+}

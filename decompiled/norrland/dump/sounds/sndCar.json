@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "e1.wav",
+ "effects": 5,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndCar",
+ "index": 9,
+ "stored_compressed": true,
+ "file": "sndCar.wav"
+}

@@ -1,0 +1,7 @@
+// room BriefingSpiral creation code
+// (none)
+
+// instance 100266 (briefing at 320,112) creation code
+text[0]="THE ENEMY THINKS THAT THIS LOCATION#IS WELL PROTECTED AND SAFE. BUT#NOTHING IS SAFE FROM WAR! GO FORTH#AND PUNISH THE ENEMY FOR THIER THEIR#ARROGANT PRIDE!"
+global.mission="PENETRATE AND DESTROY!"
+texts=0

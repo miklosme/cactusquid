@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 20,
+ "solid": 0,
+ "visible": 1,
+ "depth": -3,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\ndeselectable=1\r\nselect=0\r\ntitle=\"\"\r\nmy_string=\"nothing\"\r\nstart_x=x\r\nstart_y=y\r\nvalue=1\r\nstart=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 6,
+   "subtype": 56,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if display_mouse_get_x()>start_x-2 and display_mouse_get_x()<start_x+12 and display_mouse_get_y()-70>start_y and display_mouse_get_y()-70<start_y+12\r\n{\r\nglobal.my_id=id\r\nglobal.my_string=my_string\r\nwith checkbutton\r\n{\r\nif my_string=global.my_string {if id=global.my_id nothing=1 else select=0}\r\n}\r\n\r\nif deselectable=1 \r\n{\r\nif select=0 {select=1 if edit_enemy.current>-1 execute_string(\"edit_enemy.\"+my_string+\"=value\") exit}\r\nif select=1 {select=0 if edit_enemy.current>-1 execute_string(\"edit_enemy.\"+my_string+\"=0\") exit}\r\n}\r\nelse {select=1 if edit_enemy.current>-1 execute_string(\"edit_enemy.\"+my_string+\"=value\")}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_released"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start=1\r\n{\r\nif edit_enemy.current>-1 execute_string(\"if edit_enemy.\"+my_string+\"=value select=1 else select=0\")\r\nstart=0\r\n}\r\ndraw_sprite(sprite_index,1+select,x,y)\r\ndraw_set_font(font1)\r\ndraw_set_color(c_white)\r\ndraw_text(x+16,y+1,title)\r\nif display_mouse_get_x()>start_x-2 and display_mouse_get_x()<start_x+12 and display_mouse_get_y()-70>start_y and display_mouse_get_y()-70<start_y+12\r\n{\r\ndraw_set_valign(fa_center)\r\ndraw_set_halign(fa_center)\r\ndraw_set_font(font2)\r\ndraw_set_color(c_black)\r\ndraw_text(320,47,help)\r\ndraw_text(320,49,help)\r\ndraw_text(321,48,help)\r\ndraw_text(319,48,help)\r\ndraw_set_color(c_white)\r\ndraw_text(320,48,help)\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "checkbutton",
+ "index": 32,
+ "sprite_name": "checkbutton_spr",
+ "mask_name": null,
+ "parent_name": null
+}

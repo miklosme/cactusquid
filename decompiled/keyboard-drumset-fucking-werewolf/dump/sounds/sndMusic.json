@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 3,
+ "extension": ".mp3",
+ "filename": "II_gamemusic.mp3",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndMusic",
+ "index": 2,
+ "stored_compressed": true,
+ "file": "sndMusic.mp3"
+}

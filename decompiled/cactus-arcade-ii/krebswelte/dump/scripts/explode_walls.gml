@@ -1,0 +1,1 @@
+global.my_x=x global.my_y=y global.energie=2+(energie*0.25) with objWall {if image_index<=4 {if point_distance(x+8,y+8,global.my_x,global.my_y)<32 {if energie>global.energie energie-=global.energie else {explode(x+8,y+8) alarm[0]=3000 solid=0 image_index+=5}}}} 

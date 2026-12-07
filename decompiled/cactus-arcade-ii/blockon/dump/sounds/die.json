@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "die.wav",
+ "effects": 0,
+ "volume": 0.79,
+ "pan": 0.0,
+ "preload": true,
+ "name": "die",
+ "index": 1,
+ "stored_compressed": true,
+ "file": "die.wav"
+}

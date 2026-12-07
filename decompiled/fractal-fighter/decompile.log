@@ -1,0 +1,6 @@
+== fracfight.exe: gm6 (Game Maker 6.x (gamedata magic at 1600000))
+header at 1600000, version 600
+OK 6.x {"sprites": 22, "sounds": 12, "scripts": 43, "fonts": 4, "objects": 29, "rooms": 1, "included_files": 3}
+Dec 07, 2026 12:59:40 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check fracfight.gm6: LGM_OK Shader=0 Constants=-1 Script=43 Path=0 Sound=12 Background=0 Timeline=0 GmObject=29 Room=1 Include=3 Sprite=22 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=4

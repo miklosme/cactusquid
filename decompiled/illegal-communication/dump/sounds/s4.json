@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "2.wav",
+ "effects": 4,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "s4",
+ "index": 17,
+ "stored_compressed": true,
+ "file": "s4.wav"
+}

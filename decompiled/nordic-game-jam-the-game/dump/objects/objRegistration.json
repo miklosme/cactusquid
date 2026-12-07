@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 6,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "wait=10",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if wait>0 wait-=1\r\nif mouse_x>x and mouse_x<x+48 and mouse_y>y and mouse_y<y+16 image_blend=c_white else image_blend=global.color",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 6,
+   "subtype": 56,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if wait>0 exit\r\nif global.theme=0 and global.reg=1 exit\r\nif global.theme=1 and global.wifi=1 exit\r\nif image_blend=c_white {\r\nwith objSurfacer {\r\ncolor1=make_color_hsv(random(255),150,150)\r\ncolor2=make_color_hsv(random(255),150,200)\r\nrepeat(180) {\r\nsurface_set_target(surf)\r\ndraw_set_color(color1)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_color(c_dkgray)\r\nif global.theme=0 and global.reg=0 {draw_text_transformed(room_width/4+2,room_height/4+2,\"YOU ARE NOW REGISTERED#FOR NORDIC GAME JAM!\",2.5,4,0)}\r\nif global.theme=1 and global.reg=1 and global.teamreg=0 {draw_text_transformed(room_width/4+2,room_height/4+2,\"YOUR TEAM IS NOW REGISTERED#FOR NORDIC GAME JAM!\",2.5,4,0)}\r\nif global.teamreg=1 {draw_text_transformed(room_width/4+2,room_height/4+2,\"YOU NOW HAVE WIFI!\",2.5,4,0)}\r\ndraw_set_color(color2)\r\nif global.theme=0 or global.reg=0 {draw_text_transformed(room_width/4,room_height/4,\"YOU ARE NOW REGISTERED#FOR NORDIC GAME JAM!\",2.5,4,0)}\r\nif global.theme=1 and global.reg=1 and global.teamreg=0 {draw_text_transformed(room_width/4,room_height/4,\"YOUR TEAM IS NOW REGISTERED#FOR NORDIC GAME JAM!\",2.5,4,0)}\r\nif global.teamreg=1 {draw_text_transformed(room_width/4,room_height/4,\"YOU ARE NOW REGISTERED#FOR NORDIC GAME JAM!\",2.5,4,0)}\r\ndraw_set_valign(fa_top)\r\nsurface_reset_target()\r\nmy_x1+=-0.2+random(0.4)\r\nmy_x2+=-0.2+random(0.4)\r\nif round(random(60))=2 my_x1=3-random(6)\r\nif round(random(60))=2 my_x2=3-random(6)\r\ndraw_surface_ext(surf,0,0,2,2,0,c_white,0.25)\r\ndraw_surface_ext(surf,my_x1,0,2,2,0,c_lime,0.08)\r\ndraw_surface_ext(surf,my_x2,0,2,2,0,c_red,0.08)\r\nscreen_refresh()\r\nsleep(3000/180)\r\n}\r\n}\r\nif global.theme=0 or global.reg=0 {global.reg=1 exit}\r\nif global.theme=1 and global.reg=1 and global.teamreg=0 {global.teamreg=1 exit} \r\nif global.teamreg=1 {global.wifi=1 exit}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_released"
+  }
+ ],
+ "name": "objRegistration",
+ "index": 6,
+ "sprite_name": "sprRegistration",
+ "mask_name": null,
+ "parent_name": null
+}

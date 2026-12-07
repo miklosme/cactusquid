@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 192,
+ "height": 96,
+ "bbox_left": 48,
+ "bbox_right": 143,
+ "bbox_bottom": 95,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 96,
+ "origin_y": 48,
+ "name": "sprLeftPlayerHitbox",
+ "index": 11,
+ "frame_count": 1,
+ "files": [
+  "sprLeftPlayerHitbox/0.png"
+ ]
+}

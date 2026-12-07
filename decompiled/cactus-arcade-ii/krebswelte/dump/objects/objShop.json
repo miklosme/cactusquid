@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 44,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "random_set_seed(global.shop)\r\nhair=floor(random(6))\r\neyes=floor(random(6))\r\nmouth=floor(random(6))\r\nneck=floor(random(6))\r\nshoulders=floor(random(6))\r\nimage_blend=global.color\r\ni=0\r\nrepeat 9+global.jetpack\r\n{\r\ngun[i]=create_gun_sprite(floor(random(6)),floor(random(6)),floor(random(6)),floor(random(6)))\r\nindex[1,i]=index1\r\nindex[2,i]=index2\r\nindex[3,i]=index3\r\nindex[4,i]=index4\r\ni+=1\r\n}\r\nset_properties_shop(9+global.jetpack)\r\nif global.jetpack=0 {price[i]=50000 i+=1}\r\nprice[i]=250\r\nselect=0\r\nh=random(255)\r\ns=random(100)\r\nv=70+random(70)\r\ncolor=global.color2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite(global.my_screen,0,0,0)\r\ndraw_my_sprite()\r\ndraw_sprite_filling(sprFacesHair,hair,x,y+2,color)\r\ndraw_sprite_filling(sprFacesEyes,eyes,x,y+2+5,color)\r\ndraw_sprite_filling(sprFacesMouths,mouth,x,y+2+12,color)\r\ndraw_sprite_filling(sprFacesNecks,neck,x,y+2+18,color)\r\ndraw_sprite_filling(sprFacesShoulders,shoulders,x,y+2+24,color)\r\ni=0\r\nstart_x=189\r\nrepeat (9)+global.jetpack\r\n{\r\ndraw_sprite_filling(gun[i],0,start_x,y+15,c_gray)\r\nif i=select draw_sprite(sprSelect,0,start_x-13,y)\r\nstart_x+=32\r\ni+=1\r\n}\r\nif global.jetpack=0\r\n{\r\ndraw_sprite(sprItems,0,start_x-10,y)\r\nif i=select draw_sprite(sprSelect,0,start_x-13,y)\r\nstart_x+=32\r\ni+=1\r\n}\r\ndraw_sprite(sprItems,1,start_x-10,y)\r\nif i=select draw_sprite(sprSelect,0,start_x-13,y)\r\nstart_x+=32\r\ni+=1\r\n\r\n\r\ndraw_set_color(c_white)\r\nif select<=8+global.jetpack\r\n{\r\nindex1=index[1,select]\r\nindex2=index[2,select]\r\nindex3=index[3,select]\r\nindex4=index[4,select]\r\ndraw_gun(x-22,y+68,c_gray)\r\ndraw_set_font(font0)\r\nstart_y=y+72\r\ndraw_text(x+112,start_y,\"POWER: \"+string(gpower[select]))\r\nstart_y+=12\r\ndraw_text(x+112,start_y,\"RATE: \"+string(floor(60/rate[select]))+\"/s\")\r\nstart_y+=12\r\ndraw_text(x+112,start_y,\"SPEED: \"+string((shotspeed[select]/4)*0.6)+\"km/s\")\r\nstart_y+=12\r\ndraw_text(x+112,start_y,\"ACCURACY: \"+string((100-accuracy[select]))+\"%\")\r\nstart_y=y+72\r\ndraw_text(x+188,start_y,\"CLIP: \"+string(maxammo[select]))\r\nstart_y+=12\r\ndraw_text(x+188,start_y,\"RELOAD: \"+string(mreload[select]/60)+\"s\")\r\nstart_y+=12\r\ndraw_text(x+188,start_y,\"TYPE: \"+get_type(projectile[select]))\r\nstart_y+=12\r\ndraw_text(x+188,start_y,\"5x: \"+yes_no(shotgun[select]))\r\n}\r\ndraw_set_font(font1)\r\ndraw_text(x+264,y+74,\"PRICE:  $\"+dollar(price[select]))\r\ndraw_text(x+264,y+98,\"BUDGET: $\"+dollar(global.money))",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(sndselect)\r\nif global.money>price[select]\r\n{\r\nif select<=8+global.jetpack\r\n{\r\nglobal.money-=price[select]\r\nsprite_delete(global.gun)\r\nglobal.gun=create_gun_sprite(index[1,select],index[2,select],index[3,select],index[4,select])\r\nglobal.rate=rate[select]\r\nglobal.maxammo=maxammo[select]\r\nglobal.gpower=gpower[select]\r\nglobal.mreload=mreload[select]\r\nglobal.shotgun=shotgun[select]\r\nglobal.projectile=projectile[select]\r\nglobal.accuracy=accuracy[select]\r\nglobal.shotspeed=shotspeed[select]\r\n\r\nglobal.my_rate[global.current]=rate[select]\r\nglobal.my_maxammo[global.current]=maxammo[select]\r\nglobal.my_gpower[global.current]=gpower[select]\r\nglobal.my_mreload[global.current]=mreload[select]\r\nglobal.my_shotgun[global.current]=shotgun[select]\r\nglobal.my_projectile[global.current]=projectile[select]\r\nglobal.my_accuracy[global.current]=accuracy[select]\r\nglobal.my_shotspeed[global.current]=shotspeed[select]\r\nglobal.my_index1[global.current]=index[1,select]\r\nglobal.my_index2[global.current]=index[2,select]\r\nglobal.my_index3[global.current]=index[3,select]\r\nglobal.my_index4[global.current]=index[4,select]\r\n\r\n}\r\nelse\r\n{\r\nglobal.money-=price[select]\r\nif select=9 {if global.my_jetpack[global.current]=0 {global.my_jetpack[global.current]=1} else global.money+=price[select]}\r\nif select=10 {global.bombs+=1}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 88,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(sndselect)\r\nglobal.jetpack=global.my_jetpack[global.current]\r\nroom=GamePlay",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress X"
+  },
+  {
+   "type": 9,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(sndselect)\r\nif select<10 select+=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress right"
+  },
+  {
+   "type": 9,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(sndselect)\r\nif select>0 select-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress left"
+  }
+ ],
+ "name": "objShop",
+ "index": 23,
+ "sprite_name": "sprite44",
+ "mask_name": null,
+ "parent_name": null
+}

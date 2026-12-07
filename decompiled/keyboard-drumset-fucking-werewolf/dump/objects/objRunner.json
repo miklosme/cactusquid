@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 28,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(random(255),155,200)\r\nimage_speed=0.35+random(0.05)\r\nimage_index=random(100)\r\nimage_xscale=2\r\nimage_yscale=2\r\ndepth=100-(y+48*image_yscale)\r\nalarm[0]=random(500)\r\nimage_blend=make_color_hsv(0,0,255-(464-y)*0.5)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()\r\nmy_id=instance_create(x,y,objFalling)\r\nmy_id.depth=depth\r\nmy_id.image_blend=image_blend",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[1]"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if image_speed>=0.4 and round(random(4))=2 {\r\nmy_id=instance_create(x,y-96*image_yscale,objCrate)\r\nmy_id.speed=6\r\nmy_id.direction=149\r\nmy_id.limit=floor((y-336)*(1/64))*64+364\r\nwith objRunner alarm[0]+=20\r\n} \r\nif image_speed<0.4 {\r\nif objWolf.crates=7 and round(random(10))=2 and global.showcd=0 my_id=instance_create(x,y-96*image_yscale,objCDRun) else my_id=instance_create(x,y-96*image_yscale,objCrate)\r\nmy_id.speed=6\r\nmy_id.direction=149\r\nmy_id.limit=floor((y-336)*(1/64))*64+364\r\nwith objRunner alarm[0]+=20\r\n}\r\nif image_speed<0.5 alarm[0]=190+random(300) else alarm[0]=320+random(500)\r\nobjWolf.crates+=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprWerewolfShadow,0,x,y-64,image_xscale,image_yscale,image_angle,image_blend,0.5)\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objRunner",
+ "index": 18,
+ "sprite_name": "sprrunner",
+ "mask_name": null,
+ "parent_name": null
+}

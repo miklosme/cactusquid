@@ -1,0 +1,6 @@
+== mondo.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 24, "sounds": 17, "scripts": 3, "fonts": 1, "objects": 64, "rooms": 12}
+Dec 07, 2026 12:59:45 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check mondo.gmk: LGM_OK Shader=0 Constants=-1 Script=3 Path=0 Sound=17 Background=0 Timeline=0 GmObject=64 Room=12 Include=0 Sprite=24 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

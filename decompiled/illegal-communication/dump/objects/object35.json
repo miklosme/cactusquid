@@ -1,0 +1,61 @@
+{
+ "version": 430,
+ "sprite": 19,
+ "solid": 1,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 1,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.colors=0 image_blend=global.color\r\nif !instance_exists(board) instance_create(688,88,board)\r\nif board.start=0 \r\n{\r\nwith turret on=0 \r\nwith barrier on=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  }
+ ],
+ "name": "object35",
+ "index": 35,
+ "sprite_name": "sprite19",
+ "mask_name": null,
+ "parent_name": "wall"
+}

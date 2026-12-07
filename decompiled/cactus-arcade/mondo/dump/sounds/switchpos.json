@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a89987.wav",
+ "effects": 17,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "switchpos",
+ "index": 10,
+ "stored_compressed": true,
+ "file": "switchpos.wav"
+}

@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "Tedvoice.wav",
+ "effects": 0,
+ "volume": 0.93,
+ "pan": 0.0,
+ "preload": true,
+ "name": "ted_speak",
+ "index": 3,
+ "stored_compressed": true,
+ "file": "ted_speak.wav"
+}

@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 439,
+ "height": 421,
+ "bbox_left": 5,
+ "bbox_right": 419,
+ "bbox_bottom": 402,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 205,
+ "origin_y": 272,
+ "name": "sprPorn2",
+ "index": 33,
+ "frame_count": 2,
+ "files": [
+  "sprPorn2/0.png",
+  "sprPorn2/1.png"
+ ]
+}

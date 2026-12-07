@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 128,
+ "bbox_left": 28,
+ "bbox_right": 67,
+ "bbox_bottom": 125,
+ "bbox_top": 23,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 50,
+ "origin_y": 46,
+ "name": "sprBalloon",
+ "index": 105,
+ "frame_count": 6,
+ "files": [
+  "sprBalloon/0.png",
+  "sprBalloon/1.png",
+  "sprBalloon/2.png",
+  "sprBalloon/3.png",
+  "sprBalloon/4.png",
+  "sprBalloon/5.png"
+ ]
+}

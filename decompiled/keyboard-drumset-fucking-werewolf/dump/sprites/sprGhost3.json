@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 17,
+ "bbox_right": 50,
+ "bbox_bottom": 47,
+ "bbox_top": 11,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 32,
+ "name": "sprGhost3",
+ "index": 110,
+ "frame_count": 5,
+ "files": [
+  "sprGhost3/0.png",
+  "sprGhost3/1.png",
+  "sprGhost3/2.png",
+  "sprGhost3/3.png",
+  "sprGhost3/4.png"
+ ]
+}

@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 111,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_index=0\r\nimage_xscale=4\r\nimage_yscale=4\r\nenergie=25\r\nimage_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<=0 \r\n{\r\ninstance_destroy()\r\ndir=0\r\nsound_play(weirdsplode)\r\nplayer_create.shake=16\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y,crazysmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\ni=0\r\nrepeat (4)\r\n{\r\nmy_id=instance_create(x,y,debris)\r\nmy_id.sprite_index=head_piece\r\nmy_id.direction=45+i*90\r\nmy_id.speed=2+random(4)\r\nmy_id.gravity_direction=210\r\nmy_id.gravity=0.12\r\nmy_id.image_blend=image_blend\r\nmy_id.color=make_color_hsv(h,225,255)\r\nmy_id.onsmoke=0\r\nmy_id.image_index=i*4\r\nmy_id.image_speed=0.1+random(0.1)\r\ni+=1\r\n}\r\n}\r\nif round(random(120))=1 and sprite_index=head_die image_speed=0.15+random(0.1)\r\nif image_speed>0 and sprite_index=head_die {if round(random(1))=1 image_alpha=0.25+random(0.6)} else image_alpha=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=head_die\r\n{\r\nimage_speed=0\r\nimage_index=0\r\n}\r\nelse\r\n{\r\nsprite_index=head_die\r\nimage_speed=0\r\nimage_index=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=merge_color(make_color_hsv(h,225,255),background_color,0.2)\r\ndraw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "skull",
+ "index": 74,
+ "sprite_name": "headgrow",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

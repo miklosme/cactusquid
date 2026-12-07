@@ -1,0 +1,61 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -4,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_lighting(0)\r\nd3d_set_fog(0,c_black,0,0)\r\nif player.dist1>45 image_blend=make_color_hsv(0,0,player.dist1-45) else image_blend=c_black\r\nd3d_set_projection_ortho(0,0,320,240,0)\r\ntexture_set_interpolation(1)\r\ndraw_sprite_ext(hudspr,0,0+player.draw_x*10,0+player.draw_y*10,1,1,0,image_blend,image_alpha)\r\n\r\nwith preacher_npc\r\n{\r\nif sprite_index=spr2\r\n{\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_text_transformed(160+player.draw_x*10,45+player.draw_y*10,line[text],1,1,1)\r\n}\r\n}\r\ntexture_set_interpolation(0)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "hud",
+ "index": 3,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

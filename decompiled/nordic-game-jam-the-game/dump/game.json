@@ -1,0 +1,407 @@
+{
+ "gm_version": "7.0",
+ "game_id": 978916,
+ "trailing_bytes_after_parse": 1180,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   1,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 2,
+   "name": "rmDenmark"
+  },
+  {
+   "index": 1,
+   "name": "rmGameJam"
+  },
+  {
+   "index": 5,
+   "name": "rmCostikyan"
+  },
+  {
+   "index": 4,
+   "name": "rmKeita"
+  },
+  {
+   "index": 3,
+   "name": "rmWorkingBeer"
+  },
+  {
+   "index": 6,
+   "name": "rmMenu"
+  },
+  {
+   "index": 7,
+   "name": "rmFood"
+  },
+  {
+   "index": 0,
+   "name": "rmBadIdea"
+  },
+  {
+   "index": 8,
+   "name": "rmEnd"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 21,
+  "sounds": 6,
+  "scripts": 12,
+  "fonts": 2,
+  "objects": 21,
+  "rooms": 9
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprPeople"
+   },
+   {
+    "index": 1,
+    "name": "sprPerson"
+   },
+   {
+    "index": 2,
+    "name": "sprBlock"
+   },
+   {
+    "index": 3,
+    "name": "sprMask"
+   },
+   {
+    "index": 4,
+    "name": "sprTables"
+   },
+   {
+    "index": 5,
+    "name": "sprCafeteria"
+   },
+   {
+    "index": 6,
+    "name": "sprRegistration"
+   },
+   {
+    "index": 7,
+    "name": "sprToilet"
+   },
+   {
+    "index": 8,
+    "name": "sprAuditorium"
+   },
+   {
+    "index": 9,
+    "name": "sprDenmark"
+   },
+   {
+    "index": 10,
+    "name": "sprBread"
+   },
+   {
+    "index": 11,
+    "name": "sprFood"
+   },
+   {
+    "index": 12,
+    "name": "sprComputer"
+   },
+   {
+    "index": 13,
+    "name": "sprCostikyan"
+   },
+   {
+    "index": 14,
+    "name": "sprTakahashi"
+   },
+   {
+    "index": 15,
+    "name": "sprBeer"
+   },
+   {
+    "index": 16,
+    "name": "sprMenu"
+   },
+   {
+    "index": 17,
+    "name": "sprClock"
+   },
+   {
+    "index": 18,
+    "name": "sprExit"
+   },
+   {
+    "index": 19,
+    "name": "sprCursor"
+   },
+   {
+    "index": 20,
+    "name": "sprSweden"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "sndGreg"
+   },
+   {
+    "index": 1,
+    "name": "sndTitle"
+   },
+   {
+    "index": 2,
+    "name": "sndKeita"
+   },
+   {
+    "index": 3,
+    "name": "sndEat"
+   },
+   {
+    "index": 4,
+    "name": "sndVHS"
+   },
+   {
+    "index": 5,
+    "name": "sndFSHHH"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "animal"
+   },
+   {
+    "index": 1,
+    "name": "evils"
+   },
+   {
+    "index": 2,
+    "name": "animals"
+   },
+   {
+    "index": 3,
+    "name": "evil"
+   },
+   {
+    "index": 4,
+    "name": "activity"
+   },
+   {
+    "index": 5,
+    "name": "activity2"
+   },
+   {
+    "index": 6,
+    "name": "gametype"
+   },
+   {
+    "index": 7,
+    "name": "withoutevil"
+   },
+   {
+    "index": 8,
+    "name": "place"
+   },
+   {
+    "index": 9,
+    "name": "double_digit"
+   },
+   {
+    "index": 10,
+    "name": "get_hour"
+   },
+   {
+    "index": 11,
+    "name": "get_minute"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objWorstGameEver"
+   },
+   {
+    "index": 1,
+    "name": "objTable"
+   },
+   {
+    "index": 2,
+    "name": "objCursor"
+   },
+   {
+    "index": 3,
+    "name": "objBlock"
+   },
+   {
+    "index": 4,
+    "name": "objPerson"
+   },
+   {
+    "index": 5,
+    "name": "objCafeteria"
+   },
+   {
+    "index": 6,
+    "name": "objRegistration"
+   },
+   {
+    "index": 7,
+    "name": "objToilet"
+   },
+   {
+    "index": 8,
+    "name": "objAuditorium"
+   },
+   {
+    "index": 9,
+    "name": "sprDanishFlag"
+   },
+   {
+    "index": 10,
+    "name": "objFood"
+   },
+   {
+    "index": 11,
+    "name": "objComputer"
+   },
+   {
+    "index": 12,
+    "name": "objCostikyan"
+   },
+   {
+    "index": 13,
+    "name": "objKeitaTakahashi"
+   },
+   {
+    "index": 14,
+    "name": "objBeer"
+   },
+   {
+    "index": 15,
+    "name": "objWatch"
+   },
+   {
+    "index": 16,
+    "name": "objMenu"
+   },
+   {
+    "index": 17,
+    "name": "objSandwich"
+   },
+   {
+    "index": 18,
+    "name": "objToJam"
+   },
+   {
+    "index": 19,
+    "name": "objSurfacer"
+   },
+   {
+    "index": 20,
+    "name": "objEnd"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "rmBadIdea"
+   },
+   {
+    "index": 1,
+    "name": "rmGameJam"
+   },
+   {
+    "index": 2,
+    "name": "rmDenmark"
+   },
+   {
+    "index": 3,
+    "name": "rmWorkingBeer"
+   },
+   {
+    "index": 4,
+    "name": "rmKeita"
+   },
+   {
+    "index": 5,
+    "name": "rmCostikyan"
+   },
+   {
+    "index": 6,
+    "name": "rmMenu"
+   },
+   {
+    "index": 7,
+    "name": "rmFood"
+   },
+   {
+    "index": 8,
+    "name": "rmEnd"
+   }
+  ]
+ }
+}

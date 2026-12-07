@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 13,
+ "bbox_right": 42,
+ "bbox_bottom": 63,
+ "bbox_top": 46,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 26,
+ "origin_y": 40,
+ "name": "sprOar",
+ "index": 103,
+ "frame_count": 10,
+ "files": [
+  "sprOar/0.png",
+  "sprOar/1.png",
+  "sprOar/2.png",
+  "sprOar/3.png",
+  "sprOar/4.png",
+  "sprOar/5.png",
+  "sprOar/6.png",
+  "sprOar/7.png",
+  "sprOar/8.png",
+  "sprOar/9.png"
+ ]
+}

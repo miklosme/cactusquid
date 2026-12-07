@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "init_profile()\r\ndraw_x=0\r\ndraw_y=0\r\nalpha=1\r\nstart=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_font(font4)\r\ndraw_set_color(c_white)\r\nkeyboard_string=string_replace_all(keyboard_string,\"#\",\"\")\r\nif string_length(keyboard_string)>12 keyboard_string=string_copy(keyboard_string,1,16)\r\nif start=1 \r\n{\r\nif alpha>0 alpha-=0.01 else room_goto_next()\r\n}\r\ndraw_set_alpha((0.8+random(0.1))*alpha)\r\ndraw_text(150+draw_x,100+draw_y,\"PLEASE ENTER YOUR NAME:\")\r\nif global.name=\"\"\r\n{\r\ndraw_text(150+draw_x,125+draw_y,keyboard_string)\r\n}\r\nelse\r\n{\r\ndraw_text(150+draw_x,125+draw_y,global.name)\r\n}\r\ndraw_set_alpha(1)\r\ndraw_set_blend_mode(bm_subtract)\r\nrepeat (floor(random(32))) draw_sprite_ext(sprite2,random(13),random(640),random(340),0.25+random(0.5),0.25+random(0.5),random(360),make_color_hsv(0,0,random(100)),1)\r\ndraw_circle_color(320,170,400+random(5),c_black,make_color_hsv(0,0,80+random(8)),0)\r\ndraw_set_blend_mode(bm_normal)\r\ndraw_x+=-0.1+random(0.2)\r\ndraw_y+=-0.1+random(0.2)\r\nif round(random(30))=1 draw_x=0\r\nif round(random(30))=1 draw_y=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.name=\"\" \r\n{\r\nif string_length(keyboard_string)>=1 \r\n{\r\nglobal.name=keyboard_string \r\nmy_file=file_text_open_write(\"profile\")\r\nfile_text_write_string(my_file,global.name)\r\nfile_text_close(my_file)\r\nstart=1\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "profile_create",
+ "index": 39,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

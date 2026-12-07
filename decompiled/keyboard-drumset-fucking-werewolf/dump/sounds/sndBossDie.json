@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "boss_död.wav",
+ "effects": 0,
+ "volume": 0.93,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndBossDie",
+ "index": 8,
+ "stored_compressed": true,
+ "file": "sndBossDie.wav"
+}

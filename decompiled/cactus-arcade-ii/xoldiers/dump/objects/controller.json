@@ -1,0 +1,534 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -12,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "surf1=surface_create(640,320)\r\nsurf2=surface_create(640,320)\r\nsurface_set_target(surf1)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\nsurface_set_target(surf2)\r\ndraw_clear(c_black)\r\nsurface_reset_target()\r\nset_automatic_draw(false)\r\nlasts=-245\r\nshake=0\r\ngrenades=9\r\ntime=0\r\nlevelscore=0\r\ncombotime=0\r\ncombo=0\r\nmultiplier=0\r\n//global.mission=\"DESTRUCTION OF THE BASE\"\r\n\r\n\r\n\r\nglobal.my_x=0\r\nglobal.my_y=0\r\nwith player {global.my_x+=x global.my_y+=y}\r\ncenter_x=global.my_x*(1/instance_number(player))\r\ncenter_y=global.my_y*(1/instance_number(player))\r\nview_xview[0]=center_x-160\r\nview_yview[0]=center_y-80\r\nview_angle[0]=10\r\nview_wview[0]=320\r\nview_hview[0]=160\r\nstart=0\r\nscreen_redraw()\r\nsleep(1000)\r\nsh1=0\r\nsh2=0\r\nsh3=0\r\ndraw_combo=0\r\nex=0\r\ngrenades=9",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_combo=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sh1=1 {sh1=0 sound_play(shoot1)}\r\nif sh2=1 {sh2=0 sound_play(shoot2)}\r\nif sh3=1 {sh3=0 sound_play(shoot3)}\r\nif ex=1 {ex=0 sound_play(global.ex[floor(random(5))])}\r\n\r\n\r\n\r\nif start=0\r\n{\r\nif view_xview[0]>10 view_xview[0]-=10 else {if view_xview[0]<-10 view_xview[0]+=10 else view_xview[0]=0}\r\nif view_yview[0]>10 view_yview[0]-=10 else {if view_yview[0]<-10 view_yview[0]+=10 else view_yview[0]=0}\r\n\r\nif view_angle[0]>0 view_angle-=10/32\r\nif view_wview[0]<640 view_wview[0]+=10\r\nif view_hview[0]<320 view_hview[0]+=5\r\nif view_angle[0]=0 and view_xview[0]=0 and view_yview[0]=0 and view_wview[0]=640 and view_hview[0]=320 start=1\r\n}\r\n\r\n\r\n\r\nsurface_set_target(surf1)\r\nif combotime>-1 combotime-=1\r\ndraw_clear_alpha(c_black,0)\r\nwith visibles /*{draw_set_blend_mode(bm_add)*/ draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha) /*draw_set_blend_mode(bm_normal)}*/\r\nif combotime=0\r\n{\r\nif multiplier>=0.5\r\n{\r\nlevelscore+=floor(combo*multiplier)\r\nmy_string=string(floor(combo*multiplier))+\" COMBO POINTS!\"\r\nalarm[0]=40\r\n}\r\ncombo=0\r\nmultiplier=0\r\n}\r\nif draw_combo=1\r\n{\r\ndraw_combo=0\r\ndraw_set_color(make_color_hsv(random(255),random(255),255))\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_text_transformed(view_xview[0]+view_wview[0]*0.5,view_yview[0]+view_hview[0]*0.8,my_string,1,1,-view_angle[0])\r\n}\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,room_height-20,room_width+1,room_height+4,0)\r\nsurface_reset_target()\r\nsurface_set_target(surf2)\r\ndraw_surface_ext(surf2,-4,-2,1+(4/480),1+(3/480),random(1),c_white,1)\r\ndraw_surface_ext(surf1,0,0,1,1,0,c_white,0.99)\r\nsurface_reset_target()\r\nscreen_redraw()\r\ntime+=1 \r\nif shake>0 and instance_exists(castle) and instance_exists(player)\r\n{\r\nshake-=0.25\r\nview_xview[0]=-shake+random(shake*2)\r\nview_yview[0]=-shake+random(shake*2)\r\n}\r\n\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 5,
+   "subtype": 67,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player) exit\r\nif grenades<=0 exit\r\nif player.reload>0 exit\r\nif !player.sprite_index=sprPlayer exit\r\nwith player\r\n{\r\nmy_id=instance_create(x+10,y,grenade)\r\nmy_id.my_y=y\r\nreload=40\r\n}\r\ngrenades-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard C"
+  },
+  {
+   "type": 5,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "check=0\r\nwith player {if !place_free(x,y+1) and y+1<room_height controller.check=1}\r\nif check=1 exit\r\nwith player\r\n{\r\nif !sprite_index=sprPlayer exit\r\ny+=1\r\nimage_index-=0.2\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard down"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "check=0\r\nwith player {if !place_free(x+1,y) and x+1<room_width controller.check=1}\r\nif check=1 exit\r\nwith player\r\n{\r\nif !sprite_index=sprPlayer exit\r\nx+=1\r\nimage_index-=0.2\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "check=0\r\nwith player {if !place_free(x,y-1) and y-1>0 controller.check=1}\r\nif check=1 exit\r\nwith player\r\n{\r\nif !sprite_index=sprPlayer exit\r\ny-=1\r\nimage_index-=0.2\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard up"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "check=0\r\nwith player {if !place_free(x-1,y) and x-1>0 controller.check=1}\r\nif check=1 exit\r\nwith player\r\n{\r\nif !sprite_index=sprPlayer exit\r\nx-=1\r\nimage_index-=0.2\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 5,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "surface_free(surf1)\r\nsurface_free(surf2)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//draw_clear(c_black)\r\ndraw_set_blend_mode(bm_max)\r\ndraw_surface(surf2,0,0)\r\ndraw_set_blend_mode(bm_normal)\r\nif !instance_exists(castle) and instance_exists(player)\r\n{\r\nif combotime>1 combotime=1\r\nglobal.my_x=0\r\nglobal.my_y=0\r\nwith player {global.my_x+=x global.my_y+=y}\r\ncenter_x=global.my_x*(1/instance_number(player))\r\ncenter_y=global.my_y*(1/instance_number(player))\r\nif view_xview[0]<center_x-5-160 view_xview[0]+=10\r\nif view_yview[0]<center_y-5-80 view_yview[0]+=5\r\n\r\nif view_angle[0]<10 view_angle+=10/32\r\nif view_wview[0]>320 view_wview[0]-=10\r\nif view_hview[0]>160 view_hview[0]-=5\r\n\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_font(font0)\r\ndraw_set_color(make_color_hsv(random(255),random(255),255))\r\ndraw_text_transformed(view_xview[0]+view_wview[0]*0.5,view_yview[0]+view_hview[0]*0.5,\"MISSION COMPLETE!!####SCORE: \"+string(levelscore),1,1,-view_angle[0])\r\n}\r\n\r\nif instance_exists(castle) and !instance_exists(player)\r\n{\r\nglobal.my_x=0\r\nglobal.my_y=0\r\nwith castle {global.my_x+=x global.my_y+=y}\r\ncenter_x=global.my_x*(1/instance_number(castle))\r\ncenter_y=global.my_y*(1/instance_number(castle))\r\nif view_xview[0]<center_x-5-160 view_xview[0]+=10\r\nif view_yview[0]<center_y-5-80 view_yview[0]+=5\r\n\r\nif view_angle[0]<10 view_angle+=10/32\r\nif view_wview[0]>320 view_wview[0]-=10\r\nif view_hview[0]>160 view_hview[0]-=5\r\n\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_font(font0)\r\ndraw_set_color(make_color_hsv(random(255),random(255),255))\r\ndraw_text_transformed(view_xview[0]+view_wview[0]*0.5,view_yview[0]+view_hview[0]*0.3,\"MISSION FAILED!!\",1,1,-view_angle[0])\r\n}\r\n\r\ndraw_set_color(c_olive)\r\ndraw_rectangle(-1,300,room_width+1,room_height+1,0)\r\ndraw_set_font(font1)\r\ndraw_set_halign(fa_left)\r\ndraw_set_valign(fa_top)\r\ndraw_set_color(c_black)\r\ndraw_text(8,304,\"MISSION: \"+global.mission)\r\ndraw_text(200,304,\"GRENADES: \"+string(grenades))\r\nzeros=\"\"\r\nrepeat (3-string_length(string(floor(time*1/60)))) zeros+=\"0\"\r\ndraw_text(320,304,\"TIME: \"+zeros+string(floor(time*(1/60)))+\" SEC\")\r\nzeros=\"\"\r\nrepeat (16-string_length(string(floor(global.gamescore+levelscore)))) zeros+=\"0\"\r\ndraw_text(420,304,\"SCORE: \"+zeros+string(global.gamescore+levelscore))\r\n\r\nif alarm[0]>0\r\n{\r\ndraw_set_color(make_color_hsv(random(255),random(255),255))\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_text_transformed(view_xview[0]+view_wview[0]*0.5,view_yview[0]+view_hview[0]*0.8,my_string,1,1,-view_angle[0])\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "bgm_FadeVol(global.song1,0,1000)\r\nsleep(900)\r\nfade_screen()\r\nbgm_Stop(global.song1)\r\nbgm_FadeVol(global.song1,1000,1000)\r\nbgm_Play(global.song2,1)\r\nroom=rmMenu",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player) {fade_screen() if room=rmCustomLevel {with all instance_destroy() instance_create(x,y,loadlevel)} else room_restart() exit}\r\nif !instance_exists(castle) {global.gamescore+=levelscore bgm_FadeVol(global.song1,0,2000) sleep(2000) bgm_Stop(global.song1) bgm_FadeVol(global.song1,1000,1) if room=finalcity bgm_Play(global.song3,1) else bgm_Play(global.song2,1) fade_screen() if room=rmCustomLevel room=rmMenu else room_goto_next()}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "controller",
+ "index": 0,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

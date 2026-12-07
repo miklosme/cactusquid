@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 0,
+ "bbox_right": 23,
+ "bbox_bottom": 18,
+ "bbox_top": 6,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 12,
+ "name": "rocket_spr",
+ "index": 87,
+ "frame_count": 1,
+ "files": [
+  "rocket_spr/0.png"
+ ]
+}

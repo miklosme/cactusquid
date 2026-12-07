@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 24,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.2\r\nimage_angle=random(10)\r\nhit=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>320 x-=2 else image_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x=320 and hit=0\r\n{\r\nother.message=\"Froogle: I'm glad to see#you're still alive!\"\r\nother.message_time=140\r\nhit+=1\r\nsound_play(tarry_speak)\r\n}\r\nif hit=1 and other.message_time=0\r\n{\r\nother.message=\"Froogle: Do you want#your bananas?\"\r\nother.message_time=140\r\nhit+=1\r\nsound_play(tarry_speak)\r\n}\r\nif hit=2 and other.message_time=0\r\n{\r\nother.message=\"Tedfuzz: I want my nanas!\"\r\nsound_play(ted_speak)\r\nother.message_time=140\r\nhit+=1\r\n}\r\nif hit=3 and other.message_time=0\r\n{\r\nother.message=\"Froogle: I know who#took your nanas!\"\r\nother.message_time=140\r\nhit+=1\r\nsound_play(tarry_speak)\r\n}\r\nif hit=4 and other.message_time=0\r\n{\r\nother.message=\"Tedfuzz: I want my nanas!\"\r\nsound_play(ted_speak)\r\nother.message_time=140\r\nhit+=1\r\n}\r\nif hit=5 and other.message_time=0\r\n{\r\nother.message=\"Froogle: It was...\"\r\nsound_play(tarry_speak)\r\nother.message_time=140\r\nhit+=1\r\n}\r\nif hit=6 and other.message_time=0\r\n{\r\nother.message=\"Froogle: AAARGH!\"\r\nsound_play(tarry_speak)\r\nother.message_time=140\r\nsound_play(explode)\r\nrepeat 10 instance_create(x-60+random(120),y-60+random(120),blood)\r\ninstance_destroy()\r\nother.progress+=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with tedfuzz"
+  }
+ ],
+ "name": "Froogle",
+ "index": 22,
+ "sprite_name": "sprite24",
+ "mask_name": null,
+ "parent_name": null
+}

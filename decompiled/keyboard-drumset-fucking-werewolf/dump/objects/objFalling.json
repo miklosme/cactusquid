@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 29,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "hspeed=-10\r\nimage_speed=0\r\nimage_xscale=2\r\nimage_yscale=2\r\nsmoked=0\r\nshake=0\r\nmyx=0\r\nmyy=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if image_index<11 image_index+=0.325 \r\nif image_index>4 and smoked=0 {\r\nsmoked=1\r\nshake=15\r\ny=floor((y-336)*(1/64))*64+364\r\nmy_id=instance_create(x+80,y+56,objSmoke)\r\nmy_id.image_angle=10+random(10)\r\nmy_id.image_xscale=3+random(1)\r\nmy_id.image_yscale=3\r\nmy_id.hspeed=-2\r\nmy_id.image_blend=make_color_hsv(15,100,200)\r\nmy_id=instance_create(x+80,y+56,objSmoke)\r\nmy_id.image_angle=10+random(10)\r\nmy_id.image_xscale=3+random(1)\r\nmy_id.image_yscale=3\r\nmy_id.hspeed=-2\r\nmy_id.image_blend=make_color_hsv(15,100,200)\r\nmy_id=instance_create(x+80,y+56,objSmoke)\r\nmy_id.image_angle=10+random(10)\r\nmy_id.image_xscale=3+random(1)\r\nmy_id.image_yscale=3\r\nmy_id.hspeed=-2\r\nmy_id.image_blend=make_color_hsv(15,100,200)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "depth=100-(y+64)\r\nif shake>0 {\r\nmyx=-shake+random(shake*2)\r\nmyy=-shake+random(shake*2)\r\nshake-=1\r\n}\r\n\r\ndraw_sprite_ext(sprite_index,image_index,x+myx,y+myy,image_xscale,image_yscale,image_angle,image_blend,image_alpha)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objFalling",
+ "index": 22,
+ "sprite_name": "sprFalling",
+ "mask_name": null,
+ "parent_name": null
+}

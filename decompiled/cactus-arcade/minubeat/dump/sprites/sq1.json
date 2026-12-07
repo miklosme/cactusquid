@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 128,
+ "height": 128,
+ "bbox_left": 1,
+ "bbox_right": 126,
+ "bbox_bottom": 126,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 64,
+ "origin_y": 64,
+ "name": "sq1",
+ "index": 9,
+ "frame_count": 4,
+ "files": [
+  "sq1/0.png",
+  "sq1/1.png",
+  "sq1/2.png",
+  "sq1/3.png"
+ ]
+}

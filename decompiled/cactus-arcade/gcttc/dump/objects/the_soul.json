@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 4,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=4\r\nimage_speed=0.1\r\nmy_dir=0\r\nmy_text[0]=\"Buhu! I'm so sad!\"\r\nmy_text[1]=\"I was in prison when I died\"\r\nmy_text[2]=\"Fifty years I spent there\"\r\nmy_text[3]=\"I never got to say farewell\"\r\nmy_text[4]=\"Not to anyone\"\r\nmy_text[5]=\"I didn't even get to...\"\r\nmy_text[6]=\"...see the sun one last time\"\r\nmy_text[7]=\"Oh, the light!\"\r\nmy_text[8]=\"Thank you, son!\"\r\nmy_text[9]=\"I knew I could count on you!\"\r\nmy_text[10]=\"You've been such a good boy\"\r\nmy_text[11]=\"I think you deserve to...\"\r\nmy_text[12]=\"finally go home\"\r\nmy_text[13]=\"You need to get some pants first!\"\r\nmy_text[14]=\"Good! Now go get some shoes!\"\r\nmy_text[15]=\"Great! But you need a shirt!\"\r\nmy_text[16]=\"A head might come in handy as well\"\r\nmy_text[17]=\"You did it! Now it's time...\"\r\nmy_text[18]=\"I'm sorry to have kept you here...\"\r\nmy_text[19]=\"...for so very long\"\r\nmy_text[20]=\"Goodbye, my son!\"\r\nmessage=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_angle=lengthdir_x(10,my_dir)\r\nmy_dir+=2\r\nif message>=20 {if image_alpha>0 image_alpha-=0.01 else image_alpha=0}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 10,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if message<6.99 message+=0.01\r\nelse\r\n{\r\nif other.image_blend=c_yellow and message<13.99\r\n{\r\nmessage+=0.01\r\nif message>13 {pants.visible=1 player.image_blend=c_white crystal.image_blend=c_white with button instance_destroy()}\r\n}\r\nif message<14.99 and pants.y=pants.start_y\r\n{\r\nmessage+=0.01\r\nif message>14 shoes.visible=1\r\n}\r\nif message<15.99 and shoes.y=shoes.start_y\r\n{\r\nmessage+=0.01\r\nif message>15 shirt.visible=1\r\n}\r\nif message<16.99 and shirt.y=shirt.start_y\r\n{\r\nmessage+=0.01\r\nif message>16 head.visible=1\r\n}\r\nif message<20 and head.y=head.start_y\r\n{\r\nmessage+=0.01\r\n}\r\n}\r\ninterface.my_text=my_text[floor(message)]\r\ninterface.time=120",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with cursor"
+  }
+ ],
+ "name": "the_soul",
+ "index": 7,
+ "sprite_name": "sprite4",
+ "mask_name": null,
+ "parent_name": null
+}

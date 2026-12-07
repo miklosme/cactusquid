@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "origx=0\r\nmy_color=make_color_rgb(200,200,175)\r\npiecey=0\r\npiecespeed=0\r\nreload=0\r\namount1=0\r\namount2=0\r\nphase=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>0 reload-=1 else\r\n{\r\nreload=10\r\nmy_id=instance_create(660,240+piecey,bgpiece)\r\nmy_id.hspeed=-4\r\nmy_id.image_yscale=-4\r\nmy_id=instance_create(660,240-piecey,bgpiece)\r\nmy_id.hspeed=-4\r\npiecey+=piecespeed\r\nif round(random(100))=2 piecespeed=-8\r\nif round(random(100))=2 piecespeed=8\r\nif round(random(100))=2 piecespeed=0\r\nif round(random(100))=2 piecespeed=0\r\nif piecey+piecespeed>120 piecespeed=0\r\nif piecey+piecespeed<0 piecespeed=0\r\nmy_y=random(96)\r\nmy_id=instance_create(680,410-my_y,bgtree)\r\nmy_id.hspeed=-12+my_y/14\r\nif round(random(62))=2 instance_create(780,200+random(80),board)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if phase=0 bgcolor=merge_color(c_pink,c_purple,amount1)\r\nif phase=1 bgcolor=merge_color(c_purple,c_navy,amount1)\r\nif phase=2 bgcolor=merge_color(c_navy,c_purple,amount1)\r\nif phase=3 bgcolor=merge_color(c_purple,c_pink,amount1)\r\nif amount1<1 amount1+=0.0005 else {amount1=0 if phase<3 phase+=1 else phase=0}\r\nbackground_color=bgcolor\r\nmergecolor=merge_color(my_color,background_color,0.5)\r\ndraw_set_color(merge_color(make_color_rgb(225,225,215),background_color,0.5))\r\ndraw_rectangle(0,0,641,60,0)\r\ndraw_rectangle(0,420,641,480,0)\r\ndraw_sprite_ext(dot,0,0,60,160,1,0,mergecolor,1)\r\ndraw_sprite_ext(dot,0,0,420,160,1,0,mergecolor,1)\r\ni=0\r\nrepeat (7)\r\n{\r\ndraw_line_scale(origx+i*91,60,origx+i*91+lengthdir_x(100,point_direction(320,240,origx+i*91,60)),60+lengthdir_y(100,point_direction(320,240,origx+i*91,60)),mergecolor,1)\r\ndraw_line_scale(origx+i*91,420,origx+i*91+lengthdir_x(100,point_direction(320,240,origx+i*91,420)),420+lengthdir_y(100,point_direction(320,240,origx+i*91,420)),mergecolor,1)\r\ni+=1\r\n}\r\nif origx>13 origx-=13 else origx=90\r\ndraw_rectangle(0,440,641,456,0)\r\ndraw_sprite_ext(dot,0,0,440,160,1,0,mergecolor,1)\r\ndraw_sprite_ext(dot,0,0,456,160,1,0,mergecolor,1)\r\ndraw_rectangle(0,20,641,36,0)\r\ndraw_sprite_ext(dot,0,0,20,160,1,0,mergecolor,1)\r\ndraw_sprite_ext(dot,0,0,36,160,1,0,mergecolor,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "bg3",
+ "index": 69,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 5,
+ "height": 5,
+ "bbox_left": 1,
+ "bbox_right": 3,
+ "bbox_bottom": 3,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 2,
+ "origin_y": 2,
+ "name": "pickup_rocket",
+ "index": 170,
+ "frame_count": 2,
+ "files": [
+  "pickup_rocket/0.png",
+  "pickup_rocket/1.png"
+ ]
+}

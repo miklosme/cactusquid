@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.175\r\non=0\r\nlimit=175\r\nsound_play(startsnd)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=0 or on=1 image_yscale=1\r\nif on=2\r\n{\r\nwith all {if image_yscale>0 image_yscale-=0.025}\r\nif image_yscale<=0 {global.level+=1 room_goto_next()}\r\n}\r\nif on=3\r\n{\r\nwith all {if image_yscale>0 image_yscale-=0.025}\r\nif image_yscale<=0 {sound_play(startsnd) room_restart()}\r\n}\r\nif on=4\r\n{\r\nwith all {if object_index=objBlock or object_index=objPickUp or object_index=objGoal nothing=1 else {if image_yscale>0 image_yscale-=0.025}}\r\nif image_yscale<=0 {sound_play(startsnd) with objHazard instance_destroy() with objPickUp {if visible=0 {my_id=instance_create(x,y-9,objPickUp) my_id.dir=dir instance_destroy()}} with objDormantPlayer {visible=1 start=0} on=0}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 6,
+   "subtype": 50,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on>1 exit\r\nif on=1 exit\r\nif place_free(floor(mouse_x/16)*16,floor(mouse_y/16)*16) and instance_number(objBlock)<limit\r\n{\r\ninstance_create(floor(mouse_x/16)*16,floor(mouse_y/16)*16,objBlock)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_button"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=0\r\n{\r\ndraw_sprite_ext(sprBlock,image_index,floor(mouse_x/16)*16,floor(mouse_y/16)*16,1,1,0,c_gray,image_alpha)\r\n}\r\ndraw_sprite_ext(sprCursor,image_index,mouse_x,mouse_y,1,1,0,c_white,image_alpha)\r\ndraw_set_color(c_white)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 82,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on>1 exit\r\nif on=0 \r\n{\r\non=3\r\n} \r\nelse \r\n{\r\non=4\r\n}\r\nwith objPlayer\r\n{\r\ndir=0\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y+8,objParticle)\r\nmy_id.direction=dir\r\nmy_id.speed=1\r\ndir+=45\r\n}\r\ninstance_destroy()\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress R"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on>=1 exit\r\nif instance_number(objBlock)<20 and global.level>0 exit\r\nwith objDormantPlayer \r\n{\r\nif visible=1 \r\n{\r\nsound_play(start2) \r\ndir=0\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y+8,objParticle)\r\nmy_id.direction=dir\r\nmy_id.speed=1\r\ndir+=45\r\n}\r\ninstance_create(x,y,objPlayer) \r\nvisible=0\r\n}\r\n}\r\nif global.level>0 create_enemies()\r\non=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  }
+ ],
+ "name": "objEditor",
+ "index": 0,
+ "sprite_name": "sprBlock",
+ "mask_name": null,
+ "parent_name": null
+}

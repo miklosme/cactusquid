@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 4,
+ "bbox_right": 59,
+ "bbox_bottom": 59,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "facetalk2",
+ "index": 25,
+ "frame_count": 8,
+ "files": [
+  "facetalk2/0.png",
+  "facetalk2/1.png",
+  "facetalk2/2.png",
+  "facetalk2/3.png",
+  "facetalk2/4.png",
+  "facetalk2/5.png",
+  "facetalk2/6.png",
+  "facetalk2/7.png"
+ ]
+}

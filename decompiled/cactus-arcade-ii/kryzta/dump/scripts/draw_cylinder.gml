@@ -1,0 +1,19 @@
+addx0=0
+addy0=0
+dist=point_distance((argument0),(argument1)/2,room_width/2,room_height/2)*argument3
+dir=point_direction(room_width/2,room_height/2,(argument0),(argument1))
+addx1=lengthdir_x(dist,dir)
+addy1=lengthdir_y(dist,dir)
+if argument4>0
+{
+dist=point_distance((argument0),(argument1)/2,room_width/2,room_height/2)*argument4
+dir=point_direction(room_width/2,room_height/2,(argument0),(argument1))
+addx0=lengthdir_x(dist,dir)
+addy0=lengthdir_y(dist,dir)
+}
+draw_circle(argument0+addx0,argument1+addy0,argument2,1)
+draw_circle(argument0+addx1,argument1+addy1,argument2,1)
+draw_line(argument0+argument2+addx0,argument1+addy0,argument0+argument2+addx1,argument1+addy1)
+draw_line(argument0-argument2+addx0,argument1+addy0,argument0-argument2+addx1,argument1+addy1)
+draw_line(argument0+addx0,argument1-argument2+addy0,argument0+addx1,argument1-argument2+addy1)
+draw_line(argument0+addx0,argument1+argument2+addy0,argument0+addx1,argument1+argument2+addy1)

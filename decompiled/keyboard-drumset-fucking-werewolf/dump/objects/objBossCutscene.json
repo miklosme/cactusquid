@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 84,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=4\r\ny=960+544\r\nshake=0\r\naddy=120\r\ndir=0\r\n\r\n\r\nwarning1=\"WARNING! MASSIVE OBJECT DETECTED! APPROACHING RAPIDLY! MAXIMUM ALERT! HEAVY FIREPOWER EQUIPED! \"\r\nwarning2=\"OBJECT IDENTIFIED! NAME: UNICRUSH no486 - HEIGHT: 100 METERS - WEIGHT: 100,000 TON - WEAPONRY: UNKNOWN \"\r\n\r\nlimit1=string_length(warning1)\r\nlimit2=string_length(warning2)\r\ntext1=warning1+warning1+warning1\r\ntext2=warning2+warning2+warning2\r\ntext1=string_copy(text1,1,84)\r\ntext2=string_copy(text2,1,84)\r\ncount1=0\r\ncount2=0\r\nalarm[0]=6",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "count1+=1\r\nif count1>limit1+1 count1=1\r\ncount2-=1\r\nif count2<0 count2=limit2-1\r\n\r\ntext1=warning1+warning1+warning1\r\ntext2=warning2+warning2+warning2\r\ntext1=string_copy(text1,count1,71)\r\ntext2=string_copy(text2,count2,71)\r\n\r\nalarm[0]=6",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\n\r\n\r\n\r\nif round(random(20))=2 shake=3+random(4)\r\nview_xview[0]=-shake+random(shake*2)\r\nview_yview[0]=-shake+random(shake*2)\r\nif shake>0 shake-=0.25\r\n\r\n\r\ndir+=5\r\n\r\ndraw_set_color(merge_color(c_red,c_maroon,0.5+lengthdir_x(0.5,dir)))\r\ndraw_set_alpha(0.75-lengthdir_x(0.25,dir))\r\ndraw_set_halign(fa_left)\r\ndraw_set_font(fntSinging)\r\ndraw_text(12,room_height/2-144,text1)\r\ndraw_text(12,room_height/2+164,text2)\r\ndraw_set_font(fntBoss)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_rectangle(0,room_height/2-string_height(\"BOSSFIGHT!\")*0.85-8,room_width,room_height/2-string_height(\"BOSSFIGHT!\")*0.85,0)\r\ndraw_text_transformed(room_width/2+8,room_height/2,\"BOSSFIGHT!\",1,3,0)\r\ndraw_rectangle(0,room_height/2+string_height(\"BOSSFIGHT!\")*1,room_width,room_height/2+string_height(\"BOSSFIGHT!\")*1+8,0)\r\ndraw_set_alpha(1)\r\ndraw_sprite_ext(sprite_index,image_index,x-3+random(6),y-3+random(6),image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\ndraw_sprite_ext(sprBlackhorse,image_index,x-3+random(6),y-3+random(6)-260*image_yscale-addy,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nx+=0.175\r\naddy+=1\r\nif y>room_height y-=1.75",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objBossCutscene",
+ "index": 53,
+ "sprite_name": "sprBlackboss",
+ "mask_name": null,
+ "parent_name": null
+}

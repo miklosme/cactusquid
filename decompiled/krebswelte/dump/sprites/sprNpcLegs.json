@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 3,
+ "bbox_right": 13,
+ "bbox_bottom": 15,
+ "bbox_top": 11,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 0,
+ "name": "sprNpcLegs",
+ "index": 9,
+ "frame_count": 12,
+ "files": [
+  "sprNpcLegs/0.png",
+  "sprNpcLegs/1.png",
+  "sprNpcLegs/2.png",
+  "sprNpcLegs/3.png",
+  "sprNpcLegs/4.png",
+  "sprNpcLegs/5.png",
+  "sprNpcLegs/6.png",
+  "sprNpcLegs/7.png",
+  "sprNpcLegs/8.png",
+  "sprNpcLegs/9.png",
+  "sprNpcLegs/10.png",
+  "sprNpcLegs/11.png"
+ ]
+}

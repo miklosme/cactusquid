@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 540,
+ "height": 180,
+ "bbox_left": 4,
+ "bbox_right": 535,
+ "bbox_bottom": 179,
+ "bbox_top": 19,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "file_bg",
+ "index": 17,
+ "frame_count": 1,
+ "files": [
+  "file_bg/0.png"
+ ]
+}

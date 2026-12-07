@@ -1,0 +1,49 @@
+random_set_seed(argument0)
+my_id=instance_create(160,-300,boss)
+my_id.number=argument0
+with my_id
+{
+parts=2+round(random(15))
+i=0
+repeat parts
+{
+xsize=random(24)
+ysize=random(24)
+zsize=random(24)
+xpos=-32+random(64)
+ypos=-32+random(64)
+zpos=-8+random(16)
+angle=random(180)
+color=make_color_hsv(0,0,200+random(55))
+turn=-2+random(4)
+yangle=random(360)
+xangle=random(360)
+xsize[i]=xsize
+ysize[i]=ysize
+zsize[i]=zsize
+xpos[i]=xpos
+ypos[i]=ypos
+zpos[i]=zpos
+yangle[i]=yangle
+xangle[i]=xangle
+angle[i]=angle
+color[i]=color
+turn[i]=turn
+i+=1
+}
+beams=parts
+i=0
+repeat beams
+{
+bangle[i]=random(320)
+thresh[i]=random(gameplay.level*2)
+maxrel1[i]=thresh[i]*2+floor(25+random(gameplay.level*beams))
+reload1[i]=floor(random(maxrel1[i]))
+if gameplay.level<10 maxrel2[i]=5+floor(random(20)) else maxrel2[i]=floor(random(20))
+reload2[i]=floor(random(maxrel2[i]))
+turn[i]=-5+random(10)
+bspeed[i]=0.5+random(1)
+i+=1
+}
+}
+randomize()

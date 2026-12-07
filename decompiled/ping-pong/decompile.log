@@ -1,0 +1,6 @@
+== pingpong.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 25, "sounds": 10, "scripts": 45, "fonts": 2, "objects": 24, "rooms": 7, "included_files": 4}
+Dec 07, 2026 12:59:47 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check pingpong.gmk: LGM_OK Shader=0 Constants=-1 Script=45 Path=0 Sound=10 Background=0 Timeline=0 GmObject=24 Room=7 Include=4 Sprite=25 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=2

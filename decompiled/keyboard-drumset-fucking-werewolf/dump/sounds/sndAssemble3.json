@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "bitar_på_vapnet_3.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndAssemble3",
+ "index": 7,
+ "stored_compressed": true,
+ "file": "sndAssemble3.wav"
+}

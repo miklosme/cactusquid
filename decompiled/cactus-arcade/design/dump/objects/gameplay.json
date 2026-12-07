@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -8,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "/*instance_create(320,240,p1)\r\ninstance_create(320,240,p2)*/\r\nblow=0\r\njbfmod_init(3,16)\r\njbfmod_load_song(1,\"noiqfixed.xm\")\r\njbfmod_play_song(1)\r\nmy_score=0\r\nx1=320\r\nx2=320\r\ny1=240\r\ny2=240\r\ntime=0\r\nthe_score=0\r\nrate=0\r\nshots=0\r\nhits=0\r\nif file_exists(\"controls.dat\")\r\n{\r\nmy_file=file_text_open_read(\"controls.dat\")\r\nhighscore=file_text_read_string(my_file)\r\nhighscore=real(highscore)\r\nfile_text_close(my_file)\r\n}\r\nelse\r\n{\r\nmy_file=file_text_open_write(\"controls.dat\")\r\nfile_text_write_string(my_file,\"0\")\r\nhighscore=0\r\nfile_text_close(my_file)\r\n}\r\nmy_text[0]=\"THE DESIGN\"\r\nmy_text[1]=\"THE DESIGN\"\r\nmy_text[2]=\"THE DESIGN\"\r\nmy_text[3]=\"THE DESIGN\"\r\nmy_text[4]=\"GAME BY CACTUS\"\r\nmy_text[5]=\"MUSIC BY JOHN MARWIN\"\r\ntext=0\r\nhelp=0\r\nhelp_text=\" CONTROLS - green##_$left==leftArrow#_$right==rightArrow#_$up==upArrow#_$down==downArrow## CONTROLS - yellow##_$left==keyA#_$right==keyD#_$up==keyW#_$down==keyS##_$shoot==keySpace##_$start==keyEnter#_$stopMusic==keyF2##_$tip:'shoot sources#in white'\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if the_score>highscore \r\n{\r\nhighscore=the_score\r\nmy_file=file_text_open_write(\"controls.dat\")\r\nfile_text_write_string(my_file,string(highscore))\r\nfile_text_close(my_file)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if my_score<the_score my_score+=2\r\nif blow=1 {sound_play(sound0) blow=0}\r\nif !instance_exists(obj_p) exit\r\nif round(random(150))=1 instance_create(round(random(640)),-32,enemy1)\r\ntime+=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hits>0 and shots>0 rate=hits/shots\r\nif text<599 text+=1 else text=0\r\ndraw_set_color(c_gray)\r\ndraw_set_font(font0)\r\ndraw_text(8,335,my_text[floor(text/100)])\r\ndraw_line(0,345,180,345)\r\ndraw_text(80,350,\"_$score=\"+string(my_score)+\"#_$hscore=\"+string(highscore)+\"#_$time=\"+string(time)+\"#_$x1=\"+string(x1)+\"#_$y1=\"+string(y1)+\"#_$x2=\"+string(x2)+\"#_$y2=\"+string(y2)+\"#_$source=\"+string(instance_number(enemy))+\"#_$shots=\"+string(shots)+\"#_$hits=\"+string(hits)+\"#_$rate=\"+string(rate))\r\ndraw_line(360,48,641,48)\r\nif help=0 draw_text(368,38,\"HOW TO PLAY - press F1 to show\") else draw_text(368,38,\"HOW TO PLAY - press F1 to hide\")\r\nif help=1 draw_text(447,53,help_text)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 113,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "jbfmod_stop_song(1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F2"
+  },
+  {
+   "type": 9,
+   "subtype": 112,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if help=0 help=1 else help=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F1"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(obj_p)\r\n{\r\n\r\nwith enemy \r\n{\r\ngameplay.blow=1\r\ninstance_destroy() repeat(16) instance_create(x-48+random(96),y-48+random(96),glim)\r\nstart_x=x\r\nstart_y=y\r\nif round(random(1))=1\r\n{\r\ninstance_create(x,y,cross)\r\nrepeat (abs(dead_p1.x-x)/8)\r\n{\r\nmy_id=instance_create(start_x,y,dot)\r\nmy_id.image_xscale=6\r\nif dead_p1.x>x start_x+=8 else start_x-=8\r\n}\r\nrepeat (abs(dead_p1.y-y)/8)\r\n{\r\nmy_id=instance_create(dead_p1.x,start_y,dot)\r\nmy_id.image_yscale=6\r\nif dead_p1.y>y start_y+=8 else start_y-=8\r\n}\r\n}\r\nelse\r\n{\r\ninstance_create(x,y,cross)\r\nrepeat (abs(dead_p2.x-x)/8)\r\n{\r\nmy_id=instance_create(start_x,dead_p2.y,dot)\r\nmy_id.image_xscale=6\r\nif dead_p2.x>x start_x+=8 else start_x-=8\r\n}\r\nrepeat (abs(dead_p2.y-y)/8)\r\n{\r\nmy_id=instance_create(x,start_y,dot)\r\nmy_id.image_yscale=6\r\nif dead_p2.y>y start_y+=8 else start_y-=8\r\n} \r\n}\r\n}\r\ninstance_create(320,240,p1)\r\ninstance_create(320,240,p2)\r\nif instance_exists(dead_p1)\r\n{\r\ninstance_create(dead_p1.x,dead_p1.y,cross)\r\ninstance_create(dead_p2.x,dead_p2.y,cross)\r\nwith dead_p1 instance_destroy()\r\nwith dead_p2 instance_destroy()\r\n}\r\nmy_score=0\r\ntime=0\r\nthe_score=0\r\nrate=0\r\nshots=0\r\nhits=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "gameplay",
+ "index": 9,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

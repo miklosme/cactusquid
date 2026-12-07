@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a51688.wav",
+ "effects": 5,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "expl2",
+ "index": 2,
+ "stored_compressed": true,
+ "file": "expl2.wav"
+}

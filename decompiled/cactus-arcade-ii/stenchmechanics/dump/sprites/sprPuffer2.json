@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 96,
+ "bbox_left": 4,
+ "bbox_right": 43,
+ "bbox_bottom": 95,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 64,
+ "name": "sprPuffer2",
+ "index": 9,
+ "frame_count": 8,
+ "files": [
+  "sprPuffer2/0.png",
+  "sprPuffer2/1.png",
+  "sprPuffer2/2.png",
+  "sprPuffer2/3.png",
+  "sprPuffer2/4.png",
+  "sprPuffer2/5.png",
+  "sprPuffer2/6.png",
+  "sprPuffer2/7.png"
+ ]
+}

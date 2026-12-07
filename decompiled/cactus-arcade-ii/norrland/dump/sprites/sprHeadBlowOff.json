@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 32,
+ "bbox_left": 7,
+ "bbox_right": 59,
+ "bbox_bottom": 23,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 16,
+ "name": "sprHeadBlowOff",
+ "index": 13,
+ "frame_count": 6,
+ "files": [
+  "sprHeadBlowOff/0.png",
+  "sprHeadBlowOff/1.png",
+  "sprHeadBlowOff/2.png",
+  "sprHeadBlowOff/3.png",
+  "sprHeadBlowOff/4.png",
+  "sprHeadBlowOff/5.png"
+ ]
+}

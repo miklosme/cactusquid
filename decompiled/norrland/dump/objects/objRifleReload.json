@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 42,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nx=512\r\ny=-100\r\nimage_xscale=7\r\nimage_yscale=4\r\nimage_blend=make_color_hsv(0,0,200)\r\ntarget=0\r\nback=0\r\nmy_string=\"\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_string=\"\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(make_color_hsv(0,125,180))\r\ndraw_rectangle(0,0,room_width,y+64,0)\r\ndraw_set_color(make_color_hsv(0,125,100))\r\ndraw_rectangle(0,y+64,room_width,y+72,0)\r\nif image_index<target image_index+=0.25\r\nif image_index>target image_index-=0.25\r\nx=view_xview[0]+512\r\nif image_index=4 back=1\r\nif keyboard_check(ord('X')) and (global.ammo<4 or image_index>0) {\r\nif y<64 y+=16\r\n} else {\r\nif y>-64 y-=16\r\n}\r\nimage_blend=c_dkgray\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=make_color_hsv(0,0,200)\r\ndraw_snap()\r\ndraw_sprite_ext(sprAmmo,global.ammo,view_xview[0]+48,386,8,5,0,objPlayer.image_blend,1)\r\nif string_length(my_string)>0 {\r\ndraw_set_font(font4)\r\ndraw_set_halign(fa_right)\r\ndraw_set_color(c_dkgray) \r\ndraw_rectangle(view_xview[0]+view_wview[0]-48,424,view_xview[0]+view_wview[0]-60-string_width(my_string)*2,450,0)\r\ndraw_set_color(make_color_hsv(0,100,100))\r\ndraw_text_transformed(view_xview[0]+view_wview[0]-59,424,my_string,2,2,0)\r\ndraw_set_color(make_color_hsv(0,0,200))\r\ndraw_text_transformed(view_xview[0]+view_wview[0]-54,424,my_string,2,2,0)\r\ndraw_set_halign(fa_left)\r\n}\r\nif global.ammo=4 exit\r\nlast_index=image_index\r\nx=view_xview[0]+108\r\ny-=image_xscale\r\nsprite_index=sprReloadInstructions\r\nif back=1 {\r\nif last_index>2 image_index=2 else image_index=3\r\n} else {\r\nif last_index<2 image_index=0 else image_index=1\r\n}\r\nimage_blend=c_black\r\ndraw_snap()\r\nx=view_xview[0]+108-image_xscale\r\ny+=image_xscale\r\nsprite_index=sprReloadInstructions\r\nimage_blend=make_color_hsv(0,0,200)\r\ndraw_snap()\r\nsprite_index=sprRifle\r\nimage_index=last_index\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !keyboard_check(ord('X')) or global.ammo=4 exit\r\nif image_index=2 {\r\ntarget=0\r\nif back=1 {\r\nglobal.ammo=4\r\nback=0\r\n}\r\nsound_play(sndSnap)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  },
+  {
+   "type": 9,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !keyboard_check(ord('X')) or global.ammo=4 exit\r\nif image_index=4 {\r\ntarget=2\r\nsound_play(sndCock)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress right"
+  },
+  {
+   "type": 9,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !keyboard_check(ord('X')) or global.ammo=4 exit\r\nif image_index=0 { \r\ntarget=2\r\nsound_play(sndClick)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress up"
+  },
+  {
+   "type": 9,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !keyboard_check(ord('X')) or global.ammo=4 exit\r\nif image_index=2 {\r\ntarget=4\r\nsound_play(sndCloseGun)\r\nwith objPlayer {\r\nmy_id=instance_create(x+image_xscale*5,y-image_yscale*3,objRound)\r\nmy_id.direction=90+image_xscale*random(9)\r\nmy_id.speed=4+random(3)\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress left"
+  }
+ ],
+ "name": "objRifleReload",
+ "index": 49,
+ "sprite_name": "sprRifle",
+ "mask_name": null,
+ "parent_name": null
+}

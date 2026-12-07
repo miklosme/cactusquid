@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 12,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 10,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=2\r\nimage_yscale=2\r\nmy_speed=1+random(1)\r\nenergie=12\r\nfriction=0.1\r\nmy_ball=instance_create(x,y,ball)\r\nmy_ball.master=id\r\nreload=0\r\nimage_speed=0.1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=merge_color(background_color,c_white,0.15)\r\nif instance_exists(my_ball)\r\n{\r\nif reload>0 reload-=1\r\nif point_distance(x,y,my_ball.x,my_ball.y)<128 and my_ball.speed<8 and reload=0\r\n{\r\nif instance_exists(player) turn_towards_slow(point_direction(x,y,player.x,player.y)) else turn_towards_slow(point_direction(x,y,my_ball.x,my_ball.y))\r\nmy_ball.x=x+lengthdir_x(68,image_angle)\r\nmy_ball.y=y+lengthdir_y(68,image_angle)\r\nmotion_add(my_ball.direction,my_ball.speed*0.25)\r\nmy_ball.speed=0\r\nif instance_exists(player)\r\n{\r\nif point_distance(x,y,player.x,player.y)<240 and round(image_angle*0.1)=round(point_direction(x,y,player.x,player.y)*0.1)\r\n{\r\nmy_ball.direction=image_angle\r\nmy_ball.speed=12\r\ncourt.rate=0.1\r\nsound_play(toss)\r\n}\r\n}\r\n}\r\nelse turn_towards_slow(point_direction(x,y,my_ball.x,my_ball.y))\r\n}\r\nx+=lengthdir_x(my_speed,image_angle)\r\ny+=lengthdir_y(my_speed,image_angle)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "energie-=1\r\nif energie<=0\r\n{\r\nsound_play(explode)\r\nif global.explup=1 \r\n{\r\ndir=random(45)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,flame)\r\nmy_id.direction=dir\r\nmy_id.life=15\r\nmy_id.speed=16+random(10)\r\ndir+=45\r\n}\r\n}\r\ncourt.rate=0.1\r\ninstance_destroy()\r\nif global.explup=1 exit\r\nrepeat (50)\r\n{\r\nmy_id=instance_create(x,y,blood_drop)\r\nmy_id.direction=random(360)\r\nmy_id.speed=6+random(7)\r\n}\r\nrepeat (20)\r\n{\r\nmy_id=instance_create(x,y,blood)\r\nmy_id.direction=random(360)\r\nmy_id.speed=6+random(7)\r\nmy_id.image_angle=my_id.direction\r\n}\r\n\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with laser"
+  },
+  {
+   "type": 4,
+   "subtype": 12,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(point_direction(other.x,other.y,x,y),0.5)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with ball"
+  },
+  {
+   "type": 4,
+   "subtype": 9,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(point_direction(other.x,other.y,x,y),0.5)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with baby"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(other.direction,other.speed*0.05)\r\nmy_id=instance_create(other.x,other.y,blood)\r\nmy_id.image_angle=point_direction(x,y,my_id.x,my_id.y)\r\nif court.rate<0.03 \r\n{\r\nsound_play(hit) \r\ncourt.rate=0.03\r\n}\r\nrepeat (2)\r\n{\r\nmy_id=instance_create(other.x,other.y,blood_drop)\r\nmy_id.direction=random(360)\r\nmy_id.speed=6+random(7)\r\n}\r\nif global.bounce=0 {with other instance_destroy()} else other.direction=point_direction(x,y,other.x,other.y)\r\nenergie-=1\r\nif energie<=0\r\n{\r\nsound_play(explode)\r\nif global.explup=1 \r\n{\r\ndir=random(45)\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,flame)\r\nmy_id.direction=dir\r\nmy_id.life=15\r\nmy_id.image_xscale=5\r\nmy_id.speed=16+random(10)\r\ndir+=45\r\n}\r\n}\r\ncourt.rate=0.1\r\ninstance_destroy()\r\nif global.explup=1 exit\r\nrepeat (50)\r\n{\r\nmy_id=instance_create(other.x,other.y,blood_drop)\r\nmy_id.direction=random(360)\r\nmy_id.speed=6+random(7)\r\n}\r\nrepeat (20)\r\n{\r\nmy_id=instance_create(other.x,other.y,blood)\r\nmy_id.direction=random(360)\r\nmy_id.speed=6+random(7)\r\nmy_id.image_angle=my_id.direction\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  }
+ ],
+ "name": "baby",
+ "index": 9,
+ "sprite_name": "sprite12",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

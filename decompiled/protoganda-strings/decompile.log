@@ -1,0 +1,6 @@
+== proto.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 26, "sounds": 11, "scripts": 82, "fonts": 6, "objects": 44, "rooms": 7, "included_files": 5}
+Dec 07, 2026 12:59:47 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check proto.gmk: LGM_OK Shader=0 Constants=-1 Script=82 Path=0 Sound=11 Background=0 Timeline=0 GmObject=44 Room=7 Include=5 Sprite=26 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=6

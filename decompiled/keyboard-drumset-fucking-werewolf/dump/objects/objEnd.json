@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 115,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "text[0]=\"MUSIC BY#FUCKING WEREWOLF ASSO\"\r\ntext[1]=\"GRAPHICS BY#D.W (FUCKING WEREWOLF)\"\r\ntext[3]=\"GAME BY#CACTUS\"\r\ntext[2]=\"SOUNDS BY#GBSR\"\r\ntext[4]=\"THE END\"\r\ncurrent=-1\r\nalpha=0\r\nimage_xscale=4\r\nimage_yscale=4\r\nshake=0\r\nshake=25\r\nif global.getcd=1 alarm[0]=400\r\nindex=0\r\nshow_cd=0\r\nsound_stop(sndBossDie)\r\nsound_stop(sndUnicornCry)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "show_cd=1\r\nsound_play(sndCD)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if index<15 index+=0.25 else index=0\r\nif current_time-objTimer.start>165280 and current=-1 {alpha=1.25 current+=1}\r\nif current_time-objTimer.start>166100 and current=0 {alpha=1.25 current+=1}\r\nif current_time-objTimer.start>166880 and current=1 {alpha=1.25 current+=1}\r\nif current_time-objTimer.start>167710 and current=2 {alpha=1.25 current+=1}\r\nif current_time-objTimer.start>168490 and current=3 {alpha=1.25 current+=1}\r\nif alpha>0 and current<4 alpha-=0.035\r\n\r\ndraw_set_font(fntTitleScreen)\r\ndraw_set_halign(fa_center)\r\nif current>-1 and current<4 {\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,room_height/2-32,text[current],2,2,0)\r\ndraw_set_alpha(1)\r\n}\r\nif current>=4 {\r\nmy_y=0\r\nlast_y=0\r\nwhile my_y<room_height {\r\nmy_y+=random(48)\r\ndraw_set_color(make_color_hsv(random(255),100,255))\r\nif round(random(12))=2 draw_set_color(c_white)\r\nif round(random(12))=2 draw_set_color(c_black)\r\ndraw_rectangle(0,last_y,room_width,my_y,0)\r\nlast_y=my_y\r\n}\r\n\r\nif round(random(10))=2 {if shake<10 shake=10 }//image_xscale=3.95+random(0.1)}\r\nif round(random(10))=2 {if shake<10 shake=10 }//image_yscale=3.95+random(0.1)}\r\nif round(random(10))=2 {if shake<10 shake=10 image_angle=-2.5+random(5)}\r\nimage_xscale*=1.02\r\nimage_yscale=image_xscale\r\n\r\n image_blend=make_color_hsv(random(255),255,255)\r\nif shake>0 shake-=1\r\ndraw_sprite_ext(sprite_index,image_index,room_width/2-shake+random(shake*2),room_height/2-shake+random(shake*2),image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n\r\ndraw_set_color(merge_color(c_yellow,c_lime,random(1)))\r\n//draw_text_transformed(room_width/2,room_height/2-32,text[current],5,5,0)\r\n}\r\n\r\nif show_cd=1 {\r\ndraw_sprite_ext(sprCd,index,room_width/2,room_height/3,5,5,0,c_white,1)\r\ndraw_set_font(fntTitleScreen)\r\ndraw_set_halign(fa_center)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-2,room_height/1.5,\"EXTRA UNLOCKED!!#URL: http://www.mediafire.com/fwa#CLICK 'BONUS PACK'#PASSWORD: stealcds\",2,2,0)\r\ndraw_text_transformed(room_width/2+2,room_height/1.5,\"EXTRA UNLOCKED!!#URL: http://www.mediafire.com/fwa#CLICK 'BONUS PACK'#PASSWORD: stealcds\",2,2,0)\r\ndraw_text_transformed(room_width/2,room_height/1.5-2,\"EXTRA UNLOCKED!!#URL: http://www.mediafire.com/fwa#CLICK 'BONUS PACK'#PASSWORD: stealcds\",2,2,0)\r\ndraw_text_transformed(room_width/2,room_height/1.5+2,\"EXTRA UNLOCKED!!#URL: http://www.mediafire.com/fwa#CLICK 'BONUS PACK'#PASSWORD: stealcds\",2,2,0)\r\ndraw_set_color(merge_color(c_lime,c_yellow,random(1)))\r\ndraw_text_transformed(room_width/2,room_height/1.5,\"EXTRA UNLOCKED!!#URL: http://www.mediafire.com/fwa#CLICK 'BONUS PACK'#PASSWORD: stealcds\",2,2,0)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objEnd",
+ "index": 77,
+ "sprite_name": "sprEndWolf",
+ "mask_name": null,
+ "parent_name": null
+}

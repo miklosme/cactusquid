@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a64193.wav",
+ "effects": 21,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "nativehit",
+ "index": 19,
+ "stored_compressed": true,
+ "file": "nativehit.wav"
+}

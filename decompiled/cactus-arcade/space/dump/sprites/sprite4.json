@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 6,
+ "height": 8,
+ "bbox_left": 1,
+ "bbox_right": 5,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 0,
+ "name": "sprite4",
+ "index": 4,
+ "frame_count": 8,
+ "files": [
+  "sprite4/0.png",
+  "sprite4/1.png",
+  "sprite4/2.png",
+  "sprite4/3.png",
+  "sprite4/4.png",
+  "sprite4/5.png",
+  "sprite4/6.png",
+  "sprite4/7.png"
+ ]
+}

@@ -1,0 +1,322 @@
+{
+ "gm_version": "7.0",
+ "game_id": 765220,
+ "trailing_bytes_after_parse": 8000,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   1,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "downloaddll.dll",
+   "meta": {
+    "version": 620,
+    "filename": "downloaddll.dll",
+    "filepath": "E:\\Games\\ohst\\example\\downloaddll.dll",
+    "original": 1,
+    "original_size": 34816,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 20,
+  "sounds": 11,
+  "scripts": 4,
+  "fonts": 2,
+  "objects": 15,
+  "rooms": 1,
+  "included_files": 1
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "exp1"
+   },
+   {
+    "index": 5,
+    "name": "exp2"
+   },
+   {
+    "index": 6,
+    "name": "aim_spr"
+   },
+   {
+    "index": 9,
+    "name": "sq1"
+   },
+   {
+    "index": 10,
+    "name": "sq2"
+   },
+   {
+    "index": 11,
+    "name": "sq3"
+   },
+   {
+    "index": 12,
+    "name": "sq4"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprite19"
+   },
+   {
+    "index": 20,
+    "name": "sprite20"
+   },
+   {
+    "index": 21,
+    "name": "bullet2"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "bass"
+   },
+   {
+    "index": 1,
+    "name": "shootsnd"
+   },
+   {
+    "index": 2,
+    "name": "snare"
+   },
+   {
+    "index": 3,
+    "name": "tick"
+   },
+   {
+    "index": 4,
+    "name": "cymbal"
+   },
+   {
+    "index": 5,
+    "name": "bombsnd"
+   },
+   {
+    "index": 6,
+    "name": "pow"
+   },
+   {
+    "index": 7,
+    "name": "eshoot"
+   },
+   {
+    "index": 8,
+    "name": "destroysnd"
+   },
+   {
+    "index": 9,
+    "name": "bassl"
+   },
+   {
+    "index": 10,
+    "name": "snarel"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "rythm"
+   },
+   {
+    "index": 1,
+    "name": "initgame"
+   },
+   {
+    "index": 2,
+    "name": "send_score"
+   },
+   {
+    "index": 3,
+    "name": "download_file"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "bullet"
+   },
+   {
+    "index": 2,
+    "name": "gameplay"
+   },
+   {
+    "index": 3,
+    "name": "bomb"
+   },
+   {
+    "index": 4,
+    "name": "enemy1"
+   },
+   {
+    "index": 5,
+    "name": "explosion"
+   },
+   {
+    "index": 6,
+    "name": "enemy"
+   },
+   {
+    "index": 7,
+    "name": "square"
+   },
+   {
+    "index": 8,
+    "name": "bg"
+   },
+   {
+    "index": 9,
+    "name": "enemy2"
+   },
+   {
+    "index": 10,
+    "name": "ebullet"
+   },
+   {
+    "index": 11,
+    "name": "fricbullet"
+   },
+   {
+    "index": 12,
+    "name": "enemy3"
+   },
+   {
+    "index": 13,
+    "name": "enemy4"
+   },
+   {
+    "index": 14,
+    "name": "boss"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   }
+  ]
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "xspace=200\r\nyspace=200\r\nlines=10",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if lines>0\r\n{\r\nlines-=0.5\r\nif xspace>0 xspace=xspace*0.95\r\nif yspace>0 yspace=yspace*0.95\r\nrepeat (random(lines))\r\n{\r\nif round(random(2))>0 draw_set_color(c_yellow) else draw_set_color(c_red)\r\ndraw_primitive_begin(pr_trianglestrip)\r\ndraw_vertex(x-xspace*0.5+random(xspace),y-yspace*0.5+random(yspace))\r\ndraw_vertex(x-xspace*0.5+random(xspace),y-yspace*0.5+random(yspace))\r\ndraw_vertex(x-xspace*0.5+random(xspace),y-yspace*0.5+random(yspace))\r\ndraw_vertex(x-xspace*0.5+random(xspace),y-yspace*0.5+random(yspace))\r\ndraw_vertex(x-xspace*0.5+random(xspace),y-yspace*0.5+random(yspace))\r\ndraw_primitive_end()\r\n}\r\n}\r\nelse instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "explosion",
+ "index": 1,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

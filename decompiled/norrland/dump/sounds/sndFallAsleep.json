@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndEatBg.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndFallAsleep",
+ "index": 73,
+ "stored_compressed": true,
+ "file": "sndFallAsleep.wav"
+}

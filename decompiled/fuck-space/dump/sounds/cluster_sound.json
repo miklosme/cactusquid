@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "cluster.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "cluster_sound",
+ "index": 2,
+ "stored_compressed": true,
+ "file": "cluster_sound.wav"
+}

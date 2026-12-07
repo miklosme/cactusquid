@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 160,
+ "height": 171,
+ "bbox_left": 12,
+ "bbox_right": 148,
+ "bbox_bottom": 122,
+ "bbox_top": 26,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 60,
+ "origin_y": 56,
+ "name": "sprWerewolfrun",
+ "index": 40,
+ "frame_count": 8,
+ "files": [
+  "sprWerewolfrun/0.png",
+  "sprWerewolfrun/1.png",
+  "sprWerewolfrun/2.png",
+  "sprWerewolfrun/3.png",
+  "sprWerewolfrun/4.png",
+  "sprWerewolfrun/5.png",
+  "sprWerewolfrun/6.png",
+  "sprWerewolfrun/7.png"
+ ]
+}

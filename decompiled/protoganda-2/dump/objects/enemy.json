@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 9,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.level+=1\r\nfill=0\r\nrandom_set_seed(global.level)\r\nstep=0\r\nparts=10+round(random(32+global.level*2))\r\nmaxenergie=parts*3\r\nenergie=maxenergie\r\nx=320\r\ny=-160\r\nimage_xscale=2\r\nimage_yscale=4\r\nmyx=320\r\ni=0\r\nimage_blend=choose(c64_green,c64_aqua,c64_purple,c64_brown,c64_navy,c64_orange)\r\nrepeat parts\r\n{\r\nispeed[i]=0.2-round(random(1))*0.2\r\nyscale[i]=3+random(7)\r\nxscale[i]=3+random(7)\r\namountx[i]=1\r\namounty[i]=1\r\nax[i]=1\r\nay[i]=1\r\nscale=2*round(1+random(2))\r\nmy_x[i]=random(parts/(i+2))*xscale\r\nmy_y[i]=random(parts/(i+2))*yscale\r\namount[i]=random(1)\r\nindex=random(16)\r\nsprite=choose(p1,p2,p3,p4,p5)\r\ncolor=choose(c64_green,c64_aqua,c64_purple,c64_brown,c64_navy,c64_orange)\r\nmy_id1[i]=instance_create(x-my_x[i],y-my_y[i]/2+my_y[i],part)\r\nmy_id2[i]=instance_create(x+my_x[i],y-my_y[i]/2+my_y[i],part)\r\nmy_id1[i].sprite_index=sprite\r\nmy_id2[i].sprite_index=sprite\r\nmy_id1[i].image_index=index\r\nmy_id2[i].image_index=index\r\nmy_id1[i].image_blend=color\r\nmy_id2[i].image_blend=color\r\nmy_id1[i].image_xscale=scale\r\nmy_id1[i].image_yscale=scale*2\r\nmy_id2[i].image_xscale=-scale\r\nmy_id2[i].image_yscale=scale*2\r\nmy_id1[i].image_speed=ispeed[i]\r\nmy_id2[i].image_speed=ispeed[i]\r\nmy_id1[i].master=id\r\nmy_id2[i].master=id\r\nfrequency[i]=100+random(300-global.level*10)\r\nreload[i]=frequency[i]\r\non=0\r\ni+=1\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "i=0\r\nsshoot=0\r\nif !instance_exists(part) {sound_play(sound4) global.my_x=x/5 global.my_y=y/8 instance_destroy() if instance_exists(player) instance_create(320,-160,enemy) gameplay.dist=1}\r\nif !instance_exists(player) {if y>-200 vspeed-=0.2 else {with part instance_destroy() instance_destroy()}}\r\nif round(random(60))=2 on=1\r\nif round(random(30))=2 on=0\r\nif round(random(400))=2 myx=200+round(random(240))\r\nif on=1 \r\n{\r\nif x>round(myx*0.25)*4 x-=4\r\nif x<round(myx*0.25)*4 x+=4\r\n}\r\nstep+=1 random_set_seed(global.level+step)\r\nrepeat parts\r\n{\r\nif round(random(100))=2 ispeed[i]=0.2-round(random(1))*0.2\r\nif round(random(50))=2 ispeed[i]=0\r\nif round(random(100))=2 amountx[i]=random(2)\r\nif round(random(100))=2 amounty[i]=random(2)\r\nif instance_exists(player)\r\n{\r\nif y<150 {on=0 vspeed=5} else {if vspeed>0 vspeed-=0.5}\r\n}\r\nif on=1\r\n{\r\nif ax[i]>amountx[i] ax[i]-=0.025 \r\nif ax[i]<amountx[i] ax[i]+=0.025 \r\nif ay[i]>amounty[i] ay[i]-=0.025 \r\nif ay[i]<amounty[i] ay[i]+=0.025\r\n}\r\nelse\r\n{\r\nif reload[i]>0 reload[i]-=1 else \r\n{\r\nreload[i]=frequency[i] \r\nif instance_exists(my_id1[i]) { if  my_id1[i].energie>0 \r\n{\r\nsshoot=1\r\nmy_id=instance_create(x-my_x[i]*ax[i],y-(my_y[i]/2+my_y[i])*ay[i],ebullet)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=4\r\nmy_id.vspeed=abs(my_id.vspeed)\r\n}\r\n}\r\nif instance_exists(my_id2[i]) { if  my_id2[i].energie>0 \r\n{\r\nmy_id=instance_create(x+my_x[i]*ax[i],y-(my_y[i]/2+my_y[i])*ay[i],ebullet)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=4\r\nmy_id.vspeed=abs(my_id.vspeed)\r\n}\r\n}\r\n}\r\n}\r\nif instance_exists(my_id1[i]) { if  my_id1[i].energie>0 my_id1[i].x=x-my_x[i]*ax[i]}\r\nif instance_exists(my_id2[i]) { if  my_id2[i].energie>0 my_id2[i].x=x+my_x[i]*ax[i]}\r\nif instance_exists(my_id1[i]) { if  my_id1[i].energie>0 my_id1[i].y=y-(my_y[i]/2+my_y[i])*ay[i]}\r\nif instance_exists(my_id2[i]) { if  my_id2[i].energie>0 my_id2[i].y=y-(my_y[i]/2+my_y[i])*ay[i]}\r\nif instance_exists(my_id1[i]) { if  my_id1[i].energie>0 my_id1[i].image_speed=ispeed[i]*on}\r\nif instance_exists(my_id2[i]) { if  my_id2[i].energie>0 my_id2[i].image_speed=ispeed[i]*on}\r\ni+=1\r\n}\r\nif sshoot=1 {sshoot=0 sound_play(shoot1)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_snap()\r\nenergie=0\r\nwith part enemy.energie+=energie\r\nif energie<=0 exit\r\nstart_x=60\r\nif fill<1 fill+=0.025\r\nrepeat (energie/maxenergie*5*fill)\r\n{\r\nif instance_exists(player) draw_set_color(c64_red) else draw_set_color(c64_navy)\r\ndraw_rectangle(start_x,450,start_x+44,460,0)\r\nstart_x+=52\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "enemy",
+ "index": 1,
+ "sprite_name": "sprite9",
+ "mask_name": null,
+ "parent_name": null
+}

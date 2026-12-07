@@ -1,0 +1,534 @@
+{
+ "version": 430,
+ "sprite": 16,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_automatic_draw(false);\r\nb=surface_create(room_width,room_height);\r\nif(!surface_exists(b))\r\ninstance_destroy();\r\nframes=10;\r\ndistance=0;\r\nbgm_Init()\r\nsong=bgm_LoadMod(\"trackthepattern.mod\")\r\nbgm_Play(song,1)\r\nlevel=0\r\nbg_dir=0\r\nrepeat (10)\r\n{\r\ninstance_create(random(640),random(480),objBgThing)\r\n}\r\nx=320\r\ny=180\r\nimage_alpha=0\r\nimage_speed=0.15\r\nbg_flash=0\r\nstage=0\r\namount=1\r\nmy_color=c_white\r\ncolor2=c_white\r\nglobal.add=0\r\nglobal.gameover=0\r\nglobal.easy=0\r\nglobal.restart=0\r\nglobal.time=0\r\nglobal.invincible=0\r\nglobal.safe=0\r\nglobal.surfson=1\r\nglobal.shakeon=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.restart=0\r\nif global.invincible>0 global.invincible-=1\r\nif instance_exists(objPlayer) {global.time+=1+global.easy}\r\nif global.gameover=0 sprite_index=sprTitle else sprite_index=sprGameOver\r\nif level<21\r\n{\r\nif stage>0 amount=0\r\nstage=0\r\nif amount<1 amount+=0.01\r\nbackground_color=merge_color(c_white,make_color_hsv(180,50+lengthdir_x(15,bg_dir),50+lengthdir_x(15,bg_dir)),amount)\r\nimage_blend=merge_color(c_black,c_white,amount)\r\n}\r\nif level>20 and level<41\r\n{\r\nif stage=0 {amount=0 color2=background_color}\r\nstage=1\r\nbackground_color=merge_color(color2,c_white,amount)\r\nif amount<1 amount+=0.025\r\nimage_blend=merge_color(c_white,c_black,amount)\r\n}\r\nif level>40\r\n{\r\nif stage=1 {amount=0 color2=background_color}\r\nstage=2\r\nbackground_color=merge_color(color2,make_color_hsv(230,80,255),amount)\r\nif amount<1 amount+=0.025\r\nimage_blend=merge_color(background_color,c_white,amount)\r\n}\r\n\r\n\r\nif round(random(3))=2 image_angle=-2+random(4)\r\nif bg_dir<360 bg_dir+=5 else bg_dir=0\r\nif global.surfson=1\r\n{\r\nsurface_set_target(b);\r\nscreen_redraw();\r\nif(distance>0)\r\n{\r\ndraw_radial_blur(distance,global.hitx,global.hity,frames);\r\n}\r\nsurface_reset_target();\r\n}\r\n\r\n\r\n//draw_clear(c_black);\r\n//d3d_transform_set_scaling(window_get_region_width()/display_get_width(),window_get_region_height()/display_get_height(),0)\r\nif global.surfson=1\r\n{\r\ndraw_surface_ext(b,0,0,1,1,0,c_white,1)\r\nif(distance>0)\r\ndraw_radial_blur(distance,global.hitx,global.hity,frames);\r\n\r\n//d3d_transform_set_identity();\r\nscreen_refresh();\r\n}\r\nif distance>0 \r\n{\r\ndistance-=2\r\nif global.shakeon=1\r\n{\r\nview_wview[0]=640-random(distance)\r\nview_xview[0]=(640-view_wview[0])*0.5\r\nview_hview[0]=480-random(distance)\r\nview_yview[0]=(480-view_hview[0])*0.5\r\nview_angle[0]=random(distance*0.1)\r\ndraw_set_blend_mode(bm_subtract)\r\ndraw_circle_color(global.hitx,global.hity,800,c_black,make_color_hsv(0,0,distance),0)\r\ndraw_set_blend_mode(bm_normal)\r\n}\r\n}\r\nelse distance=0\r\nif !instance_exists(objPlayer) \r\n{\r\nif round(random(80))=2 {bg_flash=round(random(0.9)) if bg_flash=0 {with objBgThing image_blend=merge_color(background_color,c_white,random(0.1))}}\r\nif bg_flash=1\r\n{\r\nwith objBgThing\r\n{\r\nif objGameplay.level<21 image_blend=make_color_hsv(180,random(50),random(255))\r\nif objGameplay.level>20 and objGameplay.level<41 image_blend=make_color_hsv(random(50),random(255),255)\r\nif objGameplay.level>40 image_blend=merge_color(background_color,c_white,random(1))\r\n}\r\n}\r\nif image_alpha<1 {image_alpha+=0.05 visible=1}\r\n//kill segments\r\nwith objSegment\r\n{\r\nif round(random(100))=2\r\n{\r\nobjGameplay.distance=20\r\nglobal.hitx=x\r\nglobal.hity=y\r\nsound_play(sndExplosion1)\r\ninstance_destroy()\r\nrepeat (3)\r\n{\r\ninstance_create(x+lengthdir_x(32*image_xscale,image_angle)-24+random(48),y+lengthdir_y(32*image_xscale,image_angle)-24+random(48),objExplosion)\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<200 motion_add(point_direction(global.hitx,global.hity,x,y),(200-dist)*0.05)\r\n}\r\nmy_x=x+lengthdir_x(32*image_xscale,image_angle)\r\nmy_y=y+lengthdir_y(32*image_xscale,image_angle)\r\nrepeat (10) \r\n{\r\nmy_id=instance_create(my_x-24+random(48),my_y-24+random(48),objDebris)\r\nmy_id.direction=point_direction(my_x,my_y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\nmy_id.image_blend=image_blend\r\n}\r\n}\r\n}\r\n//kill enemies\r\nwith objEnemy\r\n{\r\nif round(random(100))=2\r\n{\r\ninstance_destroy()\r\nobjGameplay.distance=50\r\nsound_play(sndBigexplosion1)\r\nsound_play(sndBigexplosion2)\r\nglobal.hitx=x\r\nglobal.hity=y\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x-24+random(48),y-24+random(48),objExplosion)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=my_id.speed*3\r\n}\r\nwith objSegment\r\n{\r\nif !instance_exists(master)\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<300 motion_add(point_direction(global.hitx,global.hity,x,y),(300-dist)*0.05)\r\n}\r\n}\r\nwith objDebris\r\n{\r\ndist=point_distance(x,y,global.hitx,global.hity)\r\nif dist<400 motion_add(point_direction(global.hitx,global.hity,x,y),(400-dist)*0.05)\r\n}\r\nmy_x=x\r\nmy_y=y\r\nrepeat (24) \r\n{\r\nmy_id=instance_create(my_x-48+random(96),my_y-48+random(96),objDebris)\r\nmy_id.direction=point_direction(my_x,my_y,my_id.x,my_id.y)\r\nmy_id.speed=6+random(6)\r\nmy_id.image_blend=image_blend\r\n}\r\n}\r\n}\r\nexit\r\n}\r\nif image_alpha>0 image_alpha-=0.1 else visible=0\r\nif !instance_exists(objEnemy) and !instance_exists(objCenterShot) and !instance_exists(objBoss)\r\n{\r\nlevel+=1\r\nif level<21\r\n{\r\ntype1=choose(objEnemy1,objEnemy2,objEnemy3,objEnemy4,objEnemy5)\r\ntype2=choose(objEnemy1,objEnemy2,objEnemy3,objEnemy4,objEnemy5)\r\nmy_x=72+random(180)\r\nmy_id=instance_create(320-my_x,-100,type1)\r\nmy_id=instance_create(320+my_x,-100,type2)\r\n}\r\nif level>20 and level<41\r\n{\r\ntype1=choose(objAscii1,objAscii2,objAscii3,objAscii4,objAscii5)\r\nmy_x=72+random(180)\r\ndir=-45+random(90)\r\nif type1=objAscii1\r\n{\r\nmy_id=instance_create(320-my_x,-100,type1)\r\nmy_id.direction=270+dir\r\nmy_id.speed=10\r\nmy_id=instance_create(320+my_x,-100,type1)\r\nmy_id.direction=270-dir\r\nmy_id.speed=10\r\n}\r\nelse\r\n{\r\nmy_id=instance_create(320-my_x,-100,type1)\r\nmy_id=instance_create(320+my_x,-100,type1)\r\n}\r\n}\r\nif level=41 {if global.safe=0 instance_create(320,960,objPorn1) else instance_create(320,960,objFace1)}\r\nif level=42 {if global.safe=0 instance_create(320,-400,objPorn2) else instance_create(320,-400,objFace2)}\r\n\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nif global.gameover=0\r\n{\r\nif global.easy=1 sprite=sprEasy else sprite=sprHard\r\ndraw_sprite_ext(sprite,image_index,x,y+64,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 114,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.shakeon=1 global.shakeon=0 else global.shakeon=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F3"
+  },
+  {
+   "type": 9,
+   "subtype": 113,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.surfson=1 global.surfson=0 else global.surfson=1\r\nset_automatic_draw(1-global.surfson)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F2"
+  },
+  {
+   "type": 9,
+   "subtype": 112,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objPlayer) exit\r\nif global.safe=1 global.safe=0 else global.safe=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F1"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objPlayer) or image_alpha<1 exit\r\nif global.easy=0 global.easy=1 else global.easy=0\r\nsound_play(sndSelect)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  },
+  {
+   "type": 9,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objPlayer) or image_alpha<1 exit\r\nif global.easy=0 global.easy=1 else global.easy=0\r\nsound_play(sndSelect)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress right"
+  },
+  {
+   "type": 9,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objPlayer) or image_alpha<1 exit\r\nif global.easy=0 global.easy=1 else global.easy=0\r\nsound_play(sndSelect)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress up"
+  },
+  {
+   "type": 9,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objPlayer) or image_alpha<1 exit\r\nif global.easy=0 global.easy=1 else global.easy=0\r\nsound_play(sndSelect)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress left"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objPlayer)\r\n{\r\nglobal.restart=1\r\nglobal.hitx=objPlayer.x \r\nglobal.hity=objPlayer.y \r\nobjGameplay.distance=20 \r\nsound_play(sndBigexplosion1) \r\nsound_play(sndBigexplosion2) \r\nwith objPlayer \r\n{\r\nrepeat (10) \r\n{\r\nmy_id=instance_create(x-20+random(40),y-20+random(40),objExplosion) \r\nmy_id.direction=point_direction(objPlayer.x,objPlayer.y,my_id.x,my_id.y) \r\nmy_id.speed=random(4)\r\n}  \r\ninstance_destroy()\r\n}\r\nexit\r\n}\r\nif global.time<global.besttime and global.gameover=1\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/adnauseam/highscore.php\"+\"?action=set&&name=\"+global.name+\"&&score=\"+string(round(global.time/60))\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nglobal.besttime=global.time\r\nmy_file=file_text_open_write(\"times\")\r\nfile_text_write_string(my_file,string(global.besttime))\r\nfile_text_close(my_file)\r\n}\r\nbgm_FadeVol(song,0,2000)\r\ndraw_set_alpha(0.01)\r\ndraw_set_color(c_black)\r\nrepeat (400)\r\n{\r\ndraw_rectangle(0,0,640,480,0)\r\nscreen_refresh()\r\nsleep(5)\r\n}\r\nbgm_Stop()\r\nbgm_close()\r\nsleep(1000)\r\ngame_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objBoss) exit\r\nif global.time<global.besttime and global.gameover=1\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/adnauseam/highscore.php\"+\"?action=set&&name=\"+global.name+\"&&score=\"+string(round(global.time/60))\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nglobal.besttime=global.time\r\nmy_file=file_text_open_write(\"times\")\r\nfile_text_write_string(my_file,string(global.besttime))\r\nfile_text_close(my_file)\r\n}\r\nif !instance_exists(objPlayer)\r\n{\r\nif global.gameover=1 bgm_FadeVol(song,100,3000)\r\ninstance_create(320,400,objPlayer2)\r\nlevel=0\r\nglobal.add=0\r\nglobal.invincible=100\r\nglobal.gameover=0\r\nglobal.restart=0\r\nglobal.time=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objGameplay",
+ "index": 3,
+ "sprite_name": "sprTitle",
+ "mask_name": null,
+ "parent_name": null
+}

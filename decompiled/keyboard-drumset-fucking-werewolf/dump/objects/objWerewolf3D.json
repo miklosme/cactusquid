@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 127,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "fix_surfaces()\r\ndraw_set_blend_mode(bm_normal)\r\nbackground_showcolor=1\r\nglobal.parts=0\r\nd3d_start()\r\nd3d_set_fog(1,c_black,600,700)\r\nd3d_set_lighting(0)\r\nstepheight=0\r\nmy_speed=0\r\ndir=0\r\nindex=0\r\ngrassx=0\r\ngrassy=0\r\nsurf=surface_create(room_width/4,room_height/4)\r\nset_automatic_draw(false)\r\nbgdir=0\r\nbgrot1=0\r\nbgrot2=0\r\ninstruction=100\r\n\r\ni=0\r\nrepeat (6) {\r\ntaken[i]=0\r\nmyx[i]=0\r\nmyy[i]=0\r\ni+=1\r\n}\r\n\r\nrepeat (32) {\r\ninstance_create(64+random(room_width),random(room_height),objHouse3D)\r\n}\r\n\r\n\r\nrepeat (32) {\r\nmy_id=instance_create(random(room_width),random(room_height),objRunner3D)\r\nwith my_id {\r\nwhile !place_free(x,y) {x=random(room_width) y=random(room_width)}\r\n}\r\n}\r\n\r\n\r\n\r\n\r\ni=0\r\nrepeat (6) {\r\nmy_id=instance_create(room_width/2-room_width/4+random(room_width/2),room_height/2-room_height/4+random(room_width/2),objSkeleton3D)\r\nwith my_id {\r\nif instance_number(objSkeleton3D)>1 {\r\nglobal.dist=get_nearest(objSkeleton3D)\r\nglobal.myid=-123123\r\nwith objSkeleton3D {if point_distance(x,y,global.myx,global.myy)=global.dist global.myid=id}\r\ntarget=global.myid\r\nwhile point_distance(x,y,target.x,target.y)<80 {\r\nx+=-8+random(16)\r\ny+=-8+random(16)\r\nglobal.dist=get_nearest(objSkeleton3D)\r\nglobal.myid=-123123\r\nwith objSkeleton3D {if point_distance(x,y,global.myx,global.myy)=global.dist global.myid=id}\r\ntarget=global.myid\r\n}\r\n}\r\ninstance_create(x,y,objBody)\r\n}\r\nmy_id.image_index=i\r\ni+=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objSkeleton3D) {\r\nif my_speed>0 my_speed-=0.0125\r\n} else {if my_speed<6 my_speed+=0.05}\r\ntarget=instance_nearest(x,y,objSkeleton3D)\r\nif instance_exists(target) {\r\ndirection=turn(direction,point_direction(x,y,target.x,target.y),0.5+my_speed*1.6)\r\n}\r\n\r\nx+=lengthdir_x(my_speed,direction)\r\ny+=lengthdir_y(my_speed,direction)\r\ngrassx-=lengthdir_x(my_speed,direction)\r\ngrassy-=lengthdir_y(my_speed,direction)\r\nif grassx>100 grassx=-100\r\nif grassx<-100 grassx=100\r\nif grassy>100 grassy=-100\r\nif grassy<-100 grassy=100\r\n\r\nsurface_set_target(surf)\r\nd3d_set_projection(x,y,8+stepheight,x+lengthdir_x(10,direction),y+lengthdir_y(10,direction),8+stepheight,0,0,1)\r\nscreen_redraw()\r\nsurface_reset_target()\r\nd3d_set_projection_ortho(0,0,room_width,room_height,0)\r\ndraw_clear(c_black)\r\ndraw_surface_ext(surf,0,0,4,4,0,c_white,1)\r\ni=0\r\nrepeat (6) {\r\nmyx[i]+=0.5-random(1)\r\nmyy[i]+=0.5-random(1)\r\nif round(random(30))=2 myx[i]=0\r\nif round(random(30))=2 myy[i]=0\r\nif taken[i]=1 blend=c_white else blend=c_black\r\ndraw_sprite_ext(sprSkeletonPieces,i,room_width/2-350+i*100+myx[i],316+myy[i],3,3,0,blend,1)\r\ni+=1\r\n}\r\ndraw_set_blend_mode(bm_subtract)\r\ndraw_circle_color(room_width/2,room_height/2,room_width*0.7,c_black,c_gray,0)\r\ndraw_set_blend_mode(bm_normal)\r\ndraw_set_font(fntTitleScreen)\r\ndraw_set_halign(fa_center)\r\nif instruction>0 {\r\ninstruction-=1\r\ndraw_set_color(c_black)\r\n draw_text_transformed(room_width/2-2,room_height/3,\"RUN (Z) AND COLLECT#THE SKELETON!\",2.5,2.5,0)\r\n draw_text_transformed(room_width/2+2,room_height/3,\"RUN (Z) AND COLLECT#THE SKELETON!\",2.5,2.5,0)\r\ndraw_text_transformed(room_width/2,room_height/3-2,\"RUN (Z) AND COLLECT#THE SKELETON!\",2.5,2.5,0)\r\ndraw_text_transformed(room_width/2,room_height/3+2,\"RUN (Z) AND COLLECT#THE SKELETON!\",2.5,2.5,0)\r\ndraw_set_color(merge_color(c_lime,c_yellow,random(1)))\r\ndraw_text_transformed(room_width/2,room_height/3,\"RUN (Z) AND COLLECT#THE SKELETON!\",2.5,2.5,0)\r\n\r\n}\r\ndraw_set_font(fntTimer)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-1,24,string(round((93980-(current_time-objTimer.start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2+1,24,string(round((93980-(current_time-objTimer.start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24+1,string(round((93980-(current_time-objTimer.start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24-1,string(round((93980-(current_time-objTimer.start))*(1/1000))),2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,24,string(round((93980-(current_time-objTimer.start))*(1/1000))),2,2,0)\r\nscreen_refresh()\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 5,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_automatic_draw(true)\r\nd3d_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "background_color=merge_color(c_black,c_red,0.25+lengthdir_x(0.25,bgdir))\r\nbgrot1+=0.01\r\nbgrot1-=0.01\r\nbgdir+=10\r\nstepheight=lengthdir_x(1,dir)\r\ndir+=(my_speed+speed)*2\r\nd3d_set_projection(x,y,8+stepheight,x+lengthdir_x(10,direction),y+lengthdir_y(10,direction),8+stepheight,0,0,1)\r\ndraw_set_color(c_white)\r\ntex=sprite_get_texture(sprGrass,index)\r\nif index<4.5 index+=0.125 else index=0\r\nd3d_draw_floor(x-700+grassx,y-700+grassy,0,x+700+grassx,y+700+grassy,0,tex,30,30)\r\n\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_z(bgrot1)\r\nd3d_transform_add_translation(x,y,0)\r\nd3d_draw_cylinder(-700,-700,300,700,700,0,sprite_get_texture(sprCloudsBG,0),4,1,0,16)\r\nd3d_transform_set_identity()\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_z(bgrot2)\r\nd3d_transform_add_translation(x,y,0)\r\nd3d_draw_cylinder(-700,-700,300,700,700,0,sprite_get_texture(sprCloudsBG,0),6,1,0,16)\r\nd3d_transform_set_identity()\r\n\r\ntex=sprite_get_texture(sprClaws,0)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(lengthdir_x(20,dir*0.5))\r\nd3d_transform_add_rotation_z(direction-5)\r\nd3d_transform_add_translation(x+lengthdir_x(1,direction+90),y+lengthdir_y(1,direction+90),8+stepheight)\r\nd3d_draw_wall(0,0,1,6,0,-1,tex,1,1)\r\nd3d_transform_set_identity()\r\n\r\ntex=sprite_get_texture(sprClaws,0)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(-lengthdir_x(20,dir*0.5))\r\nd3d_transform_add_rotation_z(direction+5)\r\nd3d_transform_add_translation(x+lengthdir_x(1,direction-90),y+lengthdir_y(1,direction-90),8+stepheight)\r\nd3d_draw_wall(0,0,1,6,0,-1,tex,1,1)\r\nd3d_transform_set_identity()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_speed+=0.2\r\nif my_speed>5 my_speed=5",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  }
+ ],
+ "name": "objWerewolf3D",
+ "index": 81,
+ "sprite_name": null,
+ "mask_name": "sprMask",
+ "parent_name": null
+}

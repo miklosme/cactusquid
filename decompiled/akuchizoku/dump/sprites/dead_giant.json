@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 5,
+ "bbox_right": 27,
+ "bbox_bottom": 31,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 0,
+ "name": "dead_giant",
+ "index": 3,
+ "frame_count": 11,
+ "files": [
+  "dead_giant/0.png",
+  "dead_giant/1.png",
+  "dead_giant/2.png",
+  "dead_giant/3.png",
+  "dead_giant/4.png",
+  "dead_giant/5.png",
+  "dead_giant/6.png",
+  "dead_giant/7.png",
+  "dead_giant/8.png",
+  "dead_giant/9.png",
+  "dead_giant/10.png"
+ ]
+}

@@ -1,0 +1,1 @@
+if window_get_fullscreen()=1 {window_set_region_scale(2,1) window_set_position(display_get_width()/2-320,display_get_height()/2-240) window_set_fullscreen(0) } else {window_set_region_scale(display_get_width()/320,1) window_set_fullscreen(1)}

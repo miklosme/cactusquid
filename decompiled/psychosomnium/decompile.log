@@ -1,0 +1,6 @@
+== psycho.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 32, "sounds": 11, "scripts": 40, "fonts": 3, "objects": 28, "rooms": 23, "included_files": 5}
+Dec 07, 2026 12:59:48 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check psycho.gmk: LGM_OK Shader=0 Constants=-1 Script=40 Path=0 Sound=11 Background=0 Timeline=0 GmObject=28 Room=23 Include=5 Sprite=32 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=3

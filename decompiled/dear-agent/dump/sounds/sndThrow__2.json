@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "throw.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndThrow",
+ "index": 14,
+ "stored_compressed": true,
+ "file": "sndThrow__2.wav"
+}

@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 4,
+ "height": 4,
+ "bbox_left": 1,
+ "bbox_right": 2,
+ "bbox_bottom": 2,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 2,
+ "origin_y": 2,
+ "name": "sprRound",
+ "index": 68,
+ "frame_count": 8,
+ "files": [
+  "sprRound/0.png",
+  "sprRound/1.png",
+  "sprRound/2.png",
+  "sprRound/3.png",
+  "sprRound/4.png",
+  "sprRound/5.png",
+  "sprRound/6.png",
+  "sprRound/7.png"
+ ]
+}

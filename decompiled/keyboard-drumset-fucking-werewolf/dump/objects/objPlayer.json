@@ -1,0 +1,405 @@
+{
+ "version": 430,
+ "sprite": 42,
+ "solid": 0,
+ "visible": 1,
+ "depth": -3,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 5,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.25\r\nimage_xscale=1.5\r\nimage_yscale=1.5\r\nmoved=0\r\npowerup=0\r\nhurt=0\r\nlife=2\r\nmove_contact_solid(270,96)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check_direct(vk_left) or keyboard_check_direct(vk_right) {\r\nif gravity=0 sprite_index=sprEskimorun\r\n} else {\r\nif gravity=0 sprite_index=sprEskimo\r\n}\r\n\r\nif place_free(x,y+1) {\r\ngravity=0.7\r\nsprite_index=sprEskimojump\r\nif vspeed<0 {\r\nif image_index<4 image_index+=0.4\r\n} else {\r\nif image_index<8 image_index+=0.8\r\n}\r\nimage_speed=0\r\n} else {\r\ngravity=0\r\nimage_speed=0.25\r\n}\r\nmoved=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hurt>0 exit\r\ntimes=global.pickups\r\nif times>5 time=5\r\nsound_play(sndBat1)\r\nrepeat (times) {\r\ndir=random(360)\r\nmy_id=instance_create(x+lengthdir_x(32,dir),y+lengthdir_y(32,dir),objLostPickup)\r\nmy_id.direction=dir\r\nmy_id.speed=6+random(4)\r\n}\r\nhurt=60\r\nglobal.pickups-=5\r\nif global.pickups<=0 global.pickups=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBat"
+  },
+  {
+   "type": 4,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.solid=0 exit\r\nmove_contact_solid(direction,speed*2)\r\nvspeed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBlock"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=1.5\r\nif x<room_width+64 x+=12 else x=-48",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=-1.5\r\nif x>-64 x-=12 else x=room_width+48",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y<room_height+64 exit\r\nif life>0 and !instance_exists(objGoodBat) {\r\nlife-=1\r\ninstance_create(x,room_height+48,objGoodBat)\r\nglobal.respawn=1\r\n}\r\n\r\nif global.respawn=0 and life<=0 {\r\nif current_time-objTimer.start>=37000 and global.pickups<10 {\r\nglobal.deathcause=0\r\ngame_over() room=rmGameOver\r\n} else {\r\nroom=level1Fall\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if hurt>0 {\r\nhurt-=1\r\nmy_x=-hurt*0.15+random(hurt*0.3)\r\nmy_y=-hurt*0.15+random(hurt*0.3)\r\ndraw_sprite_ext(sprite_index,image_index,x-2+my_x,y+my_y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x+my_x,y-2+my_y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x+my_x,y+2+my_y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x+2+my_x,y+my_y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\nd3d_set_fog(1,merge_color(c_red,c_yellow,random(1)),0,0)\r\ndraw_sprite_ext(sprite_index,image_index,x+my_x,y+my_y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nd3d_set_fog(0,0,0,0)\r\nexit\r\n}\r\n\r\nif powerup>0 {\r\npowerup-=1\r\ndraw_sprite_ext(sprite_index,image_index,x-2,y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x,y-2,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x,y+2,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x+2,y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\nd3d_set_fog(1,merge_color(c_orange,c_white,random(1)),0,0)\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nd3d_set_fog(0,0,0,0)\r\n} else draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,c_white,image_alpha)\r\n\r\n//if sprite_index=sprBodyWalk draw_sprite_ext(sprHeadWalk,image_index,x-image_xscale*8,y-39,image_xscale,image_yscale,0,c_white,1) else draw_sprite_ext(sprHead,image_index,x-image_xscale*8,y-39,image_xscale,image_yscale,0,c_white,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !place_free(x,y+6)\r\n{\r\n vspeed=-16\r\n image_index=0\r\n image_speed=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  }
+ ],
+ "name": "objPlayer",
+ "index": 0,
+ "sprite_name": "sprEskimo",
+ "mask_name": "sprBodyMask",
+ "parent_name": null
+}

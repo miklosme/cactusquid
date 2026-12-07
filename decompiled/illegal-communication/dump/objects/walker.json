@@ -1,0 +1,570 @@
+{
+ "version": 430,
+ "sprite": 17,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 18,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 116,
+     "kind": 0,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 1,
+     "function": "action_move_contact",
+     "code": "",
+     "arg_count": 3,
+     "arg_kinds": [
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "270",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "active=0\r\nimage_speed=0\r\nmy_speed=0\r\nroom_set_persistent(room13,1)\r\nif global.colors=0 image_blend=global.color else image_blend=c_lime\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "room_set_persistent(room13,0)\r\nwith board {if start=2 instance_destroy()}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if place_meeting(x,y,wall)\r\n{\r\nif !place_meeting(x,y+10,wall) y+=1\r\nif !place_meeting(x,y-10,wall) y-=1\r\n}\r\nimage_alpha=0.5+random(0.5)\r\nif active=1 \r\n{\r\nif instance_exists(player) {player.x=x player.y=y}\r\nif place_free(x,y+1)\r\n{\r\ngravity=0.15\r\ngravity_direction=270\r\nimage_speed=0\r\nif display_mouse_get_x()<300 display_mouse_set(300,display_mouse_get_y())\r\nif display_mouse_get_x()>340 display_mouse_set(340,display_mouse_get_y())\r\nmy_speed+=(display_mouse_get_x()-320)/80\r\ndisplay_mouse_set(320,240)\r\nif my_speed>6 my_speed=6\r\nif my_speed<-6 my_speed=-6\r\n}\r\nelse \r\n{\r\ngravity=0\r\nif display_mouse_get_x()<300 display_mouse_set(300,display_mouse_get_y())\r\nif display_mouse_get_x()>340 display_mouse_set(340,display_mouse_get_y())\r\nmy_speed+=(display_mouse_get_x()-320)/40\r\nif my_speed>8 my_speed=8\r\nif my_speed<-8 my_speed=-8\r\ndisplay_mouse_set(320,240)\r\nif mouse_check_button(mb_left) {if my_speed<0 vspeed=-5+(my_speed/2) else vspeed=-3-(my_speed/2)}\r\nimage_speed=my_speed/10\r\nif my_speed>0.1 my_speed-=0.075 else {if my_speed<-0.1 my_speed+=0.075 else my_speed=0}\r\n}\r\nif place_free(x+my_speed,y) x+=my_speed else {if my_speed>0 move_contact_solid(0,-1) else move_contact_solid(180,-1) my_speed=0}\r\n\r\n}\r\nif vspeed>5 vspeed=5",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 51,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with player active=1\r\nwith board \r\n{\r\ninstance_destroy()\r\nsound_play(die)\r\nsound_play(die2)\r\ndir=0 \r\nrepeat (12)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=4\r\nmy_bullet.direction=dir\r\ndir+=30\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\ndir=5 \r\nrepeat (18)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=6\r\nmy_bullet.direction=dir\r\ndir+=20\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\n}\r\n\r\ninstance_destroy()\r\nsound_play(die)\r\nsound_play(die2)\r\ndir=0 \r\nrepeat (12)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=4\r\nmy_bullet.direction=dir\r\ndir+=30\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\ndir=5 \r\nrepeat (18)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=6\r\nmy_bullet.direction=dir\r\ndir+=20\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with quarantine"
+  },
+  {
+   "type": 4,
+   "subtype": 36,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if mask_index=sprite18 \r\n{\r\nmove_contact_solid(direction,speed)\r\nvspeed=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with board"
+  },
+  {
+   "type": 4,
+   "subtype": 35,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "move_contact_solid(direction,speed)\r\nvspeed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with object35"
+  },
+  {
+   "type": 4,
+   "subtype": 23,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with player instance_destroy()\r\nwith board \r\n{\r\nif start=0 exit\r\ninstance_destroy()\r\nsound_play(die)\r\nsound_play(die2)\r\ndir=0 \r\nrepeat (12)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=4\r\nmy_bullet.direction=dir\r\ndir+=30\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\ndir=5 \r\nrepeat (18)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=6\r\nmy_bullet.direction=dir\r\ndir+=20\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\n}\r\n\r\ninstance_destroy()\r\nsound_play(die)\r\nsound_play(die2)\r\ndir=0 \r\nrepeat (12)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=4\r\nmy_bullet.direction=dir\r\ndir+=30\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\ndir=5 \r\nrepeat (18)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=6\r\nmy_bullet.direction=dir\r\ndir+=20\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with enemy_bullet"
+  },
+  {
+   "type": 4,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "move_contact_solid(direction,speed)\r\nvspeed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with wall"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "other.active=0 other.speed=0\r\nif active=0\r\n{\r\nif other.x>=x-1 and other.x<=x+1\r\n{\r\nother.x=x\r\n}\r\nelse \r\n{\r\nif other.x<x other.x+=1\r\nif other.x>x other.x-=1\r\n}\r\n\r\nif other.y>=y-1 and other.y<=y+1\r\n{\r\nother.y=y\r\n}\r\nelse \r\n{\r\nif other.y<y other.y+=1\r\nif other.y>y other.y-=1\r\n}\r\n\r\nif other.x=x and other.y=y {active=1 with walk_wall on=0 persistent=1 display_mouse_set(320,240) sound_play(open)}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player"
+  },
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x-=my_speed\r\ny-=vspeed",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if room=room_last and x>room_width game_end() else\r\n{\r\ny-=1\r\nif x>room_width {x-=room_width room_goto_next()}\r\nif y>room_height {y-=room_height room_goto_next()}\r\nif x<0 {if room=room16 x=0 else {room_goto_previous() x+=room_width}}\r\nif y<0 {y+=room_height room_goto_previous()}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<0 {if room=room16 x=0}\r\nif active=1 and !instance_exists(player) {instance_destroy() exit}\r\nif active=1 draw_sprite_ext(sprite_index,image_index,player.x,player.y,image_xscale,image_yscale,image_angle,image_blend,image_alpha) else draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "walker",
+ "index": 32,
+ "sprite_name": "sprite17",
+ "mask_name": "sprite18",
+ "parent_name": null
+}

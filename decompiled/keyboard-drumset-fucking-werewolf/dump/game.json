@@ -1,0 +1,1237 @@
+{
+ "gm_version": "7.0",
+ "game_id": 771372,
+ "trailing_bytes_after_parse": 10052,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 8,
+   "name": "rmIntro1"
+  },
+  {
+   "index": 9,
+   "name": "rmIntro2"
+  },
+  {
+   "index": 14,
+   "name": "rmWolfScroll"
+  },
+  {
+   "index": 12,
+   "name": "level1intro"
+  },
+  {
+   "index": 0,
+   "name": "level1"
+  },
+  {
+   "index": 18,
+   "name": "level1Fall"
+  },
+  {
+   "index": 11,
+   "name": "level2intro"
+  },
+  {
+   "index": 1,
+   "name": "level2"
+  },
+  {
+   "index": 15,
+   "name": "level3intro"
+  },
+  {
+   "index": 2,
+   "name": "level3"
+  },
+  {
+   "index": 17,
+   "name": "level3D"
+  },
+  {
+   "index": 3,
+   "name": "level4"
+  },
+  {
+   "index": 13,
+   "name": "level5intro"
+  },
+  {
+   "index": 6,
+   "name": "level5cutscene"
+  },
+  {
+   "index": 4,
+   "name": "level5"
+  },
+  {
+   "index": 5,
+   "name": "level6"
+  },
+  {
+   "index": 16,
+   "name": "rmEnd"
+  },
+  {
+   "index": 10,
+   "name": "rmGameOver"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 115,
+  "backgrounds": 7,
+  "sounds": 23,
+  "scripts": 16,
+  "fonts": 6,
+  "objects": 84,
+  "rooms": 18
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 4,
+    "name": "sprBlock"
+   },
+   {
+    "index": 5,
+    "name": "sprBodyMask"
+   },
+   {
+    "index": 6,
+    "name": "sprFaceBlock"
+   },
+   {
+    "index": 7,
+    "name": "sprBackground1"
+   },
+   {
+    "index": 8,
+    "name": "sprGround"
+   },
+   {
+    "index": 9,
+    "name": "sprBlockWhite"
+   },
+   {
+    "index": 10,
+    "name": "sprSplinters"
+   },
+   {
+    "index": 11,
+    "name": "sprBreakBlock"
+   },
+   {
+    "index": 12,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 14,
+    "name": "sprCloud"
+   },
+   {
+    "index": 15,
+    "name": "sprParticle"
+   },
+   {
+    "index": 20,
+    "name": "sprSunBeam"
+   },
+   {
+    "index": 21,
+    "name": "sprSun"
+   },
+   {
+    "index": 22,
+    "name": "sprWerewolf"
+   },
+   {
+    "index": 25,
+    "name": "sprCrateShadow"
+   },
+   {
+    "index": 26,
+    "name": "sprWerewolfShadow"
+   },
+   {
+    "index": 27,
+    "name": "sprWerewolfMask"
+   },
+   {
+    "index": 28,
+    "name": "sprrunner"
+   },
+   {
+    "index": 29,
+    "name": "sprFalling"
+   },
+   {
+    "index": 30,
+    "name": "sprWerewolfTop"
+   },
+   {
+    "index": 31,
+    "name": "sprStep"
+   },
+   {
+    "index": 32,
+    "name": "sprHumantop"
+   },
+   {
+    "index": 33,
+    "name": "sprTree"
+   },
+   {
+    "index": 34,
+    "name": "sprBullet"
+   },
+   {
+    "index": 35,
+    "name": "sprContra"
+   },
+   {
+    "index": 36,
+    "name": "sprHumanBomb"
+   },
+   {
+    "index": 38,
+    "name": "sprBosshead01"
+   },
+   {
+    "index": 40,
+    "name": "sprWerewolfrun"
+   },
+   {
+    "index": 42,
+    "name": "sprEskimo"
+   },
+   {
+    "index": 43,
+    "name": "sprEskimorun"
+   },
+   {
+    "index": 44,
+    "name": "sprForm01"
+   },
+   {
+    "index": 45,
+    "name": "sprChange01"
+   },
+   {
+    "index": 46,
+    "name": "sprChange02"
+   },
+   {
+    "index": 47,
+    "name": "sprEskimojump"
+   },
+   {
+    "index": 48,
+    "name": "sprIceblock01"
+   },
+   {
+    "index": 49,
+    "name": "sprIceblockbreak"
+   },
+   {
+    "index": 50,
+    "name": "sprIceblockspike"
+   },
+   {
+    "index": 51,
+    "name": "sprIceblock02"
+   },
+   {
+    "index": 52,
+    "name": "sprForm02"
+   },
+   {
+    "index": 53,
+    "name": "sprForm03"
+   },
+   {
+    "index": 54,
+    "name": "sprChange03"
+   },
+   {
+    "index": 55,
+    "name": "sprBosstorso"
+   },
+   {
+    "index": 56,
+    "name": "sprJumpThrough"
+   },
+   {
+    "index": 57,
+    "name": "sprContraBullet"
+   },
+   {
+    "index": 58,
+    "name": "sprRocket"
+   },
+   {
+    "index": 59,
+    "name": "sprBat"
+   },
+   {
+    "index": 60,
+    "name": "sprEye"
+   },
+   {
+    "index": 61,
+    "name": "sprBossHeadSpit"
+   },
+   {
+    "index": 62,
+    "name": "sprMinigun"
+   },
+   {
+    "index": 63,
+    "name": "sprFlame"
+   },
+   {
+    "index": 64,
+    "name": "sprHatch"
+   },
+   {
+    "index": 65,
+    "name": "sprHeart"
+   },
+   {
+    "index": 66,
+    "name": "sprWolfSpinn"
+   },
+   {
+    "index": 67,
+    "name": "sprContraRun"
+   },
+   {
+    "index": 68,
+    "name": "sprContraCorner"
+   },
+   {
+    "index": 69,
+    "name": "sprContraUp"
+   },
+   {
+    "index": 70,
+    "name": "sprContraStill"
+   },
+   {
+    "index": 71,
+    "name": "sprLifeheart"
+   },
+   {
+    "index": 72,
+    "name": "sprLifebar"
+   },
+   {
+    "index": 73,
+    "name": "sprContravolt"
+   },
+   {
+    "index": 75,
+    "name": "sprCd"
+   },
+   {
+    "index": 76,
+    "name": "sprBosshead02"
+   },
+   {
+    "index": 78,
+    "name": "sprBlackwerewolf"
+   },
+   {
+    "index": 79,
+    "name": "sprBlackhorse"
+   },
+   {
+    "index": 80,
+    "name": "sprSkeletongun"
+   },
+   {
+    "index": 81,
+    "name": "sprSkeletonparts2"
+   },
+   {
+    "index": 82,
+    "name": "sprContradeath"
+   },
+   {
+    "index": 83,
+    "name": "sprBossarm"
+   },
+   {
+    "index": 84,
+    "name": "sprBlackboss"
+   },
+   {
+    "index": 85,
+    "name": "sprLifecontra"
+   },
+   {
+    "index": 86,
+    "name": "sprArrow"
+   },
+   {
+    "index": 87,
+    "name": "sprSkeletonparts"
+   },
+   {
+    "index": 88,
+    "name": "sprBodyParts"
+   },
+   {
+    "index": 89,
+    "name": "sprHouse"
+   },
+   {
+    "index": 90,
+    "name": "sprGround"
+   },
+   {
+    "index": 91,
+    "name": "sprTitle"
+   },
+   {
+    "index": 92,
+    "name": "sprGameover"
+   },
+   {
+    "index": 93,
+    "name": "sprCrate"
+   },
+   {
+    "index": 94,
+    "name": "sprHeadcount"
+   },
+   {
+    "index": 95,
+    "name": "sprBlood"
+   },
+   {
+    "index": 96,
+    "name": "sprGlitter"
+   },
+   {
+    "index": 97,
+    "name": "sprUnicornCrying"
+   },
+   {
+    "index": 98,
+    "name": "sprBossheadDead"
+   },
+   {
+    "index": 99,
+    "name": "sprScreaming"
+   },
+   {
+    "index": 100,
+    "name": "sprSinging"
+   },
+   {
+    "index": 101,
+    "name": "sprEskimoFly"
+   },
+   {
+    "index": 102,
+    "name": "sprGoodBat"
+   },
+   {
+    "index": 103,
+    "name": "sprBatCount"
+   },
+   {
+    "index": 104,
+    "name": "sprBalloonSing"
+   },
+   {
+    "index": 105,
+    "name": "sprBalloon"
+   },
+   {
+    "index": 106,
+    "name": "sprBossHeadParts"
+   },
+   {
+    "index": 107,
+    "name": "sprBossheadMask"
+   },
+   {
+    "index": 108,
+    "name": "sprGhost1"
+   },
+   {
+    "index": 109,
+    "name": "sprGhost2"
+   },
+   {
+    "index": 110,
+    "name": "sprGhost3"
+   },
+   {
+    "index": 111,
+    "name": "sprStrip"
+   },
+   {
+    "index": 112,
+    "name": "sprGetGun"
+   },
+   {
+    "index": 113,
+    "name": "sprWerewolfIntro"
+   },
+   {
+    "index": 114,
+    "name": "sprWolfJump"
+   },
+   {
+    "index": 115,
+    "name": "sprEndWolf"
+   },
+   {
+    "index": 116,
+    "name": "sprHouseParts"
+   },
+   {
+    "index": 117,
+    "name": "sprHouseAni"
+   },
+   {
+    "index": 118,
+    "name": "sprCorpse"
+   },
+   {
+    "index": 119,
+    "name": "sprGrass"
+   },
+   {
+    "index": 120,
+    "name": "sprHouseMask"
+   },
+   {
+    "index": 121,
+    "name": "sprHouse3D"
+   },
+   {
+    "index": 122,
+    "name": "sprClaws"
+   },
+   {
+    "index": 123,
+    "name": "sprClawsSwing"
+   },
+   {
+    "index": 124,
+    "name": "sprCloudsBG"
+   },
+   {
+    "index": 125,
+    "name": "sprBackRunning"
+   },
+   {
+    "index": 126,
+    "name": "sprSkeletonPieces"
+   },
+   {
+    "index": 127,
+    "name": "sprMask"
+   },
+   {
+    "index": 128,
+    "name": "sprBones"
+   },
+   {
+    "index": 129,
+    "name": "sprUnicornExplode"
+   },
+   {
+    "index": 130,
+    "name": "sprFallingEskimo"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 2,
+    "name": "sndMusic"
+   },
+   {
+    "index": 3,
+    "name": "sndGameOver"
+   },
+   {
+    "index": 4,
+    "name": "sndIntroMusic"
+   },
+   {
+    "index": 5,
+    "name": "sndAssemble1"
+   },
+   {
+    "index": 6,
+    "name": "sndAssemble2"
+   },
+   {
+    "index": 7,
+    "name": "sndAssemble3"
+   },
+   {
+    "index": 8,
+    "name": "sndBossDie"
+   },
+   {
+    "index": 9,
+    "name": "sndUnicornCry"
+   },
+   {
+    "index": 10,
+    "name": "sndPickUp"
+   },
+   {
+    "index": 11,
+    "name": "sndCD"
+   },
+   {
+    "index": 12,
+    "name": "sndSkeleton"
+   },
+   {
+    "index": 13,
+    "name": "sndSaw"
+   },
+   {
+    "index": 14,
+    "name": "sndContraDie"
+   },
+   {
+    "index": 15,
+    "name": "sndBat1"
+   },
+   {
+    "index": 18,
+    "name": "sndExplosion"
+   },
+   {
+    "index": 19,
+    "name": "sndMenu1"
+   },
+   {
+    "index": 20,
+    "name": "sndMenuSelect"
+   },
+   {
+    "index": 21,
+    "name": "sndBomb"
+   },
+   {
+    "index": 22,
+    "name": "sndCrate"
+   },
+   {
+    "index": 23,
+    "name": "sndKill1"
+   },
+   {
+    "index": 24,
+    "name": "sndKill2"
+   },
+   {
+    "index": 25,
+    "name": "sndKill3"
+   },
+   {
+    "index": 26,
+    "name": "sndHurt"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   },
+   {
+    "index": 1,
+    "name": "background1"
+   },
+   {
+    "index": 2,
+    "name": "background2"
+   },
+   {
+    "index": 3,
+    "name": "background3"
+   },
+   {
+    "index": 4,
+    "name": "background4"
+   },
+   {
+    "index": 5,
+    "name": "background5"
+   },
+   {
+    "index": 6,
+    "name": "background6"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_sprite_outline"
+   },
+   {
+    "index": 1,
+    "name": "draw_sprite_outline_ext"
+   },
+   {
+    "index": 2,
+    "name": "draw_sprite_outline_ext_width"
+   },
+   {
+    "index": 3,
+    "name": "draw_my_sprite"
+   },
+   {
+    "index": 4,
+    "name": "game_over"
+   },
+   {
+    "index": 5,
+    "name": "fix_surfaces"
+   },
+   {
+    "index": 6,
+    "name": "surface_get_target"
+   },
+   {
+    "index": 7,
+    "name": "surface_write"
+   },
+   {
+    "index": 8,
+    "name": "surface_read"
+   },
+   {
+    "index": 9,
+    "name": "file_bin_write_surface"
+   },
+   {
+    "index": 10,
+    "name": "file_bin_read_surface"
+   },
+   {
+    "index": 11,
+    "name": "depth_change"
+   },
+   {
+    "index": 12,
+    "name": "depth_write_enable"
+   },
+   {
+    "index": 13,
+    "name": "depth_clear"
+   },
+   {
+    "index": 14,
+    "name": "turn"
+   },
+   {
+    "index": 15,
+    "name": "get_nearest"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "fntTitleScreen"
+   },
+   {
+    "index": 1,
+    "name": "fntGameplay"
+   },
+   {
+    "index": 2,
+    "name": "fntGunScreen"
+   },
+   {
+    "index": 3,
+    "name": "fntSinging"
+   },
+   {
+    "index": 4,
+    "name": "fntTimer"
+   },
+   {
+    "index": 5,
+    "name": "fntBoss"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objPlayer"
+   },
+   {
+    "index": 1,
+    "name": "objBlock"
+   },
+   {
+    "index": 2,
+    "name": "objAtmosphere"
+   },
+   {
+    "index": 3,
+    "name": "objBackground1"
+   },
+   {
+    "index": 4,
+    "name": "objGroundTop"
+   },
+   {
+    "index": 5,
+    "name": "objGroundBlock"
+   },
+   {
+    "index": 6,
+    "name": "objGameplayIceClimber"
+   },
+   {
+    "index": 7,
+    "name": "objBreakBlock"
+   },
+   {
+    "index": 8,
+    "name": "objSplinter"
+   },
+   {
+    "index": 9,
+    "name": "objSmoke"
+   },
+   {
+    "index": 11,
+    "name": "objCloud"
+   },
+   {
+    "index": 12,
+    "name": "objClouds"
+   },
+   {
+    "index": 13,
+    "name": "objPickup"
+   },
+   {
+    "index": 14,
+    "name": "objParticle"
+   },
+   {
+    "index": 15,
+    "name": "objFlex"
+   },
+   {
+    "index": 16,
+    "name": "objSun"
+   },
+   {
+    "index": 17,
+    "name": "objWolf"
+   },
+   {
+    "index": 18,
+    "name": "objRunner"
+   },
+   {
+    "index": 20,
+    "name": "objCrate"
+   },
+   {
+    "index": 21,
+    "name": "objShadows"
+   },
+   {
+    "index": 22,
+    "name": "objFalling"
+   },
+   {
+    "index": 23,
+    "name": "objWerewolfTop"
+   },
+   {
+    "index": 24,
+    "name": "objStep"
+   },
+   {
+    "index": 25,
+    "name": "objHumanTop"
+   },
+   {
+    "index": 26,
+    "name": "objTree"
+   },
+   {
+    "index": 27,
+    "name": "objBullet"
+   },
+   {
+    "index": 28,
+    "name": "objBomber"
+   },
+   {
+    "index": 29,
+    "name": "object29"
+   },
+   {
+    "index": 30,
+    "name": "objBossBody"
+   },
+   {
+    "index": 31,
+    "name": "objIceSmoke"
+   },
+   {
+    "index": 32,
+    "name": "objTimer"
+   },
+   {
+    "index": 33,
+    "name": "objWerewolfContra"
+   },
+   {
+    "index": 34,
+    "name": "objJumpThrough"
+   },
+   {
+    "index": 35,
+    "name": "objContraBullet"
+   },
+   {
+    "index": 36,
+    "name": "objContraRocket"
+   },
+   {
+    "index": 37,
+    "name": "objWolfJump"
+   },
+   {
+    "index": 38,
+    "name": "objBat"
+   },
+   {
+    "index": 40,
+    "name": "objEye"
+   },
+   {
+    "index": 41,
+    "name": "objJumpThrough2"
+   },
+   {
+    "index": 42,
+    "name": "objMinigun"
+   },
+   {
+    "index": 43,
+    "name": "objBossBullet"
+   },
+   {
+    "index": 44,
+    "name": "objHatch"
+   },
+   {
+    "index": 45,
+    "name": "objHeart"
+   },
+   {
+    "index": 48,
+    "name": "objDeadContra"
+   },
+   {
+    "index": 49,
+    "name": "objBossHead"
+   },
+   {
+    "index": 50,
+    "name": "objSkeleton"
+   },
+   {
+    "index": 51,
+    "name": "objHouse"
+   },
+   {
+    "index": 52,
+    "name": "objGround"
+   },
+   {
+    "index": 53,
+    "name": "objBossCutscene"
+   },
+   {
+    "index": 54,
+    "name": "objWolfCutscene"
+   },
+   {
+    "index": 55,
+    "name": "objHumanPiece"
+   },
+   {
+    "index": 56,
+    "name": "objMenu"
+   },
+   {
+    "index": 57,
+    "name": "objText"
+   },
+   {
+    "index": 58,
+    "name": "objGameOver"
+   },
+   {
+    "index": 60,
+    "name": "objLostPickup"
+   },
+   {
+    "index": 61,
+    "name": "objBalloon"
+   },
+   {
+    "index": 62,
+    "name": "objGoodBat"
+   },
+   {
+    "index": 63,
+    "name": "objBatCount"
+   },
+   {
+    "index": 64,
+    "name": "objFreeze"
+   },
+   {
+    "index": 65,
+    "name": "objDennis"
+   },
+   {
+    "index": 66,
+    "name": "objNewDennis"
+   },
+   {
+    "index": 67,
+    "name": "objBossHeadPart"
+   },
+   {
+    "index": 68,
+    "name": "objCDTopDown"
+   },
+   {
+    "index": 70,
+    "name": "objCDClimb"
+   },
+   {
+    "index": 71,
+    "name": "objCDRun"
+   },
+   {
+    "index": 72,
+    "name": "objGhost"
+   },
+   {
+    "index": 73,
+    "name": "objGetGun"
+   },
+   {
+    "index": 74,
+    "name": "objWerewolfIntro"
+   },
+   {
+    "index": 75,
+    "name": "objThroatBlood"
+   },
+   {
+    "index": 76,
+    "name": "objWolfFade"
+   },
+   {
+    "index": 77,
+    "name": "objEnd"
+   },
+   {
+    "index": 78,
+    "name": "objBossHeadMask"
+   },
+   {
+    "index": 79,
+    "name": "objHouseFloatAni"
+   },
+   {
+    "index": 80,
+    "name": "objHouseFloat"
+   },
+   {
+    "index": 81,
+    "name": "objWerewolf3D"
+   },
+   {
+    "index": 82,
+    "name": "objBody"
+   },
+   {
+    "index": 83,
+    "name": "objHouse3D"
+   },
+   {
+    "index": 84,
+    "name": "object3"
+   },
+   {
+    "index": 85,
+    "name": "objRunner3D"
+   },
+   {
+    "index": 86,
+    "name": "objSkeleton3D"
+   },
+   {
+    "index": 87,
+    "name": "objSkeletonTopdown"
+   },
+   {
+    "index": 88,
+    "name": "objFallingEskimo"
+   },
+   {
+    "index": 89,
+    "name": "objEnergyCube"
+   },
+   {
+    "index": 90,
+    "name": "objSpeedStripe"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "level1"
+   },
+   {
+    "index": 1,
+    "name": "level2"
+   },
+   {
+    "index": 2,
+    "name": "level3"
+   },
+   {
+    "index": 3,
+    "name": "level4"
+   },
+   {
+    "index": 4,
+    "name": "level5"
+   },
+   {
+    "index": 5,
+    "name": "level6"
+   },
+   {
+    "index": 6,
+    "name": "level5cutscene"
+   },
+   {
+    "index": 8,
+    "name": "rmIntro1"
+   },
+   {
+    "index": 9,
+    "name": "rmIntro2"
+   },
+   {
+    "index": 10,
+    "name": "rmGameOver"
+   },
+   {
+    "index": 11,
+    "name": "level2intro"
+   },
+   {
+    "index": 12,
+    "name": "level1intro"
+   },
+   {
+    "index": 13,
+    "name": "level5intro"
+   },
+   {
+    "index": 14,
+    "name": "rmWolfScroll"
+   },
+   {
+    "index": 15,
+    "name": "level3intro"
+   },
+   {
+    "index": 16,
+    "name": "rmEnd"
+   },
+   {
+    "index": 17,
+    "name": "level3D"
+   },
+   {
+    "index": 18,
+    "name": "level1Fall"
+   }
+  ]
+ }
+}

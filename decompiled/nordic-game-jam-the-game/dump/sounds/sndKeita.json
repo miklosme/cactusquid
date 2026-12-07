@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 1,
+ "extension": ".mid",
+ "filename": "japan.mid",
+ "effects": 5,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndKeita",
+ "index": 2,
+ "stored_compressed": true,
+ "file": "sndKeita.mid"
+}

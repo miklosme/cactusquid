@@ -1,0 +1,5 @@
+draw_sprite_ext(sprite_index,image_index,round((x)*(1/image_xscale))*image_xscale-1-view_xview[0],round((y)*(1/image_xscale))*image_xscale-1-view_yview[0],image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round((x)*(1/image_xscale))*image_xscale+1-view_xview[0],round((y)*(1/image_xscale))*image_xscale-1-view_yview[0],image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round((x)*(1/image_xscale))*image_xscale-1-view_xview[0],round((y)*(1/image_xscale))*image_xscale+1-view_yview[0],image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round((x)*(1/image_xscale))*image_xscale+1-view_xview[0],round((y)*(1/image_xscale))*image_xscale+1-view_yview[0],image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+//draw_sprite_ext(sprite_index,image_index,round((x-view_xview[0])*(1/image_xscale))*image_xscale,round((y-view_yview[0])*(1/image_xscale))*image_xscale,image_xscale,image_yscale,image_angle,c_white,image_alpha)

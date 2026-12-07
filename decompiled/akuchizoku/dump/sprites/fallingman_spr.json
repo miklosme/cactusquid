@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 6,
+ "bbox_right": 16,
+ "bbox_bottom": 19,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "fallingman_spr",
+ "index": 11,
+ "frame_count": 8,
+ "files": [
+  "fallingman_spr/0.png",
+  "fallingman_spr/1.png",
+  "fallingman_spr/2.png",
+  "fallingman_spr/3.png",
+  "fallingman_spr/4.png",
+  "fallingman_spr/5.png",
+  "fallingman_spr/6.png",
+  "fallingman_spr/7.png"
+ ]
+}

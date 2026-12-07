@@ -1,0 +1,6 @@
+== MondoAgency.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 39, "sounds": 34, "scripts": 7, "fonts": 5, "objects": 45, "rooms": 32}
+Dec 07, 2026 12:59:45 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check MondoAgency.gmk: LGM_OK Shader=0 Constants=-1 Script=7 Path=0 Sound=34 Background=0 Timeline=0 GmObject=45 Room=32 Include=0 Sprite=39 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=5

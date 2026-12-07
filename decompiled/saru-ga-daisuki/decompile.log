@@ -1,0 +1,6 @@
+== SARU.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 39, "sounds": 6, "scripts": 49, "fonts": 1, "objects": 37, "rooms": 12, "included_files": 3}
+Dec 07, 2026 12:59:48 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check SARU.gmk: LGM_OK Shader=0 Constants=-1 Script=49 Path=0 Sound=6 Background=0 Timeline=0 GmObject=37 Room=12 Include=3 Sprite=39 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

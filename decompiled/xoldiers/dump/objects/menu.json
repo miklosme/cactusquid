@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "select=0\r\noption[0,0]=\"START GAME\"\r\noption[0,1]=\"CUSTOM LEVEL\"\r\noption[0,2]=\"HIGHSCORES\"\r\noption[0,3]=\"QUIT\"\r\noption[1,0]=\"NEW LEVEL\"\r\noption[1,1]=\"ONLINE LEVEL\"\r\noption[1,2]=\"LOCAL LEVEL\"\r\noption[1,3]=\"EDIT LEVEL\"\r\nlayer=0\r\nglobal.gamescore=0\r\nset_automatic_draw(1)\r\nindex=0\r\nstage=0\r\nview_angle[0]=10\r\n\r\ntext[0]=\"LAST SCORE: \"\r\ntext[1]=\"HIGHSCORE: \"\r\ntext[2]=\"MOVE WITH ARROW KEYS!\"\r\ntext[3]=\"SHOOT WITH Z!\"\r\ntext[4]=\"TAKE COVER WITH X!\"\r\ntext[5]=\"THROW GRENADES WITH C!\"\r\ntext[6]=\"DESTROY CASTLES TO WIN!\"\r\ntext[7]=\"GAME BY CACTUS AND TERRY!\"\r\ntext[8]=\"MUSIC BY CURT COOL!\"\r\ncurrent=0\r\n\r\nif global.start=0\r\n{\r\nglobal.start=1\r\nbgm_init()\r\nglobal.song1=bgm_LoadMod(\"flies_in_my_eyes.mod\")\r\nglobal.song2=bgm_LoadMod(\"curt_cool_-_violence.mod\")\r\nglobal.song3=bgm_LoadMod(\"curt_cool_-_fusion.mod\")\r\nbgm_Play(global.song2,1)\r\n}\r\n\r\nglobal.offline=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 7,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other game_start"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_font(font2)\r\ndraw_set_halign(fa_center)\r\nif stage<4 stage+=0.1\r\nif floor(stage)<2 draw_set_color(c_black)\r\nif floor(stage)=2 draw_set_color(c_dkgray)\r\nif floor(stage)=3 draw_set_color(c_olive)\r\nif floor(stage)=4 draw_set_color(c_orange)\r\ndraw_text_transformed(320,120,\"XOLDIERS\",2,2,0)\r\n\r\ni=0\r\ndraw_y=150\r\ndraw_set_color(c_maroon)\r\n\r\ndraw_set_halign(fa_left)\r\ndraw_set_valign(fa_top)\r\ndraw_set_font(font0)\r\n\r\nrepeat (4)\r\n{\r\ndraw_text(260,draw_y,option[layer,i]) if select=i draw_sprite_ext(sprPlayer,floor(index),240,draw_y+8,2,2,0,c_olive,1)\r\ndraw_y+=16\r\ni+=1\r\n}\r\nindex+=0.1\r\nif index>=2 index=0 \r\ndraw_set_halign(fa_center)\r\ndraw_set_color(c_olive)\r\nif current<8.98 current+=0.01 else current=0\r\nif floor(current)=0 draw_text_transformed(308,draw_y+70,text[floor(current)]+string(global.lastscore),1,1,-view_angle[0])\r\nif floor(current)=1 draw_text_transformed(308,draw_y+70,text[floor(current)]+string(global.highscore),1,1,-view_angle[0])\r\nif floor(current)>1 draw_text_transformed(308,draw_y+70,text[floor(current)],1,1,-view_angle[0])\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if select<3 select+=1 else select=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  },
+  {
+   "type": 9,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if select>0 select-=1 else select=3",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress up"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if layer>0 select=0 else select=3\r\nlayer=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if select=0 and layer=1 {fade_screen() room=rmLevelEditor} \r\nif select=1 and layer=1 {fade_screen() room=rmLevelSelect} \r\nif select=2 and layer=1 {fade_screen() room=rmLevelLocal}\r\nif select=3 and layer=1 {fade_screen() room=rmLevelLoad}\r\nif select=0 and layer=0 {fade_screen() room_goto_next()} \r\nif select=1 and layer=0 {layer=1 select=0}\r\nif select=2 and layer=0 {fade_screen() room=rmHighscores} \r\nif select=3 and layer=0 {bgm_FadeVol(global.song2,0,1000) sleep(800) fade_screen() game_end()}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "menu",
+ "index": 24,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

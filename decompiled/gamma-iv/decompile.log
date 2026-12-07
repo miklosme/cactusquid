@@ -1,0 +1,6 @@
+== gamma4.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 12, "backgrounds": 1, "sounds": 1, "objects": 15, "rooms": 9}
+Dec 07, 2026 12:59:43 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check gamma4.gmk: LGM_OK Shader=0 Constants=-1 Script=0 Path=0 Sound=1 Background=1 Timeline=0 GmObject=15 Room=9 Include=0 Sprite=12 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=0

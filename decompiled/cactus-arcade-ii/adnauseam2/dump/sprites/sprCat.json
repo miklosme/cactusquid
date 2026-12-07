@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 96,
+ "bbox_left": 8,
+ "bbox_right": 87,
+ "bbox_bottom": 76,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 48,
+ "origin_y": 48,
+ "name": "sprCat",
+ "index": 23,
+ "frame_count": 3,
+ "files": [
+  "sprCat/0.png",
+  "sprCat/1.png",
+  "sprCat/2.png"
+ ]
+}

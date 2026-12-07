@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 7,
+ "height": 7,
+ "bbox_left": 1,
+ "bbox_right": 5,
+ "bbox_bottom": 5,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 3,
+ "name": "sprBlood1",
+ "index": 9,
+ "frame_count": 8,
+ "files": [
+  "sprBlood1/0.png",
+  "sprBlood1/1.png",
+  "sprBlood1/2.png",
+  "sprBlood1/3.png",
+  "sprBlood1/4.png",
+  "sprBlood1/5.png",
+  "sprBlood1/6.png",
+  "sprBlood1/7.png"
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "version": 430,
+ "sprite": 10,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 104,
+     "kind": 0,
+     "can_be_relative": 1,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 1,
+     "function": "action_set_vspeed",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "type=floor(random(7))\r\nif instance_number(object_index)>1 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 4,
+   "subtype": 14,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "gameplay.gamescore+=250\r\nif type<2\r\n{\r\nrepeat 32\r\n{\r\ninstance_create(player.x,player.y,missile)\r\ngameplay.bounce=1200\r\n}\r\n}\r\nif type=2 or type=3\r\n{\r\nplayer.target=1200\r\n}\r\nif type=4 or type=5\r\n{\r\ngameplay.homing=1200\r\n}\r\nif type=6\r\n{\r\ngameplay.time_slow=600\r\n}\r\nsound_play(upgradesound)\r\ninstance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player"
+  }
+ ],
+ "name": "pu",
+ "index": 8,
+ "sprite_name": "sprite10",
+ "mask_name": null,
+ "parent_name": null
+}

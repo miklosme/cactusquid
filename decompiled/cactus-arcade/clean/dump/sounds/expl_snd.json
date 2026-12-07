@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a71196.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "expl_snd",
+ "index": 17,
+ "stored_compressed": true,
+ "file": "expl_snd.wav"
+}

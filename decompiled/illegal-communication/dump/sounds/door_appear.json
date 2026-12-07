@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a15663.wav",
+ "effects": 0,
+ "volume": 0.91,
+ "pan": 0.0,
+ "preload": true,
+ "name": "door_appear",
+ "index": 22,
+ "stored_compressed": true,
+ "file": "door_appear.wav"
+}

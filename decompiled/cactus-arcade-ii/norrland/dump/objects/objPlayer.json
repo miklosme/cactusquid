@@ -1,0 +1,663 @@
+{
+ "version": 430,
+ "sprite": 27,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 57,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=8\r\nimage_blend=make_color_hsv(30,100,180)\r\nimage_speed=0\r\ninstance_create(x,-100,objRifleReload)\r\ninstance_create(x,-100,objCamera)\r\nprev_index=0\r\n\r\nmove_contact_solid(270,-1)\r\nwait=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "game_save(\"checkpoint\")",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_deactivate_region(view_xview[0]-100,-100,view_wview[0]+200,view_hview[0]+200,0,1)\r\ninstance_activate_region(view_xview[0]-100,-100,view_wview[0]+200,view_hview[0]+200,1)\r\ninstance_activate_object(objCamera)\r\ninstance_activate_object(objRifleReload)\r\ninstance_activate_object(objSurfacer)\r\ninstance_activate_object(objMosquitos)\r\ninstance_activate_object(objLandscape)\r\ninstance_activate_object(objSkipper)\r\n\r\n\r\n\r\nif wait>0 wait-=1\r\nif sprite_index=sprNorthmanGun {\r\nif image_index>=2 and prev_index<2 sound_play(sndStep)\r\nif image_index>=7 and prev_index<7 sound_play(sndStep)\r\n}\r\nif sprite_index=sprNorthmanShoot exit\r\nif place_free(x,y+1) {\r\ngravity=0.5\r\nsprite_index=sprNorthmanJump\r\nif vspeed<0 image_index=0 else {\r\nif image_index<2 image_index+=0.25\r\n} \r\n} else {\r\ngravity=0\r\n}\r\nprev_index=image_index\r\nif !keyboard_check_direct(vk_left) and !keyboard_check_direct(vk_right) and gravity=0 and sprite_index=sprNorthmanGun {\r\nimage_index=0\r\n}\r\n\r\n\r\nif keyboard_check_direct(vk_left) {\r\nif keyboard_check_direct(vk_right) exit\r\nif image_speed>0 exit\r\nif image_speed>0 exit\r\nif keyboard_check(ord('X')) exit\r\nif sprite_index=sprNorthmanGun or sprite_index=sprNorthmanJump nothing=1 else exit\r\nimage_xscale=-4\r\nif x<12 exit\r\nif !place_meeting(x-6,y,objInvisibleWall) {\r\nif place_free(x-6,y) {\r\nx-=6 \r\nif !place_free(x+6,y+1) and place_free(x,y+1) move_contact_solid(270,16)\r\n} else {\r\nif place_free(x-6,y-32) and abs(vspeed)=0 {\r\ny-=32\r\nx-=6 \r\nmove_contact_solid(270,32)\r\n}\r\n}\r\nif vspeed=0 image_index+=0.5\r\n}\r\n}\r\n\r\nif keyboard_check_direct(vk_right) {\r\nif keyboard_check_direct(vk_left) exit\r\nif image_speed>0 exit\r\nif keyboard_check(ord('X')) exit\r\nif sprite_index=sprNorthmanGun or sprite_index=sprNorthmanJump nothing=1 else exit\r\nimage_xscale=4\r\nif !place_meeting(x+6,y,objInvisibleWall) {\r\nif place_free(x+6,y) {\r\nx+=6 \r\nif !place_free(x-6,y+1) and place_free(x,y+1) move_contact_solid(270,16)\r\n} else {\r\nif place_free(x+6,y-32) and abs(vspeed)=0 {\r\ny-=32\r\nx+=6 \r\nmove_contact_solid(270,32)\r\n}\r\n}\r\nif x>room_width {global.time+=1 if global.time>3 global.time=0 global.level+=1 room_restart()}\r\nif vspeed=0 image_index+=0.5\r\n}\r\n}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 48,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.object_index=objWolf and other.dead=0 {\r\nglobal.enemy=sprWolfAttack\r\nglobal.my_room=rmForrest1\r\nother.dead=1\r\nroom_persistent=1\r\nroom_goto(rmFight)\r\n}\r\n\r\nif other.object_index=objMoose and other.dead=0 {\r\nglobal.enemy=sprMooseAttack\r\nglobal.my_room=rmForrest1\r\nother.dead=1\r\nroom_persistent=1\r\nroom_goto(rmFight)\r\n}\r\n\r\nif (other.object_index=objBear or other.object_index=objBearCub) and other.dead=0 {\r\nglobal.enemy=sprBearAttack\r\nglobal.my_room=rmForrest1\r\nother.dead=1\r\nroom_persistent=1\r\nroom_goto(rmFight)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objEnemy"
+  },
+  {
+   "type": 4,
+   "subtype": 44,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "move_contact_solid(direction,speed*2)\r\nif !place_free(x,y+1) {\r\nif vspeed>9 {\r\nimage_speed=0.25\r\nsound_play(sndZap)\r\n} else sprite_index=sprNorthmanGun\r\n}\r\nvspeed=0\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objSolid"
+  },
+  {
+   "type": 5,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(ord('X')) exit\r\nif speed>0 exit\r\nif gravity>0 exit\r\nif global.ammo<=0 exit\r\nif keyboard_check(vk_down) sprite_index=sprNorthmanShootSit else sprite_index=sprNorthmanShoot\r\nimage_index=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard Z"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprNorthmanJump {\r\nsprite_index=sprNorthmanGun\r\nimage_speed=0\r\n}\r\nif sprite_index=sprNorthmanShoot or sprite_index=sprNorthmanShootSit {\r\nsprite_index=sprNorthmanGun\r\nimage_speed=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if room_persistent=0 alarm[0]=1\r\nroom_persistent=0\r\nwait=5\r\nfade=1\r\nmove_contact_solid(270,100)\r\nvspeed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x-=image_xscale\r\ny-=image_xscale\r\nimage_blend=c_black\r\ndraw_snap()\r\nimage_blend=make_color_hsv(30,100,180)\r\ny+=image_xscale\r\nx+=image_xscale\r\ndraw_snap()\r\ndraw_set_font(font0)\r\ndraw_set_color(c_white)\r\n//draw_text(view_xview[0]+100,64,fps)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 82,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "room_restart()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress R"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(ord('X')) exit\r\nif gravity>0 exit\r\nif keyboard_check(ord('Z')) exit\r\nif place_meeting(x,y,objMushroom) {\r\nwith objMushroom {\r\nif place_meeting(x,y,objPlayer) {\r\nobjRifleReload.subtext=\"FOUND A MUSHROOM\"\r\nobjRifleReload.my_string=\"PLOCKA EN SVAMP\"\r\nsound_play(sndPickUp)\r\nobjRifleReload.alarm[0]=120\r\nglobal.mushrooms+=1\r\ninstance_destroy()\r\n}\r\n}\r\n}\r\n\r\nwith objEnemy {\r\nif dead=1 and meated=0 {\r\nif place_meeting(x,y,objPlayer) {\r\nif global.level=26 and global.fucked=0 {\r\nmeated=1\r\nglobal.fucked=1\r\nroom_persistent=1\r\nglobal.my_room=rmFuck\r\nglobal.subtext=\"SINCE NOONE'S WATCHING!\"\r\nglobal.text=\"ÄNDÅ INGEN SOM SER!\"\r\nroom_goto(rmMessage)\r\nexit\r\n}\r\nlevel=26\r\nobjRifleReload.subtext=\"TOOK SOME MEAT\"\r\nobjRifleReload.my_string=\"TOG LITE KÖTT\"\r\nrepeat (15) {\r\nmy_id=instance_create(x,y,objBloodDrop)\r\nmy_id.direction=random(360)\r\nmy_id.speed=4+random(8)\r\n}\r\nsound_play(sndPickUp)\r\nsound_play(sndMeat)\r\nobjRifleReload.alarm[0]=120\r\nmeated=1\r\nglobal.meat+=1\r\n}\r\n}\r\n}\r\n\r\nwith objTwigTree {\r\nif current_twig<7 {\r\nif place_meeting(x,y,objPlayer) {\r\nshake=16\r\nglobal.twig=current_twig\r\nglobal.my_id=id\r\nwith objTwig {\r\nif global.my_id=parent and image_index=global.twig {\r\ngravity=0.5\r\n}\r\n}\r\nsound_play(sndSwing)\r\ncurrent_twig+=1\r\n}\r\n}\r\n}\r\n\r\nwith objTwig {\r\nif on=0 and gravity=0 {\r\nif place_meeting(x,y,objPlayer) {\r\nobjRifleReload.subtext=\"TOOK A TWIG\"\r\nobjRifleReload.my_string=\"PLOCKA EN GREN\"\r\nobjRifleReload.alarm[0]=120\r\nsound_play(sndPickUp)\r\ninstance_destroy()\r\nglobal.twigs+=1\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  },
+  {
+   "type": 9,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(ord('X')) exit\r\nif sprite_index!=sprNorthmanGun exit\r\nif !place_free(x,y+1) {\r\nvspeed=-10\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress up"
+  },
+  {
+   "type": 10,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(ord('X')) exit\r\nif sprite_index=sprNorthmanShoot or sprite_index=sprNorthmanShootSit {\r\nif global.ammo>0{\r\nshoot()\r\nmy_id=instance_create(x,y,objMuzzleFlame)\r\nif sprite_index=sprNorthmanShootSit my_id.y+=5*image_yscale\r\nmy_id.image_xscale=image_xscale\r\nmy_id.image_yscale=image_yscale\r\nsound_play(sndRifle)\r\nsound_play(sndDrum)\r\nglobal.ammo-=1\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyrelease Z"
+  }
+ ],
+ "name": "objPlayer",
+ "index": 45,
+ "sprite_name": "sprNorthmanGun",
+ "mask_name": "sprNorthmanMask",
+ "parent_name": null
+}

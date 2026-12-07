@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 47,
+ "bbox_bottom": 29,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 16,
+ "name": "sprViagra",
+ "index": 37,
+ "frame_count": 4,
+ "files": [
+  "sprViagra/0.png",
+  "sprViagra/1.png",
+  "sprViagra/2.png",
+  "sprViagra/3.png"
+ ]
+}

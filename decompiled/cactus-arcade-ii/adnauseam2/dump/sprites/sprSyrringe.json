@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 32,
+ "bbox_left": 0,
+ "bbox_right": 63,
+ "bbox_bottom": 28,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 13,
+ "name": "sprSyrringe",
+ "index": 34,
+ "frame_count": 4,
+ "files": [
+  "sprSyrringe/0.png",
+  "sprSyrringe/1.png",
+  "sprSyrringe/2.png",
+  "sprSyrringe/3.png"
+ ]
+}

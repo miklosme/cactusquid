@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 33,
+ "solid": 0,
+ "visible": 1,
+ "depth": 10000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "width=random(100)\r\nlength=random(100)\r\nimage_xscale=width/8\r\nimage_yscale=length/8\r\nheight=0.2+random(0.5)\r\nvspeed=6",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 4,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if id>other.id instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with house"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(c_gray)\r\nif y>480+length instance_destroy()\r\ndir=point_direction(320,240,x,y)\r\nmy_length=point_distance(x,y,320,240)*height\r\ndraw_rectangle(x-width,y-length,x+width,y+length,1)\r\ndraw_line(x-width,y-length,x-width+lengthdir_x(my_length,dir),y-length+lengthdir_y(my_length,dir))\r\ndraw_line(x+width,y-length,x+width+lengthdir_x(my_length,dir),y-length+lengthdir_y(my_length,dir))\r\ndraw_line(x-width,y+length,x-width+lengthdir_x(my_length,dir),y+length+lengthdir_y(my_length,dir))\r\ndraw_line(x+width,y+length,x+width+lengthdir_x(my_length,dir),y+length+lengthdir_y(my_length,dir))\r\ndraw_rectangle(x+lengthdir_x(my_length,dir)-width,y+lengthdir_y(my_length,dir)-length,x+lengthdir_x(my_length,dir)+width,y+lengthdir_y(my_length,dir)+length,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "house",
+ "index": 40,
+ "sprite_name": "sprite30",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,663 @@
+{
+ "version": 500,
+ "moments": [
+  {
+   "step": 180,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//timeline_position=6000\r\n//exit\r\ninstance_create(680,100,plane)\r\ninstance_create(940,200,plane)\r\ninstance_create(1200,300,plane)\r\ninstance_create(1460,200,plane)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 840,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(720,176,giant)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 860,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(680,300,plane)\r\ninstance_create(940,200,missileplane)\r\ninstance_create(1200,100,plane)\r\ninstance_create(1460,200,missileplane)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 960,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(-100,352,crawler)\r\ninstance_create(-250,352,crawler)\r\ninstance_create(-400,352,crawler)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 1670,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(780,176,beeboss)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 1800,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(-50,100,squid)\r\nmy_id=instance_create(-250,200,squid)\r\nmy_id.image_index=7\r\ninstance_create(-50,300,squid)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 2232,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(820,200,spinn)\r\ninstance_create(1020,250,spinn)\r\ninstance_create(1020,150,spinn)\r\ninstance_create(1520,250,spinn)\r\ninstance_create(1520,150,spinn)\r\ninstance_create(1320,200,spinn)\r\ninstance_create(-100,352,crawler)\r\ninstance_create(-250,352,mcrawler)\r\ninstance_create(-400,352,crawler)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 3000,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(700,48,beakboss)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 3050,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//timeline_position=0\r\ninstance_create(680,100,teacup)\r\ninstance_create(940,100,teacup)\r\ninstance_create(1200,100,teacup)\r\n\r\ninstance_create(700,320,longlegs)\r\ninstance_create(940,320,longlegs)\r\n\r\n/*\r\nlimit1=480\r\nlimit2=300\r\nlimit3=120\r\nmy_x=680\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(my_x,200,headfloat)\r\nmy_id.hspeed=-4\r\nmy_id.limit1=limit1\r\nmy_id.limit2=limit2\r\nmy_id.limit3=limit3\r\nmy_id.myvspeed1=2\r\nmy_id.myvspeed2=0\r\nmy_id.myvspeed3=-2\r\nlimit1+=8\r\nlimit2+=8\r\nlimit3+=8\r\nmy_x+=64\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 3820,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.difficulty=1 {timeline_position=6930 exit}\r\ninstance_create(780,184,twobears)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 3910,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(660,100,spinn)\r\ninstance_create(900,160,spinn)\r\ninstance_create(1140,100,spinn)\r\ninstance_create(900,300,lowblow)\r\ninstance_create(1880,100,plane)\r\ninstance_create(1880,300,plane)\r\ninstance_create(2000,200,teacup)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 5000,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(820,184,neckboss)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 5200,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_x=160\r\nrepeat (6)\r\n{\r\nmy_id=instance_create(-60,420,runner)\r\nmy_id.my_x=my_x\r\nmy_x+=80\r\n}\r\ninstance_create(800,100,headfloat)\r\ninstance_create(1000,320,headfloat)\r\ninstance_create(1200,200,headfloat)\r\ninstance_create(1400,160,headfloat)\r\ninstance_create(1600,260,headfloat)\r\ninstance_create(1800,64,headfloat)\r\ninstance_create(2000,240,headfloat)\r\ninstance_create(2200,120,headfloat)\r\ninstance_create(2400,300,headfloat)\r\ninstance_create(2600,160,headfloat)\r\ninstance_create(2800,80,headfloat)\r\ninstance_create(3000,210,headfloat)\r\ninstance_create(3200,140,headfloat)\r\n\r\ninstance_create(900,200,headfloat)\r\ninstance_create(1100,80,headfloat)\r\ninstance_create(1300,120,headfloat)\r\ninstance_create(1500,360,headfloat)\r\ninstance_create(1700,240,headfloat)\r\ninstance_create(1900,120,headfloat)\r\ninstance_create(2100,100,headfloat)\r\ninstance_create(2300,320,headfloat)\r\ninstance_create(2500,100,headfloat)\r\ninstance_create(2700,240,headfloat)\r\ninstance_create(2900,160,headfloat)\r\ninstance_create(3100,100,headfloat)\r\ninstance_create(3300,320,headfloat)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 5800,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(640,16,hoverhead)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 6000,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(680,100,plane)\r\ninstance_create(940,200,teacup)\r\ninstance_create(1200,300,plane)\r\ninstance_create(1460,200,teacup)\r\n\r\nmy_x=690\r\nrandom_set_seed(2)\r\nrepeat (10)\r\n{\r\nmy_id=instance_create(my_x,380,jetpack)\r\nmy_id.my_x=320+random(200)\r\nmy_x+=250\r\n}\r\nrandomize()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  },
+  {
+   "step": 6940,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(740,280,eggboss_center)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ]
+  }
+ ],
+ "name": "level1_tl",
+ "index": 0
+}

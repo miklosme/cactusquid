@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 48,
+ "bbox_left": 0,
+ "bbox_right": 63,
+ "bbox_bottom": 47,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "static",
+ "index": 8,
+ "frame_count": 6,
+ "files": [
+  "static/0.png",
+  "static/1.png",
+  "static/2.png",
+  "static/3.png",
+  "static/4.png",
+  "static/5.png"
+ ]
+}

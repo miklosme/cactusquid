@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 11,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "energie=10\r\nstart=0\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player)\r\n{\r\nif round(random(60))=1 \r\n{\r\nrepeat (10)\r\n{\r\nmy_id=instance_create(x,y,smoke)\r\nmy_id.direction=random(360)\r\nmy_id.speed=2\r\n}\r\ninstance_destroy()\r\nsound_play(expl1)\r\n}\r\n}\r\nif shots>40 shots=40\r\nif x<target_x and start=0 {if hspeed<3 hspeed+=0.2}\r\nif x>target_x and start=0 {if hspeed>-3 hspeed-=0.2}\r\nif y<target_y and start=0 {if vspeed<3 vspeed+=0.2}\r\nif speed>3 speed=3\r\nif y>target_y start=1\r\nif start=1\r\n{\r\nimage_alpha=random(1)\r\nif shots>0 \r\n{\r\nif speed>0 speed-=0.1 else speed=0\r\nimage_angle+=turn\r\nif reload<=0\r\n{\r\nreload=maxreload\r\nshots-=1\r\nmy_id=instance_create(x+lengthdir_x(16*image_yscale,image_angle-90),y+lengthdir_y(16*image_yscale,image_angle-90),enemybullet)\r\nmy_id.speed=3\r\nmy_id.direction=image_angle-90\r\n}\r\nelse reload-=1\r\n}\r\nelse motion_add(image_angle-90,0.1)\r\n}\r\nelse\r\n{\r\nimage_angle=-hspeed*12\r\n}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start<1 exit\r\nif other.type=1 exit\r\nif round(random(2))=0\r\n{\r\nmy_id=instance_create(x,y,smoke)\r\nmy_id.direction=random(360)\r\nmy_id.speed=2\r\n}\r\nif energie>0 energie-=other.image_xscale*0.1 else \r\n{\r\nrepeat (10)\r\n{\r\nmy_id=instance_create(x,y,smoke)\r\nmy_id.direction=random(360)\r\nmy_id.speed=2\r\n}\r\ngameplay.time+=10\r\ngameplay.myscore+=10\r\ninstance_destroy()\r\nsound_play(expl1)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with shot"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start=1 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  }
+ ],
+ "name": "enemy1",
+ "index": 5,
+ "sprite_name": "sprite2",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

@@ -1,0 +1,61 @@
+{
+ "version": 430,
+ "sprite": 21,
+ "solid": 1,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 20,
+ "mask": 3,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//image_speed=0.5\r\nsprite_index=tile3\r\nchange=0\r\ncheck()\r\n\r\nimage_speed=0\r\ndepth=-y*(1/16)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  }
+ ],
+ "name": "block2",
+ "index": 19,
+ "sprite_name": "sprite21",
+ "mask_name": "sprite3",
+ "parent_name": "block"
+}

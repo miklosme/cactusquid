@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 3,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "size=0\r\ndraw_set_color(c_white)\r\nz2=0\r\nz1=0\r\non=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=1 {if size<1 size+=0.05 exit}\r\nif point_distance(x,y,player.x,player.y)<50 and player.z>=0\r\n{\r\nif size<1 size+=0.05 \r\n}\r\nelse \r\n{\r\nif instance_exists(native)\r\n{\r\nif point_distance(x,y,instance_nearest(x,y,native).x,instance_nearest(x,y,native).y)<50\r\n{\r\nif size<1 size+=0.05 \r\n}\r\nelse\r\n{\r\nif instance_exists(bullet)\r\n{\r\nif point_distance(x,y,instance_nearest(x+8,y+8,bullet).x,instance_nearest(x+8,y+8,bullet).y)<50\r\n{\r\nif size<1 size+=0.05 \r\n}\r\nelse\r\n{\r\nif size>0 size-=0.05 else size=0\r\n}\r\n}\r\nelse\r\n{\r\nif size>0 size-=0.05 else size=0\r\n}\r\n}\r\n}\r\nelse\r\n{\r\nif instance_exists(bullet)\r\n{\r\nif point_distance(x,y,instance_nearest(x+8,y+8,bullet).x,instance_nearest(x+8,y+8,bullet).y)<50\r\n{\r\nif size<1 size+=0.05 \r\n}\r\nelse\r\n{\r\nif size>0 size-=0.05 else size=0\r\n}\r\n}\r\nelse\r\n{\r\nif size>0 size-=0.05 else size=0\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if size>0 d3d_draw_floor(x+7*(1-size),y+7*(1-size),z2,x+8+7*size,y+8+7*size,z2,-1,1,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "appearfloor",
+ "index": 6,
+ "sprite_name": "sprite1",
+ "mask_name": null,
+ "parent_name": "heightchanger"
+}

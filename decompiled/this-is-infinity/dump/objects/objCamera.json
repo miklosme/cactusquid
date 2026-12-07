@@ -1,0 +1,835 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 12,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_automatic_draw(false)\r\nd3d_start()\r\ndraw_set_color(c_white)\r\nsurf=surface_create(800,360)\r\nsurface_set_target(surf)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\nd3d_set_culling(0)\r\nd3d_set_fog(true,c_black,0,500)\r\nd3d_set_lighting(0)\r\nzdir=0\r\ndir=0\r\nimage_speed=0.15\r\nrotation=0\r\nzoom=0\r\naddict=0\r\ndraw_set_font(font0)\r\nfade=0\r\nendlevel=0\r\ndisplay_mouse_set(320,320)\r\nwait=150\r\nif room=rmLevel2 sprite_index=sprTexture6\r\nif room=rmLevel3 rotation=0\r\nif room=rmLevel4 rotation=0\r\nover=0\r\nz=0\r\nzspeed=0\r\nmyx=0\r\nmyy=0\r\nmyrot=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if z>1530 over=1\r\nz+=zspeed\r\nif z<0 {z=0 zspeed=0}\r\nif !place_meeting(x+2,y,objLadder)\r\n{\r\nif !place_meeting(x-2,y,objLadder) {\r\nif z>0 {\r\nzspeed-=0.05\r\n} else zspeed=0\r\n}\r\n}\r\nif room=rmLevel1 {\r\nglobal.test=1 \r\nwith objPickUp {\r\nif on=1 global.test=0\r\n}\r\nif global.test=1 {\r\nif wait>0 wait-=1 else {if endlevel=0 {global.myroom=rmForest endlevel=1 global.level+=1}}\r\n}\r\n}\r\nif room=rmLevel4 {\r\nif !instance_exists(objCone) {if endlevel=0 {global.myroom=rmForest endlevel=1 global.level+=1}}\r\n}\r\nsurface_set_target(surf)\r\nscreen_redraw()\r\nsurface_reset_target()\r\ndraw_set_blend_mode(bm_normal)\r\nd3d_set_projection_ortho(0,0,800,360,0)\r\ndraw_set_alpha(0.01)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,800,360,0)\r\ndraw_set_color(c_white)\r\n\r\ndraw_set_alpha(1)\r\nrepeat (4) {\r\nif round(random(1)) draw_set_blend_mode(bm_add) else draw_set_blend_mode(bm_subtract)\r\ndraw_surface_ext(surf,-2+random(4),-2+random(4),1,1,0,make_color_hsv(random(255),random(255),255-random(100)),random(1))\r\nscreen_refresh()\r\n}\r\ndraw_set_blend_mode(bm_add)\r\ndraw_surface_ext(surf,-2+random(4),-2+random(4),1,1,0,make_color_hsv(random(255),random(255),255-random(100)),random(1))\r\n/*if addict=1 {\r\ndraw_set_blend_mode(bm_add)\r\ndraw_set_color(make_color_hsv(random(255),random(255),random(255)))\r\nif round(random(1)) draw_text_transformed(random(room_width),random(room_height),get_message(),0.5+random(1),0.5+random(1),-10+random(20))\r\ndraw_set_blend_mode(bm_normal)\r\n}*/\r\n\r\ndraw_set_blend_mode(bm_subtract)\r\ndraw_circle_color(room_width/2,room_height/2,600,c_black,c_dkgray,0)\r\ndraw_set_blend_mode(bm_normal)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\nif over=1 {\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2+myx,room_height/2+myy,\"THE MOON IS SO BRIGHT#I CAN'T SEE ANYTHING#I'M SURROUNDED BY LIGHT#AND IT IS BEAUTIFUL#THIS IS INFINITY\",1,1,myrot)\r\nmyx+=0.2-random(0.4)\r\nmyy+=0.2-random(0.4)\r\nmyrot+=0.1-random(0.2)\r\nif round(random(30))=2 myx=0\r\nif round(random(30))=2 myy=0\r\nif round(random(30))=2 myrot=0\r\ndraw_set_color(c_white)\r\n}\r\n\r\nscreen_refresh()\r\ndraw_set_color(c_white)\r\nif over=0 {\r\nzdir-=(320-display_mouse_get_y())*0.05\r\nif zdir<-70 zdir=-70\r\nif zdir>70 zdir=70\r\ndir+=(320-display_mouse_get_x())*0.05\r\ndisplay_mouse_set(320,320)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 19,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other instance_destroy()\r\nglobal.myroom=rmLevel4\r\nendlevel=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objPortal4"
+  },
+  {
+   "type": 4,
+   "subtype": 17,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "fade=0.5\r\nwith other instance_destroy()\r\nsound_play(sndPickup)\r\ndraw_set_color(make_color_hsv(random(255),random(255),255))\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_color(c_white)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objCone"
+  },
+  {
+   "type": 4,
+   "subtype": 15,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other instance_destroy()\r\nglobal.myroom=rmLevel3\r\nendlevel=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objPortal3"
+  },
+  {
+   "type": 4,
+   "subtype": 14,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.myroom=rmForest\r\nif endlevel=0 global.level+=1\r\nendlevel=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objSpiral"
+  },
+  {
+   "type": 4,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other instance_destroy()\r\nglobal.myroom=rmLevel3\r\nendlevel=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objVertWall"
+  },
+  {
+   "type": 4,
+   "subtype": 12,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other instance_destroy()\r\nglobal.myroom=rmLevel3\r\nendlevel=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objHorWall"
+  },
+  {
+   "type": 4,
+   "subtype": 11,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other instance_destroy()\r\nglobal.myroom=rmLevel2\r\nendlevel=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objPortal2"
+  },
+  {
+   "type": 4,
+   "subtype": 10,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.myroom=rmForest\r\nif endlevel=0 global.level+=1\r\nendlevel=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objGoal"
+  },
+  {
+   "type": 4,
+   "subtype": 8,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other instance_destroy()\r\nglobal.myroom=rmLevel1\r\nendlevel=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objPortal1"
+  },
+  {
+   "type": 4,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other on=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objPickUp"
+  },
+  {
+   "type": 5,
+   "subtype": 87,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=1 exit\r\nif place_free(x+lengthdir_x(1,dir),y) x+=lengthdir_x(1,dir)\r\nif place_free(x,y+lengthdir_y(1,dir)) y+=lengthdir_y(1,dir)\r\n\r\nif place_meeting(x+lengthdir_x(1,dir),y+lengthdir_y(1,dir),objLadder) z+=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard W"
+  },
+  {
+   "type": 5,
+   "subtype": 83,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=1 exit\r\nif place_free(x+lengthdir_x(1,dir+180),y) x+=lengthdir_x(1,dir+180)\r\nif place_free(x,y+lengthdir_y(1,dir+180)) y+=lengthdir_y(1,dir+180)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard S"
+  },
+  {
+   "type": 5,
+   "subtype": 68,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=1 exit\r\nif place_free(x+lengthdir_x(1,dir-90),y) x+=lengthdir_x(1,dir-90)\r\nif place_free(x,y+lengthdir_y(1,dir-90)) y+=lengthdir_y(1,dir-90)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard D"
+  },
+  {
+   "type": 5,
+   "subtype": 65,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if over=1 exit\r\nif place_free(x+lengthdir_x(1,dir+90),y) x+=lengthdir_x(1,dir+90)\r\nif place_free(x,y+lengthdir_y(1,dir+90)) y+=lengthdir_y(1,dir+90)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard A"
+  },
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "fade=0\r\nif global.level=3 and !instance_exists(objWind) {\r\ninstance_create(x,y,objWind)\r\n}\r\nif room=rmForest {\r\nif global.level=4 {with objWind instance_destroy()}\r\nif global.level=1 rotation=1\r\n}\r\nif global.level=2 zoom=1\r\nsprite_index=choose(sprTexture1,sprTexture2,sprTexture3,sprTexture4,sprTexture5)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if endlevel=0 {\r\nif fade<1 fade+=0.025\r\n} else {\r\nif fade>0 fade-=0.05 else {\r\nendlevel=0\r\nif room=global.myroom room_restart() else {sound_play(sndTransport) if global.myroom=rmForest {bgm_Stop(global.song1) bgm_Play(global.song2,1)} else {bgm_Stop(global.song2) bgm_Play(global.song1,1)} room=global.myroom}\r\n}\r\n}\r\ndraw_set_blend_mode(bm_normal)\r\n\r\nif zoom=0 d3d_set_projection_ext(x,y,z+8,x+lengthdir_x(lengthdir_x(4,zdir),dir),y+lengthdir_y(lengthdir_x(4,zdir),dir),z+8+lengthdir_y(4,zdir),0,0,1,45*fade,room_width/room_height,2,100000)\r\nif zoom=1 d3d_set_projection_ext(x,y,z+8,x+lengthdir_x(lengthdir_x(4,zdir),dir),y+lengthdir_y(lengthdir_x(4,zdir),dir),z+8+lengthdir_y(4,zdir),0,0,1,(50+lengthdir_x(30,(x+y*2)))*fade,room_width/room_height,2,100000)\r\nif room=rmLevel1 nothing=1 else {\r\nif rotation=1 {\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_z(direction)\r\nd3d_transform_add_translation(x,y,0)\r\nd3d_draw_floor(-500,-500,0,500,500,0,sprite_get_texture(sprite_index,image_index),20,20)\r\nd3d_transform_set_identity()\r\ndirection+=1\r\n} else {\r\nif room=rmLevel2 d3d_draw_floor(-500,-509,0,500,491,0,sprite_get_texture(sprite_index,image_index),20,20) \r\nif room=rmForest d3d_draw_floor(x-500,y-500,0,x+500,y+500,0,sprite_get_texture(sprite_index,image_index),20,20)\r\n}\r\n}\r\nd3d_set_fog(0,0,0,0)\r\ndraw_set_alpha(0.01)\r\ndraw_set_color(c_black)\r\nd3d_draw_ellipsoid(x-500,y-500,-500,x+500,y+500,500,-1,1,1,12)\r\ndraw_set_alpha(1)\r\ndraw_set_color(c_white)\r\nd3d_set_fog(true,c_black,0,500)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "exit\r\nwith objPickUp on=0\r\nwith objCone instance_destroy()\r\nwith objSpiral {\r\nobjCamera.x=x\r\nobjCamera.y=y\r\n}\r\nwith objGoal {\r\nobjCamera.x=x\r\nobjCamera.y=y\r\n}\r\nendlevel=1\r\nglobal.myroom=rmLevel2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  }
+ ],
+ "name": "objCamera",
+ "index": 0,
+ "sprite_name": "sprTexture1",
+ "mask_name": "sprMask",
+ "parent_name": null
+}

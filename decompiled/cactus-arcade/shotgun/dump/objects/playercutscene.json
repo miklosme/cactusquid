@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x=-200\r\nimage_blend=c64_orange\r\ntext=0\r\nletter=0\r\n/*line[0]=\"Ninja: Mr Accountant!\"\r\nline[1]=\"Accountant: Ninja, my friend!\"\r\nline[2]=\"Ninja: I trusted you!!\"\r\nline[3]=\"Accountant: ...So you know?\"\r\nline[4]=\"Ninja: A whispering eagle#told me!\"\r\nline[5]=\"Ninja: I couldn't believe#it was true!\"\r\nline[6]=\"Accountant: I'm sorry, Ninja.#It's just business...\"\r\nline[7]=\"Accountant: You shouldn't#take it so personal!\"\r\nline[8]=\"Ninja: You have crushed my#spirit!\"\r\nline[9]=\"Ninja: And taken my money!\"\r\nline[10]=\"Accountant: ...\"\r\nline[11]=\"Ninja: Give it back! Or#else...\"\r\nline[12]=\"Accountant: Or else what?\"\r\nline[13]=\"Accountant: I don't respond#well to threats!\"\r\nline[14]=\"Ninja: Or else my fury will#be angered!\"\r\nline[15]=\"Accountant: I'd like to see#you try something...\"\r\nline[16]=\"Accountant: ...Without your#weapons!\"\r\nline[17]=\"Ninja: You leave me no#choice...\"\r\nline[18]=\"Ninja: ...But to go get my#weapons!!\"\r\nline[19]=\"Ninja: Stay here, I'll be#back soon!\"\r\nline[20]=\"Accountant: I'm sorry, Ninja.#But I can't do that.\"\r\nline[21]=\"Accountant: I'm heading to#the fortress I bought...\"\r\nline[22]=\"Accountant: ...With your#money!\"\r\nline[23]=\"Ninja: Grrr!! That makes my#spirit so angry!\"\r\nline[24]=\"Ninja: You'll pay for this...#With blood!!\"*/\r\nline[0]=\"Ninja: You!! This struggle is#philosophical!\"\r\nline[1]=\"Accountant: I know!\"\r\nline[2]=\"Ninja: Protect better!?\"\r\nline[3]=\"Accountant: ...So you know?\"\r\nline[4]=\"Ninja: This time is going to#be different!\"\r\nline[5]=\"Ninja: I have always existed#to train responsibly!\"\r\nline[6]=\"Accountant: I'm sorry, Ninja.#It's just business...\"\r\nline[7]=\"Accountant: You shouldn't#take it so personal!\"\r\nline[8]=\"Ninja: Hold us together!\"\r\nline[9]=\"Ninja: And take my money!\"\r\nline[10]=\"Accountant: ...\"\r\nline[11]=\"Ninja: Give it back! Or#else...\"\r\nline[12]=\"Accountant: Or else what?\"\r\nline[13]=\"Accountant: I don't respond#well to threats!\"\r\nline[14]=\"Ninja: Or else  the criminal#act is about to occur!\"\r\nline[15]=\"Accountant: I'd like to see#you try something...\"\r\nline[16]=\"Accountant: ...Without your#weapons!\"\r\nline[17]=\"Ninja: You leave me no#choice...\"\r\nline[18]=\"Ninja: ...But to go get my#weapons!!\"\r\nline[19]=\"Ninja: Stay here, I'll be#back soon!\"\r\nline[20]=\"Accountant: I'm sorry, Ninja.#But I can't do that.\"\r\nline[21]=\"Accountant: I am already in#my fortress...\"\r\nline[22]=\"Accountant: ...With your#money!\"\r\nline[23]=\"Ninja: Grrr!! That makes#the law spirit so angry!\"\r\nline[24]=\"Ninja: You'll pay for this...#With blood!!\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<200 {x+=4 image_index+=0.25} else {image_index=6}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()\r\nif x<200 exit\r\nif letter<string_length(string(line[text])) {letter+=0.25 if frac(letter)=0 sound_play(type)}\r\ndraw_set_font(font1)\r\ndraw_set_color(c64_red)\r\ndraw_rectangle(124,312,640-124,422,0)\r\ndraw_set_color(c64_orange)\r\ndraw_rectangle(128,316,640-128,418,1)\r\ndraw_rectangle(129,317,640-129,415,1)\r\ndraw_rectangle(128,318,640-128,416,1)\r\ndraw_rectangle(128,319,640-128,417,1)\r\ndraw_text_transformed(140,332,string_copy(string_upper(line[text]),1,floor(letter)),2,4,0)\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.nextlevel=1  screen_fade() room_goto_next()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if letter<string_length(string(line[text])) letter=string_length(string(line[text])) else {letter=0 if text<24 text+=1 else {global.nextlevel=1 screen_fade() room_goto_next()}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "playercutscene",
+ "index": 27,
+ "sprite_name": "sprPlayer",
+ "mask_name": null,
+ "parent_name": null
+}

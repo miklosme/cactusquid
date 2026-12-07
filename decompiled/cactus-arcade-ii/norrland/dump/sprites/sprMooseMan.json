@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 2,
+ "bbox_right": 18,
+ "bbox_bottom": 23,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "sprMooseMan",
+ "index": 66,
+ "frame_count": 10,
+ "files": [
+  "sprMooseMan/0.png",
+  "sprMooseMan/1.png",
+  "sprMooseMan/2.png",
+  "sprMooseMan/3.png",
+  "sprMooseMan/4.png",
+  "sprMooseMan/5.png",
+  "sprMooseMan/6.png",
+  "sprMooseMan/7.png",
+  "sprMooseMan/8.png",
+  "sprMooseMan/9.png"
+ ]
+}

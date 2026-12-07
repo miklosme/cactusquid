@@ -1,0 +1,764 @@
+{
+ "gm_version": "7.0",
+ "game_id": 569226,
+ "trailing_bytes_after_parse": 536,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 13,
+   "name": "load_music"
+  },
+  {
+   "index": 12,
+   "name": "menu"
+  },
+  {
+   "index": 0,
+   "name": "the_start"
+  },
+  {
+   "index": 3,
+   "name": "second_room"
+  },
+  {
+   "index": 4,
+   "name": "the_ninja"
+  },
+  {
+   "index": 5,
+   "name": "flower_garden"
+  },
+  {
+   "index": 6,
+   "name": "final_room"
+  },
+  {
+   "index": 7,
+   "name": "below"
+  },
+  {
+   "index": 8,
+   "name": "the_bug_room"
+  },
+  {
+   "index": 9,
+   "name": "get_up"
+  },
+  {
+   "index": 10,
+   "name": "end_room"
+  },
+  {
+   "index": 11,
+   "name": "outro"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "jbfmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "jbfmod.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\jbfmod\\jbfmod.dll",
+    "original": 1,
+    "original_size": 60928,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "fmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "fmod.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\jbfmod\\fmod.dll",
+    "original": 1,
+    "original_size": 161280,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "tiri03.xm",
+   "meta": {
+    "version": 620,
+    "filename": "tiri03.xm",
+    "filepath": "E:\\Games\\tiri03.xm",
+    "original": 1,
+    "original_size": 7996,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 39,
+  "sounds": 6,
+  "scripts": 49,
+  "fonts": 1,
+  "objects": 37,
+  "rooms": 12,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "stand_spr"
+   },
+   {
+    "index": 2,
+    "name": "walk_spr"
+   },
+   {
+    "index": 3,
+    "name": "jump_spr"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "roof_spr"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "climb_spr"
+   },
+   {
+    "index": 9,
+    "name": "sprite9"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "sprite12"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprite19"
+   },
+   {
+    "index": 20,
+    "name": "sprite20"
+   },
+   {
+    "index": 21,
+    "name": "sprite21"
+   },
+   {
+    "index": 22,
+    "name": "sprite22"
+   },
+   {
+    "index": 23,
+    "name": "ninja_walk"
+   },
+   {
+    "index": 24,
+    "name": "sprite24"
+   },
+   {
+    "index": 25,
+    "name": "ninja_jump"
+   },
+   {
+    "index": 26,
+    "name": "sprite26"
+   },
+   {
+    "index": 27,
+    "name": "sprite27"
+   },
+   {
+    "index": 28,
+    "name": "sprite28"
+   },
+   {
+    "index": 29,
+    "name": "sprite29"
+   },
+   {
+    "index": 30,
+    "name": "dead_bug"
+   },
+   {
+    "index": 31,
+    "name": "sprite31"
+   },
+   {
+    "index": 32,
+    "name": "sprite32"
+   },
+   {
+    "index": 33,
+    "name": "sprite33"
+   },
+   {
+    "index": 34,
+    "name": "sprite34"
+   },
+   {
+    "index": 35,
+    "name": "sprite35"
+   },
+   {
+    "index": 36,
+    "name": "sprite36"
+   },
+   {
+    "index": 37,
+    "name": "sprite37"
+   },
+   {
+    "index": 38,
+    "name": "sprite38"
+   },
+   {
+    "index": 39,
+    "name": "sprite39"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "beep1"
+   },
+   {
+    "index": 1,
+    "name": "beep2"
+   },
+   {
+    "index": 2,
+    "name": "beep3"
+   },
+   {
+    "index": 3,
+    "name": "jumpsnd"
+   },
+   {
+    "index": 4,
+    "name": "deathsnd"
+   },
+   {
+    "index": 5,
+    "name": "door_snd"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 1,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 2,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 3,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 4,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 5,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 6,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 7,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 8,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 9,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 10,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 11,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 12,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 13,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 14,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 15,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 16,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 17,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 18,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 19,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 20,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 21,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 22,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 23,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 24,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 25,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 26,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 27,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 28,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 29,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 30,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_stop_song"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "block1"
+   },
+   {
+    "index": 2,
+    "name": "block2"
+   },
+   {
+    "index": 3,
+    "name": "block"
+   },
+   {
+    "index": 4,
+    "name": "object4"
+   },
+   {
+    "index": 5,
+    "name": "throwing_star"
+   },
+   {
+    "index": 6,
+    "name": "object6"
+   },
+   {
+    "index": 7,
+    "name": "button"
+   },
+   {
+    "index": 8,
+    "name": "door_top"
+   },
+   {
+    "index": 9,
+    "name": "door_bottom"
+   },
+   {
+    "index": 10,
+    "name": "operate"
+   },
+   {
+    "index": 11,
+    "name": "arrow_shooter"
+   },
+   {
+    "index": 12,
+    "name": "arrow"
+   },
+   {
+    "index": 13,
+    "name": "ninja_ex"
+   },
+   {
+    "index": 14,
+    "name": "help_m"
+   },
+   {
+    "index": 15,
+    "name": "object15"
+   },
+   {
+    "index": 16,
+    "name": "monkey_ex"
+   },
+   {
+    "index": 17,
+    "name": "ninja_player"
+   },
+   {
+    "index": 18,
+    "name": "water_bearer"
+   },
+   {
+    "index": 19,
+    "name": "drop"
+   },
+   {
+    "index": 20,
+    "name": "flower"
+   },
+   {
+    "index": 21,
+    "name": "big_bug"
+   },
+   {
+    "index": 22,
+    "name": "doctor"
+   },
+   {
+    "index": 23,
+    "name": "gf_m"
+   },
+   {
+    "index": 24,
+    "name": "player_end"
+   },
+   {
+    "index": 25,
+    "name": "gf2_m"
+   },
+   {
+    "index": 26,
+    "name": "outro_obj"
+   },
+   {
+    "index": 27,
+    "name": "get_kill"
+   },
+   {
+    "index": 28,
+    "name": "enemy"
+   },
+   {
+    "index": 29,
+    "name": "die"
+   },
+   {
+    "index": 30,
+    "name": "object30"
+   },
+   {
+    "index": 31,
+    "name": "object31"
+   },
+   {
+    "index": 32,
+    "name": "object32"
+   },
+   {
+    "index": 33,
+    "name": "object33"
+   },
+   {
+    "index": 34,
+    "name": "object34"
+   },
+   {
+    "index": 35,
+    "name": "object35"
+   },
+   {
+    "index": 36,
+    "name": "check_point"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "the_start"
+   },
+   {
+    "index": 3,
+    "name": "second_room"
+   },
+   {
+    "index": 4,
+    "name": "the_ninja"
+   },
+   {
+    "index": 5,
+    "name": "flower_garden"
+   },
+   {
+    "index": 6,
+    "name": "final_room"
+   },
+   {
+    "index": 7,
+    "name": "below"
+   },
+   {
+    "index": 8,
+    "name": "the_bug_room"
+   },
+   {
+    "index": 9,
+    "name": "get_up"
+   },
+   {
+    "index": 10,
+    "name": "end_room"
+   },
+   {
+    "index": 11,
+    "name": "outro"
+   },
+   {
+    "index": 12,
+    "name": "menu"
+   },
+   {
+    "index": 13,
+    "name": "load_music"
+   }
+  ]
+ }
+}

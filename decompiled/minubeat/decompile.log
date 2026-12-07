@@ -1,0 +1,6 @@
+== minubeat.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 20, "sounds": 11, "scripts": 4, "fonts": 2, "objects": 15, "rooms": 1, "included_files": 1}
+Dec 07, 2026 12:59:44 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check minubeat.gmk: LGM_OK Shader=0 Constants=-1 Script=4 Path=0 Sound=11 Background=0 Timeline=0 GmObject=15 Room=1 Include=1 Sprite=20 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=2

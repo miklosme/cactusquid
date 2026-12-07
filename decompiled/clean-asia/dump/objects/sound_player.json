@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "hitp=0\r\ndebris=0\r\ndraw_debris=0\r\nalpha1=0\r\nchange=0\r\nalpha2=0\r\ndraw_enemy=\"\"\r\nplaser=0\r\npgshot=0\r\ncombo_time=0\r\ncombo=0\r\ncombo_draw=0\r\nchance=0\r\npgrenade=0\r\npexpl=0\r\ntries=global.tries\r\ntext_dir=0\r\ndead_alpha=0\r\ndead_show=0\r\ntext_alpha=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "dead_show=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[1]"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\nif instance_exists(results) or instance_exists(clear_china) exit\r\nif tries>0\r\n{\r\ntries-=1\r\ninstance_create(320,400,global.my_player)\r\ninstance_create(x,y,screen_shake)\r\n}\r\nelse\r\n{\r\ninstance_create(x,y,credits)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(60))=1 and background_visible[0]=1 and global.level=1 instance_create(random(640),-100,house)\r\nif pgshot=1 {pgshot=0 sound_play(gun_shoot)}\r\nif hitp=1 {hitp=0 sound_play(hit)}\r\nif plaser=1 {plaser=0 sound_play(laser_shoot)}\r\nif pgrenade=1 {pgrenade=0 sound_play(grenade_snd)}\r\nif pexpl=1 {pexpl=0 sound_play(expl_snd) sound_play(thunder)}\r\nif !instance_exists(enemy) and !instance_exists(results)\r\n{\r\n/*if round(random(10))<7 \r\n{\r\ninstance_create(x,y,emitter)\r\nexit\r\n}*/\r\nchange=1\r\nif global.level=1 \r\n{\r\nif chance=0 instance_create(320,-200,metal_ship1)//instance_create(320,-200,heart) \r\nif chance=1 instance_create(320,-200,metal_ship2)//instance_create(320,-200,cross)\r\nif chance=2 instance_create(320,-200,metal_ship3)//{instance_create(160,-200,small_cross) instance_create(320,-200,small_cross) instance_create(480,-200,small_cross)}\r\nif chance=3 instance_create(320,-200,metal_ship4)//instance_create(320,-200,ring)\r\nif chance=4 instance_create(320,-200,metal_ship5)\r\nif chance=5 instance_create(320,-200,metal_ship6)\r\nif chance=6 instance_create(320,240,results)\r\nchance+=1\r\n}\r\nif global.level=0\r\n{\r\nif chance=0 instance_create(320,-200,cross)//instance_create(320,-200,heart) \r\nif chance=1 instance_create(320,-200,heart)//instance_create(320,-200,cross)\r\nif chance=2 {instance_create(320,-200,small_cross) instance_create(120,-200,small_cross) instance_create(520,-200,small_cross)} //{instance_create(160,-200,small_cross) instance_create(320,-200,small_cross) instance_create(480,-200,small_cross)}\r\nif chance=3 instance_create(320,-200,ring)//instance_create(320,-200,ring)\r\nif chance=4 instance_create(320,-200,squares_big)\r\nif chance=5 instance_create(320,-200,satellite)\r\nif chance=6 instance_create(320,-200,squares)\r\nif chance=7 instance_create(320,240,results) \r\nchance+=1\r\n}\r\n}\r\nif keyboard_check(ord('X'))=0 or !instance_exists(player)\r\n{\r\ndebris=0\r\n}\r\nelse \r\n{\r\ndebris=0\r\nwith shot\r\n{\r\nif dangerous=0 and attract=1 sound_player.debris+=1\r\n}\r\n}\r\nif draw_debris<debris draw_debris+=1\r\nif draw_debris>debris draw_debris=debris\r\nif change=1\r\n{\r\nif alpha2>0 alpha2-=0.02 else\r\n{\r\nchange=0\r\nif instance_exists(small_cross) draw_enemy=\"MINIMAL/CROSS\"\r\nif instance_exists(cross) draw_enemy=\"NOMINAL/CROSS\"\r\nif instance_exists(heart) draw_enemy=\"ABOMINAL/HEART\"\r\nif instance_exists(ring) draw_enemy=\"LUMINAL/RING\"\r\nif instance_exists(squares) draw_enemy=\"SCEPTICAL/SQUARES\"\r\nif instance_exists(squares_big) draw_enemy=\"RADICAL/CUBE\"\r\nif instance_exists(satellite) draw_enemy=\"DIVISIONAL/SATELLITE\"\r\nif instance_exists(metal_ship1) draw_enemy=\"MECHANICAL/SCOUT\"\r\nif instance_exists(metal_ship2) draw_enemy=\"MECHANICAL/VESSEL\"\r\nif instance_exists(metal_ship3) draw_enemy=\"MECHANICAL/SHIP\"\r\nif instance_exists(metal_ship4) draw_enemy=\"MECHANICAL/CARRIER\"\r\nif instance_exists(metal_ship5) draw_enemy=\"MECHANICAL/CRUISER\"\r\nif instance_exists(metal_ship6) draw_enemy=\"MECHANICAL/WAR PLANE\"\r\nif instance_exists(results) draw_enemy=\"\"\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if alpha1<1 alpha1+=0.01\r\nif change=0 and alpha2<1 alpha2+=0.01\r\nif instance_exists(player) {if player.x>382 and player.y>401 {if text_alpha>0 text_alpha-=0.05} else {if text_alpha<1 text_alpha+=0.05}} else {if text_alpha<1 text_alpha+=0.05}\r\n\r\nif !instance_exists(player) and dead_show=1\r\n{\r\ndraw_set_font(font7)\r\nif tries=9 my_text=\"WARNING:#ONLY NINE SHIPS LEFT!\"\r\nif tries=8 my_text=\"WARNING:#ONLY EIGHT SHIPS LEFT!\"\r\nif tries=7 my_text=\"WARNING:#ONLY SEVEN SHIPS LEFT!\"\r\nif tries=6 my_text=\"WARNING:#ONLY SIX SHIPS LEFT!\"\r\nif tries=5 my_text=\"WARNING:#ONLY FIVE SHIPS LEFT!\"\r\nif tries=4 my_text=\"WARNING:#ONLY FOUR SHIPS LEFT!\"\r\nif tries=3 my_text=\"WARNING:#ONLY THREE SHIPS LEFT!\"\r\nif tries=2 my_text=\"WARNING:#ONLY TWO SHIPS LEFT!\"\r\nif tries=1 my_text=\"WARNING:#ONLY ONE SHIP LEFT!\"\r\nif tries=0 my_text=\"WARNING:#NO VITAL SIGNS#DETECTED!\"\r\ntext_dir+=5\r\nif dead_alpha<1 and alarm[0]>20 dead_alpha+=0.025\r\nif alarm[0]<20 dead_alpha=alarm[0]*0.05\r\ndraw_set_alpha(dead_alpha)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_color(c_black)\r\ndraw_text(320,241,my_text)\r\ndraw_text(320,239,my_text)\r\ndraw_text(321,240,my_text)\r\ndraw_text(319,240,my_text)\r\ndraw_set_color(make_color_hsv(57,255,180+lengthdir_x(40,text_dir)))\r\ndraw_text(320,240,my_text)\r\ndraw_set_halign(fa_left)\r\ndraw_set_valign(fa_top)\r\ndraw_set_alpha(1)\r\n}\r\ndraw_set_font(font0)\r\ndraw_set_color(c_white)\r\nif global.my_player=player1\r\n{\r\ndraw_set_alpha(alpha1*text_alpha)\r\nif draw_debris<10 draw_text(390,430,\"DEBRIS:00\"+string(draw_debris)+\"/100\")\r\nif draw_debris>=10 and draw_debris<100 draw_text(390,430,\"DEBRIS:0\"+string(draw_debris)+\"/100\")\r\nif draw_debris>=100 draw_text(390,430,\"DEBRIS:\"+string(draw_debris)+\"/100\")\r\ndraw_set_font(font8)\r\ndraw_set_color(c_ltgray)\r\ndraw_text(394,465,\"S:\"+string(global.game_score))\r\ndraw_text(486,465,\"HS:\"+string(global.highscore))\r\n}\r\nelse\r\n{\r\ndraw_set_alpha(alpha1*text_alpha)\r\nif !instance_exists(player2)\r\n{\r\ndraw_text(390,430,\"DEBRIS:000/100\")\r\ndraw_set_font(font2)\r\ndraw_text(398,414,\"WEAPON ENERGY LEVEL: 0\")\r\ndraw_set_font(font8)\r\ndraw_set_color(c_ltgray)\r\ndraw_text(394,465,\"S:\"+string(global.game_score))\r\ndraw_text(486,465,\"HS:\"+string(global.highscore))\r\n}\r\nelse\r\n{\r\nif frac(player2.elec/100)<0.1 draw_text(390,430,\"DEBRIS:00\"+string(player2.elec-(floor(player2.elec/100))*100)+\"/100\")\r\nif frac(player2.elec/100)>=0.1 draw_text(390,430,\"DEBRIS:0\"+string(player2.elec-(floor(player2.elec/100))*100)+\"/100\")\r\ndraw_set_font(font2)\r\ndraw_text(398,414,\"WEAPON ENERGY LEVEL:\"+string(floor(player2.elec/100)))\r\ndraw_set_font(font8)\r\ndraw_set_color(c_ltgray)\r\ndraw_text(394,465,\"S:\"+string(global.game_score))\r\ndraw_text(486,465,\"HS:\"+string(global.highscore))\r\n}\r\n}\r\ndraw_set_alpha(alpha2)\r\ndraw_set_color(c_red)\r\ndraw_set_font(font0)\r\ndraw_text(32,24,\"ENEMY:\"+draw_enemy)\r\ndraw_set_alpha(1)\r\nif combo_time>0\r\n{\r\ncombo_time-=1\r\nif combo_time=90 combo_dir=90\r\nif combo_time<=90 and combo>=6 {if combo>32 {global.game_score+=combo*50000 sound_play(combo_snd) instance_create(x,y,screen_shake)} else global.game_score+=combo*10000 my_id=instance_create(x,y,combo_text) my_id.draw_combo=combo combo=0}\r\nif combo_time<=90 and combo<6 {combo_time=0 combo=0}\r\n}\r\nif !instance_exists(player1) exit\r\nif player1.ammo>0\r\n{\r\ndraw_set_alpha(alpha1*text_alpha)\r\ndraw_set_font(font2)\r\ndraw_set_color(c_white)\r\ngun_text=string(player1.weapon)+\":\"\r\nif player1.ammo>=100 gun_text+=string(player1.ammo)\r\nif player1.ammo<100 and player1.ammo>10 gun_text+=\"0\"+string(player1.ammo)\r\nif player1.ammo<10 gun_text+=\"00\"+string(player1.ammo)\r\ngun_text+=\"/\"+string(player1.limit)\r\ndraw_text(398,414,gun_text)\r\n}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(restart_game) instance_create(x,y,restart_game)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if dead_alpha>=1 and dead_show=1 alarm[0]=20",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "sound_player",
+ "index": 17,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

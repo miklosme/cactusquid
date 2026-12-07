@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 75,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 48,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=2+random(2)\r\nimage_yscale=2+random(2)\r\nimage_blend=make_color_hsv(random(50),100,100)\r\nimage_speed=0.2-random(0.05)\r\nimage_index=random(100)\r\ndead=0\r\nmove_contact_solid(270,-1)\r\nmeated=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<view_xview[0]-50 and x>view_xview[0]+view_wview[0]+50 exit\r\nif dead=1 {\r\nif sprite_index=sprRabbitDie nothing=1 else {\r\nrepeat (20) {\r\nmy_id=instance_create(x,y,objBloodDrop)\r\nmy_id.direction=random(360)\r\nmy_id.speed=4+random(8)\r\n}\r\nimage_index=1\r\nsprite_index=sprRabbitDie\r\nimage_speed=0.25\r\n}\r\nspeed=0\r\nexit\r\n}\r\nif speed>0 {\r\nif place_free(x,y+1) move_contact_solid(270,5)\r\nif !place_free(x,y) move_outside_solid(90,16)\r\nif point_distance(x,y,objPlayer.x,objPlayer.y)>700 {sprite_index=sprRabbitIdle speed=0 image_speed=0.2-random(0.05)}\r\nexit\r\n}\r\nif point_distance(x,y,objPlayer.x,objPlayer.y)<400 {\r\nif objPlayer.x<x hspeed=6 else hspeed=-6\r\nimage_xscale=sign(hspeed)*abs(image_xscale)\r\nsprite_index=sprRabbit\r\nimage_speed=0.5\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprRabbitDie {\r\nimage_speed=0\r\nimage_index=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>view_xview[0]-50 and x<view_xview[0]+view_wview[0]+50 {\r\ncolor=image_blend\r\nimage_blend=c_black\r\nx-=image_xscale\r\ny-=image_xscale\r\ndraw_snap()\r\nx+=image_xscale\r\ny+=image_xscale\r\nimage_blend=color\r\ndraw_snap()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objRabbit",
+ "index": 68,
+ "sprite_name": "sprRabbitIdle",
+ "mask_name": null,
+ "parent_name": "objEnemy"
+}

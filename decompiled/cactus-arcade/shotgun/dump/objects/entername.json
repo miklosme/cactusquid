@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.nextlevel=0\r\nif file_exists(\"c64.sgn\")\r\n{\r\nmy_file=file_text_open_read(\"c64.sgn\")\r\nglobal.name=file_text_read_string(my_file)\r\nfile_text_readln(my_file)\r\nglobal.highscore=file_text_read_string(my_file)\r\nglobal.highscore=real(global.highscore)\r\nfile_text_close(my_file)\r\nkeyboard_string=global.name\r\nroom_goto_next()\r\n}\r\nelse\r\n{\r\nglobal.name=\"\"\r\nglobal.highscore=0\r\nkeyboard_string=\"\"\r\n}\r\nlast=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if file_exists(\"c64.sgn\") room_goto_next()\r\ndraw_set_font(font1)\r\ndraw_set_color(c64_orange)\r\nif string_length(keyboard_string)>15 keyboard_string=string_copy(keyboard_string,1,15)\r\nkeyboard_string=string_replace_all(keyboard_string,\"#\",\"\")\r\nkeyboard_string=string_lettersdigits(keyboard_string)\r\nif string_length(keyboard_string)=last nothing=1 else sound_play(type)\r\nlast=string_length(keyboard_string)\r\ndraw_text_transformed(160,180,\"NINJA NAME: \"+string(keyboard_string),2,4,0)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if string_length(keyboard_string)<3 exit\r\nglobal.name=keyboard_string\r\nmy_file=file_text_open_write(\"c64.sgn\")\r\nfile_text_write_string(my_file,global.name)\r\nfile_text_writeln(my_file)\r\nfile_text_write_string(my_file,string(global.highscore))\r\nfile_text_close(my_file)\r\nscreen_fade()\r\nroom_goto_next()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "entername",
+ "index": 30,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

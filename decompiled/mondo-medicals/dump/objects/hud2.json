@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -4,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sprite_index=hud2spr\r\nimage_speed=0.2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_lighting(0)\r\nd3d_set_fog(0,c_black,0,0)\r\nimage_blend=make_color_hsv(0,0,preacher.dist1*2.55)\r\nd3d_set_projection_ortho(0,0,320,240,0)\r\ntexture_set_interpolation(1)\r\ndraw_sprite_ext(hud2spr,image_index,0+preacher.draw_x*4,0+preacher.draw_y*4,1,1,0.5,image_blend,image_alpha)\r\nwith preacher\r\n{\r\nif on=1\r\n{\r\ndraw_text_transformed(160+draw_x*10,180+draw_x*10,line[text],1,1,1)\r\n}\r\n}\r\ntexture_set_interpolation(0)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "hud2",
+ "index": 57,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

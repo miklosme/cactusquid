@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 8,
+ "height": 8,
+ "bbox_left": 1,
+ "bbox_right": 6,
+ "bbox_bottom": 6,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 4,
+ "origin_y": 4,
+ "name": "sprPlayerJump",
+ "index": 4,
+ "frame_count": 8,
+ "files": [
+  "sprPlayerJump/0.png",
+  "sprPlayerJump/1.png",
+  "sprPlayerJump/2.png",
+  "sprPlayerJump/3.png",
+  "sprPlayerJump/4.png",
+  "sprPlayerJump/5.png",
+  "sprPlayerJump/6.png",
+  "sprPlayerJump/7.png"
+ ]
+}

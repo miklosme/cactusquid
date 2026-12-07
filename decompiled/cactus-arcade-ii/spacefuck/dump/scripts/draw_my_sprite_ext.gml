@@ -1,0 +1,1 @@
+draw_sprite_ext(sprite_index,image_index,round((x)*(1/image_xscale))*image_xscale-view_xview[0],round((y)*(1/image_xscale))*image_xscale-view_yview[0],image_xscale,image_yscale,image_angle,global.color2,image_alpha)

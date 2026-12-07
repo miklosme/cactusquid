@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 192,
+ "height": 96,
+ "bbox_left": 0,
+ "bbox_right": 173,
+ "bbox_bottom": 95,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 96,
+ "origin_y": 48,
+ "name": "sprEnemy4Hit",
+ "index": 17,
+ "frame_count": 6,
+ "files": [
+  "sprEnemy4Hit/0.png",
+  "sprEnemy4Hit/1.png",
+  "sprEnemy4Hit/2.png",
+  "sprEnemy4Hit/3.png",
+  "sprEnemy4Hit/4.png",
+  "sprEnemy4Hit/5.png"
+ ]
+}

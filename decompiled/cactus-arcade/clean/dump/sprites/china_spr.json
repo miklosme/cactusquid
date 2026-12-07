@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 512,
+ "height": 368,
+ "bbox_left": 22,
+ "bbox_right": 371,
+ "bbox_bottom": 346,
+ "bbox_top": 25,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 256,
+ "origin_y": 184,
+ "name": "china_spr",
+ "index": 39,
+ "frame_count": 1,
+ "files": [
+  "china_spr/0.png"
+ ]
+}

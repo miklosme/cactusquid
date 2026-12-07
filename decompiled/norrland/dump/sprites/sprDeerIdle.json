@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 8,
+ "bbox_right": 25,
+ "bbox_bottom": 31,
+ "bbox_top": 16,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 24,
+ "name": "sprDeerIdle",
+ "index": 81,
+ "frame_count": 4,
+ "files": [
+  "sprDeerIdle/0.png",
+  "sprDeerIdle/1.png",
+  "sprDeerIdle/2.png",
+  "sprDeerIdle/3.png"
+ ]
+}

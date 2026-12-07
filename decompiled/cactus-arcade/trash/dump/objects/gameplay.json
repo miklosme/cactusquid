@@ -1,0 +1,362 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "level=2\r\nbgm_Init()\r\nsong=bgm_LoadMod(\"p200.it\")\r\nbgm_Play(song,1)\r\ngod=0\r\ntime=0\r\nexecute_string(\"font=font\"+string(floor(random(8))))\r\nmyscore=0\r\nalpha=0.1\r\nname=\"\"\r\nkeyboard_string=\"\"\r\nif file_exists(\"profile\")\r\n{\r\nmy_file=file_text_open_read(\"profile\")\r\nname=file_text_read_string(my_file)\r\nname=string_copy(name,1,12)\r\nfile_text_close(my_file)\r\n}\r\n\r\nif !file_exists(\"highscore\")\r\n{\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,\"0\")\r\nhighscore=0\r\nfile_text_close(my_file)\r\n}\r\nelse\r\n{\r\nmy_file=file_text_open_read(\"highscore\")\r\nhighscore=file_text_read_real(my_file)\r\nfile_text_close(my_file)\r\n}\r\nhreload=300\r\nmyplayer=player1\r\nshake=0\r\nrandomon=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player) exit\r\nif !instance_exists(enemy) \r\n{\r\nif level=50 or level=100 or level=150 or level=200 {create_god() exit}\r\nif level>10 and frac(level*0.25)=0 \r\n{\r\nif frac(level*0.2)=0 flower_create() else big_enemy_create()\r\n} else generate_enemies()\r\n}\r\nif time>0 time-=1 else \r\n{\r\nwith player \r\n{\r\ninstance_destroy()\r\nrepeat (25)\r\n{\r\nmy_id=instance_create(x,y,smoke)\r\nmy_id.direction=random(360)\r\nmy_id.speed=3\r\n}\r\nexplode()\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if alpha<0.1 {if !instance_exists(player) alpha+=0.0001 else alpha+=0.005}\r\nif view_enabled=0 draw_set_alpha(alpha)\r\ndraw_set_color(c_black)\r\nif instance_exists(player1) \r\n{\r\nif player1.image_speed>=0.75 draw_set_color(c_yellow)\r\nhreload=452\r\n}\r\nif instance_exists(player2) \r\n{\r\nhreload=452\r\nif player2.amount>=0.65 draw_set_color(c_yellow)\r\n}\r\ndraw_rectangle(0,0,640,480,0)\r\ndraw_set_alpha(0.5)\r\nif round(random(16))<2 and alpha=0.1\r\n{\r\ncolor1=make_color_hsv(random(255),random(255),random(100))\r\ncolor2=make_color_hsv(random(255),random(255),random(100))\r\ncolor3=make_color_hsv(random(255),random(255),random(100))\r\ncolor4=make_color_hsv(random(255),random(255),random(100))\r\ndraw_rectangle_color(0,0,640,480,color1,color2,color3,color4,0)\r\n}\r\ndraw_set_alpha(1)\r\nif !instance_exists(player)\r\n{\r\nif name=\"\" nothing=1 else\r\n{\r\nif round(random(4))=1 execute_string(\"font=font\"+string(floor(random(8))))\r\ndraw_set_font(font)\r\ndraw_set_valign(fa_center)\r\ndraw_set_halign(fa_center)\r\ndraw_set_color(c_red)\r\ndraw_text_transformed(320-3+random(6),240-3+random(6),\"BURN#THE#TRASH!\",1+random(0.005),1+random(0.005),-1+random(2))\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\n}\r\n}\r\n\r\nif name=\"\"\r\n{\r\ndraw_set_color(c_red)\r\nkeyboard_string=string_replace_all(keyboard_string,\"#\",\"\")\r\nif string_length(keyboard_string)>12 keyboard_string=string_copy(keyboard_string,1,12)\r\ndraw_set_valign(fa_center)\r\ndraw_set_halign(fa_center)\r\ndraw_set_font(font10)\r\ndraw_text_transformed(320-2+random(4),240-2+random(4),\"ENTER NAME:#\"+keyboard_string,1+random(0.005),1+random(0.005),-1+random(2))\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\n}\r\n\r\nif time>0\r\n{\r\nminute=floor(time/3600)\r\nsecond=time\r\nwhile second>3600 second-=3600\r\nif second>0 second=floor(second/60) else second=0\r\nif minute>9 draw_time=string(minute) else draw_time=\"0\"+string(minute)\r\ndraw_time+=\":\"\r\nif second>9 draw_time+=string(second) else draw_time+=\"0\"+string(second)\r\n}\r\nelse draw_time=\"00:00\"\r\ndraw_score=\"S:\"\r\nrepeat 12-string_length(string(myscore)) draw_score+=\"0\"\r\ndraw_score+=string(myscore)\r\ndraw_hscore=\"HS:\"\r\nrepeat 11-string_length(string(highscore)) draw_hscore+=\"0\"\r\ndraw_hscore+=string(highscore)\r\ndraw_set_color(c_red)\r\ndraw_set_valign(fa_center)\r\ndraw_set_halign(fa_center)\r\ndraw_set_font(font8)\r\ndraw_text_transformed(320-3+random(6),48-3+random(6),draw_time,1+random(0.1),1+random(0.1),-2+random(4))\r\ndraw_set_font(font9)\r\ndraw_set_color(c_gray)\r\ndraw_set_alpha(0.2+random(0.8))\r\nif hreload>450 draw_text_transformed(320-1+random(2),76-1+random(2),draw_score,1+random(0.02),1+random(0.02),-1+random(2)) \r\nif hreload<450 and hreload>300 draw_text_transformed(320-1+random(2),76-1+random(2),draw_hscore,1+random(0.02),1+random(0.02),-1+random(2))\r\nif hreload<301 and hreload>200 {if view_enabled=0 draw_text_transformed(320-1+random(2),76-1+random(2),\"F1=CLEARSCREEN\",1+random(0.02),1+random(0.02),-1+random(2)) else draw_text_transformed(320-1+random(2),76-1+random(2),\"F1=MOTION/BLUR\",1+random(0.02),1+random(0.02),-1+random(2))}\r\nif hreload<201 and hreload>100 draw_text_transformed(320-1+random(2),76-1+random(2),\"F2=SCORE/TABLE\",1+random(0.02),1+random(0.02),-1+random(2))\r\nif hreload<101 {if randomon=0 draw_text_transformed(320-1+random(2),76-1+random(2),\"F3=RANDOM/MODE\",1+random(0.02),1+random(0.02),-1+random(2)) else draw_text_transformed(320-1+random(2),76-1+random(2),\"F3=NORMAL/MODE\",1+random(0.02),1+random(0.02),-1+random(2))} \r\ndraw_set_alpha(1)\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\nif hreload>0 hreload-=1 else hreload=450\r\nif shake>0 shake-=0.25\r\nview_xview[0]=random(shake)\r\nview_wview[0]=640-view_xview[0]*2\r\nview_yview[0]=random(shake)\r\nview_hview[0]=480-view_yview[0]*2\r\nview_angle[0]=-shake*0.25+random(shake*0.5)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 114,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if randomon=1 randomon=0 else randomon=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F3"
+  },
+  {
+   "type": 9,
+   "subtype": 113,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 807,
+     "kind": 0,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 0,
+     "exec_type": 1,
+     "function": "action_webpage",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "http://h1.ripway.com/cactussoft/trash/highscore.php",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F2"
+  },
+  {
+   "type": 9,
+   "subtype": 112,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if view_enabled=0 view_enabled=1 else view_enabled=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F1"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player) \r\n{\r\nwith player \r\n{\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x,y,smoke)\r\nmy_id.direction=random(360)\r\nmy_id.speed=1+random(2)\r\n}\r\ninstance_destroy()\r\nexplode()\r\n}\r\nexit}\r\nif name=\"\" game_end() else\r\n{\r\nif myscore>highscore\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/trash/highscore.php\"+\"?action=set&&name=\"+name+\"&&score=\"+string(myscore)\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nhighscore=myscore\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,string(highscore))\r\nfile_text_close(my_file)\r\n}\r\nbgm_FadeVol(song,0,2000)\r\nrepeat (90)\r\n{\r\ndraw_set_alpha(0.0125)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,641,481,0)\r\nscreen_refresh()\r\nsleep(34)\r\n}\r\ngame_end()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if name=\"\" \r\n{\r\nif string_length(keyboard_string)>=1 \r\n{\r\nname=keyboard_string \r\nmy_file=file_text_open_write(\"profile\")\r\nfile_text_write_string(my_file,name)\r\nfile_text_close(my_file)\r\n}\r\nexit\r\n}\r\nif myscore>highscore\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/trash/highscore.php\"+\"?action=set&&name=\"+name+\"&&score=\"+string(myscore)\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nhighscore=myscore\r\nmy_file=file_text_open_write(\"highscore\")\r\nfile_text_write_string(my_file,string(highscore))\r\nfile_text_close(my_file)\r\n}\r\nif !instance_exists(player) {instance_create(320,400,myplayer) time=10800 myscore=0}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "gameplay",
+ "index": 6,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

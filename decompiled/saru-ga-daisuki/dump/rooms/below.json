@@ -1,0 +1,1613 @@
+{
+ "version": 541,
+ "caption": "",
+ "width": 640,
+ "height": 480,
+ "speed": 60,
+ "persistent": 1,
+ "bg_color": 16711935,
+ "draw_bg_color": 1,
+ "creation_code": "",
+ "backgrounds": [
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  },
+  {
+   "visible": 0,
+   "foreground": 0,
+   "background": -1,
+   "x": 0,
+   "y": 0,
+   "tile_h": 1,
+   "tile_v": 1,
+   "hspeed": 0,
+   "vspeed": 0,
+   "stretch": 0,
+   "background_name": null
+  }
+ ],
+ "enable_views": false,
+ "views": [
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  },
+  {
+   "visible": 0,
+   "view_x": 0,
+   "view_y": 0,
+   "view_w": 640,
+   "view_h": 480,
+   "port_x": 0,
+   "port_y": 0,
+   "port_w": 640,
+   "port_h": 480,
+   "hborder": 32,
+   "vborder": 32,
+   "hspeed": -1,
+   "vspeed": -1,
+   "follow": -1,
+   "follow_name": null
+  }
+ ],
+ "instances": [
+  {
+   "x": 0,
+   "y": 0,
+   "object": 1,
+   "id": 100002,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 32,
+   "object": 1,
+   "id": 100003,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 64,
+   "object": 1,
+   "id": 100004,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 160,
+   "object": 1,
+   "id": 100007,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 192,
+   "object": 1,
+   "id": 100008,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 224,
+   "object": 1,
+   "id": 100009,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 256,
+   "object": 1,
+   "id": 100010,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 288,
+   "object": 1,
+   "id": 100015,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 320,
+   "object": 1,
+   "id": 100016,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 416,
+   "object": 1,
+   "id": 100019,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 448,
+   "object": 1,
+   "id": 100020,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 288,
+   "object": 1,
+   "id": 100039,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 192,
+   "object": 1,
+   "id": 100042,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 160,
+   "object": 1,
+   "id": 100043,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 32,
+   "object": 1,
+   "id": 100047,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 0,
+   "object": 1,
+   "id": 100048,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 576,
+   "y": 0,
+   "object": 1,
+   "id": 100049,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 544,
+   "y": 0,
+   "object": 1,
+   "id": 100050,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 512,
+   "y": 0,
+   "object": 1,
+   "id": 100051,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 480,
+   "y": 0,
+   "object": 1,
+   "id": 100052,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 448,
+   "y": 0,
+   "object": 1,
+   "id": 100053,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 416,
+   "y": 0,
+   "object": 1,
+   "id": 100054,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 384,
+   "y": 0,
+   "object": 1,
+   "id": 100055,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 352,
+   "y": 0,
+   "object": 1,
+   "id": 100056,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 320,
+   "y": 0,
+   "object": 1,
+   "id": 100057,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 288,
+   "y": 0,
+   "object": 1,
+   "id": 100058,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 256,
+   "y": 0,
+   "object": 1,
+   "id": 100059,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 224,
+   "y": 0,
+   "object": 1,
+   "id": 100060,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 192,
+   "y": 0,
+   "object": 1,
+   "id": 100061,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 0,
+   "object": 1,
+   "id": 100062,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 128,
+   "y": 0,
+   "object": 1,
+   "id": 100063,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 32,
+   "y": 0,
+   "object": 1,
+   "id": 100066,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 320,
+   "object": 1,
+   "id": 100067,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 448,
+   "object": 1,
+   "id": 100071,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 576,
+   "y": 448,
+   "object": 1,
+   "id": 100072,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 544,
+   "y": 448,
+   "object": 1,
+   "id": 100073,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 512,
+   "y": 448,
+   "object": 1,
+   "id": 100074,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 480,
+   "y": 448,
+   "object": 1,
+   "id": 100075,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 448,
+   "y": 448,
+   "object": 1,
+   "id": 100076,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 416,
+   "y": 448,
+   "object": 1,
+   "id": 100077,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 384,
+   "y": 448,
+   "object": 1,
+   "id": 100078,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 352,
+   "y": 448,
+   "object": 1,
+   "id": 100079,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 320,
+   "y": 448,
+   "object": 1,
+   "id": 100080,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 288,
+   "y": 448,
+   "object": 1,
+   "id": 100081,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 256,
+   "y": 448,
+   "object": 1,
+   "id": 100082,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 224,
+   "y": 448,
+   "object": 1,
+   "id": 100083,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 192,
+   "y": 448,
+   "object": 1,
+   "id": 100084,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 32,
+   "y": 448,
+   "object": 1,
+   "id": 100089,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": -32,
+   "y": 320,
+   "object": 1,
+   "id": 100426,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": -32,
+   "y": 416,
+   "object": 1,
+   "id": 100427,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 352,
+   "object": 1,
+   "id": 100506,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 64,
+   "object": 1,
+   "id": 100594,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 352,
+   "object": 1,
+   "id": 100608,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 384,
+   "object": 1,
+   "id": 100609,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 96,
+   "object": 1,
+   "id": 100610,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 128,
+   "object": 1,
+   "id": 100611,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 128,
+   "y": 448,
+   "object": 1,
+   "id": 100864,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 448,
+   "object": 1,
+   "id": 100865,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 640,
+   "y": 352,
+   "object": 1,
+   "id": 101063,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 640,
+   "y": 448,
+   "object": 1,
+   "id": 101064,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 96,
+   "object": 1,
+   "id": 101292,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 0,
+   "y": 128,
+   "object": 1,
+   "id": 101293,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 96,
+   "y": 448,
+   "object": 1,
+   "id": 101294,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 64,
+   "y": 448,
+   "object": 1,
+   "id": 101295,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 384,
+   "object": 1,
+   "id": 101296,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 608,
+   "y": 416,
+   "object": 1,
+   "id": 101297,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 32,
+   "y": 80,
+   "object": 2,
+   "id": 101313,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 48,
+   "y": 80,
+   "object": 2,
+   "id": 101314,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 64,
+   "y": 80,
+   "object": 2,
+   "id": 101315,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 80,
+   "y": 80,
+   "object": 2,
+   "id": 101316,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 112,
+   "y": 80,
+   "object": 2,
+   "id": 101318,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 96,
+   "y": 80,
+   "object": 1,
+   "id": 101330,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 128,
+   "object": 1,
+   "id": 101331,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 160,
+   "object": 1,
+   "id": 101332,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 192,
+   "object": 1,
+   "id": 101333,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 224,
+   "object": 1,
+   "id": 101334,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 192,
+   "y": 128,
+   "object": 2,
+   "id": 101335,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 208,
+   "y": 128,
+   "object": 2,
+   "id": 101336,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 224,
+   "y": 128,
+   "object": 2,
+   "id": 101337,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 240,
+   "y": 128,
+   "object": 2,
+   "id": 101338,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 256,
+   "y": 128,
+   "object": 2,
+   "id": 101339,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 272,
+   "y": 128,
+   "object": 2,
+   "id": 101340,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 288,
+   "y": 128,
+   "object": 2,
+   "id": 101341,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 304,
+   "y": 128,
+   "object": 2,
+   "id": 101342,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 320,
+   "y": 128,
+   "object": 2,
+   "id": 101343,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 336,
+   "y": 128,
+   "object": 2,
+   "id": 101344,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 352,
+   "y": 128,
+   "object": 2,
+   "id": 101345,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 368,
+   "y": 128,
+   "object": 2,
+   "id": 101346,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 384,
+   "y": 128,
+   "object": 2,
+   "id": 101347,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 400,
+   "y": 128,
+   "object": 2,
+   "id": 101348,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 592,
+   "y": 96,
+   "object": 4,
+   "id": 101349,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 112,
+   "object": 4,
+   "id": 101350,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 128,
+   "object": 4,
+   "id": 101351,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 144,
+   "object": 4,
+   "id": 101352,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 160,
+   "object": 4,
+   "id": 101353,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 80,
+   "object": 4,
+   "id": 101354,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 48,
+   "object": 4,
+   "id": 101355,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 64,
+   "object": 4,
+   "id": 101356,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 576,
+   "y": 32,
+   "object": 4,
+   "id": 101359,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 560,
+   "y": 32,
+   "object": 4,
+   "id": 101360,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 544,
+   "y": 32,
+   "object": 4,
+   "id": 101361,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 528,
+   "y": 32,
+   "object": 4,
+   "id": 101362,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 512,
+   "y": 32,
+   "object": 4,
+   "id": 101363,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 480,
+   "y": 32,
+   "object": 4,
+   "id": 101364,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 496,
+   "y": 32,
+   "object": 4,
+   "id": 101365,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 464,
+   "y": 32,
+   "object": 4,
+   "id": 101366,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 448,
+   "y": 32,
+   "object": 4,
+   "id": 101367,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 32,
+   "object": 4,
+   "id": 101368,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 432,
+   "y": 32,
+   "object": 4,
+   "id": 101369,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 416,
+   "y": 32,
+   "object": 4,
+   "id": 101370,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 176,
+   "object": 4,
+   "id": 101371,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 192,
+   "object": 4,
+   "id": 101372,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 592,
+   "y": 208,
+   "object": 4,
+   "id": 101373,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 384,
+   "y": 288,
+   "object": 1,
+   "id": 101395,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 384,
+   "y": 320,
+   "object": 1,
+   "id": 101396,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 384,
+   "y": 352,
+   "object": 1,
+   "id": 101397,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 592,
+   "y": 288,
+   "object": 2,
+   "id": 101398,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 576,
+   "y": 288,
+   "object": 2,
+   "id": 101399,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 560,
+   "y": 288,
+   "object": 2,
+   "id": 101400,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 608,
+   "y": 224,
+   "object": 8,
+   "id": 101404,
+   "creation_code": "",
+   "object_name": "door_top"
+  },
+  {
+   "x": 608,
+   "y": 256,
+   "object": 9,
+   "id": 101405,
+   "creation_code": "",
+   "object_name": "door_bottom"
+  },
+  {
+   "x": 144,
+   "y": 192,
+   "object": 4,
+   "id": 101407,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 144,
+   "y": 208,
+   "object": 4,
+   "id": 101408,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 144,
+   "y": 224,
+   "object": 4,
+   "id": 101409,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 144,
+   "y": 240,
+   "object": 4,
+   "id": 101410,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 80,
+   "y": 96,
+   "object": 4,
+   "id": 101411,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 64,
+   "y": 96,
+   "object": 4,
+   "id": 101412,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 48,
+   "y": 96,
+   "object": 4,
+   "id": 101413,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 32,
+   "y": 96,
+   "object": 4,
+   "id": 101414,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 160,
+   "y": 256,
+   "object": 6,
+   "id": 101415,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 176,
+   "y": 256,
+   "object": 6,
+   "id": 101416,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 176,
+   "y": 272,
+   "object": 6,
+   "id": 101417,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 160,
+   "y": 272,
+   "object": 6,
+   "id": 101418,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 160,
+   "y": 288,
+   "object": 6,
+   "id": 101419,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 176,
+   "y": 288,
+   "object": 6,
+   "id": 101420,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 176,
+   "y": 304,
+   "object": 6,
+   "id": 101421,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 160,
+   "y": 304,
+   "object": 6,
+   "id": 101424,
+   "creation_code": "",
+   "object_name": "object6"
+  },
+  {
+   "x": 160,
+   "y": 320,
+   "object": 1,
+   "id": 101425,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 352,
+   "object": 1,
+   "id": 101426,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 160,
+   "y": 384,
+   "object": 1,
+   "id": 101427,
+   "creation_code": "",
+   "object_name": "block1"
+  },
+  {
+   "x": 232,
+   "y": 440,
+   "object": 11,
+   "id": 101449,
+   "creation_code": "",
+   "object_name": "arrow_shooter"
+  },
+  {
+   "x": 296,
+   "y": 440,
+   "object": 11,
+   "id": 101451,
+   "creation_code": "",
+   "object_name": "arrow_shooter"
+  },
+  {
+   "x": 360,
+   "y": 440,
+   "object": 11,
+   "id": 101453,
+   "creation_code": "",
+   "object_name": "arrow_shooter"
+  },
+  {
+   "x": 464,
+   "y": 208,
+   "object": 2,
+   "id": 101464,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 480,
+   "y": 208,
+   "object": 2,
+   "id": 101465,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 504,
+   "y": 208,
+   "object": 2,
+   "id": 101466,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 496,
+   "y": 208,
+   "object": 2,
+   "id": 101467,
+   "creation_code": "",
+   "object_name": "block2"
+  },
+  {
+   "x": 256,
+   "y": 144,
+   "object": 7,
+   "id": 101470,
+   "creation_code": "",
+   "object_name": "button"
+  },
+  {
+   "x": 416,
+   "y": 432,
+   "object": 15,
+   "id": 101799,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 432,
+   "y": 432,
+   "object": 15,
+   "id": 101800,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 448,
+   "y": 432,
+   "object": 15,
+   "id": 101801,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 464,
+   "y": 432,
+   "object": 15,
+   "id": 101802,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 480,
+   "y": 432,
+   "object": 15,
+   "id": 101803,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 496,
+   "y": 432,
+   "object": 15,
+   "id": 101804,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 512,
+   "y": 432,
+   "object": 15,
+   "id": 101805,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 528,
+   "y": 432,
+   "object": 15,
+   "id": 101806,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 544,
+   "y": 432,
+   "object": 15,
+   "id": 101807,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 560,
+   "y": 432,
+   "object": 15,
+   "id": 101808,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 576,
+   "y": 432,
+   "object": 15,
+   "id": 101809,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 592,
+   "y": 432,
+   "object": 15,
+   "id": 101810,
+   "creation_code": "",
+   "object_name": "object15"
+  },
+  {
+   "x": 32,
+   "y": 432,
+   "object": 4,
+   "id": 101811,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 48,
+   "y": 432,
+   "object": 4,
+   "id": 101812,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 64,
+   "y": 432,
+   "object": 4,
+   "id": 101813,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 80,
+   "y": 432,
+   "object": 4,
+   "id": 101814,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 96,
+   "y": 432,
+   "object": 4,
+   "id": 101815,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 112,
+   "y": 432,
+   "object": 4,
+   "id": 101816,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 128,
+   "y": 432,
+   "object": 4,
+   "id": 101817,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 144,
+   "y": 432,
+   "object": 4,
+   "id": 101818,
+   "creation_code": "",
+   "object_name": "object4"
+  },
+  {
+   "x": 160,
+   "y": 416,
+   "object": 1,
+   "id": 101819,
+   "creation_code": "",
+   "object_name": "block1"
+  }
+ ],
+ "tiles": [],
+ "name": "below",
+ "index": 7
+}

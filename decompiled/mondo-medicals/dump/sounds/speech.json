@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "preastspeech1.wav",
+ "effects": 17,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "speech",
+ "index": 12,
+ "stored_compressed": true,
+ "file": "speech.wav"
+}

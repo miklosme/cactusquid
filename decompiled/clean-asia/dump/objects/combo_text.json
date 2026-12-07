@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "alpha=2\r\nsound_play(combopear)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if alpha>0 alpha-=0.025 else instance_destroy()\r\n\r\nif draw_combo>32 and alpha>0.75\r\n{\r\nmy_i=instance_create(random(640),175+random(120),sparks)\r\nmy_i=instance_create(random(640),175+random(120),blow)\r\n}\r\n\r\ndraw_set_font(font5)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\nif draw_combo>32 draw_set_color(c_red) else draw_set_color(c_yellow)\r\ndraw_set_alpha(alpha)\r\nif draw_combo>32 draw_text_transformed(320-4+random(8),240-4+random(8),string(draw_combo)+\" x 50,000 COMBO BONUS!\",1,1,0) else draw_text_transformed(320,240,string(draw_combo)+\" x 10,000 COMBO BONUS!\",1,1,0)\r\ndraw_set_alpha(1)\r\ndraw_set_halign(fa_left)\r\ndraw_set_valign(fa_top)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "combo_text",
+ "index": 55,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 2,
+ "bbox_right": 59,
+ "bbox_bottom": 63,
+ "bbox_top": 7,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 59,
+ "origin_y": 23,
+ "name": "sprFishing",
+ "index": 105,
+ "frame_count": 4,
+ "files": [
+  "sprFishing/0.png",
+  "sprFishing/1.png",
+  "sprFishing/2.png",
+  "sprFishing/3.png"
+ ]
+}

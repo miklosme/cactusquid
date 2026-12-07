@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 37,
+ "bbox_bottom": 28,
+ "bbox_top": 6,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 16,
+ "name": "sprFish2",
+ "index": 29,
+ "frame_count": 6,
+ "files": [
+  "sprFish2/0.png",
+  "sprFish2/1.png",
+  "sprFish2/2.png",
+  "sprFish2/3.png",
+  "sprFish2/4.png",
+  "sprFish2/5.png"
+ ]
+}

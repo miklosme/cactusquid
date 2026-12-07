@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "dist=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(c_gray)\r\nd3d_draw_block(x,y,z,x+16,y+16,z+1,-1,1,1)\r\ndraw_set_color(c_white)\r\nif dist<20 dist+=1 else dist=0\r\ni=0\r\nrepeat (20)\r\n{\r\nalpha=random(400-(dist+i*20))*0.0025\r\nif alpha>1 alpha=1\r\nif alpha<0 alpha=0\r\ndraw_set_alpha(alpha)\r\nd3d_draw_floor(x,y,z+1+dist+i*20,x+16,y+16,z+1+dist+i*20,sprite_get_texture(frame,0),1,1)\r\ni+=1\r\n}\r\ndraw_set_alpha(1)\r\ndraw_set_blend_mode(bm_add)\r\nd3d_set_fog(0,0,0,0)\r\nif player.x<x+15.5 d3d_draw_wall(x+0.5,y+0.5,z+1,x+0.5,y+15.5,z+12+random(1),sprite_get_texture(gradient,0),1,1)\r\nif player.x>x+0.5 d3d_draw_wall(x+15.5,y+0.5,z+1,x+15.5,y+15.5,z+12+random(1),sprite_get_texture(gradient,0),1,1)\r\nif player.y<y+15.5 d3d_draw_wall(x+0.5,y+0.5,z+1,x+15.5,y+0.5,z+12+random(1),sprite_get_texture(gradient,0),1,1)\r\nif player.y>y+0.5 d3d_draw_wall(x+0.5,y+15.5,z+1,x+15.5,y+15.5,z+12+random(1),sprite_get_texture(gradient,0),1,1)\r\ndraw_set_blend_mode(bm_normal)\r\nd3d_set_fog(1,background_color,0,400)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "elevator",
+ "index": 32,
+ "sprite_name": "sprite1",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "plockade_skelettbitar.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndSkeleton",
+ "index": 12,
+ "stored_compressed": true,
+ "file": "sndSkeleton.wav"
+}

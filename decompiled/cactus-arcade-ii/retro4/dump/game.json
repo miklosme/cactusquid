@@ -1,0 +1,347 @@
+{
+ "gm_version": "7.0",
+ "game_id": 200742,
+ "trailing_bytes_after_parse": 4832,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 1,
+   "name": "room1"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 6,
+  "sounds": 1,
+  "scripts": 40,
+  "fonts": 3,
+  "objects": 11,
+  "rooms": 2
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "sound0"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "turn"
+   },
+   {
+    "index": 1,
+    "name": "create_letters"
+   },
+   {
+    "index": 87,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 88,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 89,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 90,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 91,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 92,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 93,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 94,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 95,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 96,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 97,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 98,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 99,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 100,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 101,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 102,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 103,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 104,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 105,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 106,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 107,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 108,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 109,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 110,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 111,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 112,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 113,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 114,
+    "name": "bgm_init"
+   },
+   {
+    "index": 115,
+    "name": "bgm_close"
+   },
+   {
+    "index": 116,
+    "name": "bgm_play"
+   },
+   {
+    "index": 117,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 118,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 119,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 120,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 121,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 122,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 123,
+    "name": "save_score"
+   },
+   {
+    "index": 124,
+    "name": "download_file"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "bullet"
+   },
+   {
+    "index": 1,
+    "name": "player"
+   },
+   {
+    "index": 2,
+    "name": "bug"
+   },
+   {
+    "index": 3,
+    "name": "dead"
+   },
+   {
+    "index": 4,
+    "name": "flyer"
+   },
+   {
+    "index": 5,
+    "name": "gameplay"
+   },
+   {
+    "index": 6,
+    "name": "enemy"
+   },
+   {
+    "index": 7,
+    "name": "scorer"
+   },
+   {
+    "index": 8,
+    "name": "snake"
+   },
+   {
+    "index": 9,
+    "name": "letter"
+   },
+   {
+    "index": 10,
+    "name": "entername"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   }
+  ]
+ }
+}

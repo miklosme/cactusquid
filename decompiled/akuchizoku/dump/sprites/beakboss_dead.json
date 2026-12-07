@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 48,
+ "bbox_left": 4,
+ "bbox_right": 46,
+ "bbox_bottom": 47,
+ "bbox_top": 17,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "beakboss_dead",
+ "index": 167,
+ "frame_count": 1,
+ "files": [
+  "beakboss_dead/0.png"
+ ]
+}

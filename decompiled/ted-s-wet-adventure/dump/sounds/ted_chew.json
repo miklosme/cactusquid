@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "chew.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "ted_chew",
+ "index": 6,
+ "stored_compressed": true,
+ "file": "ted_chew.wav"
+}

@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "jump1.wav",
+ "effects": 0,
+ "volume": 0.79,
+ "pan": 0.0,
+ "preload": true,
+ "name": "jump",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "jump.wav"
+}

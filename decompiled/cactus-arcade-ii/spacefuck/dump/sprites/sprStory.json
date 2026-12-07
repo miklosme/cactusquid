@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 56,
+ "height": 7,
+ "bbox_left": 1,
+ "bbox_right": 55,
+ "bbox_bottom": 5,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 28,
+ "origin_y": 3,
+ "name": "sprStory",
+ "index": 25,
+ "frame_count": 6,
+ "files": [
+  "sprStory/0.png",
+  "sprStory/1.png",
+  "sprStory/2.png",
+  "sprStory/3.png",
+  "sprStory/4.png",
+  "sprStory/5.png"
+ ]
+}

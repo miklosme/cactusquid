@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 1,
+ "bbox_right": 62,
+ "bbox_bottom": 61,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 32,
+ "name": "sprExplosion",
+ "index": 2,
+ "frame_count": 11,
+ "files": [
+  "sprExplosion/0.png",
+  "sprExplosion/1.png",
+  "sprExplosion/2.png",
+  "sprExplosion/3.png",
+  "sprExplosion/4.png",
+  "sprExplosion/5.png",
+  "sprExplosion/6.png",
+  "sprExplosion/7.png",
+  "sprExplosion/8.png",
+  "sprExplosion/9.png",
+  "sprExplosion/10.png"
+ ]
+}

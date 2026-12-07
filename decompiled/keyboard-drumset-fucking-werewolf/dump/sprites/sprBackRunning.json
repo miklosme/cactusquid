@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 120,
+ "bbox_left": 41,
+ "bbox_right": 75,
+ "bbox_bottom": 119,
+ "bbox_top": 31,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprBackRunning",
+ "index": 125,
+ "frame_count": 8,
+ "files": [
+  "sprBackRunning/0.png",
+  "sprBackRunning/1.png",
+  "sprBackRunning/2.png",
+  "sprBackRunning/3.png",
+  "sprBackRunning/4.png",
+  "sprBackRunning/5.png",
+  "sprBackRunning/6.png",
+  "sprBackRunning/7.png"
+ ]
+}

@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 28,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 4,
+   "subtype": 25,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if id>other.id instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with editcore"
+  },
+  {
+   "type": 6,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse right_button"
+  },
+  {
+   "type": 9,
+   "subtype": 112,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with piece instance_destroy()\r\nwith skeleton instance_destroy()\r\ntest_file=get_open_filename(\"Textfiles|*.*\",\"enemy\")\r\nif test_file=\"\" exit\r\nmy_file=file_text_open_read(test_file)\r\nmy_string=\"\"\r\nwhile !file_text_eof(my_file)\r\n{\r\nmy_string+=file_text_read_string(my_file)\r\nmy_string+=\" \"\r\nfile_text_readln(my_file)\r\n}\r\nexecute_string(my_string)\r\nmy_string=\"\"\r\nfile_text_close(my_file)\r\nwith piece hit=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F1"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_file=get_save_filename('textfiles|*.txt',\"untitled\")\r\nif my_file=\"\" exit\r\nglobal.write_file=file_text_open_write(my_file)\r\nglobal.my_x=x\r\nglobal.my_y=y\r\nwith piece\r\n{\r\nfile_text_write_string(global.write_file,\"my_id=instance_create(x+\"+string(x-global.my_x)+\",y+\"+string(y-global.my_y)+\",\"+string(object_index)+\")\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.image_xscale=\"+string(image_xscale))\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.image_yscale=\"+string(image_yscale))\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.master=id\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.my_x=my_id.x-x\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.my_y=my_id.y-y\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.shade=\"+string(shade))\r\nfile_text_writeln(global.write_file)\r\n}\r\nwith skeleton\r\n{\r\nfile_text_write_string(global.write_file,\"my_id=instance_create(x+\"+string(x-global.my_x)+\",y+\"+string(y-global.my_y)+\",\"+string(object_index)+\")\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.master=id\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.my_x=my_id.x-x\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.my_y=my_id.y-y\")\r\nfile_text_writeln(global.write_file)\r\nfile_text_write_string(global.write_file,\"my_id.image_index=\"+string(image_index))\r\nfile_text_writeln(global.write_file)\r\n}\r\nfile_text_close(global.write_file)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "editcore",
+ "index": 25,
+ "sprite_name": "sprite28",
+ "mask_name": null,
+ "parent_name": null
+}

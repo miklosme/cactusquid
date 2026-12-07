@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 10,
+ "height": 12,
+ "bbox_left": 0,
+ "bbox_right": 9,
+ "bbox_bottom": 11,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 5,
+ "origin_y": 6,
+ "name": "sprTrail",
+ "index": 30,
+ "frame_count": 7,
+ "files": [
+  "sprTrail/0.png",
+  "sprTrail/1.png",
+  "sprTrail/2.png",
+  "sprTrail/3.png",
+  "sprTrail/4.png",
+  "sprTrail/5.png",
+  "sprTrail/6.png"
+ ]
+}

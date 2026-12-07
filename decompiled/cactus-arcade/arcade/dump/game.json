@@ -1,0 +1,127 @@
+{
+ "gm_version": "7.0",
+ "game_id": 748558,
+ "trailing_bytes_after_parse": 8788,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   1,
+   0,
+   0,
+   100,
+   0,
+   0,
+   0,
+   1,
+   0,
+   4,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 2,
+  "fonts": 3,
+  "objects": 4,
+  "rooms": 1
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   }
+  ],
+  "sounds": [],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "creator"
+   },
+   {
+    "index": 1,
+    "name": "game"
+   },
+   {
+    "index": 2,
+    "name": "atmosphere"
+   },
+   {
+    "index": 3,
+    "name": "informer"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   }
+  ]
+ }
+}

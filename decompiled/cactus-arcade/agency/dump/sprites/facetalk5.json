@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 4,
+ "bbox_right": 59,
+ "bbox_bottom": 59,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "facetalk5",
+ "index": 32,
+ "frame_count": 11,
+ "files": [
+  "facetalk5/0.png",
+  "facetalk5/1.png",
+  "facetalk5/2.png",
+  "facetalk5/3.png",
+  "facetalk5/4.png",
+  "facetalk5/5.png",
+  "facetalk5/6.png",
+  "facetalk5/7.png",
+  "facetalk5/8.png",
+  "facetalk5/9.png",
+  "facetalk5/10.png"
+ ]
+}

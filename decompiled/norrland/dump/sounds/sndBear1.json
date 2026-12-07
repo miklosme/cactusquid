@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "bear5.wav",
+ "effects": 1,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndBear1",
+ "index": 30,
+ "stored_compressed": true,
+ "file": "sndBear1.wav"
+}

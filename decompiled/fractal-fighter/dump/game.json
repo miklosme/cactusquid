@@ -1,0 +1,550 @@
+{
+ "gm_version": "6.x",
+ "game_id": 744445,
+ "trailing_bytes_after_parse": 11572,
+ "settings": {
+  "header_unknown": 0,
+  "raw_ints": [
+   600,
+   1,
+   0,
+   0,
+   0,
+   100,
+   0,
+   0,
+   0,
+   1,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "D3DX8.dll",
+   "extracted": false
+  },
+  {
+   "name": "bass.dll",
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "extracted": true
+  },
+  {
+   "name": "notechno_loop.xm",
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 22,
+  "sounds": 12,
+  "scripts": 43,
+  "fonts": 4,
+  "objects": 29,
+  "rooms": 1,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "gun_spr"
+   },
+   {
+    "index": 1,
+    "name": "sp128"
+   },
+   {
+    "index": 2,
+    "name": "sp64"
+   },
+   {
+    "index": 3,
+    "name": "sp32"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "player_spr"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "sprite9"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "back_menu"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "game_over"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprite19"
+   },
+   {
+    "index": 20,
+    "name": "target2"
+   },
+   {
+    "index": 21,
+    "name": "pointer_spr"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "laser_snd"
+   },
+   {
+    "index": 1,
+    "name": "shoot_snd"
+   },
+   {
+    "index": 2,
+    "name": "appear"
+   },
+   {
+    "index": 3,
+    "name": "expl1"
+   },
+   {
+    "index": 4,
+    "name": "expl2"
+   },
+   {
+    "index": 5,
+    "name": "expl3"
+   },
+   {
+    "index": 6,
+    "name": "expl4"
+   },
+   {
+    "index": 7,
+    "name": "eshoot"
+   },
+   {
+    "index": 8,
+    "name": "eshoot2"
+   },
+   {
+    "index": 9,
+    "name": "eshoot3"
+   },
+   {
+    "index": 10,
+    "name": "eshoot4"
+   },
+   {
+    "index": 11,
+    "name": "targetsnd"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "create_enemy"
+   },
+   {
+    "index": 1,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 2,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 3,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 4,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 5,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 8,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 9,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 10,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 14,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 15,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 16,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 20,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 24,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 25,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 26,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 27,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 28,
+    "name": "bgm_init"
+   },
+   {
+    "index": 29,
+    "name": "bgm_close"
+   },
+   {
+    "index": 30,
+    "name": "bgm_play"
+   },
+   {
+    "index": 31,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 32,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 33,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 34,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 35,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 36,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 37,
+    "name": "shake_screen"
+   },
+   {
+    "index": 38,
+    "name": "load_score"
+   },
+   {
+    "index": 39,
+    "name": "init_score"
+   },
+   {
+    "index": 40,
+    "name": "save_score"
+   },
+   {
+    "index": 41,
+    "name": "nearest_segment"
+   },
+   {
+    "index": 42,
+    "name": "nearest_gun"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   },
+   {
+    "index": 3,
+    "name": "font3"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "enemy1"
+   },
+   {
+    "index": 1,
+    "name": "segment"
+   },
+   {
+    "index": 2,
+    "name": "gun"
+   },
+   {
+    "index": 3,
+    "name": "bullet"
+   },
+   {
+    "index": 4,
+    "name": "object4"
+   },
+   {
+    "index": 5,
+    "name": "player"
+   },
+   {
+    "index": 6,
+    "name": "pbullet"
+   },
+   {
+    "index": 7,
+    "name": "blip"
+   },
+   {
+    "index": 8,
+    "name": "laser"
+   },
+   {
+    "index": 9,
+    "name": "bg_obj"
+   },
+   {
+    "index": 10,
+    "name": "menu"
+   },
+   {
+    "index": 11,
+    "name": "hbullet"
+   },
+   {
+    "index": 12,
+    "name": "enemy_laser"
+   },
+   {
+    "index": 13,
+    "name": "laser_grow"
+   },
+   {
+    "index": 14,
+    "name": "enemy"
+   },
+   {
+    "index": 15,
+    "name": "enemy2"
+   },
+   {
+    "index": 16,
+    "name": "enemy3"
+   },
+   {
+    "index": 17,
+    "name": "enemy4"
+   },
+   {
+    "index": 18,
+    "name": "enemy5"
+   },
+   {
+    "index": 19,
+    "name": "enemy6"
+   },
+   {
+    "index": 20,
+    "name": "enemy7"
+   },
+   {
+    "index": 21,
+    "name": "enemy8"
+   },
+   {
+    "index": 22,
+    "name": "enemy9"
+   },
+   {
+    "index": 23,
+    "name": "enemy10"
+   },
+   {
+    "index": 24,
+    "name": "combodraw"
+   },
+   {
+    "index": 25,
+    "name": "targetmark"
+   },
+   {
+    "index": 26,
+    "name": "box"
+   },
+   {
+    "index": 27,
+    "name": "random_enemy"
+   },
+   {
+    "index": 28,
+    "name": "homingshot"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   }
+  ]
+ }
+}

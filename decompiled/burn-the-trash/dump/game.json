@@ -1,0 +1,460 @@
+{
+ "gm_version": "7.0",
+ "game_id": 679709,
+ "trailing_bytes_after_parse": 10800,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "p200.it",
+   "meta": {
+    "version": 620,
+    "filename": "p200.it",
+    "filepath": "E:\\Games\\GMSOC\\p200.it",
+    "original": 1,
+    "original_size": 46562,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 12,
+  "sounds": 2,
+  "scripts": 40,
+  "fonts": 10,
+  "objects": 14,
+  "rooms": 1,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "piece"
+   },
+   {
+    "index": 9,
+    "name": "turret"
+   },
+   {
+    "index": 10,
+    "name": "gun"
+   },
+   {
+    "index": 11,
+    "name": "facespr"
+   },
+   {
+    "index": 12,
+    "name": "armspr"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "expl1"
+   },
+   {
+    "index": 1,
+    "name": "larm"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "generate_enemies"
+   },
+   {
+    "index": 1,
+    "name": "big_enemy_create"
+   },
+   {
+    "index": 2,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 3,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 4,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 5,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 10,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 15,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 16,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 21,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 25,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 26,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 27,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 29,
+    "name": "bgm_init"
+   },
+   {
+    "index": 30,
+    "name": "bgm_close"
+   },
+   {
+    "index": 31,
+    "name": "bgm_play"
+   },
+   {
+    "index": 32,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 33,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 34,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 35,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 36,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 37,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 38,
+    "name": "flower_create"
+   },
+   {
+    "index": 39,
+    "name": "create_god"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   },
+   {
+    "index": 3,
+    "name": "font3"
+   },
+   {
+    "index": 4,
+    "name": "font4"
+   },
+   {
+    "index": 5,
+    "name": "font5"
+   },
+   {
+    "index": 6,
+    "name": "font6"
+   },
+   {
+    "index": 7,
+    "name": "font7"
+   },
+   {
+    "index": 8,
+    "name": "font8"
+   },
+   {
+    "index": 9,
+    "name": "font9"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "shot"
+   },
+   {
+    "index": 1,
+    "name": "player"
+   },
+   {
+    "index": 2,
+    "name": "trace"
+   },
+   {
+    "index": 3,
+    "name": "smoke"
+   },
+   {
+    "index": 4,
+    "name": "enemybullet"
+   },
+   {
+    "index": 5,
+    "name": "enemy1"
+   },
+   {
+    "index": 6,
+    "name": "gameplay"
+   },
+   {
+    "index": 8,
+    "name": "bpiece"
+   },
+   {
+    "index": 9,
+    "name": "big_enemy"
+   },
+   {
+    "index": 10,
+    "name": "bturret"
+   },
+   {
+    "index": 11,
+    "name": "enemy"
+   },
+   {
+    "index": 12,
+    "name": "bgun"
+   },
+   {
+    "index": 13,
+    "name": "arm"
+   },
+   {
+    "index": 14,
+    "name": "godhead"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   }
+  ]
+ }
+}

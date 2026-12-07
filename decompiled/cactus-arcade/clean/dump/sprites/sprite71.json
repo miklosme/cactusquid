@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 96,
+ "bbox_left": 0,
+ "bbox_right": 94,
+ "bbox_bottom": 94,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 47,
+ "origin_y": 47,
+ "name": "sprite71",
+ "index": 71,
+ "frame_count": 7,
+ "files": [
+  "sprite71/0.png",
+  "sprite71/1.png",
+  "sprite71/2.png",
+  "sprite71/3.png",
+  "sprite71/4.png",
+  "sprite71/5.png",
+  "sprite71/6.png"
+ ]
+}

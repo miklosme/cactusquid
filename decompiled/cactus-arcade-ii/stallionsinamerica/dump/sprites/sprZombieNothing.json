@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 5,
+ "bbox_right": 11,
+ "bbox_bottom": 15,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "sprZombieNothing",
+ "index": 7,
+ "frame_count": 6,
+ "files": [
+  "sprZombieNothing/0.png",
+  "sprZombieNothing/1.png",
+  "sprZombieNothing/2.png",
+  "sprZombieNothing/3.png",
+  "sprZombieNothing/4.png",
+  "sprZombieNothing/5.png"
+ ]
+}

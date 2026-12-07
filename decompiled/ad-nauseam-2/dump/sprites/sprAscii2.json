@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 163,
+ "height": 132,
+ "bbox_left": 5,
+ "bbox_right": 157,
+ "bbox_bottom": 125,
+ "bbox_top": 5,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 81,
+ "origin_y": 66,
+ "name": "sprAscii2",
+ "index": 27,
+ "frame_count": 4,
+ "files": [
+  "sprAscii2/0.png",
+  "sprAscii2/1.png",
+  "sprAscii2/2.png",
+  "sprAscii2/3.png"
+ ]
+}

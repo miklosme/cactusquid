@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 137,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=8\r\nimage_yscale=8\r\nimage_speed=0\r\nimage_index=4\r\nmy_angle=180\r\nstretch=0\r\nreload=100",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if neckboss.energie<=0\r\n{\r\nplayer_create.shake=24\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,blood_spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(6)\r\n}\r\ndir=0\r\nsound_play(explode2)\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y,redsmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\ninstance_create(x,y,blood_splat)\r\ninstance_destroy()\r\n}\r\n\r\nif target.stretch=0\r\n{\r\nif stretch>0 stretch-=0.05 else stretch=0\r\n}\r\nif target.stretch=1\r\n{\r\nif stretch<1 stretch+=0.05 else stretch=1\r\n}\r\nx=target.x+lengthdir_x(40*stretch,angle*neckboss.amount*target.stretch)\r\ny=target.y+lengthdir_y(40*stretch,angle*neckboss.amount*target.stretch)\r\nimage_index=(round(my_angle)/45)*stretch\r\nmy_angle=120*(neckboss.amount*0.5)\r\nif stretch=1\r\n{\r\nif reload>0 reload-=1 else reload=80\r\nif reload<35 and frac(reload*0.25)=0\r\n{\r\nsound_play(puke)\r\nmy_id=instance_create(x+lengthdir_x(16,my_angle),y+lengthdir_y(16,my_angle),blood_shot)\r\nmy_id.direction=my_angle\r\nmy_id.speed=6\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "neckeye",
+ "index": 94,
+ "sprite_name": "eyeseg_spr",
+ "mask_name": null,
+ "parent_name": null
+}

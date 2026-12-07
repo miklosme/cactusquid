@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 62,
+ "solid": 0,
+ "visible": 1,
+ "depth": 2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=0\r\nimage_speed=0\r\nalarm[0]=500\r\nimage_xscale=3\r\nimage_yscale=3\r\nreload=0\r\nindex=0\r\nmy_x=0\r\nmy_y=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(objBossHead) {on=0 exit}\r\n\r\nif on=1 {\r\nif image_angle<90 image_angle+=1 else on=2\r\nif image_angle>45 {\r\nif image_speed<1 image_speed+=(1/45)\r\n}\r\n}\r\nif on=2 {\r\nif image_angle>-15 image_angle-=0.5 else {on=0 alarm[0]=400}\r\nif reload>0 reload-=1 else {\r\nmy_id=instance_create(x+lengthdir_x(94,image_angle+159),y+lengthdir_y(94,image_angle+159),objBossBullet)\r\nmy_id.direction=image_angle-180-5+random(10)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.speed=48\r\nreload=2\r\n}\r\n}\r\nif on=0 {\r\nif image_speed>0.02 image_speed*=0.967 else { image_speed=0\r\nif image_angle<0 image_angle+=1\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x+my_x,y+my_y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nmy_x=0\r\nmy_y=0\r\nif on=2 {my_x=-3+random(6) my_y=-3+random(6) draw_sprite_ext(sprFlame,random(1000),x+my_x+lengthdir_x(86,image_angle+155),y+my_y+lengthdir_y(86,image_angle+155),3+random(2),3+random(1),image_angle,image_blend,image_alpha)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objMinigun",
+ "index": 42,
+ "sprite_name": "sprMinigun",
+ "mask_name": null,
+ "parent_name": null
+}

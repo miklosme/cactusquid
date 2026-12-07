@@ -1,0 +1,620 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "energie=1\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "alpha=0.0025\r\nrepeat (300)\r\n{\r\ndraw_set_color(background_color)\r\ndraw_set_alpha(alpha)\r\ndraw_rectangle(0,0,800,480,0)\r\ndraw_set_alpha(1)\r\ndraw_rectangle(0,0,room_width-1,room_height-1,1)\r\ndraw_set_alpha(0.5+random(0.2))\r\ndraw_set_color(merge_color(c_red,c_white,0.9+random(0.1)))\r\ndraw_rectangle(0,0,room_width-1,room_height-1,1)\r\ndraw_set_alpha(1)\r\nscreen_refresh()\r\nsleep(3)\r\n}\r\nwith objGameplay\r\n{\r\nif my_score>global.highscore\r\n{\r\nurl=\"http://h1.ripway.com/cactussoft/kryzta/highscore.php\"+\"?action=set&&name=\"+global.name+\"&&score=\"+string(round(my_score))\r\nstring_replace_all(url,\" \",\"%20\")\r\n//call the file\r\ndownload_file(url,\"result.txt\")\r\nglobal.highscore=my_score\r\nmy_file=file_text_open_write(\"kryzta.score\")\r\nfile_text_write_string(my_file,string(global.highscore))\r\nfile_text_close(my_file)\r\n}\r\n}\r\nroom_restart()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !keyboard_check(vk_left) and !keyboard_check(vk_right) \r\n{\r\nif hspeed>0 hspeed-=0.25 else {if hspeed<-0.25 hspeed+=0.25 else hspeed=0}\r\n}\r\n\r\nif !keyboard_check(vk_up) and !keyboard_check(vk_down) \r\n{\r\nif vspeed>0 vspeed-=0.25 else {if vspeed<-0.25 vspeed+=0.25 else vspeed=0}\r\n}\r\nimage_xscale=energie\r\nimage_yscale=energie\r\nif reload>0 reload-=1\r\nif speed>1 image_angle=direction\r\n\r\n/*\r\nif shake>0 shake-=0.25\r\ndir=point_direction(view_x+400,view_y+240,x,y)\r\ndist=point_distance(view_x+400,view_y+240,x,y)\r\nif dist>6\r\n{\r\nif view_speed<dist*0.125 view_speed+=0.125 else {view_speed=dist*0.125}\r\nview_x+=lengthdir_x(view_speed,dir)\r\nview_y+=lengthdir_y(view_speed,dir)\r\n}\r\nelse {if view_speed>0 view_speed-=0.125 else view_speed=0}\r\nif view_add<view_speed view_add=view_speed else {if view_add>0.25 view_add-=0.25 else view_add=0}\r\nview_wview[0]=700+(view_add-1)*16+shake\r\nview_hview[0]=(view_wview[0]/4)*3+(shake*0.5)\r\nview_xview[0]=view_x+350-view_wview[0]/2-shake+random(shake*2)\r\nview_yview[0]=view_y+240-view_hview[0]/2-shake+random(shake*2)\r\nglobal.scale=view_wview[0]/700",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 14,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(other.x,other.y,objHit)\r\nwith other {\r\ndir=image_angle\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,objExplode)\r\nmy_id.direction=dir\r\nmy_id.speed=4\r\ndir+=45\r\n}\r\ninstance_destroy()\r\n}\r\nsound_play(hit)\r\nif energie>1 energie=1 else instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objWanderer"
+  },
+  {
+   "type": 4,
+   "subtype": 9,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\nwith other \r\n{\r\ndir=image_angle\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x,y,objHit)\r\nmy_id.direction=dir\r\nmy_id.speed=4\r\ndir+=45\r\n}\r\ninstance_destroy()\r\n}\r\nsound_play(hit)\r\nif energie>1 energie=1 else instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objMissile"
+  },
+  {
+   "type": 4,
+   "subtype": 6,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<4 energie+=1 else objGameplay.my_score+=1\r\nwith other instance_destroy()\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objMine"
+  },
+  {
+   "type": 4,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.parent=id exit\r\ninstance_create(other.x,other.y,objHit)\r\nwith other instance_destroy()\r\nsound_play(hit)\r\nif energie>1 energie=1 else instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBullet"
+  },
+  {
+   "type": 5,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<=1 exit\r\ndir=0\r\nrepeat (16*energie)\r\n{\r\nmy_id=instance_create(x,y,objBullet)\r\nmy_id.direction=dir\r\nmy_id.speed=5\r\nmy_id.parent=id\r\ndir+=360/(16*energie)\r\n}\r\nenergie=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard Z"
+  },
+  {
+   "type": 5,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(270,0.25)\r\nif speed>4 speed=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard down"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(0,0.25)\r\nif speed>4 speed=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(90,0.25)\r\nif speed>4 speed=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard up"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(180,0.25)\r\nif speed>4 speed=4",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x<0 x=0\r\nif x>800 x=800\r\nif y>480 y=480\r\nif y<0 y=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_alpha(0.5+random(0.2))\r\ndraw_set_color(merge_color(c_red,c_white,0.9+random(0.1)))\r\ni=1\r\nrepeat energie\r\n{\r\ndraw_circle(x,y,2*i,1)\r\ni+=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPlayer",
+ "index": 1,
+ "sprite_name": "sprBullet",
+ "mask_name": null,
+ "parent_name": null
+}

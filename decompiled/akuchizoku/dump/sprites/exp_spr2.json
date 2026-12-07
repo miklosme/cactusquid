@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 36,
+ "height": 36,
+ "bbox_left": 0,
+ "bbox_right": 35,
+ "bbox_bottom": 35,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 16,
+ "name": "exp_spr2",
+ "index": 49,
+ "frame_count": 10,
+ "files": [
+  "exp_spr2/0.png",
+  "exp_spr2/1.png",
+  "exp_spr2/2.png",
+  "exp_spr2/3.png",
+  "exp_spr2/4.png",
+  "exp_spr2/5.png",
+  "exp_spr2/6.png",
+  "exp_spr2/7.png",
+  "exp_spr2/8.png",
+  "exp_spr2/9.png"
+ ]
+}

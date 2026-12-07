@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 9,
+ "height": 9,
+ "bbox_left": 1,
+ "bbox_right": 8,
+ "bbox_bottom": 7,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 4,
+ "origin_y": 4,
+ "name": "sprRocket",
+ "index": 10,
+ "frame_count": 8,
+ "files": [
+  "sprRocket/0.png",
+  "sprRocket/1.png",
+  "sprRocket/2.png",
+  "sprRocket/3.png",
+  "sprRocket/4.png",
+  "sprRocket/5.png",
+  "sprRocket/6.png",
+  "sprRocket/7.png"
+ ]
+}

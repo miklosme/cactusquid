@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "turn=0\r\nscore1=0\r\nscore2=0\r\namount=0\r\ndraw_splash(\"GET READY!\")\r\nbgm_FadeVol(global.song2,100,1)\r\nbgm_Play(global.song2,1)\r\nbgm_FadeVol(global.song1,100,1)\r\ntexttime=0\r\nmy_text=\"\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if score1=10 or score2=10 {my_text=\"MATCH BALL\" texttime=50}\r\nif score1=11\r\n{\r\ntexttime=0\r\nbgm_FadeVol(global.song2,0,1)\r\nsound_play(win)\r\nbgm_Stop(global.song2)\r\nsleep(800)\r\ndraw_splash(\"P1 WINS!\")\r\nsleep(2000)\r\nroom=intro\r\nexit\r\n}\r\nif score2=11\r\n{\r\ntexttime=0\r\nbgm_FadeVol(global.song2,0,1)\r\nsound_play(win)\r\nbgm_Stop(global.song2)\r\nsleep(800)\r\ndraw_splash(\"P2 WINS!\")\r\nsleep(2000)\r\nroom=intro\r\nexit\r\n}\r\nif turn<3 turn+=1 else turn=0\r\nif turn<2 {objMultiPlayerP1.sprite_index=objMultiPlayerP1.serve objMultiPlayerP1.image_speed=0.5} else {objMultiPlayerP2.sprite_index=objMultiPlayerP2.serve objMultiPlayerP2.image_speed=0.5}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if amount>0 \r\n{\r\nif !instance_exists(objBall)\r\n{\r\nif amount>0 amount-=0.05\r\nbackground_color=merge_color(c_black,c_white,amount)\r\n}\r\n}\r\n\r\ndraw_set_font(font0)\r\ndraw_set_color(c_gray)\r\ndraw_set_halign(fa_left)\r\ndraw_text_transformed(660,12,\"P2:\"+string(score2),6,3,0)\r\ndraw_text_transformed(180,12,\"P1:\"+string(score1),6,3,0)\r\nif texttime>0\r\n{\r\ntexttime-=1\r\ndraw_set_halign(fa_center)\r\ndraw_set_color(c_dkgray)\r\ndraw_set_font(font1)\r\ndraw_text_transformed(512,72,my_text,6,3,0)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objMultiplayer",
+ "index": 20,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": "objGameplay"
+}

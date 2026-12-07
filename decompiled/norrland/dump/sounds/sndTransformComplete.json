@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "trans4.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndTransformComplete",
+ "index": 12,
+ "stored_compressed": true,
+ "file": "sndTransformComplete.wav"
+}

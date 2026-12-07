@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 146,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nimage_xscale=8\r\nimage_yscale=8\r\nmy_dir=0\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(image_index)=15\r\n{\r\nif neckboss.energie>0\r\n{\r\nmy_dir+=2.5\r\nif reload>0 reload-=1 else\r\n{\r\nif my_dir<715\r\n{\r\nsound_play(latch)\r\nreload=20\r\nmy_id=instance_create(x-3*8,y,small_blood)\r\nmy_id.direction=90+lengthdir_x(15,my_dir*3)\r\nmy_id.gravity_direction=270\r\nmy_id.gravity=0.1+lengthdir_x(0.05,my_dir*0.5)\r\nmy_id.speed=6\r\nmy_id=instance_create(x-8*8,y,small_blood)\r\nmy_id.direction=90-lengthdir_x(15,my_dir*2)\r\nmy_id.gravity_direction=270\r\nmy_id.gravity=0.1+lengthdir_x(0.025,my_dir*0.5)\r\nmy_id.speed=6\r\nmy_id=instance_create(x-13*8,y,small_blood)\r\nmy_id.direction=90+lengthdir_x(15,my_dir*2)\r\nmy_id.gravity_direction=270\r\nmy_id.gravity=0.1+lengthdir_x(0.025,my_dir*0.5)\r\nmy_id.speed=6\r\nmy_id=instance_create(x-19*8,y,small_blood)\r\nmy_id.direction=90-lengthdir_x(15,my_dir*3)\r\nmy_id.gravity_direction=270\r\nmy_id.gravity=0.1+lengthdir_x(0.05,my_dir*0.5)\r\nmy_id.speed=6\r\n}\r\n}\r\n}\r\nelse\r\n{\r\nif round(random(2))=1\r\n{\r\nmy_id=instance_create(x-3*8,y,smoke)\r\nmy_id.vspeed=-random(4)\r\nmy_id.hspeed=-6\r\n}\r\nif round(random(2))=1\r\n{\r\nmy_id=instance_create(x-8*8,y,smoke)\r\nmy_id.vspeed=-random(4)\r\nmy_id.hspeed=-6\r\n}\r\nif round(random(2))=1\r\n{\r\nmy_id=instance_create(x-13*8,y,smoke)\r\nmy_id.vspeed=-random(4)\r\nmy_id.hspeed=-6\r\n}\r\nif round(random(2))=1\r\n{\r\nmy_id=instance_create(x-19*8,y,smoke)\r\nmy_id.vspeed=-random(4)\r\nmy_id.hspeed=-6\r\n}\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x=neckboss.x-15*8\r\ny=neckboss.y+16*8\r\ndraw_sprite_snap()\r\nif neckboss.tail=1 {if image_index<15 image_index+=0.2} else {if image_index>0 image_index-=0.2}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "necktail",
+ "index": 99,
+ "sprite_name": "tailextend_spr",
+ "mask_name": null,
+ "parent_name": null
+}

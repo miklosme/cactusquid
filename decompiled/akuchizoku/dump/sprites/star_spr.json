@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 9,
+ "height": 9,
+ "bbox_left": 0,
+ "bbox_right": 8,
+ "bbox_bottom": 8,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "star_spr",
+ "index": 36,
+ "frame_count": 12,
+ "files": [
+  "star_spr/0.png",
+  "star_spr/1.png",
+  "star_spr/2.png",
+  "star_spr/3.png",
+  "star_spr/4.png",
+  "star_spr/5.png",
+  "star_spr/6.png",
+  "star_spr/7.png",
+  "star_spr/8.png",
+  "star_spr/9.png",
+  "star_spr/10.png",
+  "star_spr/11.png"
+ ]
+}

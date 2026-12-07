@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 21,
+ "height": 21,
+ "bbox_left": 0,
+ "bbox_right": 19,
+ "bbox_bottom": 19,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 10,
+ "origin_y": 10,
+ "name": "sk1_wspr",
+ "index": 218,
+ "frame_count": 4,
+ "files": [
+  "sk1_wspr/0.png",
+  "sk1_wspr/1.png",
+  "sk1_wspr/2.png",
+  "sk1_wspr/3.png"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 3,
+ "bbox_right": 15,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "sprNorthmanGun",
+ "index": 27,
+ "frame_count": 10,
+ "files": [
+  "sprNorthmanGun/0.png",
+  "sprNorthmanGun/1.png",
+  "sprNorthmanGun/2.png",
+  "sprNorthmanGun/3.png",
+  "sprNorthmanGun/4.png",
+  "sprNorthmanGun/5.png",
+  "sprNorthmanGun/6.png",
+  "sprNorthmanGun/7.png",
+  "sprNorthmanGun/8.png",
+  "sprNorthmanGun/9.png"
+ ]
+}

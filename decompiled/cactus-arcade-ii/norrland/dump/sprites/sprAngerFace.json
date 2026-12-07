@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 32,
+ "bbox_left": 2,
+ "bbox_right": 44,
+ "bbox_bottom": 29,
+ "bbox_top": 5,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 16,
+ "name": "sprAngerFace",
+ "index": 6,
+ "frame_count": 4,
+ "files": [
+  "sprAngerFace/0.png",
+  "sprAngerFace/1.png",
+  "sprAngerFace/2.png",
+  "sprAngerFace/3.png"
+ ]
+}

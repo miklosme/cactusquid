@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 25,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.start=1\r\n{\r\nglobal.start=0\r\ndraw_splash(\"\")\r\ndraw_splash('PING PONG!')\r\ndraw_splash(\"\")\r\ndraw_splash(\"GAME BY#CACTUS\")\r\ndraw_splash(\"\")\r\ndraw_splash(\"MUSIC BY#PHLOGISTON\")\r\n}\r\ntarget_y=y\r\ndir=0\r\nimage_speed=0\r\nimage_index=1\r\ny=-480\r\nmy_y=-480\r\namount=0\r\ndraw_set_font(font0)\r\nadd=string_width(\"PING PONG! \")*12\r\naddx=0\r\ndir2=0\r\ndraw_x=0\r\non=1\r\nbackground_color=make_color_hsv(150,100,100)\r\nbgm_FadeVol(global.song1,100,1)\r\nbgm_FadeVol(global.song2,100,1)\r\nbgm_Play(global.song1,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=1 {if dir<90 dir+=1 else image_speed=0.05} else {\r\nif dir>0 dir-=2 else room_goto_next() image_speed=0\r\n}\r\nmy_y=target_y+lengthdir_x(420,dir)\r\nif round(random(50))=2 amount=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_font(font0)\r\ndraw_set_color(make_color_hsv(150,100,150))\r\ndraw_text_transformed(floor((512+addx)*(1/6))*6,54,\"PING PONG! PING PONG! PING PONG! PING PONG!\",12,6,0)\r\ndraw_text_transformed(floor((512-addx)*(1/6))*6,186,\"PING PONG! PING PONG! PING PONG! PING PONG!\",12,6,0)\r\nif addx<add addx+=3 else addx=0\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,110,1024,130,0)\r\nif draw_x<room_width draw_rectangle(draw_x,0,1024,110,0)\r\nif draw_x<room_width draw_rectangle(0,130,1024-draw_x,240,0)\r\ny=my_y//+lengthdir_x(12,dir2)\r\n/*\r\ndir2+=3\r\nif amount>0\r\n{\r\nbackground_color=merge_color(c_black,c_white,amount)\r\namount-=0.1\r\n}\r\nelse background_color=c_black*/\r\n\r\ndraw_snap()\r\nif on=1 {if draw_x<room_width draw_x+=24} else {if draw_x>0 draw_x-=24}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if dir<90 exit \r\non=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 65,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if dir<90 exit \r\non=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress A"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if dir<90 exit \r\non=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objTitle",
+ "index": 11,
+ "sprite_name": "sprTitleScreen",
+ "mask_name": null,
+ "parent_name": null
+}

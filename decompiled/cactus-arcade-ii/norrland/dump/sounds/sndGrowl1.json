@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "growl2.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndGrowl1",
+ "index": 32,
+ "stored_compressed": true,
+ "file": "sndGrowl1.wav"
+}

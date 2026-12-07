@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a8375.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "enemy_shoot",
+ "index": 19,
+ "stored_compressed": true,
+ "file": "enemy_shoot.wav"
+}

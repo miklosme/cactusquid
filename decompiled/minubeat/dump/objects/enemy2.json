@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 13,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 6,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "energie=20\r\ndraw_x=0\r\ndraw_y=0\r\nreload=200\r\ndir=0\r\nimage_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie<=0 and gameplay.alarm[0]>37\r\n{\r\nrepeat (32)\r\n{\r\nmy_id=instance_create(x-sprite_width*0.5+random(sprite_width),y-sprite_height*0.5+random(sprite_height),explosion)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(4)\r\n}\r\nsound_play(pow)\r\ninstance_destroy()\r\n}\r\nif y<my_y {vspeed=4 exit}\r\nif vspeed>0 vspeed-=0.2 else vspeed=0\r\nif reload>0 reload-=1 else {if gameplay.alarm[0]=1 reload=200}\r\nif reload<100 and frac(gameplay.alarm[0]*0.1)=0\r\n{\r\nif x<320 dir+=(50-reload)*0.5 else dir-=(50-reload)*0.5 \r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x+lengthdir_x(12,dir),y+lengthdir_y(12,dir),ebullet)\r\nmy_id.direction=dir\r\nmy_id.speed=4\r\ndir+=45\r\n}\r\nsound_play(eshoot)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_x+=-0.1+random(0.2)\r\ndraw_y+=-0.1+random(0.2)\r\nif round(random(20))=2 draw_x=0\r\nif round(random(20))=2 draw_y=0\r\ndraw_sprite_ext(sprite_index,global.inverted,x+draw_x,y+draw_y,image_xscale,image_yscale,image_angle-0.1+random(0.2),image_blend,image_alpha)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "enemy2",
+ "index": 9,
+ "sprite_name": "sprite13",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

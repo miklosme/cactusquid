@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 640,
+ "height": 480,
+ "bbox_left": 0,
+ "bbox_right": 639,
+ "bbox_bottom": 479,
+ "bbox_top": 22,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 320,
+ "origin_y": 480,
+ "name": "sprite94",
+ "index": 94,
+ "frame_count": 2,
+ "files": [
+  "sprite94/0.png",
+  "sprite94/1.png"
+ ]
+}

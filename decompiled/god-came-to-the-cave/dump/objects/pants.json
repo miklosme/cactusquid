@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 8,
+ "solid": 0,
+ "visible": 0,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 15,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "start_x=x\r\nstart_y=y\r\nx=288\r\ny=720\r\nmy_dir=0\r\nmy_y=y\r\nmy_text=\"It's my pants!\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(player) exit\r\nif y=start_y\r\n{\r\nimage_angle=0\r\n}\r\nelse\r\n{\r\nimage_angle=lengthdir_x(10,my_dir)\r\ny=my_y+lengthdir_y(5,my_dir)\r\nmy_dir+=2\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y=start_y exit\r\nif visible=1\r\n{\r\nthe_soul.message=14\r\ndir=0\r\nrepeat (36)\r\n{\r\nmy_i=instance_create(x,y,particle)\r\nmy_i.direction=dir\r\nmy_i.speed=1+random(2)\r\ndir+=10\r\n}\r\ny=start_y\r\nx=start_x\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player"
+  }
+ ],
+ "name": "pants",
+ "index": 16,
+ "sprite_name": "sprite8",
+ "mask_name": null,
+ "parent_name": "pointable"
+}

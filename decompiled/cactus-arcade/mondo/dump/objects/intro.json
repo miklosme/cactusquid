@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 15,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "line[0]=\"Welcome to Mondo Medicals!\"\r\nline[1]=\"You have applied for research!\"\r\nline[2]=\"You will help us help you!\"\r\nline[3]=\"Help to find the cure for cancer!\"\r\nline[4]=\"First we need verify you!\"\r\nline[5]=\"A test will perform for this!\"\r\nline[6]=\"We hold no response for your safety!\"\r\nline[7]=\"If you want to stop now...\"\r\nline[8]=\"Press ESCAPE to exits!\"\r\nline[9]=\"So, you are still here!\"\r\nline[10]=\"That is good!\"\r\nline[11]=\"Phase one of test will begin soon!\"\r\nline[12]=\"Please follow the instruction!\"\r\nline[13]=\"Good luck, sir!\"\r\nletter=0\r\nmy_line=0\r\ndraw_x=0\r\ndraw_y=0\r\nalpha=-1\r\ntexture_set_interpolation(1)\r\nsound_loop(buzz)\r\nglobal.my_room=1\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x+draw_x,y+draw_y,1,1,2,image_blend,alpha)\r\ndraw_x+=-0.1+random(0.2)\r\ndraw_y+=-0.1+random(0.2)\r\nif round(random(30))=1 draw_x=0\r\nif round(random(30))=1 draw_y=0\r\nif my_line<14\r\n{\r\nif alpha<1 {alpha+=0.02 exit}\r\nif letter<string_length(line[my_line]) {image_speed=0.2 letter+=0.5 if frac(letter)=0 sound_play(tick)} else image_speed=0\r\nmy_string=string_copy(line[my_line],1,floor(letter))\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(160+draw_y,60+draw_x,my_string,1,1,-1)\r\n}\r\nelse {if alpha>0 alpha-=0.01 else {room_goto_next()}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if my_line>=14 exit\r\nif letter=string_length(line[my_line]) {my_line+=1 letter=0}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "intro",
+ "index": 35,
+ "sprite_name": "sprite15",
+ "mask_name": null,
+ "parent_name": null
+}

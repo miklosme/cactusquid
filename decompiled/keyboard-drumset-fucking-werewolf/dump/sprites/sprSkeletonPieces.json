@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 17,
+ "bbox_right": 45,
+ "bbox_bottom": 60,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprSkeletonPieces",
+ "index": 126,
+ "frame_count": 6,
+ "files": [
+  "sprSkeletonPieces/0.png",
+  "sprSkeletonPieces/1.png",
+  "sprSkeletonPieces/2.png",
+  "sprSkeletonPieces/3.png",
+  "sprSkeletonPieces/4.png",
+  "sprSkeletonPieces/5.png"
+ ]
+}

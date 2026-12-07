@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 40,
+ "height": 32,
+ "bbox_left": 11,
+ "bbox_right": 37,
+ "bbox_bottom": 24,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 20,
+ "origin_y": 0,
+ "name": "roof_spr",
+ "index": 6,
+ "frame_count": 8,
+ "files": [
+  "roof_spr/0.png",
+  "roof_spr/1.png",
+  "roof_spr/2.png",
+  "roof_spr/3.png",
+  "roof_spr/4.png",
+  "roof_spr/5.png",
+  "roof_spr/6.png",
+  "roof_spr/7.png"
+ ]
+}

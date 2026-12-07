@@ -1,0 +1,6 @@
+== sdome2.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 32, "sounds": 9, "scripts": 223, "fonts": 4, "objects": 41, "rooms": 3, "included_files": 4}
+Dec 07, 2026 12:59:49 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check sdome2.gmk: LGM_OK Shader=0 Constants=-1 Script=223 Path=0 Sound=9 Background=0 Timeline=0 GmObject=41 Room=3 Include=4 Sprite=32 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=4

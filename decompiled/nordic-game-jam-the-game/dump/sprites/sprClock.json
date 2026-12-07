@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 93,
+ "height": 93,
+ "bbox_left": 0,
+ "bbox_right": 92,
+ "bbox_bottom": 92,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 46,
+ "origin_y": 46,
+ "name": "sprClock",
+ "index": 17,
+ "frame_count": 12,
+ "files": [
+  "sprClock/0.png",
+  "sprClock/1.png",
+  "sprClock/2.png",
+  "sprClock/3.png",
+  "sprClock/4.png",
+  "sprClock/5.png",
+  "sprClock/6.png",
+  "sprClock/7.png",
+  "sprClock/8.png",
+  "sprClock/9.png",
+  "sprClock/10.png",
+  "sprClock/11.png"
+ ]
+}

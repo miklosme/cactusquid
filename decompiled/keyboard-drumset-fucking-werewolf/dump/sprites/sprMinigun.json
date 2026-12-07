@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 99,
+ "height": 79,
+ "bbox_left": 7,
+ "bbox_right": 84,
+ "bbox_bottom": 58,
+ "bbox_top": 16,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 49,
+ "origin_y": 39,
+ "name": "sprMinigun",
+ "index": 62,
+ "frame_count": 7,
+ "files": [
+  "sprMinigun/0.png",
+  "sprMinigun/1.png",
+  "sprMinigun/2.png",
+  "sprMinigun/3.png",
+  "sprMinigun/4.png",
+  "sprMinigun/5.png",
+  "sprMinigun/6.png"
+ ]
+}

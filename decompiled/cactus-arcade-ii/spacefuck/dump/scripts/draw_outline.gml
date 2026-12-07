@@ -1,0 +1,5 @@
+draw_sprite_ext(sprite_index,image_index,round(x*(1/image_xscale))*image_xscale-1,round(y*(1/image_xscale))*image_xscale-1,image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round(x*(1/image_xscale))*image_xscale+1,round(y*(1/image_xscale))*image_xscale-1,image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round(x*(1/image_xscale))*image_xscale-1,round(y*(1/image_xscale))*image_xscale+1,image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+draw_sprite_ext(sprite_index,image_index,round(x*(1/image_xscale))*image_xscale+1,round(y*(1/image_xscale))*image_xscale+1,image_xscale,image_yscale,image_angle,global.color1,image_alpha)
+//draw_sprite_ext(sprite_index,image_index,round(x*(1/image_xscale))*image_xscale,round(y*(1/image_xscale))*image_xscale,image_xscale,image_yscale,image_angle,c_white,image_alpha)

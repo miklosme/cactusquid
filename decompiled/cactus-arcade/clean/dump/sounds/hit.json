@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a25945.wav",
+ "effects": 0,
+ "volume": 0.83,
+ "pan": 0.0,
+ "preload": true,
+ "name": "hit",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "hit.wav"
+}

@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 59,
+ "solid": 0,
+ "visible": 1,
+ "depth": 1,
+ "persistent": 0,
+ "parent": 114,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "vspeed=1\r\nmy_index=0\r\ny-=100\r\nif x<320 change_dir=1 else change_dir=-1\r\nenergie=8\r\nreload=20\r\nout=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if out=1 exit\r\ninstance_create(x,y,smaller_explosion) \r\nsound_play(expl1_snd)\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x-20+random(40),y-20+random(40),chunks)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_angle=direction+90\r\nif my_index<3.9 my_index+=0.2 else my_index=0\r\nimage_blend=make_color_hsv(120,200,150+random(75))\r\nif y>340 {if direction=90 exit else direction+=change_dir}\r\nif y<-50 {if direction=90 {out=1 instance_destroy()}}\r\nif reload=45 or reload=15\r\n{\r\nmy_id=instance_create(x+lengthdir_x(28,direction)+lengthdir_x(18,direction-90),y+lengthdir_y(28,direction)+lengthdir_y(18,direction-90),new_bullet)\r\nmy_id.direction=direction\r\nmy_id.speed=3.2\r\nmy_id=instance_create(x+lengthdir_x(28,direction)+lengthdir_x(18,direction+90),y+lengthdir_y(28,direction)+lengthdir_y(18,direction+90),new_bullet)\r\nmy_id.direction=direction\r\nmy_id.speed=3.2\r\n}\r\n\r\nif reload=30\r\n{\r\nmy_id=instance_create(x+lengthdir_x(28,direction)+lengthdir_x(25,direction-90),y+lengthdir_y(28,direction)+lengthdir_y(25,direction-90),new_bullet)\r\nmy_id.direction=direction-5\r\nmy_id.speed=3\r\nmy_id=instance_create(x+lengthdir_x(28,direction)+lengthdir_x(25,direction+90),y+lengthdir_y(28,direction)+lengthdir_y(25,direction+90),new_bullet)\r\nmy_id.direction=direction+5\r\nmy_id.speed=3\r\n}\r\nif reload=0 \r\n{\r\nreload=60\r\nmy_id=instance_create(x+lengthdir_x(36,direction),y+lengthdir_y(36,direction),new_bullet)\r\nmy_id.direction=direction\r\nmy_id.speed=4\r\nmy_id=instance_create(x+lengthdir_x(36,direction),y+lengthdir_y(36,direction),new_bullet)\r\nmy_id.direction=direction-5\r\nmy_id.speed=3.5\r\nmy_id=instance_create(x+lengthdir_x(36,direction),y+lengthdir_y(36,direction),new_bullet)\r\nmy_id.direction=direction+5\r\nmy_id.speed=3.5\r\nmy_id=instance_create(x+lengthdir_x(36,direction)+lengthdir_x(9,direction-90),y+lengthdir_y(36,direction)+lengthdir_y(9,direction-90),new_bullet)\r\nmy_id.direction=direction-10\r\nmy_id.speed=3.3\r\nmy_id=instance_create(x+lengthdir_x(36,direction)+lengthdir_x(9,direction+90),y+lengthdir_y(36,direction)+lengthdir_y(9,direction+90),new_bullet)\r\nmy_id.direction=direction+10\r\nmy_id.speed=3.3\r\nmy_id=instance_create(x+lengthdir_x(28,direction)+lengthdir_x(25,direction-90),y+lengthdir_y(28,direction)+lengthdir_y(25,direction-90),new_bullet)\r\nmy_id.direction=direction-5\r\nmy_id.speed=3\r\nmy_id=instance_create(x+lengthdir_x(28,direction)+lengthdir_x(25,direction+90),y+lengthdir_y(28,direction)+lengthdir_y(25,direction+90),new_bullet)\r\nmy_id.direction=direction+5\r\nmy_id.speed=3\r\n}\r\nelse reload-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\ndraw_sprite_ext(plane_flame,my_index,x,y,image_xscale,image_yscale,image_angle,c_white,image_alpha)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "small_plane3",
+ "index": 103,
+ "sprite_name": "smallplane3",
+ "mask_name": null,
+ "parent_name": "new_enemy"
+}

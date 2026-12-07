@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 7,
+ "height": 7,
+ "bbox_left": 0,
+ "bbox_right": 6,
+ "bbox_bottom": 6,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 3,
+ "name": "sprMask",
+ "index": 127,
+ "frame_count": 1,
+ "files": [
+  "sprMask/0.png"
+ ]
+}

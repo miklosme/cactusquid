@@ -1,0 +1,481 @@
+{
+ "gm_version": "7.0",
+ "game_id": 887041,
+ "trailing_bytes_after_parse": 1204,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 1,
+   "name": "room1"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "TRIBEOF.XM",
+   "meta": {
+    "version": 620,
+    "filename": "TRIBEOF.XM",
+    "filepath": "E:\\Games\\alla hemskheter jag ngonsin gjort\\2003\\TRIBEOF.XM",
+    "original": 1,
+    "original_size": 679731,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "C:\\Documents and Settings\\Administrator\\Desktop\\Kent-Tillbaka_Till_Samtiden-SE-2007-FWYH\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "C:\\Documents and Settings\\Administrator\\Desktop\\Kent-Tillbaka_Till_Samtiden-SE-2007-FWYH\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "downloaddll.dll",
+   "meta": {
+    "version": 620,
+    "filename": "downloaddll.dll",
+    "filepath": "E:\\Games\\ohst\\example\\downloaddll.dll",
+    "original": 1,
+    "original_size": 34816,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 9,
+  "sounds": 6,
+  "scripts": 44,
+  "fonts": 1,
+  "objects": 17,
+  "rooms": 2,
+  "included_files": 4
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprTank"
+   },
+   {
+    "index": 1,
+    "name": "sprBullet"
+   },
+   {
+    "index": 2,
+    "name": "sprHit"
+   },
+   {
+    "index": 3,
+    "name": "sprExplode"
+   },
+   {
+    "index": 4,
+    "name": "sprMine"
+   },
+   {
+    "index": 5,
+    "name": "sprPowerPlant"
+   },
+   {
+    "index": 6,
+    "name": "sprMissile"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "explode1"
+   },
+   {
+    "index": 1,
+    "name": "explode2"
+   },
+   {
+    "index": 2,
+    "name": "explode3"
+   },
+   {
+    "index": 3,
+    "name": "shoot1"
+   },
+   {
+    "index": 4,
+    "name": "hit"
+   },
+   {
+    "index": 5,
+    "name": "launch"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_cube"
+   },
+   {
+    "index": 1,
+    "name": "draw_cylinder"
+   },
+   {
+    "index": 2,
+    "name": "draw_rectangle2"
+   },
+   {
+    "index": 4,
+    "name": "draw_dotline"
+   },
+   {
+    "index": 5,
+    "name": "draw_star"
+   },
+   {
+    "index": 6,
+    "name": "draw_electric"
+   },
+   {
+    "index": 7,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 8,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 10,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 11,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 12,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 13,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 15,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 16,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 17,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 18,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 19,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 20,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 23,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 24,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 25,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 26,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 27,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 29,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 30,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 31,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 32,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 33,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 34,
+    "name": "bgm_init"
+   },
+   {
+    "index": 35,
+    "name": "bgm_close"
+   },
+   {
+    "index": 36,
+    "name": "bgm_play"
+   },
+   {
+    "index": 37,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 38,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 39,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 40,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 41,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 42,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 43,
+    "name": "init_map"
+   },
+   {
+    "index": 44,
+    "name": "download_file"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objTank"
+   },
+   {
+    "index": 1,
+    "name": "objPlayer"
+   },
+   {
+    "index": 2,
+    "name": "objBullet"
+   },
+   {
+    "index": 3,
+    "name": "objEnemy"
+   },
+   {
+    "index": 4,
+    "name": "objHit"
+   },
+   {
+    "index": 5,
+    "name": "objExplode"
+   },
+   {
+    "index": 6,
+    "name": "objMine"
+   },
+   {
+    "index": 7,
+    "name": "objPowerPlant"
+   },
+   {
+    "index": 8,
+    "name": "objStar"
+   },
+   {
+    "index": 9,
+    "name": "objMissile"
+   },
+   {
+    "index": 10,
+    "name": "objGameplay"
+   },
+   {
+    "index": 11,
+    "name": "objSledge"
+   },
+   {
+    "index": 12,
+    "name": "objRings"
+   },
+   {
+    "index": 14,
+    "name": "objWanderer"
+   },
+   {
+    "index": 15,
+    "name": "objCore"
+   },
+   {
+    "index": 16,
+    "name": "objLoad"
+   },
+   {
+    "index": 17,
+    "name": "object17"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   }
+  ]
+ }
+}

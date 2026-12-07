@@ -1,0 +1,577 @@
+{
+ "version": 430,
+ "sprite": 19,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 12,
+ "mask": 20,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=-2\r\nimage_yscale=2\r\nimage_speed=0\r\nactive=0\r\non=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "active=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !keyboard_check_direct(vk_left) and !keyboard_check_direct(vk_right) {if sprite_index=sprP3 {image_index=0 image_speed=0}}\r\nif place_free(x,y+1) {image_index=1 gravity=0.4 hspeed=0 image_speed=0} else {gravity=0}\r\nif vspeed>8 vspeed=8\r\nif !instance_exists(P2) and !instance_exists(death) and !instance_exists(P4) {active=1 persistent=1}\r\nif instance_exists(P4) {if P4.on=0 {active=0 persistent=0}}\r\nif instance_exists(messager) {image_speed=0 image_index=0 active=0}\r\nif alarm[0]>0 active=0\r\nif active=0\r\n{\r\nif instance_exists(P2) {if P2.x>x image_xscale=2 else image_xscale=-2}\r\n}\r\nif active=0 and on=1 and instance_exists(P2)\r\n{\r\nif point_distance(x,y,P2.x,P2.y)<200\r\n{\r\non=0 my_id=instance_create(x,y,messager) my_id.message[0]=\"BIG GUY: Hey tom! How's it going? Did you find Jimmy yet?#I can't take much more of this mess!\" my_id.message[1]=\"TOM: I don't know what to say, Mitch...#He's dead. He killed himself...\" my_id.message[2]=\"Mitch: Damn it, Tom! How the hell did you let that happen?!#Now we're never going to straight things out!\" my_id.message[3]=\"Tom: I know. It's a mess, Mitch... Maybe we can do this on our#own if you get down here and help me.\" my_id.message[4]=\"Mitch: You know I won't go down there! Those spikes freak me#out! Who the hell keeps putting them everywhere?!\" my_id.message[5]=\"Tom: I guess I'll have to do this alone then...\" my_id.messages=5\r\n}\r\n}\r\nif floor(hspeed)=0 {hspeed=0 sprite_index=sprP3}\r\nif keyboard_check_direct(vk_left) and active=1 and sprite_index=sprP3\r\n{\r\nif place_free(x-4,y) x-=4 image_speed=0.2\r\nimage_xscale=-2\r\n}\r\nif keyboard_check_direct(vk_right) and active=1 and sprite_index=sprP3\r\n{\r\nif place_free(x+4,y) x+=4 image_speed=0.2\r\nimage_xscale=2\r\n}\r\nif floor(abs(hspeed))>0 {if image_index<1 image_index+=0.1 image_speed=0 friction=0.5}\r\nif abs(vspeed)>0 {friction=0 hspeed=0}\r\n\r\nif !place_free(x+hspeed,y) hspeed=0\r\nif x>room_width {x-=room_width {if room=room_last do_nothing() else room_goto_next()}}\r\nif x<0 {x+=room_width if room=room_first or room=room3 {if room=room3 sound_play(change) do_nothing()} else room_goto_previous()}\r\nif y>room_height {instance_destroy() sound_play(die) instance_create(x,room_height-2,death)} ",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 6,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if abs(hspeed)>0.1 {if other.object_index=bunny {with other {instance_create(x,y,death) sound_play(die) instance_destroy() exit}}}\r\ninstance_destroy()\r\ninstance_create(x,y,death)\r\nsound_play(die)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with dangerous"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "move_contact_solid(direction,-1)\r\nvspeed=0\r\nimage_index=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with block"
+  },
+  {
+   "type": 5,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=0 or sprite_index=sprP3punch exit\r\nif !place_free(x,y+1) {sound_play(jump) vspeed=-9}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard up"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(step)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_number(P3)>1\r\n{\r\nwith P3 {if active=0 instance_destroy()}\r\n}\r\nif room=room13\r\n{\r\nif instance_number(P4)=0 instance_create(416,208,P4)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=0 or speed>0 exit\r\nif !place_free(x,y+1) \r\n{\r\nimage_speed=0\r\nsprite_index=sprP3punch\r\nhspeed=image_xscale*4\r\nimage_index=0\r\nsound_play(punch)\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=0 or abs(hspeed)>0 exit\r\nif !place_free(x,y+1) {image_index=0 sound_play(step) image_index=round(image_index)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress right"
+  },
+  {
+   "type": 9,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=0 exit\r\nif abs(hspeed)>0 exit\r\nif !place_free(x,y+1) {image_index=0 sound_play(step) image_index=round(image_index)}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress left"
+  },
+  {
+   "type": 10,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if vspeed<0 vspeed=vspeed*0.25",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyrelease up"
+  }
+ ],
+ "name": "P3",
+ "index": 20,
+ "sprite_name": "sprP3",
+ "mask_name": "sprite20",
+ "parent_name": "player"
+}

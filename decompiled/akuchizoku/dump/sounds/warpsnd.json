@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a39212.wav",
+ "effects": 0,
+ "volume": 0.87,
+ "pan": 0.0,
+ "preload": true,
+ "name": "warpsnd",
+ "index": 26,
+ "stored_compressed": true,
+ "file": "warpsnd.wav"
+}

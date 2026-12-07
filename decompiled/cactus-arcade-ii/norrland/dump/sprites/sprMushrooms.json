@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 12,
+ "height": 12,
+ "bbox_left": 2,
+ "bbox_right": 9,
+ "bbox_bottom": 11,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprMushrooms",
+ "index": 74,
+ "frame_count": 8,
+ "files": [
+  "sprMushrooms/0.png",
+  "sprMushrooms/1.png",
+  "sprMushrooms/2.png",
+  "sprMushrooms/3.png",
+  "sprMushrooms/4.png",
+  "sprMushrooms/5.png",
+  "sprMushrooms/6.png",
+  "sprMushrooms/7.png"
+ ]
+}

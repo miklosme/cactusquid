@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 8,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.25\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 4,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.image_alpha<1 exit\r\nif other.energie>0 other.energie-=1 else {menu.combotime=60 menu.combo+=1 with other {bg_obj.exp2=1 instance_destroy() dir=0 repeat 8 {my_id=instance_create(x,y,blip) my_id.direction=dir my_id.speed=3 dir+=45}}}\r\ninstance_destroy() instance_create(x,y+random(5),blip)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with gun"
+  },
+  {
+   "type": 4,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.image_alpha<1 exit\r\ninstance_destroy() instance_create(x,y+random(5),blip)\r\nwith other\r\n{\r\nif split=3\r\n{\r\nif !instance_exists(gun)\r\n{\r\nif gravity>0 exit\r\nif energie>0 energie-=1 else {menu.combotime=80 menu.combo+=4 menu.shake=4 bg_obj.exp1=1 dir=0 repeat (12) {my_id=instance_create(x,y,blip) my_id.direction=dir my_id.speed=3 dir+=30} direction=image_angle speed=2+random(2) gravity=0.05 gravity_direction=270}\r\n}\r\n}\r\nif split=2\r\n{\r\nif global.split3=0\r\n{\r\nif gravity>0 exit\r\nif energie>0 energie-=1 else {menu.combotime=180 menu.combo+=10 menu.shake=8 bg_obj.exp4=1 dir=0 repeat (16) {my_id=instance_create(x,y,blip) my_id.direction=dir my_id.speed=4 dir+=22.5} direction=image_angle speed=2+random(2) gravity=0.05 gravity_direction=270}\r\n}\r\n}\r\nif split=1\r\n{\r\nif global.split2=0\r\n{\r\nif gravity>0 exit\r\nif energie>0 energie-=1 else {menu.combotime=200 menu.combo+=20 menu.shake=12 bg_obj.exp3=1 dir=0 repeat (16) {my_id=instance_create(x,y,blip) my_id.direction=dir my_id.speed=4 dir+=22.5} direction=image_angle speed=2+random(2) gravity=0.05 gravity_direction=270}\r\n}\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with segment"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  }
+ ],
+ "name": "pbullet",
+ "index": 6,
+ "sprite_name": "sprite8",
+ "mask_name": null,
+ "parent_name": null
+}

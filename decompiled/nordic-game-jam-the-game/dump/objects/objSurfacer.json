@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_automatic_draw(false)\r\nsurf=surface_create(room_width*0.5,room_height*0.5)\r\nsurface_set_target(surf)\r\ndraw_clear_alpha(c_black,0)\r\nsurface_reset_target()\r\nmy_x1=0\r\nmy_x2=0\r\non=0\r\n\r\n\r\ncolor1=make_color_hsv(random(255),150,150)\r\ncolor2=make_color_hsv(random(255),150,200)\r\nrepeat(280) {\r\nsurface_set_target(surf)\r\ndraw_set_color(color1)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_color(c_dkgray)\r\ndraw_text_transformed(room_width/4+1,room_height/4+1,\"TEAM SWEDEN PRESENTS\",1.5,2,0)\r\ndraw_set_color(color2)\r\ndraw_text_transformed(room_width/4,room_height/4,\"TEAM SWEDEN PRESENTS\",1.5,2,0)\r\ndraw_set_valign(fa_top)\r\nsurface_reset_target()\r\nmy_x1+=-0.2+random(0.4)\r\nmy_x2+=-0.2+random(0.4)\r\nif round(random(60))=2 my_x1=3-random(6)\r\nif round(random(60))=2 my_x2=3-random(6)\r\ndraw_surface_ext(surf,0,0,2,2,0,c_white,0.5)\r\ndraw_surface_ext(surf,my_x1,0,2,2,0,c_lime,0.16)\r\ndraw_surface_ext(surf,my_x2,0,2,2,0,c_red,0.16)\r\nscreen_refresh()\r\nsleep(3000/180)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "surface_set_target(surf)\r\nscreen_redraw()\r\nsurface_reset_target()\r\nmy_x1+=-0.2+random(0.4)\r\nmy_x2+=-0.2+random(0.4)\r\nif round(random(60))=2 my_x1=3-random(6)\r\nif round(random(60))=2 my_x2=3-random(6)\r\ndraw_surface_ext(surf,0,0,2,2,0,c_white,0.25)\r\ndraw_surface_ext(surf,my_x1,0,2,2,0,c_lime,0.08)\r\ndraw_surface_ext(surf,my_x2,0,2,2,0,c_red,0.08)\r\nif round(random(120))=2 on=1\r\nif round(random(3))=2 on=0\r\nif on=1 {if room=rmDenmark nothing=1 else {sound_play(sndFSHHH) draw_sprite_ext(sprSweden,0,320,240,24,24,0,c_white,0.6)}}\r\nscreen_refresh()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "objSurfacer",
+ "index": 19,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

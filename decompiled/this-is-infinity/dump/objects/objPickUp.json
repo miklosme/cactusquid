@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 14,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 12,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=1\r\n//global.",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_transform_set_identity()\r\nd3d_transform_add_rotation_x(image_angle*12)\r\nd3d_transform_add_rotation_y(image_angle*11)\r\nd3d_transform_add_rotation_z(image_angle*13)\r\nd3d_transform_add_translation(x,y+lengthdir_x(y-objCamera.y,image_angle)*on,8+lengthdir_y(y-objCamera.y,image_angle)*on)\r\nd3d_draw_ellipsoid(-3,-3,-3,3,3,3,sprite_get_texture(sprite_index,image_index),2,2,12)\r\nd3d_transform_set_identity()\r\nimage_angle+=1\r\n\r\nif round(random(30))=2 {\r\nd3d_draw_ellipsoid(x-3,y-3,8-3,x+3,y+3,8+3,sprite_get_texture(sprite_index,image_index),2,2,12)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPickUp",
+ "index": 7,
+ "sprite_name": "sprPickUp",
+ "mask_name": "sprMask",
+ "parent_name": null
+}

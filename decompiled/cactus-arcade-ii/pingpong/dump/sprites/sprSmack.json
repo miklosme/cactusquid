@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 66,
+ "height": 33,
+ "bbox_left": 0,
+ "bbox_right": 65,
+ "bbox_bottom": 32,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 30,
+ "origin_y": 15,
+ "name": "sprSmack",
+ "index": 3,
+ "frame_count": 7,
+ "files": [
+  "sprSmack/0.png",
+  "sprSmack/1.png",
+  "sprSmack/2.png",
+  "sprSmack/3.png",
+  "sprSmack/4.png",
+  "sprSmack/5.png",
+  "sprSmack/6.png"
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "alpha=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//draw_set_blend_mode(bm_add)\r\n//draw_circle_color(512,320,1400+random(100),make_color_hsv(0,0,64),c_black,0)\r\ndraw_set_color(c_black)\r\nif mouse_x<48 display_mouse_set(48,display_mouse_get_y())\r\nif mouse_x>976 display_mouse_set(976,display_mouse_get_y())\r\nif mouse_y>480 display_mouse_set(display_mouse_get_x(),480)\r\nif mouse_y<200 display_mouse_set(display_mouse_get_x(),200)\r\ndraw_rectangle(32,480,992,736,0)\r\ndraw_set_color(c_gray)\r\ndraw_rectangle(32,480,992,736,1)\r\ndraw_set_color(c_black)\r\ndraw_triangle(mouse_x-16,481,mouse_x,mouse_y,mouse_x+16,481,0)\r\ndraw_set_color(c_gray)\r\ndraw_line(mouse_x-16,480,mouse_x,mouse_y)\r\ndraw_line(mouse_x+16,480,mouse_x,mouse_y)\r\ndraw_set_font(font2)\r\n\r\ndraw_set_halign(fa_center)\r\ndraw_text(512,60,\"CACTUS GAME ARCADE!\")\r\ndraw_set_font(font1)\r\ndraw_set_color(make_color_hsv(0,0,100))\r\ndraw_text(512,157,\"<  H  T  T  P  :  /  /  W  W  W  .  C  A  C  T  U  S  -  S  O  F  T  .  C  O  .  N  R  /  >\")\r\ndraw_set_halign(fa_left)\r\n\r\ndraw_set_blend_mode(bm_subtract)\r\ndraw_circle_color(512,320,1400+random(100),c_black,make_color_hsv(0,0,64),0)\r\ndraw_set_blend_mode(bm_normal)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 115,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(vk_alt) game_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress F4"
+  }
+ ],
+ "name": "atmosphere",
+ "index": 2,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

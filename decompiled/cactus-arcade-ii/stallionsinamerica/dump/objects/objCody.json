@@ -1,0 +1,577 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 0,
+ "parent": 25,
+ "mask": 23,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_yscale=3\r\nimage_xscale=2\r\nimage_blend=make_color_hsv(random(255),100,255-random(100))\r\nimage_speed=0\r\nglobal.playercolor=image_blend\r\nmove_contact_solid(270,100)\r\nreload=0\r\n//view_angle[0]=10\r\n//draw_set_blend_mode(bm_add)\r\non=1\r\nenergie=100\r\nnext=360\r\ngun1=2\r\ngun2=1\r\nmax1=2\r\nmax2=20\r\ngun=gun1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(explode1) \r\nrepeat(7) instance_create(x-image_xscale*16+random(image_xscale*32),y-image_yscale*16+random(image_yscale*32),objExplosion)\r\nrepeat(4) {my_id=instance_create(x-16+random(32),y-16+random(32),objBigExplosion) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=3 my_id.vspeed=-abs(my_id.vspeed)}\r\nrepeat(3) {my_id=instance_create(x-16+random(32),y-20+random(40),objChunk) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.speed=random(5) my_id.vspeed=-abs(my_id.vspeed) my_id.image_blend=image_blend}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sprite_index=sprPlayer\r\nif place_free(x,y+1) {if place_meeting(x,y,objLadder) and vspeed>=0 {sprite_index=sprClimb gravity=0 vspeed=0} else gravity=0.4} else gravity=0\r\nif gravity>0 {sprite_index=sprJump image_index+=0.25}\r\n//view_angle[0]=(room_width/2-(view_xview[0]+320))*0.01\r\nif mouse_x>x image_xscale=2 else image_xscale=-2\r\nprevious=view_xview[0]\r\nview_xview[0]=(x+mouse_x)/2-320\r\nview_yview[0]=(y+mouse_y)/2-160\r\nif view_yview[0]>800-320 view_yview[0]=800-320\r\nbackground_y[0]=view_yview[0]\r\nbackground_y[1]=view_yview[0]+10\r\nbackground_x[0]+=view_xview[0]-previous\r\nbackground_x[1]+=view_xview[0]-previous\r\nif !place_meeting(x,y,objEnemy) and reload=0 {if energie<100 energie+=0.25}\r\nbackground_color=merge_color(global.bgcolor,global.bgcolor2,0.5-lengthdir_x(0.5,energie*14.4))\r\nif !instance_exists(objEnemy) \r\n{\r\nif next>0 next-=1 else room=intro\r\n}\r\nif reload>0 reload-=1\r\nif y>room_height+200 {instance_destroy()}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 14,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie>0 energie-=1*global.difficulty else instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objEnemy"
+  },
+  {
+   "type": 4,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "move_contact_solid(direction,speed)\r\nvspeed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBlock"
+  },
+  {
+   "type": 5,
+   "subtype": 87,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if place_meeting(x,y,objLadder) {y-=2 image_index+=0.1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard W"
+  },
+  {
+   "type": 5,
+   "subtype": 83,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if place_meeting(x,y,objLadder) {if place_free(x,y+2) y+=2 image_index+=0.1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard S"
+  },
+  {
+   "type": 5,
+   "subtype": 68,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if place_free(x+5,y) x+=5\r\nimage_index+=0.25\r\n//image_xscale=2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard D"
+  },
+  {
+   "type": 5,
+   "subtype": 65,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if place_free(x-5,y) x-=5\r\nimage_index+=0.25\r\n//image_xscale=-2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard A"
+  },
+  {
+   "type": 6,
+   "subtype": 51,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload=0\r\n{\r\ngun=gun2\r\nif global.ammo<1 {gun=0 global.ammo=0} else global.ammo-=1\r\non=1\r\nsound_play(shoot)\r\nif gun=0\r\n{\r\nreload=10\r\nmy_id=instance_create(x,y-8,objBullet)\r\nwith my_id\r\n{\r\ndirection=point_direction(x,y,mouse_x,mouse_y)\r\nadd_x=lengthdir_x(8,direction)\r\nadd_y=lengthdir_y(8,direction)\r\ni=0\r\nwhile !place_meeting(x,y,objBlock) and !place_meeting(x,y,objEnemy) and i<80\r\n{\r\nx+=add_x\r\ny+=add_y\r\ni+=1\r\n}\r\ny+=-8+random(16)\r\nx+=-8+random(16) xprevious=x yprevious=x\r\n}\r\ndir=point_direction(x,y,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\n}\r\n\r\nif gun=2\r\n{\r\nreload=3\r\nmy_id=instance_create(x,y-8,objBullet)\r\nwith my_id\r\n{\r\ndirection=point_direction(x,y,mouse_x,mouse_y)\r\nadd_x=lengthdir_x(8,direction)\r\nadd_y=lengthdir_y(8,direction)\r\ni=0\r\nwhile !place_meeting(x,y,objBlock) and !place_meeting(x,y,objEnemy) and i<80\r\n{\r\nx+=add_x\r\ny+=add_y\r\ni+=1\r\n}\r\ny+=-8+random(16)\r\nx+=-8+random(16) xprevious=x yprevious=x\r\n}\r\ndir=point_direction(x,y,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\n}\r\n\r\nif gun=1\r\n{\r\nglobal.ammo-=4\r\nreload=20\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y-8,objBullet)\r\nwith my_id\r\n{\r\ndirection=point_direction(x,y,mouse_x,mouse_y)-5+random(10)\r\nadd_x=lengthdir_x(8,direction)\r\nadd_y=lengthdir_y(8,direction)\r\ni=0\r\nwhile !place_meeting(x,y,objBlock) and !place_meeting(x,y,objEnemy) and i<80\r\n{\r\nx+=add_x\r\ny+=add_y\r\ni+=1\r\n}\r\ny+=-8+random(16)\r\nx+=-8+random(16) xprevious=x yprevious=x\r\n}\r\n}\r\ndir=point_direction(x,y,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\nmy_id.image_xscale+=0.5\r\nmy_id.image_yscale+=1\r\n}\r\n\r\nif gun=3\r\n{\r\nreload=50\r\ndir=point_direction(x,y-8,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(32,dir),y-8+lengthdir_y(32,dir),objGrenade)\r\nmy_id.direction=dir\r\nmy_id.speed=12\r\nmy_id.image_blend=image_blend\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\nmy_id.image_xscale+=1\r\nmy_id.image_yscale+=2\r\n}\r\n\r\nif gun=4\r\n{\r\nreload=40\r\ndir=point_direction(x,y-8,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(32,dir),y-8+lengthdir_y(32,dir),objRocket)\r\nmy_id.direction=dir\r\nmy_id.speed=12\r\nmy_id.image_blend=image_blend\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\nmy_id.image_xscale+=1\r\nmy_id.image_yscale+=2\r\n}\r\nif global.ammo<0 global.ammo=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_right_button"
+  },
+  {
+   "type": 6,
+   "subtype": 50,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload=0\r\n{\r\ngun=gun1\r\non=1\r\nif global.ammo<1 {gun=0 global.ammo=0} else global.ammo-=1\r\nsound_play(shoot)\r\nif gun=0\r\n{\r\nreload=10\r\nmy_id=instance_create(x,y-8,objBullet)\r\nwith my_id\r\n{\r\ndirection=point_direction(x,y,mouse_x,mouse_y)\r\nadd_x=lengthdir_x(8,direction)\r\nadd_y=lengthdir_y(8,direction)\r\ni=0\r\nwhile !place_meeting(x,y,objBlock) and !place_meeting(x,y,objEnemy) and i<80\r\n{\r\nx+=add_x\r\ny+=add_y\r\ni+=1\r\n}\r\ny+=-8+random(16)\r\nx+=-8+random(16) xprevious=x yprevious=x\r\n}\r\ndir=point_direction(x,y,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\n}\r\n\r\nif gun=2\r\n{\r\nreload=2\r\nmy_id=instance_create(x,y-8,objBullet)\r\nwith my_id\r\n{\r\ndirection=point_direction(x,y,mouse_x,mouse_y)\r\nadd_x=lengthdir_x(8,direction)\r\nadd_y=lengthdir_y(8,direction)\r\ni=0\r\nwhile !place_meeting(x,y,objBlock) and !place_meeting(x,y,objEnemy) and i<80\r\n{\r\nx+=add_x\r\ny+=add_y\r\ni+=1\r\n}\r\ny+=-8+random(16)\r\nx+=-8+random(16) xprevious=x yprevious=x\r\n}\r\ndir=point_direction(x,y,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\n}\r\n\r\nif gun=1\r\n{\r\nreload=20\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y-8,objBullet)\r\nwith my_id\r\n{\r\ndirection=point_direction(x,y,mouse_x,mouse_y)-5+random(10)\r\nadd_x=lengthdir_x(8,direction)\r\nadd_y=lengthdir_y(8,direction)\r\ni=0\r\nwhile !place_meeting(x,y,objBlock) and !place_meeting(x,y,objEnemy) and i<80\r\n{\r\nx+=add_x\r\ny+=add_y\r\ni+=1\r\n}\r\ny+=-8+random(16)\r\nx+=-8+random(16) xprevious=x yprevious=x\r\n}\r\n}\r\ndir=point_direction(x,y,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\nmy_id.image_xscale+=0.5\r\nmy_id.image_yscale+=1\r\n}\r\n\r\nif gun=3\r\n{\r\nreload=50\r\ndir=point_direction(x,y-8,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(32,dir),y-8+lengthdir_y(32,dir),objGrenade)\r\nmy_id.direction=dir\r\nmy_id.speed=12\r\nmy_id.image_blend=image_blend\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\nmy_id.image_xscale+=1\r\nmy_id.image_yscale+=2\r\n}\r\n\r\nif gun=4\r\n{\r\nreload=40\r\ndir=point_direction(x,y-8,mouse_x,mouse_y)\r\nmy_id=instance_create(x+lengthdir_x(32,dir),y-8+lengthdir_y(32,dir),objRocket)\r\nmy_id.direction=dir\r\nmy_id.speed=12\r\nmy_id.image_blend=image_blend\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objCartridge)\r\nmy_id.direction=dir+90*sign(image_xscale)+random(40)*sign(image_xscale)\r\nmy_id.speed=7+random(2)\r\nmy_id.image_blend=image_blend\r\nmy_id.image_xscale+=1\r\nmy_id.image_yscale+=2\r\n}\r\nif global.ammo<0 global.ammo=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_button"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nif sprite_index=sprJump test=8 else test=0\r\ndraw_sprite_ext(sprArm,gun,x,y-8+test,4,image_xscale*0.75,point_direction(x,y-8+test,mouse_x,mouse_y),image_blend,image_alpha)\r\ndist=point_distance(x,y-8+test,mouse_x,mouse_y)\r\ndir=point_direction(x,y-8+test,mouse_x,mouse_y)\r\ni=0\r\nmy_dist=0\r\nrepeat (3)\r\n{\r\nmy_dist+=dist/3\r\ndraw_sprite_ext(sprAim,i,x+lengthdir_x(my_dist,dir),y-8+test+lengthdir_y(my_dist,dir),image_xscale,image_yscale,image_angle,c_white,image_alpha)\r\ni+=1\r\n}\r\nif (reload>max1-2 and gun=gun1) or (reload>max2-2 and gun=gun2) draw_sprite_ext(sprFire,random(3),x+lengthdir_x(32,dir),y-8+lengthdir_y(32,dir),2+random(1),2+random(1),dir,global.firecolor,image_alpha)\r\ndraw_set_color(image_blend)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_text_transformed(view_xview[0]+320,view_yview[0]+24,\"AMMO:\"+string(global.ammo),2,3,0)\r\ndraw_rectangle(view_xview[0]+120,view_yview[0]+24,view_xview[0]+120+4*energie,view_yview[0]+16,0)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 87,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !place_free(x,y+1) and !place_meeting(x,y,objLadder) vspeed=-12",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress W"
+  }
+ ],
+ "name": "objCody",
+ "index": 26,
+ "sprite_name": "sprPlayer",
+ "mask_name": "sprite23",
+ "parent_name": "objPlayer"
+}

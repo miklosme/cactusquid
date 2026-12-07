@@ -1,0 +1,6 @@
+== norrland.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 130, "backgrounds": 6, "sounds": 83, "scripts": 2, "fonts": 6, "objects": 122, "rooms": 33}
+Dec 07, 2026 12:59:47 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check norrland.gmk: LGM_OK Shader=0 Constants=-1 Script=2 Path=0 Sound=83 Background=6 Timeline=0 GmObject=122 Room=33 Include=0 Sprite=130 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=6

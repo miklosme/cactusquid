@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite222,0,320,240,2,2,0,c_white,1)\r\nscreen_refresh()\r\nSS_Init()\r\nglobal.song1=SS_LoadSound(\"s5men.ogg\")\r\nglobal.song2=SS_LoadSound(\"s6lv1.ogg\")\r\nglobal.song3=SS_LoadSound(\"s1lv3.ogg\")\r\nglobal.song4=SS_LoadSound(\"song2.ogg\")\r\nglobal.song5=SS_LoadSound(\"s4lv3.ogg\")\r\nroom_goto_next()\r\nglobal.difficulty=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if room=room1 exit\r\nif !instance_exists(fade_out) {global.quit=1 instance_create(x,y,fade_out)}\r\nexit\r\nSS_StopSound(global.song1)\r\nSS_StopSound(global.song2)\r\nSS_StopSound(global.song3)\r\nSS_StopSound(global.song4)\r\nSS_StopSound(global.song5)\r\nSS_FreeSound(global.song1)\r\nSS_FreeSound(global.song2)\r\nSS_FreeSound(global.song3)\r\nSS_FreeSound(global.song4)\r\nSS_FreeSound(global.song5)\r\ndisplay_reset()\r\nsleep(3000)\r\ngame_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  }
+ ],
+ "name": "loadobj",
+ "index": 79,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

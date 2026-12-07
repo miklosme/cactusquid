@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 115,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 8,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=4\r\nimage_speed=0.15\r\nreload=0\r\nmy_x=240\r\nstart=0\r\nenergie=13\r\nmy_dir=0\r\nimage_index=random(4)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "y+=lengthdir_x(abs(hspeed)*0.25,my_dir)\r\nmy_dir+=2\r\nif energie<=0\r\n{\r\nrepeat (10)\r\n{\r\nmy_id=instance_create(x,y,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\ninstance_create(x,y,pickuprocket)\r\nrepeat (8) {my_id=instance_create(x-32+random(64),y-24+random(48),explosion_fade) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.gravity=0.1 my_id.gravity_direction=90 my_id.speed=random(4)}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y,blood_spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=4+random(6)\r\n}\r\nsound_play(expell)\r\ndir=0\r\nplayer_create.shake=8\r\nrepeat (6)\r\n{\r\nmy_id=instance_create(x-8,y,blood_splat)\r\nmy_id.direction=dir\r\nmy_id.speed=2\r\ndir+=360/6\r\n}\r\ndir=0\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x-8,y,smoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\ninstance_destroy()\r\nexit\r\n}\r\nif start=1\r\n{\r\nif sprite_index=spinn_activate\r\n{\r\nif image_index>0 image_index-=0.25 else {sprite_index=spinn_still image_speed=0.15}\r\n}\r\n}\r\nif start=0\r\n{\r\nif x>my_x hspeed=-2 else {if hspeed<0 hspeed+=0.05 else hspeed=0}\r\n}\r\nif speed>0 exit\r\nif sprite_index=spinn_still {sprite_index=spinn_activate image_speed=0 image_index=0}\r\nif sprite_index=spinn_activate\r\n{\r\nif image_index<3 image_index+=0.25 else {image_index=0 sprite_index=spinn_spinn}\r\n}\r\nif sprite_index=spinn_spinn\r\n{\r\nif image_index<15 image_index+=0.25 else {start=1 image_index=3 sprite_index=spinn_activate gravity_direction=0 gravity=0.2 exit}\r\nif reload>0 {reload-=1 exit}\r\ndir=0\r\nreload=6\r\nsound_play(longshot)\r\nrepeat (4)\r\n{\r\nmy_id=instance_create(x-8+lengthdir_x(32,-image_index*(90/16)+dir),y-12+lengthdir_y(32,-image_index*(90/16)+dir),small_blood)\r\nmy_id.direction=-image_index*(90/16)+dir\r\nmy_id.speed=4\r\ndir+=90\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "energie=-1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with missile"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start=1 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "spinn",
+ "index": 54,
+ "sprite_name": "spinn_still",
+ "mask_name": null,
+ "parent_name": "enemy"
+}

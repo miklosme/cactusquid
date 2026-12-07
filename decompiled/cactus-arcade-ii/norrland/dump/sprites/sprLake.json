@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 512,
+ "height": 240,
+ "bbox_left": 0,
+ "bbox_right": 511,
+ "bbox_bottom": 231,
+ "bbox_top": 75,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprLake",
+ "index": 122,
+ "frame_count": 6,
+ "files": [
+  "sprLake/0.png",
+  "sprLake/1.png",
+  "sprLake/2.png",
+  "sprLake/3.png",
+  "sprLake/4.png",
+  "sprLake/5.png"
+ ]
+}

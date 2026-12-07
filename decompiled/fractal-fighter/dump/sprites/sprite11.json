@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 427,
+ "height": 80,
+ "bbox_left": 1,
+ "bbox_right": 425,
+ "bbox_bottom": 78,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 213,
+ "origin_y": 40,
+ "name": "sprite11",
+ "index": 11,
+ "frame_count": 1,
+ "files": [
+  "sprite11/0.png"
+ ]
+}

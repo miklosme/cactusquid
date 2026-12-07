@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 8,
+ "height": 8,
+ "bbox_left": 0,
+ "bbox_right": 7,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "blinkspr",
+ "index": 181,
+ "frame_count": 3,
+ "files": [
+  "blinkspr/0.png",
+  "blinkspr/1.png",
+  "blinkspr/2.png"
+ ]
+}

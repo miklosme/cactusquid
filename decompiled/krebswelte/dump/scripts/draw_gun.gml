@@ -1,0 +1,8 @@
+draw_sprite_outline(sprGuns1big,index1,argument0,argument1)
+draw_sprite_outline(sprGuns2big,index2,argument0+24,argument1)
+draw_sprite_outline(sprGuns3big,index3,argument0+56,argument1)
+draw_sprite_outline(sprGuns4big,index4,argument0+88,argument1)
+draw_sprite_filling(sprGuns1big,index1,argument0,argument1,argument2)
+draw_sprite_filling(sprGuns2big,index2,argument0+24,argument1,argument2)
+draw_sprite_filling(sprGuns3big,index3,argument0+56,argument1,argument2)
+draw_sprite_filling(sprGuns4big,index4,argument0+88,argument1,argument2)

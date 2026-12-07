@@ -1,0 +1,627 @@
+{
+ "gm_version": "7.0",
+ "game_id": 734419,
+ "trailing_bytes_after_parse": 3380,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   1,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 10,
+   "name": "room10"
+  },
+  {
+   "index": 4,
+   "name": "level1"
+  },
+  {
+   "index": 2,
+   "name": "level2"
+  },
+  {
+   "index": 0,
+   "name": "level3"
+  },
+  {
+   "index": 6,
+   "name": "level4"
+  },
+  {
+   "index": 7,
+   "name": "level5"
+  },
+  {
+   "index": 8,
+   "name": "level6"
+  },
+  {
+   "index": 9,
+   "name": "level7"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "fmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "fmod.dll",
+    "filepath": "E:\\Games\\7Precision\\fmod.dll",
+    "original": 1,
+    "original_size": 161280,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "jbfmod.dll",
+   "meta": {
+    "version": 620,
+    "filename": "jbfmod.dll",
+    "filepath": "E:\\Games\\7Precision\\jbfmod.dll",
+    "original": 1,
+    "original_size": 60928,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "base3.xm",
+   "meta": {
+    "version": 620,
+    "filename": "base3.xm",
+    "filepath": "E:\\Games\\7Precision\\base3.xm",
+    "original": 1,
+    "original_size": 277658,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "downloaddll.dll",
+   "meta": {
+    "version": 620,
+    "filename": "downloaddll.dll",
+    "filepath": "E:\\Games\\ohst\\example\\downloaddll.dll",
+    "original": 1,
+    "original_size": 34816,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 24,
+  "backgrounds": 4,
+  "sounds": 5,
+  "scripts": 50,
+  "fonts": 2,
+  "objects": 16,
+  "rooms": 8,
+  "included_files": 4
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "house1"
+   },
+   {
+    "index": 2,
+    "name": "house2"
+   },
+   {
+    "index": 3,
+    "name": "house3"
+   },
+   {
+    "index": 4,
+    "name": "bottle_spr"
+   },
+   {
+    "index": 5,
+    "name": "player_mask"
+   },
+   {
+    "index": 6,
+    "name": "house1_mask"
+   },
+   {
+    "index": 7,
+    "name": "house2_mask"
+   },
+   {
+    "index": 8,
+    "name": "house3_mask"
+   },
+   {
+    "index": 9,
+    "name": "ladder_spr"
+   },
+   {
+    "index": 10,
+    "name": "appear_spr"
+   },
+   {
+    "index": 11,
+    "name": "climb_spr"
+   },
+   {
+    "index": 12,
+    "name": "city_sprite"
+   },
+   {
+    "index": 13,
+    "name": "cloud_sprite1"
+   },
+   {
+    "index": 14,
+    "name": "cloud_sprite2"
+   },
+   {
+    "index": 15,
+    "name": "stars1"
+   },
+   {
+    "index": 16,
+    "name": "stars2"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprite19"
+   },
+   {
+    "index": 20,
+    "name": "clockspr"
+   },
+   {
+    "index": 21,
+    "name": "sprite21"
+   },
+   {
+    "index": 22,
+    "name": "sprStreck"
+   },
+   {
+    "index": 23,
+    "name": "sprite23"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "beer_spawn_snd"
+   },
+   {
+    "index": 1,
+    "name": "beer_get"
+   },
+   {
+    "index": 2,
+    "name": "jump"
+   },
+   {
+    "index": 3,
+    "name": "land"
+   },
+   {
+    "index": 4,
+    "name": "hit_wall"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   },
+   {
+    "index": 1,
+    "name": "background1"
+   },
+   {
+    "index": 2,
+    "name": "background2"
+   },
+   {
+    "index": 3,
+    "name": "background3"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 1,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 2,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 3,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 4,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 5,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 6,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 7,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 8,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 9,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 10,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 11,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 12,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 13,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 14,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 15,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 16,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 17,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 18,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 19,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 20,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 21,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 22,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 23,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 24,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 25,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 26,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 27,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 28,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 29,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 30,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_stop_song"
+   },
+   {
+    "index": 49,
+    "name": "download_file"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "normal_house"
+   },
+   {
+    "index": 2,
+    "name": "beer_spawn"
+   },
+   {
+    "index": 3,
+    "name": "house_parent"
+   },
+   {
+    "index": 4,
+    "name": "smaller_house"
+   },
+   {
+    "index": 5,
+    "name": "smallest_house"
+   },
+   {
+    "index": 6,
+    "name": "ladder"
+   },
+   {
+    "index": 7,
+    "name": "beer_bottle"
+   },
+   {
+    "index": 8,
+    "name": "climb_down"
+   },
+   {
+    "index": 10,
+    "name": "background_check"
+   },
+   {
+    "index": 11,
+    "name": "smoke"
+   },
+   {
+    "index": 12,
+    "name": "title"
+   },
+   {
+    "index": 13,
+    "name": "clock"
+   },
+   {
+    "index": 14,
+    "name": "objStreck"
+   },
+   {
+    "index": 15,
+    "name": "GameOver"
+   },
+   {
+    "index": 16,
+    "name": "loadgame"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "level3"
+   },
+   {
+    "index": 2,
+    "name": "level2"
+   },
+   {
+    "index": 4,
+    "name": "level1"
+   },
+   {
+    "index": 6,
+    "name": "level4"
+   },
+   {
+    "index": 7,
+    "name": "level5"
+   },
+   {
+    "index": 8,
+    "name": "level6"
+   },
+   {
+    "index": 9,
+    "name": "level7"
+   },
+   {
+    "index": 10,
+    "name": "room10"
+   }
+  ]
+ }
+}

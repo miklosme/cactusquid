@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "bird2.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndBird1",
+ "index": 35,
+ "stored_compressed": true,
+ "file": "sndBird1.wav"
+}

@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 80,
+ "bbox_left": 16,
+ "bbox_right": 47,
+ "bbox_bottom": 79,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 48,
+ "name": "sprCaptainGun",
+ "index": 59,
+ "frame_count": 10,
+ "files": [
+  "sprCaptainGun/0.png",
+  "sprCaptainGun/1.png",
+  "sprCaptainGun/2.png",
+  "sprCaptainGun/3.png",
+  "sprCaptainGun/4.png",
+  "sprCaptainGun/5.png",
+  "sprCaptainGun/6.png",
+  "sprCaptainGun/7.png",
+  "sprCaptainGun/8.png",
+  "sprCaptainGun/9.png"
+ ]
+}

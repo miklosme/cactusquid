@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 2,
+ "persistent": 0,
+ "parent": 24,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "wingdir=0\r\nmy_dir=0\r\n\r\nz=50-random(100)\r\nxpos=-random(80)\r\nwing_length1=3+random(4)\r\nwing_width1=1+random(2)\r\nneck_length=wing_width1+random(3)\r\nneck_width=0.5+random(0.5)\r\nhead_width=neck_width+0.25+random(0.25)\r\nhead_length=head_width+random(1)\r\ndir_add=-0.5+random(1)\r\ndirection=90\r\nspeed=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "direction+=dir_add\r\ndir_add-=0.01-random(0.02)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if point_distance(x,y,160,120)>260 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_culling(0)\r\nd3d_set_lighting(1)\r\nd3d_light_define_point(1,x-100,y-100,z+100,99999,c_white)\r\nd3d_light_enable(1,1)\r\nd3d_light_define_point(2,x+100,y+100,z+100,99999,c_white)\r\nd3d_light_enable(2,1)\r\nspeed=neck_length*0.5 \r\nif y<-100 instance_destroy()\r\nwingdir=lengthdir_x(60,my_dir)\r\nmy_dir+=8\r\ndraw_set_alpha(1)\r\ndraw_set_color(global.birdcolor)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(wingdir)\r\nd3d_transform_add_rotation_z(direction-90+wingdir2)\r\nd3d_transform_add_translation(x,y,z)\r\nd3d_draw_floor(-wing_length1*2,-wing_width1,0,0,wing_width1,0,-1,1,1)\r\nd3d_transform_set_identity()\r\n\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(-wingdir)\r\nd3d_transform_add_rotation_z(direction-90-wingdir2)\r\nd3d_transform_add_translation(x,y,z)\r\nd3d_draw_floor(0,-wing_width1,0,wing_length1*2,wing_width1,0,-1,1,1)\r\nd3d_transform_set_identity()\r\n\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_z(direction-90)\r\nd3d_transform_add_translation(x,y,z)\r\nd3d_draw_floor(-neck_width,-neck_length*0.4,0,neck_width,neck_length,0,-1,1,1)\r\nd3d_draw_floor(-head_width,-neck_length,0,head_width,-neck_length-head_length,0,-1,1,1)\r\nd3d_transform_set_identity()\r\ndraw_set_alpha(1)\r\ndraw_set_color(c_white)\r\nd3d_set_culling(1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "birds",
+ "index": 25,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": "bg_object"
+}

@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 0,
+ "bbox_right": 15,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprite85",
+ "index": 85,
+ "frame_count": 8,
+ "files": [
+  "sprite85/0.png",
+  "sprite85/1.png",
+  "sprite85/2.png",
+  "sprite85/3.png",
+  "sprite85/4.png",
+  "sprite85/5.png",
+  "sprite85/6.png",
+  "sprite85/7.png"
+ ]
+}

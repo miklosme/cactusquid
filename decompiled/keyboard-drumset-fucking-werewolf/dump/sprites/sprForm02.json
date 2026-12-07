@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 128,
+ "bbox_left": 15,
+ "bbox_right": 83,
+ "bbox_bottom": 108,
+ "bbox_top": 17,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 60,
+ "origin_y": 64,
+ "name": "sprForm02",
+ "index": 52,
+ "frame_count": 4,
+ "files": [
+  "sprForm02/0.png",
+  "sprForm02/1.png",
+  "sprForm02/2.png",
+  "sprForm02/3.png"
+ ]
+}

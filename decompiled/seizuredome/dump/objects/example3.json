@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//Create SXMS\r\nsxms_create(working_directory+\"\\SXMS-3.dll\",1);\r\n\r\n//Create the system\r\nsxfmod_system_create();\r\n//Set the output mode to WINMM\r\nsxfmod_system_setOutput(sxms.FMOD_OUTPUTTYPE_WINMM);\r\n//Initialize SXMS normally with 4 channels\r\nsxfmod_system_init(4,sxms.FMOD_INIT_NORMAL,0);\r\n\r\n//This is only needed for passworded FSB, otherwise you don't need this\r\nsxms.FMOD_CREATESOUNDEXINFO[15] = \"MyPassword\";\r\n\r\n//Since we are using a password, we need to set argument2 to 1.  Otherwise this would be 0\r\nsxfmod_system_createSound(working_directory+\"\\bank.fsb\",sxms.FMOD_SOFTWARE|sxms.FMOD_2D,1,0);\r\n\r\n//Pull Subsounds from the FSB:  Argument order is:\r\n//Sound Index of FSB, SubSound 'Track' in FSB, Sound Index to put subsound in\r\nsxfmod_sound_getSubSound(0,0,1);\r\nsxfmod_sound_getSubSound(0,1,2);\r\nsxfmod_sound_getSubSound(0,2,3);\r\nsxfmod_sound_getSubSound(0,3,4);",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_text(0,0,\"Press 1-4 for sound effects\");",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 52,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//play sound 4\r\nsxfmod_system_playSound(4,sxms.FMOD_CHANNEL_FREE,0);",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress 4"
+  },
+  {
+   "type": 9,
+   "subtype": 51,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//play sound 3\r\nsxfmod_system_playSound(3,sxms.FMOD_CHANNEL_FREE,0);",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress 3"
+  },
+  {
+   "type": 9,
+   "subtype": 50,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//play sound 2\r\nsxfmod_system_playSound(2,sxms.FMOD_CHANNEL_FREE,0);",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress 2"
+  },
+  {
+   "type": 9,
+   "subtype": 49,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//play sound 1\r\nsxfmod_system_playSound(1,sxms.FMOD_CHANNEL_FREE,0);",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress 1"
+  }
+ ],
+ "name": "example3",
+ "index": 30,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

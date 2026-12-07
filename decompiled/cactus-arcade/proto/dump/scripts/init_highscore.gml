@@ -1,0 +1,19 @@
+if !file_exists("highscore")
+{
+my_file=file_text_open_write("highscore")
+file_text_write_string(my_file,"0")
+file_text_writeln(my_file)
+file_text_write_string(my_file,"0")
+global.highscore1=0
+global.highscore2=0
+file_text_close(my_file)
+}
+else
+{
+my_file=file_text_open_read("highscore")
+global.highscore1=file_text_read_real(my_file)
+file_text_readln(my_file)
+global.highscore2=file_text_read_real(my_file)
+file_text_close(my_file)
+}
+global.my_score=0

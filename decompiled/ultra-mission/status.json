@@ -1,0 +1,10 @@
+[
+ {
+  "exe": "ultramission/ultramission.exe",
+  "engine": "gm7",
+  "detail": "Game Maker 7.0 (gamedata magic at 1980000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gmk loads in LateralGM"
+ }
+]

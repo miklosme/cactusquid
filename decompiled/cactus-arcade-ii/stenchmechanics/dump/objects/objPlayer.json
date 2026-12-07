@@ -1,0 +1,534 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 1,
+ "parent": -100,
+ "mask": 6,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nnaked=1\r\narmed=0\r\nglobal.exposed=0\r\nreload=0\r\nglobal.roomx=4\r\nglobal.roomy=8\r\nmy_id=instance_create(x,y,objMessage)\r\nwith my_id\r\n{\r\nmy_text[0]=\"Oh boy, it's#already morning?\"\r\nmy_text[1]=\"If I had known this#job was so tough...\"\r\nmy_text[2]=\"I wouldn't have taken it.\"\r\nmy_text[3]=\"And the captain is#such an asshole!\"\r\nmy_text[4]=\"Thank god it's only two weeks#left before we go home!\"\r\nmessages=4\r\n}\r\npause=30\r\ntest=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>0 reload-=1\r\nif place_free(x,y+1)\r\n{\r\nif place_meeting(x,y,objLadder) {if place_free(x,y+16) sprite_index=sprPlayerClimb else sprite_index=sprPlayer if vspeed>0 vspeed=0 gravity=0} else {sprite_index=sprPlayerFall gravity=1}\r\n}\r\nelse\r\n{\r\ngravity=0\r\n}\r\n\r\n\r\nif room=x4y8 {global.check=1 with objLight {if on=0 global.check=0} global.x4y8lights=global.check}\r\nif room=x3y7 {global.check=1 with objLight {if on=0 global.check=0} global.x3y7lights=global.check}\r\nif room=x3y6 {global.check=1 with objLight {if on=0 global.check=0} global.x3y6lights=global.check}\r\nif room=x3y4 {global.check=1 with objLight {if on=0 global.check=0} global.x3y4lights=global.check}\r\nif room=x5y9 {global.check=1 with objLight {if on=0 global.check=0} global.x5y9lights=global.check}\r\nif room=x5y7 {global.check=1 with objLight {if on=0 global.check=0} global.x5y7lights=global.check}\r\nif room=x4y7 {global.check=1 with objLight {if on=0 global.check=0} global.x4y7lights=global.check}\r\n\r\nif global.x4y8lights+global.x3y7lights+global.x3y6lights+global.x3y4lights+global.x5y9lights+global.x5y7lights+global.x4y7lights=7 global.lights=1 else global.lights=0\r\nif instance_exists(objMessage) pause=30\r\nif place_meeting(x,y,objSwitch) {if pause<30 pause+=1}\r\nif global.lights=1 and global.findcorpse1=1 and global.findcorpse2=1 and global.foundblood=1 and global.worker=1 and global.patologist=1 \r\n{\r\nif pause>0 {pause-=1 exit}\r\nif test=0\r\n{\r\ntest=1\r\nmy_id=instance_create(x,y,objMessage)\r\nmy_id.my_text[0]=\"'Attention everyone!!#This is the captain speaking!'\"\r\nmy_id.my_text[1]=\"'I see that my notes have#gone completely unnoticed!'\"\r\nmy_id.my_text[2]=\"'The generators are going#to overheat if this keeps up!'\"\r\nmy_id.my_text[3]=\"'Everyone come to the engine#room so we can talk about it!'\"\r\nmy_id.my_text[4]=\"'That is all.#Over and out.'\"\r\nmy_id.messages=4\r\n}\r\n}\r\nelse\r\n{\r\ntest=0\r\npause=30\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 47,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.visible=0 exit\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x-12+random(24),y-12+random(24),objBloodSmoke)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=0.5+random(2)\r\n}\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x-12+random(24),y-24+random(24),objBloodDrop)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=4+random(4)\r\nmy_id.vspeed=-abs(my_id.vspeed)\r\n}\r\ninstance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objGiraffe"
+  },
+  {
+   "type": 4,
+   "subtype": 5,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.exposed=0 and naked=1\r\n{\r\nglobal.exposed=1\r\nmy_id=instance_create(x,y,objMessage)\r\nwith my_id\r\n{\r\nmy_text[0]=\"Wow, that stench is foul!#I've never felt anything like it.\"\r\nmy_text[1]=\"I'm starting to feel#a bit light headed...\"\r\nmy_text[2]=\"Maybe I should've#put my suit on.\"\r\nmessages=2\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objSmoke"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "move_contact_solid(direction,speed)\r\nvspeed=0\r\nsprite_index=sprPlayer",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBlock"
+  },
+  {
+   "type": 5,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>0 exit\r\nif armed=1 and (sprite_index=sprPlayer or sprite_index=sprPlayerNaked or sprite_index=sprPlayerNakedGun or sprite_index=sprPlayerGun)\r\n{\r\nreload=2\r\nmy_id=instance_create(x+image_xscale*8,y-armed*8,objBullet)\r\nmy_id.direction=90-image_xscale*90-5+random(10)\r\nmy_id.speed=24\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard Z"
+  },
+  {
+   "type": 5,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objMessage) exit\r\nif place_meeting(x,y,objLadder) {if place_free(x,y+8) {y+=8 image_index+=1} else move_contact_solid(270,8)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard down"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objMessage) exit\r\nif place_free(x+8,y) and gravity=0 \r\n{ \r\nx+=8\r\nimage_xscale=1\r\nimage_index+=1\r\nif !place_meeting(x,y,objLadder) sprite_index=sprPlayer\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objMessage) exit\r\nif place_meeting(x,y,objLadder) {if place_free(x,y-8) and place_meeting(x,y-8,objLadder) {y-=8 image_index+=1}}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard up"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(objMessage) exit\r\nif place_free(x-8,y) and gravity=0 \r\n{\r\nx-=8\r\nimage_xscale=-1\r\nimage_index+=1\r\nif !place_meeting(x,y,objLadder) sprite_index=sprPlayer\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "go_to_next()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if naked=1\r\n{\r\nif sprite_index=sprPlayer sprite_index=sprPlayerNaked\r\nif sprite_index=sprPlayerClimb sprite_index=sprPlayerNakedClimb\r\nif sprite_index=sprPlayerFall sprite_index=sprPlayerNakedFall\r\n}\r\nif armed=1\r\n{\r\nif sprite_index=sprPlayer  sprite_index=sprPlayerGun\r\nif sprite_index=sprPlayerNaked sprite_index=sprPlayerNakedGun\r\n}\r\ndraw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objPlayer",
+ "index": 1,
+ "sprite_name": "sprPlayer",
+ "mask_name": "sprPlayerMask",
+ "parent_name": null
+}

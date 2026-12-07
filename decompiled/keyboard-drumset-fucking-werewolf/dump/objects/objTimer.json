@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.deathcause=0\r\nglobal.pickups=0\r\nstart=current_time\r\nglobal.headcount=0\r\non=0\r\nglobal.getcd=0\r\nglobal.showcd=0\r\nglobal.points=0\r\ntext_show=0\r\nmyx=0\r\nmyy=0\r\nspeedup=0\r\nsound_play(sndMusic)\r\nstart=current_time\r\nglobal.headcount=0\r\non=0\r\nglobal.getcd=0\r\nglobal.showcd=0\r\nglobal.points=0\r\ntext_show=0\r\nmyx=0\r\nmyy=0\r\nspeedup=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if current_time-start>=68040 and speedup=0 {\r\nspeedup=1\r\nwith objWolf {\r\nbackground_hspeed[0]-=1\r\nbackground_hspeed[1]-=2\r\nbackground_hspeed[2]-=4\r\nwith objRunner image_speed+=0.15\r\nbgblink=1\r\nimage_speed=0.5\r\nsprite_index=sprWerewolfrun\r\nspeedup=170\r\nwith objRunner alarm[1]=50+random(500)\r\n}\r\n}\r\nif current_time-start>=40000 and current_time-start<53930 {\r\nif room=level1 or room=level1Fall {\r\nglobal.points+=global.pickups\r\nif instance_exists(objBatCount) global.points+=1\r\nif global.pickups>=10 room=level2intro else {global.deathcause=1 game_over() room=rmGameOver}\r\n}\r\n}\r\nif current_time-start>=53930 and current_time-start<54900 {\r\nif room=level2 {\r\nif objFlex.sprite_index=sprChange03 {global.points+=round((current_time-start-55000)*(1/1000)) room=level3intro} else {global.deathcause=3 game_over() room=rmGameOver}\r\n}\r\n}\r\nif current_time-start>=54900 and current_time-start<80960 {\r\nif room=level3intro {\r\nroom=level3\r\n}\r\n}\r\nif current_time-start>=80960 and current_time-start<93980 {\r\nif room=level3 {\r\nglobal.points+=global.headcount\r\nglobal.points+=objWolf.life+1\r\nif global.headcount>=6 room=level3D else {global.deathcause=2 game_over() room=rmGameOver}\r\n}\r\n}\r\nif current_time-start>=93980 and current_time-start<133030 {\r\nif room=level3D {\r\nif global.parts>=6 room=level4 else {global.deathcause=4 game_over() room=rmGameOver}\r\n}\r\n}\r\nif current_time-start>=133030 and current_time-start<136110 {\r\nif room=level4 {\r\nglobal.points+=objWerewolfTop.life+1\r\nroom=level6\r\n}\r\n}\r\nif current_time-start>=136110 and current_time-start<139420 {\r\nif room=level6 {if objSkeleton.current>=6 room=level5intro else {global.deathcause=5 game_over() room=rmGameOver}}\r\n}\r\nif current_time-start>=139420 and current_time-start<145820 {\r\nif room=level5intro room=level5cutscene\r\n}\r\nif current_time-start>=145820 and current_time-start<165390 {\r\nif room=level5cutscene room=level5\r\n}\r\nif current_time-start>=165390 {\r\nif room=level5 {if instance_exists(objBossHead) {global.deathcause=6 game_over() room=rmGameOver} else room=rmEnd}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 4,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if room=level4 text_show=150",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_start"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=1 {draw_surface(global.surf,0,0) exit}\r\n\r\nif text_show>0 {\r\ntext_show-=1\r\nmy_x=-3+random(6)\r\nmy_y=-3+random(6)\r\ndraw_set_color(make_color_hsv(random(255),255,255))\r\ndraw_set_font(fntTitleScreen)\r\ndraw_set_halign(fa_center)\r\ndraw_text_transformed(room_width/2+my_x-2,room_height/4+my_y,\"KILL OR BE KILLED!\",2.25,2.25,0)\r\ndraw_text_transformed(room_width/2+my_x+2,room_height/4+my_y,\"KILL OR BE KILLED!\",2.25,2.25,0)\r\ndraw_text_transformed(room_width/2+my_x,room_height/4+my_y-2,\"KILL OR BE KILLED!\",2.25,2.25,0)\r\ndraw_text_transformed(room_width/2+my_x,room_height/4+my_y+2,\"KILL OR BE KILLED!\",2.25,2.25,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2+my_x,room_height/4+my_y,\"KILL OR BE KILLED!\",2.25,2.25,0)\r\n}\r\n\r\nif room=level1 or room=level1Fall {\r\nimage_angle=random(360)\r\nimage_xscale=2+random(1)\r\nimage_yscale=2+random(1)\r\nimage_blend=merge_color(c_white,c_lime,random(0.5))\r\nsprite_index=sprParticle\r\ndraw_sprite_ext(sprite_index,image_index,room_width-106-2,36,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,room_width-106,36-2,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,room_width-106,36+2,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,room_width-106+2,36,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\n\r\ndraw_sprite_ext(sprite_index,image_index,room_width-106,36,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\ndraw_set_halign(fa_center)\r\nwith objPlayer {\r\ni=0\r\nrepeat (life) {\r\ndraw_sprite_ext(sprBatCount,0,32+i*48,36,2.5,2.5,image_angle,c_white,image_alpha)\r\ni+=1\r\n}\r\n}\r\ndraw_set_font(fntGameplay)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width-48-1,24,string(global.pickups)+\"/10\",2,2,0)\r\ndraw_text_transformed(room_width-48+1,24,string(global.pickups)+\"/10\",2,2,0)\r\ndraw_text_transformed(room_width-48,24+1,string(global.pickups)+\"/10\",2,2,0)\r\ndraw_text_transformed(room_width-48,24-1,string(global.pickups)+\"/10\",2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width-48,24,string(global.pickups)+\"/10\",2,2,0)\r\ndraw_set_font(fntTimer)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-1,24,string(round((40000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2+1,24,string(round((40000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24+1,string(round((40000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24-1,string(round((40000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,24,string(round((40000-(current_time-start))*(1/1000))),2,2,0)\r\n}\r\n\r\nif room=level2\r\n{\r\ndraw_set_font(fntTimer)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-1,24,string(round((55000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2+1,24,string(round((55000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24+1,string(round((55000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24-1,string(round((55000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,24,string(round((55000-(current_time-start))*(1/1000))),2,2,0)\r\n}\r\n\r\nif room=level3\r\n{\r\nimage_angle=0\r\ndraw_set_font(fntTimer)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-1,24,string(round((80960-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2+1,24,string(round((80960-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24+1,string(round((80960-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24-1,string(round((80960-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,24,string(round((80960-(current_time-start))*(1/1000))),2,2,0)\r\n\r\nsprite_index=sprHeadcount\r\n\r\ndraw_sprite_ext(sprite_index,image_index,room_width-106,36,2,2,image_angle,c_white,image_alpha)\r\ndraw_set_halign(fa_center)\r\n\r\ndraw_set_font(fntGameplay)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width-48-1,24,string(global.headcount)+\"/6\",2,2,0)\r\ndraw_text_transformed(room_width-48+1,24,string(global.headcount)+\"/6\",2,2,0)\r\ndraw_text_transformed(room_width-48,24+1,string(global.headcount)+\"/6\",2,2,0)\r\ndraw_text_transformed(room_width-48,24-1,string(global.headcount)+\"/6\",2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width-48,24,string(global.headcount)+\"/6\",2,2,0)\r\n\r\n\r\n}\r\n\r\nif room=level4\r\n{\r\ndraw_set_font(fntTimer)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-1,24,string(round((133000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2+1,24,string(round((133000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24+1,string(round((133000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,24-1,string(round((133000-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,24,string(round((133000-(current_time-start))*(1/1000))),2,2,0)\r\n}\r\n\r\nif room=level5 {\r\ndraw_set_font(fntTimer)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-1,view_yview[0]+24,string(round((165390-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2+1,view_yview[0]+24,string(round((165390-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,view_yview[0]+24+1,string(round((165390-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,view_yview[0]+24-1,string(round((165390-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,view_yview[0]+24,string(round((165390-(current_time-start))*(1/1000))),2,2,0)\r\n}\r\n\r\nif room=level6 {\r\ndraw_set_font(fntTimer)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(room_width/2-1,view_yview[0]+24,string(round((136110-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2+1,view_yview[0]+24,string(round((136110-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,view_yview[0]+24+1,string(round((136110-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_text_transformed(room_width/2,view_yview[0]+24-1,string(round((136110-(current_time-start))*(1/1000))),2,2,0)\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2,view_yview[0]+24,string(round((136110-(current_time-start))*(1/1000))),2,2,0)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_stop(sndMusic)\r\ngame_restart()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  }
+ ],
+ "name": "objTimer",
+ "index": 32,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

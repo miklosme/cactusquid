@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 55,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=3\r\nimage_yscale=3\r\nhead1=1\r\nhead2=1\r\nimage_speed=0.12\r\nindex=0\r\nalarm[0]=100\r\nspit=0\r\ninstance_create(x-142*image_xscale,y-150*image_yscale,objMinigun)\r\ninstance_create(x-49*image_xscale,y-125*image_yscale,objHatch)\r\n\r\ninstance_create(x-170*image_xscale,y-240*image_yscale,objBossHead)\r\nhead2=instance_create(x-93*image_xscale,y-15*image_yscale,objBossHeadMask)\r\nglobal.mortal=1\r\nglobal.tries=3\r\n\r\nshake=0\r\n\r\nthroatblood=400\r\ndir=0\r\n\r\nexploded=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "spit=3\r\nalarm[0]=600\r\nindex=0\r\nmy_id=instance_create(x-116*image_xscale,y-32*image_yscale,objEye)\r\nmy_id.direction=106\r\nmy_id.speed=5+spit*3",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(240))=2 {\r\ninstance_create(random(room_width),room_height+96,objHouseFloatAni)\r\n}\r\n\r\nif round(random(50))=2 {\r\ninstance_create(random(room_width),room_height+96,objHouseFloat)\r\n}\r\n\r\nif !instance_exists(objBossHead) {\r\nif exploded=0 {exploded=1 sound_play(sndBossDie)}\r\nif round(random(12))=2 {\r\nshake=5+random(15)\r\nmyx=x-random(150*image_xscale)\r\nmyy=y-random(240*image_yscale)\r\nrepeat (12) {\r\nmy_id=instance_create(myx-64+random(128),myy-64+random(128),objSmoke)\r\nmy_id.direction=random(360)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.speed=random(3)\r\nmy_id.image_blend=merge_color(c_yellow,c_orange,random(1))\r\nmy_id.image_xscale=4\r\nmy_id.image_yscale=4\r\nmy_id.image_speed=0.2\r\n}\r\n}\r\ny+=1\r\nobjMinigun.my_x=-shake+random(shake*2)\r\nobjMinigun.my_y=-shake+random(shake*2)\r\nobjHatch.shake=shake\r\nwith objHatch y+=1\r\nwith objMinigun y+=1\r\nhead2.x=x-93*image_xscale-shake+random(shake*2)\r\nhead2.y=y-15*image_yscale-shake+random(shake*2)\r\nexit\r\n}\r\n\r\nif throatblood>0 {\r\nthroatblood-=1\r\nif throatblood=145 {\r\nrepeat (12) {\r\nmy_id=instance_create(x-108*image_xscale,y-133*image_yscale,objSmoke)\r\nmy_id.direction=random(360)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.speed=random(3)\r\nmy_id.image_blend=merge_color(c_maroon,c_red,random(1))\r\nmy_id.image_xscale=3\r\nmy_id.image_yscale=3\r\nmy_id.image_speed=0.2\r\n}\r\n}\r\nif throatblood<100 {\r\nif frac(throatblood*0.5)=0 {\r\nmy_id=instance_create(x-108*image_xscale,y-133*image_yscale,objThroatBlood)\r\nmy_id.direction=170-throatblood*0.35\r\nmy_id.speed=10+throatblood*0.05\r\n}\r\n} \r\n} else throatblood=700\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if shake>0 shake-=1\r\ndraw_sprite_ext(sprBossarm,0,x-119*image_xscale+lengthdir_y(12,dir),y-98*image_yscale+abs(lengthdir_x(8,dir)),image_xscale,image_yscale,lengthdir_x(3,dir),image_blend,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x-shake+random(shake*2),y-shake+random(shake*2),image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nif index<5.9 index+=0.1 else {\r\nindex=0\r\nif spit>0 {\r\nspit-=1\r\nmy_id=instance_create(x-120*image_xscale,y-38*image_yscale,objEye)\r\nmy_id.direction=106\r\nmy_id.speed=5+spit*3\r\n}\r\n}\r\nif instance_exists(objBossHeadMask) {\r\nif spit<=0 draw_sprite_ext(sprBosshead01,floor(index),x-93*image_xscale-shake+random(shake*2),y-15*image_yscale-shake+random(shake*2),image_xscale,image_yscale,image_angle,image_blend,image_alpha) else {\r\ndraw_sprite_ext(sprBossHeadSpit,floor(index),x-93*image_xscale-shake+random(shake*2),y-15*image_yscale-shake+random(shake*2),image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n}\r\n} else draw_sprite_ext(sprBossheadDead,floor(index),x-93*image_xscale-shake+random(shake*2),y-15*image_yscale-shake+random(shake*2),image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n\r\nwith objThroatBlood {\r\ndraw_sprite_ext(sprite_index,image_index,x-2,y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x+2,y,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x,y-2,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\ndraw_sprite_ext(sprite_index,image_index,x,y+2,image_xscale,image_yscale,image_angle,c_black,image_alpha)\r\n}\r\n\r\nwith objThroatBlood {\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n}\r\n\r\ni=0\r\nrepeat (global.tries) {\r\ndraw_sprite_ext(sprLifecontra,0,view_xview[0]+48+i*32,view_yview[0]+32,2,2,0,c_white,1)\r\ni+=1\r\n}\r\n\r\ndir+=3",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "head1=0\r\nhead2=0\r\nrepeat (16) {\r\nmy_id=instance_create(x-102*image_xscale,y-110*image_yscale,objSmoke)\r\nmy_id.direction=115+random(60)\r\nmy_id.speed=10+random(5)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.image_xscale=5+random(2)\r\nmy_id.image_yscale=5+random(2)\r\nmy_id.friction=0.5-random(0.25)\r\nmy_id.image_blend=make_color_hsv(0,255,255-random(50))\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  }
+ ],
+ "name": "objBossBody",
+ "index": 30,
+ "sprite_name": "sprBosstorso",
+ "mask_name": null,
+ "parent_name": null
+}

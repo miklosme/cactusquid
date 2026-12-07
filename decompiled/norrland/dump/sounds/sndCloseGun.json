@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "closerevolver.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndCloseGun",
+ "index": 3,
+ "stored_compressed": true,
+ "file": "sndCloseGun.wav"
+}

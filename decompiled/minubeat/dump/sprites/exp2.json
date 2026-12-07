@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 64,
+ "bbox_left": 0,
+ "bbox_right": 63,
+ "bbox_bottom": 63,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 32,
+ "name": "exp2",
+ "index": 5,
+ "frame_count": 4,
+ "files": [
+  "exp2/0.png",
+  "exp2/1.png",
+  "exp2/2.png",
+  "exp2/3.png"
+ ]
+}

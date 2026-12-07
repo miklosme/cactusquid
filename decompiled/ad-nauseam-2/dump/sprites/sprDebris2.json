@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 1,
+ "bbox_right": 21,
+ "bbox_bottom": 23,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "sprDebris2",
+ "index": 8,
+ "frame_count": 4,
+ "files": [
+  "sprDebris2/0.png",
+  "sprDebris2/1.png",
+  "sprDebris2/2.png",
+  "sprDebris2/3.png"
+ ]
+}

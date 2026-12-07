@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 3,
+ "solid": 0,
+ "visible": 1,
+ "depth": 100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=5\r\nimage_yscale=3\r\nrepeat (10)\r\n{\r\nmy_id=instance_create(random(1024),y-50+random(72),objNewCloud)\r\nmy_id.image_blend=c_dkgray\r\nmy_id.depth=99\r\n}\r\nimage_blend=make_color_hsv(40+random(10),100,200)\r\nmy_y=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(3))=2 image_blend=make_color_hsv(40-my_y*0.2+random(10),100,200)\r\n\r\nif my_y<200 my_y+=0.1 else {\r\nglobal.subtext=\"FISHING IS FUN!\"\r\nglobal.text=\"DE ÄR KUL#Å FISKA!\"\r\nglobal.my_room=rmRowBoat\r\nroom_goto(rmMessage)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "x=view_xview[0]+512\r\ny=round((96+my_y*0.5)*0.2)*5\r\ndraw_set_color(merge_color(make_color_hsv(120+random(40),90+random(20),90),make_color_hsv(0+random(10),160,100),my_y*(1/200)))\r\ndraw_rectangle(0,0,room_width,264,0)\r\ndraw_set_color(make_color_hsv(random(30),90+random(20),90))\r\ndraw_rectangle(0,264,400,room_height,0)\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objSunThree",
+ "index": 82,
+ "sprite_name": "sprSun",
+ "mask_name": null,
+ "parent_name": null
+}

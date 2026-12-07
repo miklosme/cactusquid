@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 200,
+ "height": 150,
+ "bbox_left": 9,
+ "bbox_right": 179,
+ "bbox_bottom": 139,
+ "bbox_top": 90,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 95,
+ "origin_y": 117,
+ "name": "sprSkeletonparts",
+ "index": 87,
+ "frame_count": 12,
+ "files": [
+  "sprSkeletonparts/0.png",
+  "sprSkeletonparts/1.png",
+  "sprSkeletonparts/2.png",
+  "sprSkeletonparts/3.png",
+  "sprSkeletonparts/4.png",
+  "sprSkeletonparts/5.png",
+  "sprSkeletonparts/6.png",
+  "sprSkeletonparts/7.png",
+  "sprSkeletonparts/8.png",
+  "sprSkeletonparts/9.png",
+  "sprSkeletonparts/10.png",
+  "sprSkeletonparts/11.png"
+ ]
+}

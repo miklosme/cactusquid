@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 22,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": 17,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "reload=10\r\nenergie=10",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(objPlayer) exit\r\nif round(objPlayer.y*0.5)*2=round(y*0.5)*2 \r\n{\r\nif reload>0 reload-=1 else {reload=10\r\nif objPlayer.x<x image_xscale=-1 else image_xscale=1\r\nif point_distance(x,y,objPlayer.x,objPlayer.y)<280\r\n{\r\nmy_id=instance_create(x+image_xscale*12,y+9,objEnemyProjectile)\r\nmy_id.hspeed=image_xscale*5\r\nmy_id.direction+=-3+random(6) \r\nsound_play(shoot1)\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 17,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with parEnemy"
+  },
+  {
+   "type": 4,
+   "subtype": 3,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.energie*(other.image_index+1)>energie \r\n{\r\nexplode(x,y+12) \r\nrepeat (1+round(random(5)))\r\n{\r\nmy_id=instance_create(x,y+5,objCoin)\r\nmy_id.vspeed=-1-random(0.5)\r\nmy_id.direction+=-30+random(60)\r\n}\r\ninstance_destroy()\r\n} else energie-=other.energie*(other.image_index+1)\r\nwith other {\r\nif image_index>=4\r\n{\r\nexplode(x,y) \r\nexplode_walls()\r\ninstance_destroy()\r\n}\r\nif image_index=2\r\n{\r\ninstance_destroy()\r\ninstance_create(x,y,objExplosion)\r\n}\r\nif image_index<2 or image_index=3\r\n{\r\ninstance_destroy()\r\ninstance_create(x,y,objSmoke)\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objProjectile"
+  }
+ ],
+ "name": "objTurret",
+ "index": 12,
+ "sprite_name": "sprTurret",
+ "mask_name": null,
+ "parent_name": "parEnemy"
+}

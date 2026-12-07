@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "alpha=0\r\nreload=120\r\ndraw_x=0\r\ndraw_y=0\r\nmy_angle=2-random(4)\r\nd3d_end()\r\nd3d_set_fog(0,c_black,0,0)\r\nd3d_set_lighting(0)\r\ndraw_set_color(c_white)\r\ndraw_set_font(font0)\r\ntexture_set_interpolation(true)\r\ndraw_set_halign(fa_center)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_alpha(alpha)\r\ndraw_x+=-0.1+random(0.2)\r\ndraw_y+=-0.1+random(0.2)\r\nif round(random(30))=1 draw_x=0\r\nif round(random(30))=1 draw_y=0\r\nif global.my_room=1 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 1:#FOLLOW THE ARROW POINTS\",1,1,my_angle)\r\nif global.my_room=2 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 2:#DECEPTIVE PERCEPTIONS\",1,1,my_angle)\r\nif global.my_room=3 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 3:#DEAD END\",1,1,my_angle)\r\nif global.my_room=4 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 4:#PUSH OVER THE WALLS\",1,1,my_angle)\r\nif global.my_room=5 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 5:#COUNTS TO FIFTEEN\",1,1,my_angle)\r\nif global.my_room=6 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 6:#WALLS YOU CAN'T SEE\",1,1,my_angle)\r\nif global.my_room=7 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 7:#HIGH RISK VARIATION\",1,1,my_angle)\r\nif global.my_room=8 draw_text_transformed(160+draw_x,100+draw_y,\"DISSORIENTATION 8:#PUSH RIGHT BUTTONS\",1,1,my_angle)\r\nif global.my_room=9 {with instructions_obj instance_destroy() draw_text_transformed(160+draw_x,100+draw_y,\"THE END\",1,1,my_angle)}\r\nif reload>0\r\n{\r\nif alpha<1 {alpha+=0.01 exit}\r\nif reload>0 reload-=1\r\nexit\r\n}\r\ndraw_set_alpha(1)\r\nif alpha>0 alpha-=0.01 else {if global.my_room<9 execute_string(\"room=level\"+string(global.my_room))}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "showtitle",
+ "index": 39,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

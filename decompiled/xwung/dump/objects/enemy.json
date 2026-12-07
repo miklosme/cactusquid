@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 19,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_x=random(640)\r\nmy_y=random(480)\r\nnodebris=0\r\nimage_speed=0\r\nif round(random(50))=1 image_index=1\r\nif gameplay.level>2 and round(random(4))=1  \r\n{\r\nmy_id=instance_create(x,y,bossturret)\r\nmy_id.image_index=floor(random(2))\r\nmy_id.reload=240\r\nmy_id.image_angle=image_angle\r\nmy_id.twin=-1000\r\nmy_id.draw=0\r\nmy_id.turn=0\r\n}\r\nelse my_id=99999999999999",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if nodebris=0\r\n{\r\nsound_play(sound0)\r\ngameplay.combo+=1\r\ngameplay.combotime=60\r\ngameplay.my_score+=100\r\nif gameplay.scoreshake<10 gameplay.scoreshake=10 \r\nnumber=3+round(random(5))\r\ndir=random(360)\r\nrepeat (number)\r\n{\r\nmy_id=instance_create(x,y,expl)\r\nmy_id.direction=dir\r\nmy_id.speed=8+random(12)\r\ndir+=360/number\r\n}\r\nmy_id=instance_create(x,y,numberdraw)\r\nmy_id.number=gameplay.combo\r\nif image_index=1 instance_create(x,y,bonus)\r\n}\r\ndir=image_angle+45\r\nrepeat (4)\r\n{\r\nmy_id=instance_create(x+lengthdir_x(11,dir),y+lengthdir_y(11,dir),debris)\r\nmy_id.direction=dir\r\nmy_id.speed=4\r\nmy_id.image_angle=image_angle\r\ndir+=90\r\n}\r\nrepeat (8+random(5))\r\n{\r\nmy_id=instance_create(x-20+random(40),y-20+random(40),blip)\r\nmy_id.image_speed=0.3+random(0.7)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(8)\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "motion_add(point_direction(x,y,my_x,my_y),0.1)\r\nif point_distance(x,y,my_x,my_y)<40 {random_set_seed(x) my_x=random(640) my_y=random(480) randomize()}\r\nif speed>1 speed=1\r\nimage_angle=direction\r\nimage_blend=make_color_hsv(120,90,200+random(15))\r\nif instance_exists(my_id)\r\n{\r\nmy_id.x=x\r\nmy_id.y=y\r\nmy_id.image_angle=image_angle\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  }
+ ],
+ "name": "enemy",
+ "index": 2,
+ "sprite_name": "sprite2",
+ "mask_name": null,
+ "parent_name": "lethal"
+}

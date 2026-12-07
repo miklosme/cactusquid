@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "r1 = make_color_hsv(0,128,255);\r\nr2 = make_color_hsv(0,255,128);\r\nr3 = make_color_hsv(0,128,64);\r\nr4 = make_color_hsv(0,255,32);\r\nl1 = make_color_hsv(150,128,255);\r\nl2 = make_color_hsv(150,255,128);\r\nl3 = make_color_hsv(150,128,64);\r\nl4 = make_color_hsv(150,255,32);\r\nlt = 0; rt = 0;\r\nal = 1; alarm[2] = 1;",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 2,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "al -= 0.01;\r\nif (al > 0) { alarm[2] = 1; } else { al = 0; };",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[2]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if (constant.visualreset) { var count; count = 0; while (count < 128) { l[count] = 0; r[count] = 0; count += 1; }; constant.visualreset = 0; };\r\nif (sxms.easyChannel != -1) {\r\n   sxfmod_channel_getSpectrum(sxms.easyChannel,512,0,sxms.FMOD_DSP_FFT_WINDOW_RECT);\r\n   draw_rectangle_color(0,100,400,300,c_black,c_black,c_black,c_black,0);\r\n   var count, a, top; count = 0; top = 0;\r\n   lt -= 1; rt -= 1; if (lt < 0) { lt = 0; }; if (rt < 0) { rt = 0; };\r\n   while (count < 128) {\r\n         a = (sxfmod_getSpectrum(count)*100);\r\n         if (top < a) { top = a; };\r\n         if (l[count] < a) { l[count] = a; };\r\n         draw_line_color(198-count,200-l[count],198-count,200+l[count],l3,l4);\r\n         draw_line_color(198-count,200-a,198-count,200+a,l1,l2);\r\n         count += 1;\r\n   };\r\n   if (lt < top) { lt = top; };\r\n   draw_line_color(0,200-lt,198,200-lt,l1,l1);\r\n   draw_line_color(0,200+lt,198,200+lt,l2,l2);\r\n   sxfmod_channel_getSpectrum(sxms.easyChannel,512,1,sxms.FMOD_DSP_FFT_WINDOW_RECT);\r\n   count = 0; top = 0;\r\n   while (count < 128) {\r\n         a = (sxfmod_getSpectrum(count)*100);\r\n         if (top < a) { top = a; };\r\n         if (r[count] < a) { r[count] = a; };\r\n         draw_line_color(count+202,200-r[count],count+202,200+r[count],r3,r4);\r\n         draw_line_color(count+202,200-a,count+202,200+a,r1,r2);\r\n         count += 1;\r\n   };\r\n   if (rt < top) { rt = top; };\r\n   draw_line_color(202,200-rt,400,200-rt,r1,r1);\r\n   draw_line_color(202,200+rt,400,200+rt,r2,r2);\r\n};\r\ndraw_set_alpha(al*0.5);\r\ndraw_rectangle_color(0,280,400,300,c_black,c_black,c_black,c_black,0);\r\ndraw_set_alpha(1);\r\ndraw_text_color(10,280,\"Spectro Graph (Stereo)\",c_white,c_white,c_white,c_white,al);",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "visual1",
+ "index": 23,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

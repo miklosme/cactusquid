@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 4,
+ "height": 4,
+ "bbox_left": 0,
+ "bbox_right": 3,
+ "bbox_bottom": 2,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 2,
+ "origin_y": 1,
+ "name": "missile_spr",
+ "index": 9,
+ "frame_count": 4,
+ "files": [
+  "missile_spr/0.png",
+  "missile_spr/1.png",
+  "missile_spr/2.png",
+  "missile_spr/3.png"
+ ]
+}

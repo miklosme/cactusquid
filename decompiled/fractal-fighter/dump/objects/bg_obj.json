@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_y=0\r\nalpha=-0.2\r\nbgm_init()\r\nsong=bgm_LoadMod(\"notechno_loop.xm\")\r\nbgm_SetAttr(song,\"cvolume\",48)\r\nbgm_Play(song,1)\r\napp=0\r\nexp1=0\r\nexp2=0\r\nexp3=0\r\nexp4=0\r\nenshoot=0\r\nenshoot2=0\r\nenshoot3=0\r\nenshoot4=0\r\nmy_x=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if app=1 {app=0 sound_play(appear)}\r\nif exp1=1 {exp1=0 sound_play(expl1)}\r\nif exp2=1 {exp2=0 sound_play(expl2)}\r\nif exp3=1 {exp3=0 sound_play(expl3)}\r\nif exp4=1 {exp4=0 sound_play(expl4)}\r\nif enshoot=1 {enshoot=0 sound_play(eshoot)}\r\nif enshoot2=1 {enshoot2=0 sound_play(eshoot2)}\r\nif enshoot3=1 {enshoot3=0 sound_play(eshoot3)}\r\nif enshoot4=1 {enshoot4=0 sound_play(eshoot4)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if menu.my_dir=180 {if my_x<30 my_x+=2} else {if my_x>0 my_x-=2}\r\nif alpha<1 {alpha+=0.05 draw_set_alpha(alpha)}\r\nstart_y=my_y\r\nif my_y<30 my_y+=1 else my_y=0\r\ndraw_set_color(c_white)\r\nrepeat (20)\r\n{\r\ndraw_line(240,start_y,240+lengthdir_x(360,point_direction(320,300,240,start_y)),start_y+lengthdir_y(360,point_direction(320,300,240,start_y)))\r\ndraw_line(400,start_y,400+lengthdir_x(360,point_direction(320,300,400,start_y)),start_y+lengthdir_y(360,point_direction(320,300,400,start_y)))\r\nstart_y+=30\r\n}\r\ndraw_line(240,0,240,601)\r\ndraw_line(400,0,400,601)\r\ndraw_set_alpha(1)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(120-my_x,0,0,601,0)\r\ndraw_rectangle(520+my_x,0,640,601,0)\r\ndraw_set_color(c_white)\r\ndraw_set_alpha(alpha)\r\ndraw_rectangle(120-my_x,-1,-1,601,1)\r\ndraw_rectangle(520+my_x,-1,641,601,1)\r\ndraw_set_alpha(1)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "bg_obj",
+ "index": 9,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

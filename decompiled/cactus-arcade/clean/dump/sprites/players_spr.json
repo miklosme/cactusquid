@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 381,
+ "height": 474,
+ "bbox_left": 11,
+ "bbox_right": 370,
+ "bbox_bottom": 473,
+ "bbox_top": 12,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 190,
+ "origin_y": -6,
+ "name": "players_spr",
+ "index": 48,
+ "frame_count": 2,
+ "files": [
+  "players_spr/0.png",
+  "players_spr/1.png"
+ ]
+}

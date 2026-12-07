@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "teleporteractivate.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndTeleportActivate",
+ "index": 8,
+ "stored_compressed": true,
+ "file": "sndTeleportActivate.wav"
+}

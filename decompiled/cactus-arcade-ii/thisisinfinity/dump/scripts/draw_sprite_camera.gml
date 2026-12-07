@@ -1,0 +1,10 @@
+d3d_transform_set_identity()
+d3d_transform_add_rotation_x(image_angle)
+d3d_transform_add_rotation_y(argument7)
+d3d_transform_add_rotation_z(point_direction(x,y,objCamera.x,objCamera.y))
+d3d_transform_add_translation(argument2,argument3,argument4)
+draw_set_color(image_blend)
+d3d_draw_wall(0,sprite_get_width(argument0)*argument5,sprite_get_height(argument0)*argument6,0,-sprite_get_width(argument0)*argument5,-sprite_get_height(argument0)*argument6,sprite_get_texture(argument0,argument1),1,1)
+draw_set_color(c_white)
+d3d_transform_set_identity()
+

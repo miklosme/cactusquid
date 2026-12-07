@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 480,
+ "height": 320,
+ "bbox_left": 30,
+ "bbox_right": 464,
+ "bbox_bottom": 319,
+ "bbox_top": 100,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 240,
+ "origin_y": 0,
+ "name": "sprMission",
+ "index": 37,
+ "frame_count": 8,
+ "files": [
+  "sprMission/0.png",
+  "sprMission/1.png",
+  "sprMission/2.png",
+  "sprMission/3.png",
+  "sprMission/4.png",
+  "sprMission/5.png",
+  "sprMission/6.png",
+  "sprMission/7.png"
+ ]
+}

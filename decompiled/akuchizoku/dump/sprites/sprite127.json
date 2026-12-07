@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 26,
+ "height": 26,
+ "bbox_left": 0,
+ "bbox_right": 24,
+ "bbox_bottom": 15,
+ "bbox_top": 7,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprite127",
+ "index": 127,
+ "frame_count": 5,
+ "files": [
+  "sprite127/0.png",
+  "sprite127/1.png",
+  "sprite127/2.png",
+  "sprite127/3.png",
+  "sprite127/4.png"
+ ]
+}

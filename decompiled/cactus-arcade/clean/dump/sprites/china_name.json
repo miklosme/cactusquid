@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 512,
+ "height": 368,
+ "bbox_left": 132,
+ "bbox_right": 191,
+ "bbox_bottom": 200,
+ "bbox_top": 126,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 256,
+ "origin_y": 184,
+ "name": "china_name",
+ "index": 41,
+ "frame_count": 1,
+ "files": [
+  "china_name/0.png"
+ ]
+}

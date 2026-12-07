@@ -1,0 +1,17 @@
+// object tazer2 (index 11)
+// sprite: sprite7
+// mask: -1
+// parent: -100
+// solid=0 visible=1 depth=0 persistent=0
+
+// ===== EVENT: create (type=0, subtype=0) =====
+// --- code action ---
+if global.colors=0 image_blend=global.color
+// --- end code ---
+action_move_contact(270, -1, 0);
+action_snap(16, 16);
+
+// ===== EVENT: step (type=3, subtype=0) =====
+// --- code action ---
+image_alpha=0.5+random(0.5)
+// --- end code ---

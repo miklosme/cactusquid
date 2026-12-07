@@ -1,0 +1,11 @@
+if sprite_index=sprBlock my_obj=block
+if sprite_index=sprTankLeft my_obj=tankleft
+if sprite_index=sprTankRight my_obj=tankright
+if sprite_index=sprTankUp my_obj=tankup
+if sprite_index=sprTankDown my_obj=tankdown
+if sprite_index=sprCastle my_obj=castle
+if sprite_index=sprBarracks my_obj=barracks
+if sprite_index=sprFactory my_obj=factory
+if sprite_index=sprCarFactory my_obj=carfactory
+if sprite_index=sprEnemySoldier my_obj=enemysoldier
+if sprite_index=sprPlayerCheer my_obj=player

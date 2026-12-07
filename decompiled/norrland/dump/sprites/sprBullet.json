@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 13,
+ "height": 13,
+ "bbox_left": 0,
+ "bbox_right": 12,
+ "bbox_bottom": 12,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 6,
+ "origin_y": 6,
+ "name": "sprBullet",
+ "index": 61,
+ "frame_count": 5,
+ "files": [
+  "sprBullet/0.png",
+  "sprBullet/1.png",
+  "sprBullet/2.png",
+  "sprBullet/3.png",
+  "sprBullet/4.png"
+ ]
+}

@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 31,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 2,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=c64_orange\r\nimage_speed=0\r\nreload=0\r\nalarm[0]=45\r\nsmoke=100",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprDeadBoss exit\r\nalarm[0]=45\r\nif vspeed>0 or instance_exists(screen_clear) exit\r\nhspeed=-1+floor(random(3))",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(screen_clear) or sprite_index=sprDeadBoss {if reload>5 reload=5 if reload>0 reload-=1 else {my_id=instance_create(x-32+random(64),y-32+random(72),trail) my_id.vspeed=-random(2) reload=5} depth=2 hspeed=0 image_speed=0 vspeed=0 gravity=0 exit}\r\nif abs(hspeed)>0 {if !place_free(x+hspeed*2,y) hspeed=-hspeed}\r\nif sign(hspeed)=sign(image_xscale) image_speed=abs(hspeed*0.2) else image_speed=-abs(hspeed*0.2)\r\nif instance_exists(player)\r\n{\r\nif player.x>x image_xscale=1 else image_xscale=-1\r\nif player.y<400 exit\r\n}\r\nif reload>0 reload-=1 else \r\n{\r\nif hspeed=0\r\n{\r\nreload=45\r\nsound_play(throw)\r\nmy_id=instance_create(x+image_xscale*26,y-16,enemygrenade)\r\nmy_id.hspeed=8*image_xscale\r\nmy_id.vspeed=-1\r\n}\r\n}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "exit\r\nif other.y>y-40 and other.y<y-23\r\n{\r\nsprite_index=sprDeadBoss\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x-10+random(20),y-10+random(20),blood)\r\nmy_id.direction=random(180)\r\nmy_id.speed=2+random(3)\r\n}\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x-5+random(10),y-5+random(10),hit)\r\nmy_id.image_blend=c64_red\r\n}\r\nsound_play(die)\r\n}\r\nwith other {time=-1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with expl"
+  },
+  {
+   "type": 4,
+   "subtype": 12,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.y>y-40 and other.y<y-23\r\n{\r\nif sprite_index=sprBoss {instance_create(x-8,y-48,key)}\r\nsprite_index=sprDeadBoss\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x-10+random(20),y-10+random(20),blood)\r\nmy_id.direction=random(180)\r\nmy_id.speed=2+random(3)\r\n}\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x-5+random(10),y-5+random(10),hit)\r\nmy_id.image_blend=c64_red\r\n}\r\nsound_play(die)\r\n}\r\nwith other {if alarm[0]>1 alarm[0]=1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with grenade"
+  },
+  {
+   "type": 4,
+   "subtype": 5,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.y>y-40 and other.y<y-23\r\n{\r\nif sprite_index=sprBoss {instance_create(x-8,y-48,key)}\r\nsprite_index=sprDeadBoss\r\nrepeat (8)\r\n{\r\nmy_id=instance_create(x-10+random(20),y-10+random(20),blood)\r\nmy_id.direction=random(180)\r\nmy_id.speed=2+random(3)\r\n}\r\nrepeat (3)\r\n{\r\nmy_id=instance_create(x-5+random(10),y-5+random(10),hit)\r\nmy_id.image_blend=c64_red\r\n}\r\nsound_play(die)\r\n}\r\nwith other {instance_create(x,y,hit) instance_destroy()}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "boss",
+ "index": 25,
+ "sprite_name": "sprBoss",
+ "mask_name": null,
+ "parent_name": "enemy1"
+}

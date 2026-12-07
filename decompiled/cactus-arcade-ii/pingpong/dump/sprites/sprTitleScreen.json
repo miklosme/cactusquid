@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 624,
+ "height": 420,
+ "bbox_left": 24,
+ "bbox_right": 563,
+ "bbox_bottom": 395,
+ "bbox_top": 6,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprTitleScreen",
+ "index": 25,
+ "frame_count": 2,
+ "files": [
+  "sprTitleScreen/0.png",
+  "sprTitleScreen/1.png"
+ ]
+}

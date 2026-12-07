@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a36335.wav",
+ "effects": 20,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "wind2",
+ "index": 28,
+ "stored_compressed": true,
+ "file": "wind2.wav"
+}

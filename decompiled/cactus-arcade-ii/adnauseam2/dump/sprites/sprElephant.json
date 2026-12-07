@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 128,
+ "height": 128,
+ "bbox_left": 3,
+ "bbox_right": 124,
+ "bbox_bottom": 127,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 64,
+ "origin_y": 64,
+ "name": "sprElephant",
+ "index": 25,
+ "frame_count": 3,
+ "files": [
+  "sprElephant/0.png",
+  "sprElephant/1.png",
+  "sprElephant/2.png"
+ ]
+}

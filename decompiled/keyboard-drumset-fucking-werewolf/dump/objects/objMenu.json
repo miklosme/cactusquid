@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 91,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "option[0]=\"GAME START\"\r\noption[1]=\"CONTROLS\"\r\noption[2]=\"CREDITS\"\r\noption[3]=\"QUIT\"\r\n\r\ncontrols=\"ARROW KEYS - MOVE#Z - PRIMARY ACTION#X - SECONDARY ACTION\"\r\n\r\ncredits=\"MUSIC BY#FUCKING WEREWOLF ASSO##GRAPHICS BY#D.W (FUCKING WEREWOLF)##PROGRAMMING BY#CACTUS##SOUNDS BY#GBSR##http://fwamusic.bandcamp.com/#http://cactusquid.com/#http://soundcloud.com/gbsr\"\r\n\r\nselect=0\r\n\r\nlevel=0\r\n\r\nalpha1=9\r\nalpha2=1\r\nalpha3=0\r\nfade=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "\r\ndraw_set_font(fntTitleScreen)\r\ndraw_set_halign(fa_center)\r\nif level=0 {\r\ni=0\r\nif alpha1>0 {\r\nalpha1-=0.05\r\ndraw_set_alpha(1-alpha1)\r\n}\r\nrepeat (4) {\r\ndraw_set_color(c_white)\r\ndraw_text_transformed(room_width/2-2,room_height/2+48+32*i,option[i],2,2,0)\r\ndraw_text_transformed(room_width/2+2,room_height/2+48+32*i,option[i],2,2,0)\r\ndraw_text_transformed(room_width/2,room_height/2-2+48+32*i,option[i],2,2,0)\r\ndraw_text_transformed(room_width/2,room_height/2+2+48+32*i,option[i],2,2,0)\r\nif select=i draw_set_color(c_red) else draw_set_color(c_black)\r\ndraw_text_transformed(room_width/2,room_height/2+48+32*i,option[i],2,2,0)\r\ni+=1\r\n}\r\ndraw_set_alpha(1)\r\n\r\n/*if alpha1>0 {\r\ndraw_set_alpha(alpha1)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_alpha(1)\r\nalpha1-=0.05\r\n}*/\r\n\r\n\r\nif alpha2>0 {\r\nalpha2-=0.025\r\n}\r\nd3d_set_fog(1,c_white,0,0)\r\ndraw_sprite_ext(sprite_index,image_index,x-3,y,image_xscale,image_yscale,image_angle,c_white,1-alpha2)\r\ndraw_sprite_ext(sprite_index,image_index,x+3,y,image_xscale,image_yscale,image_angle,c_white,1-alpha2)\r\ndraw_sprite_ext(sprite_index,image_index,x,y-3,image_xscale,image_yscale,image_angle,c_white,1-alpha2)\r\ndraw_sprite_ext(sprite_index,image_index,x,y+3,image_xscale,image_yscale,image_angle,c_white,1-alpha2)\r\nd3d_set_fog(0,0,0,0)\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,1-alpha2)\r\n\r\n}\r\n\r\ndraw_set_color(c_white)\r\nif level=1 {\r\ndraw_text_transformed(room_width/2-2,room_height/2-48,controls,2,2,0)\r\n}\r\n\r\nif level=2 {\r\ndraw_text_transformed(room_width/2-2,room_height/2-224,credits,2,2,0)\r\n}\r\n\r\n/*if alpha2>0 {\r\ndraw_set_alpha(alpha2)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_alpha(1)\r\nalpha2-=0.05\r\n}*/\r\n\r\nif fade=1 {\r\nif alpha3<1 alpha3+=0.05 else {\r\nfade=0\r\nif level=0 {\r\nif select=0 {sound_stop(sndIntroMusic) room=level1intro}\r\nif select=1 level=1\r\nif select=2 level=2\r\nif select=3 game_end()\r\n} else {level=0 select=0}\r\n}\r\n} else {\r\nif alpha3>0 alpha3-=0.05\r\n}\r\n\r\ndraw_set_alpha(alpha3)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,room_width,room_height,0)\r\ndraw_set_alpha(1)\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if fade=0 fade=1\r\nsound_play(sndMenuSelect)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if fade>0 exit\r\nselect+=1 if select>3 select=0\r\nsound_play(sndMenu1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress down"
+  },
+  {
+   "type": 9,
+   "subtype": 38,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if fade>0 exit\r\nselect-=1 if select<0 select=3\r\nsound_play(sndMenu1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress up"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if fade=1 exit\r\nfade=1\r\nsound_play(sndMenuSelect)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "objMenu",
+ "index": 56,
+ "sprite_name": "sprTitle",
+ "mask_name": null,
+ "parent_name": null
+}

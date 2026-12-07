@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 1,
+ "bbox_right": 18,
+ "bbox_bottom": 21,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "teacup_spr",
+ "index": 92,
+ "frame_count": 7,
+ "files": [
+  "teacup_spr/0.png",
+  "teacup_spr/1.png",
+  "teacup_spr/2.png",
+  "teacup_spr/3.png",
+  "teacup_spr/4.png",
+  "teacup_spr/5.png",
+  "teacup_spr/6.png"
+ ]
+}

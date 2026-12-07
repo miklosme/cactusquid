@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "menuselect.wav",
+ "effects": 0,
+ "volume": 0.81,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndMenuSelect",
+ "index": 20,
+ "stored_compressed": true,
+ "file": "sndMenuSelect.wav"
+}

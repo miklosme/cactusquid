@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 8,
+ "height": 8,
+ "bbox_left": 0,
+ "bbox_right": 7,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 4,
+ "origin_y": 4,
+ "name": "sprite52",
+ "index": 52,
+ "frame_count": 8,
+ "files": [
+  "sprite52/0.png",
+  "sprite52/1.png",
+  "sprite52/2.png",
+  "sprite52/3.png",
+  "sprite52/4.png",
+  "sprite52/5.png",
+  "sprite52/6.png",
+  "sprite52/7.png"
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_spr=smallboss_spr1\r\nmy_obj=lturret\r\nmode=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 6,
+   "subtype": 53,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if mode=0\r\n{\r\nmy_id=instance_create(round(mouse_x*0.25)*4,round(mouse_y*0.25)*4,smallboss_edit)\r\nmy_id.sprite_index=my_spr\r\n}\r\nif mode=1\r\n{\r\nmy_id=instance_create(round(mouse_x*0.25)*4,round(mouse_y*0.25)*4,my_obj)\r\n}\r\nif mode=2\r\n{\r\nmy_id=instance_create(round(mouse_x*0.25)*4,round(mouse_y*0.25)*4,lvl3core)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_pressed"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(my_spr,0,round(mouse_x*0.25)*4,round(mouse_y*0.25)*4,4,4,0,c_white,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if mode=1\r\n{\r\nif my_obj=lturret {my_obj=mgturret my_spr=turret_mgspr exit}\r\nif my_obj=mgturret {my_obj=mpturret my_spr=turret_mpspr exit}\r\nif my_obj=mpturret {my_obj=mirturret my_spr=turret_mirspr exit}\r\nif my_obj=mirturret {my_obj=lrotturret my_spr=turret_lrotspr exit}\r\nif my_obj=lrotturret {my_obj=sgturret my_spr=turret_sgspr exit}\r\nif my_obj=sgturret {my_obj=rotturret my_spr=turret_rotspr exit}\r\nif my_obj=rotturret {my_obj=lturret my_spr=turret_lspr exit}\r\n}\r\nif mode=0\r\n{\r\nif my_spr=smallboss_spr1 {my_spr=smallboss_spr2 exit}\r\nif my_spr=smallboss_spr2 {my_spr=smallboss_spr3 exit}\r\nif my_spr=smallboss_spr3 {my_spr=bigboss_spr1 exit}\r\nif my_spr=bigboss_spr1 {my_spr=bigboss_spr2 exit}\r\nif my_spr=bigboss_spr2 {my_spr=smallboss_spr1 exit}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress left"
+  },
+  {
+   "type": 9,
+   "subtype": 32,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(lvl3core)\r\ninstance_create(round(mouse_x*0.25)*4,round(mouse_y*0.25)*4,lvl3core)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress space"
+  },
+  {
+   "type": 9,
+   "subtype": 16,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if mode<2 mode+=1 else mode=0\r\nif mode=1 {my_obj=lturret my_spr=turret_lspr}\r\nif mode=0 {my_spr=smallboss_spr1}\r\nif mode=2 {my_spr=skl1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress shift"
+  }
+ ],
+ "name": "bosseditor_lvl3",
+ "index": 165,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 13,
+ "height": 13,
+ "bbox_left": 1,
+ "bbox_right": 11,
+ "bbox_bottom": 11,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 1,
+ "origin_y": 0,
+ "name": "checkbutton_spr",
+ "index": 20,
+ "frame_count": 3,
+ "files": [
+  "checkbutton_spr/0.png",
+  "checkbutton_spr/1.png",
+  "checkbutton_spr/2.png"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 320,
+ "height": 60,
+ "bbox_left": 0,
+ "bbox_right": 319,
+ "bbox_bottom": 59,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "bgspr2",
+ "index": 126,
+ "frame_count": 2,
+ "files": [
+  "bgspr2/0.png",
+  "bgspr2/1.png"
+ ]
+}

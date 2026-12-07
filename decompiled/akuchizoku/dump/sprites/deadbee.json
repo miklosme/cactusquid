@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 0,
+ "bbox_right": 15,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "deadbee",
+ "index": 19,
+ "frame_count": 7,
+ "files": [
+  "deadbee/0.png",
+  "deadbee/1.png",
+  "deadbee/2.png",
+  "deadbee/3.png",
+  "deadbee/4.png",
+  "deadbee/5.png",
+  "deadbee/6.png"
+ ]
+}

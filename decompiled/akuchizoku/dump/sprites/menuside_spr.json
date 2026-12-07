@@ -1,0 +1,28 @@
+{
+ "version": 542,
+ "width": 80,
+ "height": 60,
+ "bbox_left": 1,
+ "bbox_right": 79,
+ "bbox_bottom": 59,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "menuside_spr",
+ "index": 21,
+ "frame_count": 7,
+ "files": [
+  "menuside_spr/0.png",
+  "menuside_spr/1.png",
+  "menuside_spr/2.png",
+  "menuside_spr/3.png",
+  "menuside_spr/4.png",
+  "menuside_spr/5.png",
+  "menuside_spr/6.png"
+ ]
+}

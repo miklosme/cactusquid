@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 9,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 9,
+ "mask": 12,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\nreload=100+random(100)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprEnemy3Serve\r\n{\r\nif reload>0 {reload-=1 exit} else {\r\nreload=100+random(100)\r\nsound_play(hitsnd)\r\nsprite_index=sprEnemy3Hit\r\nimage_index=0\r\nimage_speed=1\r\nmy_id=instance_create(x-24,y-32,objBall)\r\nobjBall.safe=0\r\nobjBall.player=1\r\ninstance_create(my_id.x,my_id.y,objSmack)\r\n//if round(random(1))=0 objBall.topspinn=1\r\naddspeed=round(random(1))\r\n//if keyboard_check(vk_down) objBall.backspinn=1\r\nmy_id.hspeed=-(5+addspeed)\r\n}\r\n}\r\nif !instance_exists(objBall) exit\r\nif objBall.smokeball=1 exit\r\nif place_meeting(x,y,objBall) and objBall.hspeed>0 and round(random(4))=2 and objBall.safe=1\r\n{\r\nsound_play(hitsnd)\r\nobjBall.player=1\r\nif objBall.x<x+24 objBall.hspeed=-12\r\nif objBall.vspeed>-1 objBall.hspeed=-13\r\nif objBall.x<x-30 objBall.hspeed=-9\r\nif (objBall.x>x+24 or objBall.vspeed>0.5) and vspeed>-2.5objBall.hspeed=-15\r\nif objBall.vspeed>0 objBall.vspeed=-objBall.vspeed\r\ninstance_create(objBall.x,objBall.y,objSmack)\r\nsprite_index=sprEnemy3Hit\r\nobjBall.safe=0\r\nimage_index=0\r\nimage_speed=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprEnemy3Hit image_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  }
+ ],
+ "name": "objEnemy3",
+ "index": 6,
+ "sprite_name": "sprEnemy3Hit",
+ "mask_name": "sprRightPlayerHitbox",
+ "parent_name": "objEnemy"
+}

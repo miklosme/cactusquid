@@ -1,0 +1,643 @@
+{
+ "gm_version": "7.0",
+ "game_id": 945946,
+ "trailing_bytes_after_parse": 700,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   100,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": 14811135,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 8,
+   "name": "room8"
+  },
+  {
+   "index": 1,
+   "name": "room1"
+  },
+  {
+   "index": 2,
+   "name": "room2"
+  },
+  {
+   "index": 3,
+   "name": "room3"
+  },
+  {
+   "index": 6,
+   "name": "room6"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  },
+  {
+   "index": 5,
+   "name": "room5"
+  },
+  {
+   "index": 4,
+   "name": "room4"
+  },
+  {
+   "index": 7,
+   "name": "room7"
+  },
+  {
+   "index": 9,
+   "name": "room9"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 30,
+  "sounds": 12,
+  "scripts": 43,
+  "fonts": 3,
+  "objects": 31,
+  "rooms": 10
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "sprite9"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "sprite12"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "tile1"
+   },
+   {
+    "index": 19,
+    "name": "tile2"
+   },
+   {
+    "index": 20,
+    "name": "tile3"
+   },
+   {
+    "index": 21,
+    "name": "sprite21"
+   },
+   {
+    "index": 22,
+    "name": "sprite22"
+   },
+   {
+    "index": 23,
+    "name": "sprite23"
+   },
+   {
+    "index": 24,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 25,
+    "name": "tile4"
+   },
+   {
+    "index": 26,
+    "name": "sprite26"
+   },
+   {
+    "index": 27,
+    "name": "sprShotgun"
+   },
+   {
+    "index": 28,
+    "name": "sprLight"
+   },
+   {
+    "index": 29,
+    "name": "sprite29"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "explsnd"
+   },
+   {
+    "index": 1,
+    "name": "shoot1"
+   },
+   {
+    "index": 2,
+    "name": "shoot2"
+   },
+   {
+    "index": 3,
+    "name": "step"
+   },
+   {
+    "index": 4,
+    "name": "die"
+   },
+   {
+    "index": 5,
+    "name": "failure"
+   },
+   {
+    "index": 6,
+    "name": "complete"
+   },
+   {
+    "index": 7,
+    "name": "pickup"
+   },
+   {
+    "index": 8,
+    "name": "charge"
+   },
+   {
+    "index": 9,
+    "name": "launch"
+   },
+   {
+    "index": 10,
+    "name": "shoot3"
+   },
+   {
+    "index": 11,
+    "name": "sndSelect"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "restart_game"
+   },
+   {
+    "index": 1,
+    "name": "next_mission"
+   },
+   {
+    "index": 2,
+    "name": "check"
+   },
+   {
+    "index": 3,
+    "name": "draw_outline"
+   },
+   {
+    "index": 4,
+    "name": "draw_gun"
+   },
+   {
+    "index": 5,
+    "name": "draw_radial_blur"
+   },
+   {
+    "index": 6,
+    "name": "draw_enemy_gun"
+   },
+   {
+    "index": 7,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 8,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 10,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 11,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 12,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 13,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 15,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 16,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 17,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 18,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 19,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 20,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 23,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 24,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 25,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 26,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 27,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 29,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 30,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 31,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 32,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 33,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 34,
+    "name": "bgm_init"
+   },
+   {
+    "index": 35,
+    "name": "bgm_close"
+   },
+   {
+    "index": 36,
+    "name": "bgm_play"
+   },
+   {
+    "index": 37,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 38,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 39,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 40,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 41,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 42,
+    "name": "bgm_SetLibDir"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "gun"
+   },
+   {
+    "index": 2,
+    "name": "aim"
+   },
+   {
+    "index": 3,
+    "name": "block1"
+   },
+   {
+    "index": 4,
+    "name": "bullet"
+   },
+   {
+    "index": 5,
+    "name": "explosion"
+   },
+   {
+    "index": 6,
+    "name": "bullet2"
+   },
+   {
+    "index": 7,
+    "name": "miniexplosion"
+   },
+   {
+    "index": 8,
+    "name": "fragment"
+   },
+   {
+    "index": 9,
+    "name": "spark"
+   },
+   {
+    "index": 10,
+    "name": "civilian"
+   },
+   {
+    "index": 11,
+    "name": "blood"
+   },
+   {
+    "index": 12,
+    "name": "limbs"
+   },
+   {
+    "index": 13,
+    "name": "collector"
+   },
+   {
+    "index": 14,
+    "name": "soul"
+   },
+   {
+    "index": 15,
+    "name": "objective"
+   },
+   {
+    "index": 16,
+    "name": "turret"
+   },
+   {
+    "index": 17,
+    "name": "enemy"
+   },
+   {
+    "index": 18,
+    "name": "ebullet"
+   },
+   {
+    "index": 19,
+    "name": "block2"
+   },
+   {
+    "index": 20,
+    "name": "block"
+   },
+   {
+    "index": 21,
+    "name": "searcher"
+   },
+   {
+    "index": 22,
+    "name": "spark2"
+   },
+   {
+    "index": 23,
+    "name": "bigprojectile"
+   },
+   {
+    "index": 24,
+    "name": "smoke"
+   },
+   {
+    "index": 25,
+    "name": "object25"
+   },
+   {
+    "index": 26,
+    "name": "objSurfacer"
+   },
+   {
+    "index": 27,
+    "name": "objEnemyGrunt"
+   },
+   {
+    "index": 28,
+    "name": "objLight"
+   },
+   {
+    "index": 30,
+    "name": "shotgun"
+   },
+   {
+    "index": 31,
+    "name": "objGameEnd"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   },
+   {
+    "index": 2,
+    "name": "room2"
+   },
+   {
+    "index": 3,
+    "name": "room3"
+   },
+   {
+    "index": 4,
+    "name": "room4"
+   },
+   {
+    "index": 5,
+    "name": "room5"
+   },
+   {
+    "index": 6,
+    "name": "room6"
+   },
+   {
+    "index": 7,
+    "name": "room7"
+   },
+   {
+    "index": 8,
+    "name": "room8"
+   },
+   {
+    "index": 9,
+    "name": "room9"
+   }
+  ]
+ }
+}

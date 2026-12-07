@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 2,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.start=0\r\nsprite_index=static\r\nalarm[0]=30\r\nimage_speed=0.9\r\nsound_play(whitenoise)\r\nreload=105\r\ndead=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.start=1\r\nsound_loop(breathing)\r\nsound_loop(wind)\r\nif room=credits_level sound_play(endsong)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 7,
+   "subtype": 5,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_stop(breathing)\r\nsound_stop(wind)\r\nif room=credits_level sound_stop(endsong)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_fog(0,0,0,0)\r\nif global.start=1\r\n{\r\nwith player\r\n{\r\nif gundir>-45\r\n{\r\nd3d_set_lighting(1)\r\nd3d_light_define_point(1,x,y,z+16,10000,c_white)\r\nd3d_light_define_point(2,x-16,y-16,z+16,10000,c_white)\r\nd3d_light_enable(1,1)\r\nd3d_light_enable(2,1)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_y(-(zdir-gundir)+reload*0.4)\r\nd3d_transform_add_rotation_z(direction)\r\nd3d_transform_add_translation(x,y,z+8)\r\ndraw_set_color(c_dkgray)\r\nd3d_draw_block(3-reload*0.01,0.4,-0.4,4-reload*0.01,0.6,-0.2,-1,1,1)\r\nd3d_draw_block(3-reload*0.01,0.475,-0.55,3.3-reload*0.01,0.525,-0.4,-1,1,1)\r\nd3d_draw_block(3-reload*0.01,0.475,-0.2,4-reload*0.01,0.525,-0.15,-1,1,1)\r\nd3d_draw_block(2.4-reload*0.01,0.425,-0.5,2.5-reload*0.01,0.575,-0.2,-1,1,1)\r\ndraw_set_color(c_gray)\r\nd3d_draw_block(2.5-reload*0.01,0.45,-0.35,6-reload*0.01,0.55,-0.25,-1,1,1)\r\n\r\nd3d_set_hidden(0)\r\nd3d_set_lighting(0)\r\nd3d_light_enable(1,0)\r\nd3d_light_enable(2,0)\r\ndraw_set_color(merge_color(c_white,c_yellow,random(1)))\r\nif reload>3 d3d_draw_ellipsoid(6.5-(reload-3)*0.1-reload*0.01,0.5-(reload-3)*0.1,-0.35-(reload-3)*0.1,6.5+(reload-3)*0.1-reload*0.01,0.5+(reload-3)*0.1,-0.35+(reload-3)*0.1,-1,1,1,8)\r\ndraw_set_color(c_white)\r\nd3d_draw_wall(400,-9.5,-10.3,400,10.5,9.7,sprite_get_texture(aim,0),1,1)\r\nd3d_set_hidden(1)\r\nd3d_transform_set_identity()\r\n}\r\n}\r\n}\r\nd3d_set_projection_ortho(0,0,320,240,0)\r\ndraw_set_color(c_white)\r\n//x=player.x \r\n//y=player.y\r\nif global.start=0 draw_sprite_ext(sprite_index,image_index,0,0,5,5,0,c_white,1)\r\nif dead=1 {draw_sprite(deadHUD,image_index,0,0) if reload>0 reload-=1 else room_restart() exit} draw_sprite(sprHUD,0,0,0)\r\ndraw_set_blend_mode(bm_add)\r\ndraw_circle_color(160,120,240+random(40),make_color_hsv(0,0,50),c_black,0)\r\ndraw_set_blend_mode(bm_subtract)\r\ndraw_circle_color(160,120,240+random(40),c_black,make_color_hsv(0,0,50),0)\r\ndraw_set_blend_mode(bm_normal)\r\nrepeat (1+random(2)) draw_sprite_ext(sprDust,random(8),random(320),random(240),0.2+random(0.3),0.2+random(0.3),random(360),c_white,0.2+random(0.5)*random(1))\r\nif global.start=0 exit\r\nwith talker\r\n{\r\nif over=0\r\n{\r\ntexture_set_interpolation(1)\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_text_transformed(160+draw_x*5,200+draw_y*5,text[my_text],1,1,draw_x*5)\r\ntexture_set_interpolation(0)\r\n}\r\n}\r\nwith player\r\n{\r\ntexture_set_interpolation(1)\r\ndraw_set_font(font4)\r\ndraw_set_halign(fa_left)\r\nif letter<string_length(message[my_message]) letter+=1\r\ndraw_set_alpha(0.4+random(0.1))\r\ndraw_text_transformed(16+draw_x*5,12+draw_y*5,string_copy(message[my_message],1,letter),1,1,draw_x*5)\r\ntexture_set_interpolation(0)\r\ndraw_set_alpha(1)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "atmosphere",
+ "index": 1,
+ "sprite_name": null,
+ "mask_name": "smallcircle",
+ "parent_name": null
+}

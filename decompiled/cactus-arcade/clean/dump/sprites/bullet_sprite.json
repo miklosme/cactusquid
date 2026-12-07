@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 24,
+ "bbox_left": 0,
+ "bbox_right": 23,
+ "bbox_bottom": 21,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "bullet_sprite",
+ "index": 50,
+ "frame_count": 6,
+ "files": [
+  "bullet_sprite/0.png",
+  "bullet_sprite/1.png",
+  "bullet_sprite/2.png",
+  "bullet_sprite/3.png",
+  "bullet_sprite/4.png",
+  "bullet_sprite/5.png"
+ ]
+}

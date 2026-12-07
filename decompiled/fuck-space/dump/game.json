@@ -1,0 +1,676 @@
+{
+ "gm_version": "6.x",
+ "game_id": 235897,
+ "trailing_bytes_after_parse": 11424,
+ "settings": {
+  "header_unknown": 0,
+  "raw_ints": [
+   600,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "D3DX8.dll",
+   "extracted": false
+  },
+  {
+   "name": "fmod.dll",
+   "extracted": true
+  },
+  {
+   "name": "jbfmod.dll",
+   "extracted": true
+  },
+  {
+   "name": "ACE2.MOD",
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 43,
+  "backgrounds": 1,
+  "sounds": 8,
+  "scripts": 50,
+  "fonts": 1,
+  "objects": 38,
+  "rooms": 1,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "sprite9"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "sprite12"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprite19"
+   },
+   {
+    "index": 20,
+    "name": "sprite20"
+   },
+   {
+    "index": 21,
+    "name": "sprite21"
+   },
+   {
+    "index": 22,
+    "name": "sprite22"
+   },
+   {
+    "index": 23,
+    "name": "sprite23"
+   },
+   {
+    "index": 24,
+    "name": "sprite24"
+   },
+   {
+    "index": 25,
+    "name": "sprite25"
+   },
+   {
+    "index": 26,
+    "name": "sprite26"
+   },
+   {
+    "index": 27,
+    "name": "sprite27"
+   },
+   {
+    "index": 28,
+    "name": "sprite28"
+   },
+   {
+    "index": 29,
+    "name": "sprite29"
+   },
+   {
+    "index": 30,
+    "name": "sprite30"
+   },
+   {
+    "index": 31,
+    "name": "sprite31"
+   },
+   {
+    "index": 32,
+    "name": "sprite32"
+   },
+   {
+    "index": 33,
+    "name": "sprite33"
+   },
+   {
+    "index": 34,
+    "name": "sprite34"
+   },
+   {
+    "index": 35,
+    "name": "sprite35"
+   },
+   {
+    "index": 36,
+    "name": "sprite36"
+   },
+   {
+    "index": 37,
+    "name": "title_spr"
+   },
+   {
+    "index": 38,
+    "name": "sprite38"
+   },
+   {
+    "index": 39,
+    "name": "sprite39"
+   },
+   {
+    "index": 42,
+    "name": "skull_spr"
+   },
+   {
+    "index": 43,
+    "name": "highskull_spr"
+   },
+   {
+    "index": 44,
+    "name": "sprite44"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "shoot1"
+   },
+   {
+    "index": 1,
+    "name": "exp1"
+   },
+   {
+    "index": 2,
+    "name": "cluster_sound"
+   },
+   {
+    "index": 3,
+    "name": "boss5_shoot"
+   },
+   {
+    "index": 4,
+    "name": "shoot2"
+   },
+   {
+    "index": 5,
+    "name": "boss_shoot"
+   },
+   {
+    "index": 6,
+    "name": "shoot3"
+   },
+   {
+    "index": 7,
+    "name": "missile"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_snap"
+   },
+   {
+    "index": 1,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 2,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 3,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 4,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 5,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 6,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 7,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 8,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 9,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 10,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 11,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 12,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 13,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 14,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 15,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 16,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 17,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 18,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 19,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 20,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 21,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 22,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 23,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 24,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 25,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 26,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 27,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 28,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 29,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 30,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 49,
+    "name": "jbfmod_stop_song"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "player"
+   },
+   {
+    "index": 1,
+    "name": "bullet"
+   },
+   {
+    "index": 2,
+    "name": "brainy"
+   },
+   {
+    "index": 3,
+    "name": "explosion"
+   },
+   {
+    "index": 4,
+    "name": "particle"
+   },
+   {
+    "index": 5,
+    "name": "smoke"
+   },
+   {
+    "index": 6,
+    "name": "game_play"
+   },
+   {
+    "index": 7,
+    "name": "vessel"
+   },
+   {
+    "index": 8,
+    "name": "enemy"
+   },
+   {
+    "index": 9,
+    "name": "boss1"
+   },
+   {
+    "index": 10,
+    "name": "enemy_bullet"
+   },
+   {
+    "index": 11,
+    "name": "boss2"
+   },
+   {
+    "index": 12,
+    "name": "boss3"
+   },
+   {
+    "index": 13,
+    "name": "boss"
+   },
+   {
+    "index": 14,
+    "name": "bullet2"
+   },
+   {
+    "index": 15,
+    "name": "bullet3"
+   },
+   {
+    "index": 16,
+    "name": "bullet4"
+   },
+   {
+    "index": 17,
+    "name": "powerup"
+   },
+   {
+    "index": 18,
+    "name": "small_spider"
+   },
+   {
+    "index": 19,
+    "name": "crab_fighter"
+   },
+   {
+    "index": 20,
+    "name": "cluster"
+   },
+   {
+    "index": 21,
+    "name": "spike"
+   },
+   {
+    "index": 22,
+    "name": "jellyfish"
+   },
+   {
+    "index": 23,
+    "name": "boss4"
+   },
+   {
+    "index": 24,
+    "name": "enemy_bullet_hor"
+   },
+   {
+    "index": 25,
+    "name": "boss5"
+   },
+   {
+    "index": 26,
+    "name": "shootbird"
+   },
+   {
+    "index": 27,
+    "name": "enemy_bullet_all_dir"
+   },
+   {
+    "index": 28,
+    "name": "boss6"
+   },
+   {
+    "index": 29,
+    "name": "bat"
+   },
+   {
+    "index": 30,
+    "name": "bubble"
+   },
+   {
+    "index": 31,
+    "name": "snake"
+   },
+   {
+    "index": 32,
+    "name": "mine"
+   },
+   {
+    "index": 33,
+    "name": "shooter"
+   },
+   {
+    "index": 34,
+    "name": "boss7"
+   },
+   {
+    "index": 35,
+    "name": "bomb"
+   },
+   {
+    "index": 36,
+    "name": "star"
+   },
+   {
+    "index": 38,
+    "name": "fly"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   }
+  ]
+ }
+}

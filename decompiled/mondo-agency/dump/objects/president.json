@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_dir=0\r\non=0\r\nsprite_index=screen_spr\r\nbg_dir=0\r\nz=0\r\nstate=0\r\nzspeed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "bg_dir+=2\r\nif state<2 or z<-400 background_color=make_color_hsv(0,0,7+lengthdir_x(7,bg_dir)) else {player.draw_x=-0.1+random(0.2) player.draw_y=-0.1+random(0.2) player.draw_z=-0.1+random(0.2) background_color=merge_color(c_black,make_color_hsv(0,0,14),random(1)) player.dist=300-random(200)}\r\nif state>=1\r\n{\r\nif my_dir>-180 {my_dir-=2 exit}\r\n}\r\nif state=2\r\n{\r\nsprite_index=facetalk5\r\n}\r\nif state=3\r\n{\r\nzspeed-=0.1\r\nif z>-2000 z+=zspeed else {sound_stop(loadscream1) sound_stop(loadscream2) sound_stop(hurtscream)}\r\nsound_volume(loadscream1,1+z*0.0005)\r\nsound_volume(loadscream2,1+z*0.0005)\r\nsound_volume(hurtscream,1+z*0.0005)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 5,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_stop(loadscream1)\r\nsound_stop(loadscream2)\r\nsound_stop(hurtscream)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other room_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_lighting(1)\r\nd3d_light_define_point(1,x-100,y-100,220,150,c_white)\r\nd3d_light_enable(1,1)\r\nd3d_light_define_point(2,x-100,y+100,220,150,c_white)\r\nd3d_light_enable(2,1)\r\ndraw_set_color(c_gray)\r\nd3d_transform_set_identity()\r\nd3d_transform_add_rotation_z(my_dir)\r\nd3d_transform_add_translation(x,y,0)\r\nd3d_draw_block(-1,-1,200,1,1,1000,-1,1,1) //line/chord\r\nd3d_draw_block(-20,-20,z+160,20,20,z+200,-1,1,1)//head\r\nd3d_draw_block(-4,-4,z+152,4,4,z+160,-1,1,1)//neck\r\nd3d_draw_block(-10,-12,z+100,10,12,z+152,-1,1,1)//body\r\nd3d_draw_block(-11,-13,z+140,11,13,z+150,-1,1,1)\r\nd3d_draw_block(-11,-13,z+110,11,13,z+120,-1,1,1)\r\nd3d_draw_block(8,-13.5,z+120,17,-1,z+140,-1,1,1)\r\nd3d_draw_block(8,1,z+120,17,13.5,z+140,-1,1,1)\r\nd3d_draw_block(-4,-10,z+40,4,-2,z+100,-1,1,1)\r\nd3d_draw_block(-4,2,z+40,4,10,z+100,-1,1,1)\r\ndraw_set_color(make_color_hsv(0,0,255-random(30)))\r\nd3d_set_lighting(0)\r\nd3d_set_fog(0,0,0,0)\r\nd3d_draw_wall(20.5,-20,z+200,20.5,20,z+160,sprite_get_texture(sprite_index,image_index),1,1)\r\nd3d_draw_wall(17.5,-13.5,z+140,17.5,-1,z+120,sprite_get_texture(sprite_index,image_index),1,1)\r\nd3d_draw_wall(17.5,1,z+140,17.5,13.5,z+120,sprite_get_texture(sprite_index,image_index),1,1)\r\nd3d_transform_set_identity()\r\n\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "president",
+ "index": 35,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

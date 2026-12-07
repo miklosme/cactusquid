@@ -1,0 +1,61 @@
+{
+ "version": 430,
+ "sprite": 32,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "repeat (5)\r\n{\r\nmy_id=instance_create(x-4+random(8),y,objCancerSpider)\r\nmy_id.vspeed=-2-random(1)\r\nmy_id.direction+=-20+random(40)\r\n}\r\nrepeat (5+round(random(8)))\r\n{\r\nmy_id=instance_create(x+8,y+8,objCoin)\r\nmy_id.vspeed=-1-random(0.5)\r\nmy_id.direction+=-30+random(60)\r\nmy_id.value=my_id.value*2\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  }
+ ],
+ "name": "objDeadBeast",
+ "index": 20,
+ "sprite_name": "sprDeadBeast",
+ "mask_name": null,
+ "parent_name": null
+}

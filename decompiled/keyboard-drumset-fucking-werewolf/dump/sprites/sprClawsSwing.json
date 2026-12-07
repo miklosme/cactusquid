@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 256,
+ "height": 256,
+ "bbox_left": 0,
+ "bbox_right": 208,
+ "bbox_bottom": 198,
+ "bbox_top": 81,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprClawsSwing",
+ "index": 123,
+ "frame_count": 1,
+ "files": [
+  "sprClawsSwing/0.png"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 12,
+ "height": 2,
+ "bbox_left": 0,
+ "bbox_right": 11,
+ "bbox_bottom": 0,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprite183",
+ "index": 183,
+ "frame_count": 6,
+ "files": [
+  "sprite183/0.png",
+  "sprite183/1.png",
+  "sprite183/2.png",
+  "sprite183/3.png",
+  "sprite183/4.png",
+  "sprite183/5.png"
+ ]
+}

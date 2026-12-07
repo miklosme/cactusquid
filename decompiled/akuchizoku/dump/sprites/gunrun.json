@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 3,
+ "bbox_right": 15,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 16,
+ "name": "gunrun",
+ "index": 74,
+ "frame_count": 10,
+ "files": [
+  "gunrun/0.png",
+  "gunrun/1.png",
+  "gunrun/2.png",
+  "gunrun/3.png",
+  "gunrun/4.png",
+  "gunrun/5.png",
+  "gunrun/6.png",
+  "gunrun/7.png",
+  "gunrun/8.png",
+  "gunrun/9.png"
+ ]
+}

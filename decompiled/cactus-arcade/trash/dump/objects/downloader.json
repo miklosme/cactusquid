@@ -1,0 +1,61 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//this is a simple mechanism to ask the user if he want to submit the score\r\nsend = show_question(\"Hello. would you like to send your score?\")\r\n\r\n//set score\r\nscore_send=0\r\n\r\n//the url of the PHP file, it must contain the http://, or it won't work\r\nurl = \"http://domain/file.php\"\r\n\r\nif ( send = 1)\r\n{\r\n //get the name of the user\r\n name = get_string('Screen name?','')\r\n \r\n //build the url\r\n url = url+\"?action=set&&name=\"+name+\"&&score=\"+string(score_send)\r\n string_replace_all(url,\" \",\"%20\")\r\n //call the file\r\n download_file(url,\"result.txt\")\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  }
+ ],
+ "name": "downloader",
+ "index": 17,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a61512.wav",
+ "effects": 16,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "loadscream1",
+ "index": 12,
+ "stored_compressed": true,
+ "file": "loadscream1.wav"
+}

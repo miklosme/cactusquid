@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 0,
+ "bbox_right": 15,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 0,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 0,
+ "name": "sprGate",
+ "index": 16,
+ "frame_count": 8,
+ "files": [
+  "sprGate/0.png",
+  "sprGate/1.png",
+  "sprGate/2.png",
+  "sprGate/3.png",
+  "sprGate/4.png",
+  "sprGate/5.png",
+  "sprGate/6.png",
+  "sprGate/7.png"
+ ]
+}

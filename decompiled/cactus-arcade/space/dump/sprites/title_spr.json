@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 50,
+ "height": 8,
+ "bbox_left": 1,
+ "bbox_right": 48,
+ "bbox_bottom": 5,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 25,
+ "origin_y": 4,
+ "name": "title_spr",
+ "index": 37,
+ "frame_count": 12,
+ "files": [
+  "title_spr/0.png",
+  "title_spr/1.png",
+  "title_spr/2.png",
+  "title_spr/3.png",
+  "title_spr/4.png",
+  "title_spr/5.png",
+  "title_spr/6.png",
+  "title_spr/7.png",
+  "title_spr/8.png",
+  "title_spr/9.png",
+  "title_spr/10.png",
+  "title_spr/11.png"
+ ]
+}

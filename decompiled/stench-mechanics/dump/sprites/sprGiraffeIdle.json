@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 104,
+ "bbox_left": 0,
+ "bbox_right": 31,
+ "bbox_bottom": 103,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 72,
+ "name": "sprGiraffeIdle",
+ "index": 54,
+ "frame_count": 12,
+ "files": [
+  "sprGiraffeIdle/0.png",
+  "sprGiraffeIdle/1.png",
+  "sprGiraffeIdle/2.png",
+  "sprGiraffeIdle/3.png",
+  "sprGiraffeIdle/4.png",
+  "sprGiraffeIdle/5.png",
+  "sprGiraffeIdle/6.png",
+  "sprGiraffeIdle/7.png",
+  "sprGiraffeIdle/8.png",
+  "sprGiraffeIdle/9.png",
+  "sprGiraffeIdle/10.png",
+  "sprGiraffeIdle/11.png"
+ ]
+}

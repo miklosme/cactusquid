@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//Create the SXMS engine and have internal error checking enabled\r\n//Make sure you have a \"dummy\" object called sxms before calling this\r\nsxms_create(working_directory+\"\\SXMS-3.dll\",1);\r\n//Setup the easy scripts\r\n//The argument is the number of max channels\r\nsxeasy_init(1);\r\n\r\n/*==The following is just for example drawing purposes*/\r\n        font = font_add(\"verdana\",10,0,0,0,255);\r\n        drawSlot = -1;\r\n        drawLength = 0;\r\n        drawFormat = 0;\r\n        \r\n        typeA[0] = \"UNKNOWN\";\r\n        typeA[1] = \"AAC\";\r\n        typeA[2] = \"AIFF\";\r\n        typeA[3] = \"ASF\";\r\n        typeA[5] = \"CDDA\";\r\n        typeA[6] = \"DLS\";\r\n        typeA[7] = \"FLAC\";\r\n        typeA[8] = \"FSB\";\r\n        typeA[10] = \"IT\";\r\n        typeA[11] = \"MIDI\";\r\n        typeA[12] = \"MOD\";\r\n        typeA[13] = \"MPEG\";\r\n        typeA[14] = \"OGGVORBIS\";\r\n        typeA[15] = \"PLAYLIST\";\r\n        typeA[16] = \"RAW\";\r\n        typeA[17] = \"S3M\";\r\n        typeA[18] = \"SF2\";\r\n        typeA[19] = \"USER\";\r\n        typeA[20] = \"WAV\";\r\n        typeA[21] = \"XM\";\r\n/*==*/",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_font(font);\r\nif (sxms.easyChannel > -1) {\r\n   var drawTime, percent; drawTime = sxfmod_channel_getPosition(sxms.easyChannel,sxms.FMOD_TIMEUNIT_MS);\r\n   draw_text(0,0,\"Song: \"+filename_name(sxms.easyFile));\r\n   draw_text(0,20,\"Pos (MS): \"+string(drawTime)+\"/\"+string(drawLength)+\" - (\"+correctTime(drawTime)+\"/\"+drawLengthFix+\")\");\r\n   draw_text(0,40,\"Type: \"+string(drawFormat)+\" - \"+typeA[drawFormat]);\r\n   draw_line_color(20,60,20,80,c_black,c_black);\r\n   draw_line_color(380,60,380,80,c_black,c_black);\r\n   percent = drawTime/drawLength;\r\n   draw_line_color(20,70,20+round(360*percent),70,c_black,c_black);\r\n   draw_text(24+round(300*percent),70,string(percent*100)+\"%\");\r\n} else {\r\n  draw_text(0,0,\"Press 'P' to load and play a song.\");\r\n  draw_text(0,20,\"Press 'S' to stop a currently playing song.\");\r\n  draw_text(0,40,\"Press '1..3' to show a visual, or '0' to remove.\");\r\n};",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 83,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//This stops all current songs using easy scripts\r\nsxeasy_stop();",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress S"
+  },
+  {
+   "type": 9,
+   "subtype": 80,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "//Play a song, since we are passing \"dialog\" as argument0, it will\r\n//automatically bring up an \"open filename\" dialog\r\n//The second argument are additional flags for the song\r\nsxeasy_play(\"dialog\",sxms.FMOD_ACCURATETIME | sxms.FMOD_LOOP_OFF,0);\r\n//Set the volume to 100%\r\nsxeasy_setVolume(1);\r\n/*==The following is just for example drawing purposes*/\r\n        drawLength = sxfmod_sound_getLength(0,sxms.FMOD_TIMEUNIT_MS);\r\n        drawLengthFix = correctTime(drawLength);\r\n        drawFormat = sxfmod_sound_getFormat(0,0);\r\n        constant.visualreset = 1;\r\n/*==*/\r\n\r\n/*Ignore the items below*/\r\n/*sxfmod_system_setStreamBufferSize(64*1024,sxms.FMOD_TIMEUNIT_RAWBYTES);*/\r\n/*http://64.236.34.97:80/stream/1002*/",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress P"
+  }
+ ],
+ "name": "example1",
+ "index": 20,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

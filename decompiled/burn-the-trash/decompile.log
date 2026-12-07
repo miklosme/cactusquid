@@ -1,0 +1,6 @@
+== trash.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 12, "sounds": 2, "scripts": 40, "fonts": 10, "objects": 14, "rooms": 1, "included_files": 3}
+Dec 07, 2026 12:59:41 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check trash.gmk: LGM_OK Shader=0 Constants=-1 Script=40 Path=0 Sound=2 Background=0 Timeline=0 GmObject=14 Room=1 Include=3 Sprite=12 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=10

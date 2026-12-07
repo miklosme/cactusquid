@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 112,
+ "solid": 0,
+ "visible": 1,
+ "depth": -100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=3\r\nimage_yscale=3\r\nimage_speed=0.1\r\nscale=5\r\nmyx=0\r\nfactor1=0\r\nfactor2=0\r\nglobal.gun=0\r\nif global.points>40 global.gun=1\r\nif global.points>55 global.gun=2\r\nname[0]=\"RAPID GUN\"\r\nname[1]=\"SPREAD GUN\"\r\nname[2]=\"MISSILE LAUNCHER\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(5))=2 {\r\nrepeat (12) {\r\nmy_id=instance_create(random(room_width),random(room_height),objSmoke)\r\nmy_id.direction=random(360)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.speed=random(3)\r\nmy_id.image_blend=merge_color(c_aqua,c_blue,random(1))\r\nmy_id.image_xscale=3+random(3)\r\nmy_id.image_yscale=3+random(3)\r\nmy_id.image_speed=0.2\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "i=0 \r\nrepeat (room_width/(scale*6)+2) \r\n{\r\ndraw_sprite_ext(sprStrip,0,myx+i*(6*scale),y,scale,scale*1.5*factor1,image_angle,image_blend,image_alpha)\r\ni+=1\r\n}\r\ndraw_sprite_ext(sprite_index,image_index,x,y*factor1,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nif myx>-6*scale myx-=3 else myx=0\r\nif factor1<1 factor1+=0.1 else {\r\nif factor2<1 factor2+=0.1\r\n}\r\ndraw_set_font(fntGunScreen)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(x-2,y+120,name[global.gun],4*factor2,4*factor2,4)\r\ndraw_text_transformed(x+2,y+120,name[global.gun],4*factor2,4*factor2,4)\r\ndraw_text_transformed(x,y+118,name[global.gun],4*factor2,4*factor2,4)\r\ndraw_text_transformed(x,y+122,name[global.gun],4*factor2,4*factor2,4)\r\ndraw_set_color(c_lime)\r\ndraw_text_transformed(x,y+120,name[global.gun],4*factor2,4*factor2,4)\r\ndraw_set_valign(fa_top)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objGetGun",
+ "index": 73,
+ "sprite_name": "sprGetGun",
+ "mask_name": null,
+ "parent_name": null
+}

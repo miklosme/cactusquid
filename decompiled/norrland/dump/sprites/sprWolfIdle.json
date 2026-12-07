@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 29,
+ "bbox_bottom": 31,
+ "bbox_top": 12,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 24,
+ "name": "sprWolfIdle",
+ "index": 72,
+ "frame_count": 12,
+ "files": [
+  "sprWolfIdle/0.png",
+  "sprWolfIdle/1.png",
+  "sprWolfIdle/2.png",
+  "sprWolfIdle/3.png",
+  "sprWolfIdle/4.png",
+  "sprWolfIdle/5.png",
+  "sprWolfIdle/6.png",
+  "sprWolfIdle/7.png",
+  "sprWolfIdle/8.png",
+  "sprWolfIdle/9.png",
+  "sprWolfIdle/10.png",
+  "sprWolfIdle/11.png"
+ ]
+}

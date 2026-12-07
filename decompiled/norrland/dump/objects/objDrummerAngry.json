@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 22,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.2\r\nimage_xscale=10\r\nimage_yscale=12\r\nimage_blend=make_color_hsv(220,100,155)\r\nalarm[0]=80\r\nsound_play(sndYell)\r\nimage_xscale=room_width/64\r\nimage_yscale=room_height/32",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "global.my_room=rmForrest1\r\nglobal.text=\"TILLBAKS TILL#VERKLIGHETEN!\"\r\nglobal.subtext=\"BACK TO REALITY!\"\r\nroom_goto(rmMessage)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_color(merge_color(c_purple,c_fuchsia,random(1)))\r\ndraw_rectangle(-100,120,room_width+100,360,0)\r\nx-=image_xscale\r\nimage_blend=c_green\r\ndraw_snap()\r\ndraw_set_blend_mode(bm_add)\r\nx+=image_xscale\r\nimage_blend=c_red\r\ndraw_snap()\r\ndraw_set_blend_mode(bm_normal)\r\ndraw_set_font(font2)\r\ndraw_set_color(c_gray) \r\ndraw_text(48,196,\"THE STICK#IS BROKEN!\")",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objDrummerAngry",
+ "index": 24,
+ "sprite_name": "sprDrummerAngryTalk",
+ "mask_name": null,
+ "parent_name": null
+}

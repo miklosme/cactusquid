@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a14216.wav",
+ "effects": 0,
+ "volume": 0.93,
+ "pan": 0.0,
+ "preload": true,
+ "name": "gunsound",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "gunsound.wav"
+}

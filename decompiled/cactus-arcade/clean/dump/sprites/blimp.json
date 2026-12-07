@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 128,
+ "bbox_left": 3,
+ "bbox_right": 92,
+ "bbox_bottom": 125,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 48,
+ "origin_y": 55,
+ "name": "blimp",
+ "index": 65,
+ "frame_count": 1,
+ "files": [
+  "blimp/0.png"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 512,
+ "height": 368,
+ "bbox_left": 400,
+ "bbox_right": 481,
+ "bbox_bottom": 325,
+ "bbox_top": 37,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 256,
+ "origin_y": 184,
+ "name": "korea_spr",
+ "index": 40,
+ "frame_count": 1,
+ "files": [
+  "korea_spr/0.png"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 72,
+ "height": 72,
+ "bbox_left": 4,
+ "bbox_right": 67,
+ "bbox_bottom": 69,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 36,
+ "origin_y": 32,
+ "name": "smallplane3",
+ "index": 59,
+ "frame_count": 1,
+ "files": [
+  "smallplane3/0.png"
+ ]
+}

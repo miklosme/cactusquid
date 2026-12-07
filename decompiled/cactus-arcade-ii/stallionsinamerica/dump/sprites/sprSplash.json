@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 720,
+ "height": 320,
+ "bbox_left": 60,
+ "bbox_right": 666,
+ "bbox_bottom": 319,
+ "bbox_top": 10,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 360,
+ "origin_y": 0,
+ "name": "sprSplash",
+ "index": 36,
+ "frame_count": 8,
+ "files": [
+  "sprSplash/0.png",
+  "sprSplash/1.png",
+  "sprSplash/2.png",
+  "sprSplash/3.png",
+  "sprSplash/4.png",
+  "sprSplash/5.png",
+  "sprSplash/6.png",
+  "sprSplash/7.png"
+ ]
+}

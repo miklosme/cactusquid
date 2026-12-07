@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_text=\">type 'help' for a list of commands#\"\r\nkeyboard_string=\"\"\r\nrobot_on=0\r\nrobot_arm=0\r\nrobot_calibrate=0\r\ncalibration_file=0\r\nglobal.robot_arm=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_font(font1)\r\ndraw_set_halign(fa_left)\r\ndraw_set_color(c_lime)\r\ndraw_text(x,y,string_upper(my_text)+string_upper(keyboard_string))\r\nif keyboard_lastchar=\"#\" keyboard_string=string_copy(keyboard_string,1,string_length(keyboard_string)-1)\r\nif string_length(keyboard_string)>32 keyboard_string=string_copy(keyboard_string,1,32)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_text+=keyboard_string+\"#\"\r\n\r\n\r\ntest=0\r\nif keyboard_string=\"help\" {test=1 my_text+=\">available commands:#>help#>robot instructions#>arm robot#>use robot#>turn robot on#>calibrate robot#>load calibration file#>exit#\"}\r\nif keyboard_string=\"robot instructions\" {my_text+=\">controls:#>move up - up arrow key#>move down - down arrow key#>move left - left arrow key#>move right - right arrow key#>shoot - z#>deactivate robot - enter#\" test=1}\r\nif keyboard_string=\"arm robot\"\r\n{\r\nif robot_on=1 and robot_calibrate=1 {my_text+=\">robot armed#\" robot_arm=1} else {my_text+=\">unable to arm robot#\"}\r\ntest=1\r\n}\r\nif keyboard_string=\"use robot\"\r\n{\r\nif robot_arm=1 global.robot_arm=1\r\nif robot_calibrate=1 {my_text+=\">robot acess granted#\" room=robot_room} else my_text+=\">robot not responding#\"\r\ntest=1\r\n}\r\nif keyboard_string=\"turn robot on\"\r\n{\r\nif robot_on=0 {my_text+=\">robot turned on#\" robot_on=1} else my_text+=\">robot is already turned on#\"\r\ntest=1\r\n}\r\nif keyboard_string=\"load calibration file\"\r\n{\r\nif calibration_file=0 {calibration_file=1 my_text+=\">calibration file loaded#\"} else my_text+=\">calibration file already loaded\"\r\ntest=1\r\n}\r\nif keyboard_string=\"exit\"\r\n{\r\nmy_text+=\">session terminated#\"\r\nroom=start_room\r\ntest=1\r\n}\r\nif keyboard_string=\"calibrate robot\"\r\n{\r\nif robot_calibrate=0 {if calibration_file=1 and robot_on=1 {my_text+=\">robot calibrated#\" robot_calibrate=1} else my_text+=\">calibration failed#\"} else my_text+=\">robot already calibrated#\"\r\ntest=1\r\n}\r\nif test=0 my_text+=\">unknown command#\"\r\nindex=1\r\nlines=0\r\n\r\nrepeat (string_length(my_text)-1)\r\n{\r\nif string_copy(my_text,index,1)=\"#\" lines+=1\r\nindex+=1\r\n}\r\nif lines>17\r\n{\r\nrepeat (lines-17)\r\n{\r\ndel_length=0\r\nindex=0\r\nrepeat (string_length(my_text)-1)\r\n{\r\nindex+=1\r\nif string_copy(my_text,index,1)=\"#\" and del_length=0 del_length=index+1\r\n}\r\nmy_text=string_copy(my_text,del_length,string_length(my_text))\r\n}\r\n}\r\nkeyboard_string=\"\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "computer_interface",
+ "index": 14,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

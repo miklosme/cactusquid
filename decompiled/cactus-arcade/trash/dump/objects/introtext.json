@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "count=-50\r\nget_x=120\r\nget_y=130\r\nnext=50\r\nmystring=\"PLEASE FOLLOW THESE GUIDELINES:##PRESS Z TO BURN THE TRASH#PRESS X TO BURN THE BULLETS#PRESS Z+X TO BURN MORE TRASH#PRESS C TO SWITCH SHIP##DON'T BURN TOO LONG OR YOU DIE##DON'T LET THE TIME RUN OUT.#BURNING TRASH GIVES TIME.##PRESS ENTER TO START###GAME BY CACTUS#MUSIC BY DAWN\"",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if count<string_length(mystring)\r\n{\r\ncount+=0.5\r\nif count>=1 and frac(count)=0\r\n{\r\nmy_id=instance_create(get_x,get_y,letter)\r\nmy_id.myletter=string_copy(mystring,count,1)\r\nif my_id.myletter=\"#\" {get_x=120+random(25) get_y+=13} else get_x+=11\r\n}\r\n}\r\nelse\r\n{\r\nif !instance_exists(letter) {if next>0 next-=1 else room_goto_next()}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_alpha(0.1)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,641,481,0)\r\ndraw_set_alpha(1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "introtext",
+ "index": 20,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

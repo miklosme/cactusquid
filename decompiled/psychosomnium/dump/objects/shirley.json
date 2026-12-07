@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 10,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.1\r\nimage_xscale=2\r\nimage_yscale=2\r\non=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=0 exit\r\nif instance_exists(player)\r\n{\r\nif player.x>x image_xscale=-2 else image_xscale=2\r\nif point_distance(x,y,player.x,player.y)<170 \r\n{\r\non=0 \r\nmy_id=instance_create(x,y,messager) \r\nif instance_exists(P2)\r\n{\r\nmy_id.message[0]=\"GIRL: How did it go Tom? Where's Jimmy?#Don't tell me you didn't bring him!\" \r\nmy_id.message[1]=\"TOM: Oh, shirl... He killed himself...\" \r\nmy_id.message[2]=\"SHIRLEY: What are you saying? That can't be...#This is his dream, tom! He can't die!\" \r\nmy_id.message[3]=\"Tom: I know. This is bad, shirl. Really messed up!#We'll have to try to do this without him...\" \r\nmy_id.messages=3\r\n}\r\nelse\r\n{\r\nmy_id.message[0]=\"SHIRLEY: Mitch! Where's Tom?\" \r\nmy_id.message[1]=\"MITCH: I'm sorry, Shirl. He didn't make it...\" \r\nmy_id.message[2]=\"SHIRLEY: That can't be... He can't be...\" \r\nmy_id.message[3]=\"MITCH: I'm sorry, Shirley, it's all my fault!#I should've been there for him!\" \r\nmy_id.messages=3\r\n}\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "shirley",
+ "index": 11,
+ "sprite_name": "sprite10",
+ "mask_name": null,
+ "parent_name": null
+}

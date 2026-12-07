@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 11,
+ "height": 11,
+ "bbox_left": 2,
+ "bbox_right": 8,
+ "bbox_bottom": 8,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 5,
+ "origin_y": 5,
+ "name": "sprAim",
+ "index": 27,
+ "frame_count": 3,
+ "files": [
+  "sprAim/0.png",
+  "sprAim/1.png",
+  "sprAim/2.png"
+ ]
+}

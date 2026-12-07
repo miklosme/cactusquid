@@ -1,0 +1,906 @@
+{
+ "gm_version": "7.0",
+ "game_id": 492097,
+ "trailing_bytes_after_parse": 1648,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   1,
+   0,
+   0,
+   100,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   1
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 7,
+   "name": "room7"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  },
+  {
+   "index": 2,
+   "name": "startgame"
+  },
+  {
+   "index": 6,
+   "name": "room6"
+  },
+  {
+   "index": 1,
+   "name": "enemy_editor"
+  },
+  {
+   "index": 3,
+   "name": "room3"
+  },
+  {
+   "index": 8,
+   "name": "pauseroom"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "E:\\Program Files\\GameMaker\\bass\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "STRAW_loop.xm",
+   "meta": {
+    "version": 620,
+    "filename": "STRAW_loop.xm",
+    "filepath": "E:\\Games\\alla hemskheter jag ngonsin gjort\\2002\\STRAW_loop.xm",
+    "original": 1,
+    "original_size": 672265,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "downloaddll.dll",
+   "meta": {
+    "version": 620,
+    "filename": "downloaddll.dll",
+    "filepath": "E:\\Games\\ohst\\example\\downloaddll.dll",
+    "original": 1,
+    "original_size": 34816,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "names",
+   "meta": {
+    "version": 620,
+    "filename": "names",
+    "filepath": "E:\\Games\\Protoganda\\names",
+    "original": 1,
+    "original_size": 468,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 26,
+  "sounds": 11,
+  "scripts": 82,
+  "fonts": 6,
+  "objects": 44,
+  "rooms": 7,
+  "included_files": 5
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "titlespr"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "titlespr2"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "expwhite"
+   },
+   {
+    "index": 9,
+    "name": "laser_spr"
+   },
+   {
+    "index": 11,
+    "name": "laser_white"
+   },
+   {
+    "index": 12,
+    "name": "sprite12"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "smokewhite"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "level_title"
+   },
+   {
+    "index": 17,
+    "name": "file_bg"
+   },
+   {
+    "index": 18,
+    "name": "file_slice"
+   },
+   {
+    "index": 19,
+    "name": "meter_spr"
+   },
+   {
+    "index": 20,
+    "name": "checkbutton_spr"
+   },
+   {
+    "index": 21,
+    "name": "button_spr"
+   },
+   {
+    "index": 22,
+    "name": "selectbutton_spr"
+   },
+   {
+    "index": 23,
+    "name": "numberdisplay_spr"
+   },
+   {
+    "index": 24,
+    "name": "textfield_spr"
+   },
+   {
+    "index": 26,
+    "name": "pause_spr"
+   },
+   {
+    "index": 27,
+    "name": "instructions_cspr"
+   },
+   {
+    "index": 28,
+    "name": "instructions_bwspr"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "sound0"
+   },
+   {
+    "index": 1,
+    "name": "sound1"
+   },
+   {
+    "index": 2,
+    "name": "sound2"
+   },
+   {
+    "index": 3,
+    "name": "sound3"
+   },
+   {
+    "index": 4,
+    "name": "sound4"
+   },
+   {
+    "index": 5,
+    "name": "laser_snd"
+   },
+   {
+    "index": 6,
+    "name": "sound6"
+   },
+   {
+    "index": 7,
+    "name": "sound7"
+   },
+   {
+    "index": 8,
+    "name": "sound8"
+   },
+   {
+    "index": 9,
+    "name": "sound9"
+   },
+   {
+    "index": 10,
+    "name": "sound10"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "create_boss"
+   },
+   {
+    "index": 2,
+    "name": "create_small_enemy"
+   },
+   {
+    "index": 3,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 4,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 5,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 9,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 10,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 11,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 15,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 16,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 25,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 26,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 27,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 29,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 30,
+    "name": "bgm_init"
+   },
+   {
+    "index": 31,
+    "name": "bgm_close"
+   },
+   {
+    "index": 32,
+    "name": "bgm_play"
+   },
+   {
+    "index": 33,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 34,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 35,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 36,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 37,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 38,
+    "name": "bgm_SetLibDir"
+   },
+   {
+    "index": 39,
+    "name": "draw_lightning"
+   },
+   {
+    "index": 40,
+    "name": "create_laser_enemy"
+   },
+   {
+    "index": 41,
+    "name": "create_target_enemy"
+   },
+   {
+    "index": 42,
+    "name": "create_rocket_enemy"
+   },
+   {
+    "index": 44,
+    "name": "create_forward_enemy"
+   },
+   {
+    "index": 45,
+    "name": "check_limit"
+   },
+   {
+    "index": 46,
+    "name": "create_birds"
+   },
+   {
+    "index": 47,
+    "name": "create_bigboss"
+   },
+   {
+    "index": 48,
+    "name": "custom_draw_emitter"
+   },
+   {
+    "index": 49,
+    "name": "custom_shoot_normal"
+   },
+   {
+    "index": 50,
+    "name": "custom_sequence_end"
+   },
+   {
+    "index": 51,
+    "name": "draw_editor"
+   },
+   {
+    "index": 52,
+    "name": "custom_rotate_piece"
+   },
+   {
+    "index": 53,
+    "name": "script53"
+   },
+   {
+    "index": 54,
+    "name": "create_mode_model"
+   },
+   {
+    "index": 55,
+    "name": "create_mode_bullet"
+   },
+   {
+    "index": 56,
+    "name": "create_piece"
+   },
+   {
+    "index": 57,
+    "name": "delete_piece"
+   },
+   {
+    "index": 58,
+    "name": "delete_beam"
+   },
+   {
+    "index": 59,
+    "name": "create_mode_model2"
+   },
+   {
+    "index": 60,
+    "name": "create_mode_bullet2"
+   },
+   {
+    "index": 61,
+    "name": "create_mode_move"
+   },
+   {
+    "index": 62,
+    "name": "custom_draw_waypoint"
+   },
+   {
+    "index": 63,
+    "name": "create_falling_piece"
+   },
+   {
+    "index": 64,
+    "name": "save_enemy"
+   },
+   {
+    "index": 65,
+    "name": "load_enemy"
+   },
+   {
+    "index": 66,
+    "name": "create_mode_saveload"
+   },
+   {
+    "index": 67,
+    "name": "delete_waypoint"
+   },
+   {
+    "index": 68,
+    "name": "script68"
+   },
+   {
+    "index": 69,
+    "name": "create_random_boss"
+   },
+   {
+    "index": 70,
+    "name": "download_file"
+   },
+   {
+    "index": 71,
+    "name": "submit_score"
+   },
+   {
+    "index": 72,
+    "name": "init_profile"
+   },
+   {
+    "index": 73,
+    "name": "init_highscore"
+   },
+   {
+    "index": 74,
+    "name": "get_names"
+   },
+   {
+    "index": 75,
+    "name": "target_missile"
+   },
+   {
+    "index": 76,
+    "name": "target_missile_slow"
+   },
+   {
+    "index": 77,
+    "name": "draw_game_menu"
+   },
+   {
+    "index": 78,
+    "name": "set_resolution"
+   },
+   {
+    "index": 79,
+    "name": "resolution"
+   },
+   {
+    "index": 80,
+    "name": "pause"
+   },
+   {
+    "index": 81,
+    "name": "script81"
+   },
+   {
+    "index": 82,
+    "name": "get_settings"
+   },
+   {
+    "index": 83,
+    "name": "save_settings"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   },
+   {
+    "index": 3,
+    "name": "font3"
+   },
+   {
+    "index": 4,
+    "name": "font4"
+   },
+   {
+    "index": 5,
+    "name": "font5"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "boss"
+   },
+   {
+    "index": 1,
+    "name": "gameplay"
+   },
+   {
+    "index": 2,
+    "name": "bullet"
+   },
+   {
+    "index": 3,
+    "name": "atmosphere"
+   },
+   {
+    "index": 4,
+    "name": "leaf"
+   },
+   {
+    "index": 5,
+    "name": "small_enemy"
+   },
+   {
+    "index": 6,
+    "name": "player"
+   },
+   {
+    "index": 7,
+    "name": "pbullet"
+   },
+   {
+    "index": 8,
+    "name": "spark"
+   },
+   {
+    "index": 9,
+    "name": "enemy"
+   },
+   {
+    "index": 10,
+    "name": "explosion"
+   },
+   {
+    "index": 11,
+    "name": "fragment"
+   },
+   {
+    "index": 12,
+    "name": "miniexplosion"
+   },
+   {
+    "index": 13,
+    "name": "laser"
+   },
+   {
+    "index": 14,
+    "name": "laser_enemy"
+   },
+   {
+    "index": 15,
+    "name": "object15"
+   },
+   {
+    "index": 16,
+    "name": "big_bullet"
+   },
+   {
+    "index": 17,
+    "name": "target_enemy"
+   },
+   {
+    "index": 18,
+    "name": "ladder"
+   },
+   {
+    "index": 19,
+    "name": "rocket"
+   },
+   {
+    "index": 20,
+    "name": "smoke"
+   },
+   {
+    "index": 21,
+    "name": "rocket_enemy"
+   },
+   {
+    "index": 22,
+    "name": "forward_enemy"
+   },
+   {
+    "index": 23,
+    "name": "strings"
+   },
+   {
+    "index": 24,
+    "name": "bg_object"
+   },
+   {
+    "index": 25,
+    "name": "birds"
+   },
+   {
+    "index": 26,
+    "name": "editor"
+   },
+   {
+    "index": 28,
+    "name": "edit_enemy"
+   },
+   {
+    "index": 29,
+    "name": "object29"
+   },
+   {
+    "index": 30,
+    "name": "object30"
+   },
+   {
+    "index": 31,
+    "name": "meter"
+   },
+   {
+    "index": 32,
+    "name": "checkbutton"
+   },
+   {
+    "index": 33,
+    "name": "button"
+   },
+   {
+    "index": 34,
+    "name": "numberdisplay"
+   },
+   {
+    "index": 35,
+    "name": "selectbutton"
+   },
+   {
+    "index": 36,
+    "name": "slice"
+   },
+   {
+    "index": 37,
+    "name": "enemypiece"
+   },
+   {
+    "index": 38,
+    "name": "textfield"
+   },
+   {
+    "index": 39,
+    "name": "profile_create"
+   },
+   {
+    "index": 40,
+    "name": "normal_enemy"
+   },
+   {
+    "index": 41,
+    "name": "gameplay_light"
+   },
+   {
+    "index": 42,
+    "name": "pgrowshot"
+   },
+   {
+    "index": 43,
+    "name": "pause_obj"
+   },
+   {
+    "index": 44,
+    "name": "object44"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "enemy_editor"
+   },
+   {
+    "index": 2,
+    "name": "startgame"
+   },
+   {
+    "index": 3,
+    "name": "room3"
+   },
+   {
+    "index": 6,
+    "name": "room6"
+   },
+   {
+    "index": 7,
+    "name": "room7"
+   },
+   {
+    "index": 8,
+    "name": "pauseroom"
+   }
+  ]
+ }
+}

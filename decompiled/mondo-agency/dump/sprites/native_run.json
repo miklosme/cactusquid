@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 29,
+ "bbox_bottom": 31,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "native_run",
+ "index": 15,
+ "frame_count": 12,
+ "files": [
+  "native_run/0.png",
+  "native_run/1.png",
+  "native_run/2.png",
+  "native_run/3.png",
+  "native_run/4.png",
+  "native_run/5.png",
+  "native_run/6.png",
+  "native_run/7.png",
+  "native_run/8.png",
+  "native_run/9.png",
+  "native_run/10.png",
+  "native_run/11.png"
+ ]
+}

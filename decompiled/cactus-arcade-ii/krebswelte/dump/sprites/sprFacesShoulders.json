@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 4,
+ "bbox_left": 1,
+ "bbox_right": 30,
+ "bbox_bottom": 3,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprFacesShoulders",
+ "index": 43,
+ "frame_count": 6,
+ "files": [
+  "sprFacesShoulders/0.png",
+  "sprFacesShoulders/1.png",
+  "sprFacesShoulders/2.png",
+  "sprFacesShoulders/3.png",
+  "sprFacesShoulders/4.png",
+  "sprFacesShoulders/5.png"
+ ]
+}

@@ -1,0 +1,6 @@
+== dearagent.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 32, "backgrounds": 1, "sounds": 16, "scripts": 36, "fonts": 1, "objects": 28, "rooms": 8}
+Dec 07, 2026 12:59:40 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check dearagent.gmk: LGM_OK Shader=0 Constants=-1 Script=36 Path=0 Sound=16 Background=1 Timeline=0 GmObject=28 Room=8 Include=0 Sprite=32 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=1

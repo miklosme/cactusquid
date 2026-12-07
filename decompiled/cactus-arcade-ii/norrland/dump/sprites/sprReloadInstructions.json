@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 4,
+ "bbox_right": 27,
+ "bbox_bottom": 27,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 16,
+ "origin_y": 16,
+ "name": "sprReloadInstructions",
+ "index": 60,
+ "frame_count": 4,
+ "files": [
+  "sprReloadInstructions/0.png",
+  "sprReloadInstructions/1.png",
+  "sprReloadInstructions/2.png",
+  "sprReloadInstructions/3.png"
+ ]
+}

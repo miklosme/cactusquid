@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 8,
+ "height": 8,
+ "bbox_left": 2,
+ "bbox_right": 4,
+ "bbox_bottom": 7,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 3,
+ "origin_y": 0,
+ "name": "sprHumanDie",
+ "index": 21,
+ "frame_count": 6,
+ "files": [
+  "sprHumanDie/0.png",
+  "sprHumanDie/1.png",
+  "sprHumanDie/2.png",
+  "sprHumanDie/3.png",
+  "sprHumanDie/4.png",
+  "sprHumanDie/5.png"
+ ]
+}

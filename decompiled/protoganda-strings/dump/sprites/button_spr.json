@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 15,
+ "bbox_left": 0,
+ "bbox_right": 47,
+ "bbox_bottom": 13,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "button_spr",
+ "index": 21,
+ "frame_count": 2,
+ "files": [
+  "button_spr/0.png",
+  "button_spr/1.png"
+ ]
+}

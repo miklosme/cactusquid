@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 3,
+ "height": 6,
+ "bbox_left": 0,
+ "bbox_right": 2,
+ "bbox_bottom": 3,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprGuns1",
+ "index": 0,
+ "frame_count": 6,
+ "files": [
+  "sprGuns1/0.png",
+  "sprGuns1/1.png",
+  "sprGuns1/2.png",
+  "sprGuns1/3.png",
+  "sprGuns1/4.png",
+  "sprGuns1/5.png"
+ ]
+}

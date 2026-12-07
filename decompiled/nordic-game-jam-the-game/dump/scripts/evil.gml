@@ -1,0 +1,11 @@
+choice=floor(random(10))
+if choice=0 return "evil robot"
+if choice=1 return "evil orc"
+if choice=2 return "evil wizard"
+if choice=3 return "evil giant"
+if choice=4 return "evil mutant"
+if choice=5 return "evil assassin"
+if choice=6 return "evil ninja"
+if choice=7 return "evil dinosaur"
+if choice=8 return "evil ghost"
+if choice=9 return "evil pirate"

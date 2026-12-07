@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_x=0\r\ndraw_y=0\r\nd3d_end()\r\nstart=0\r\nscale=0\r\nv=0\r\nhighlight=0\r\nreload=40\r\nmy_x=0\r\nindex=0\r\nmy_angle=-2+random(2)\r\nif round(random(1))=1 my_angle=-my_angle\r\non=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "texture_set_interpolation(1)\r\nd3d_set_shading(1)\r\ndraw_set_blend_mode(bm_subtract)\r\ndraw_circle_color(view_wport[0]/2,view_hport[0]/2,view_hport[0]*1.5+random(8),c_black,make_color_hsv(0,0,80+random(8)),0)\r\ndraw_set_blend_mode(bm_normal)\r\nif start=0\r\n{\r\nif scale<0.1 scale+=0.01 else\r\n{\r\nif reload>0 reload-=1 else\r\n{\r\nif my_x>-view_wport[0] my_x-=view_wport[0]/32 else {if on=1 index+=0.005}\r\n}\r\n}\r\n}\r\nif start=1\r\n{\r\nif global.quit=1 \r\n{\r\nbgm_FadeVol(global.song,0,900)\r\ndraw_sprite_ext(global.sprite,0,view_wport[0]/2+draw_x+my_x,view_hport[0]/2+draw_y,1-scale,1-scale,0.5+scale*8,c_white,0.95+random(0.05))\r\nif global.bwoff=1 draw_sprite_ext(instructions_cspr,floor(index),view_wport[0]/2+view_wport[0]+draw_x+my_x,view_hport[0]/2+draw_y,view_wport[0]/800-scale,view_hport[0]/425-scale,my_angle,c_white,0.95+random(0.05)) else draw_sprite_ext(instructions_bwspr,floor(index),view_wport[0]/2+view_wport[0]+draw_x+my_x,view_hport[0]/2+draw_y,view_wport[0]/800-scale,view_hport[0]/425-scale,my_angle,c_white,0.95+random(0.05))\r\nrepeat (100)\r\n{\r\ndraw_set_color(c_black)\r\ndraw_set_alpha(0.01)\r\ndraw_rectangle(0,0,view_wport[0],view_hport[0],0)\r\nscreen_refresh()\r\nsleep(10)\r\n}\r\ngame_end()\r\n}\r\nif v>10 v-=10\r\nif my_x<0 my_x+=view_wport[0]/32 else\r\n{\r\nmy_x=0\r\nif scale>0 scale-=0.02 else \r\n{\r\nd3d_start()\r\nroom=room0\r\n}\r\n}\r\n}\r\nif global.quit=1 index=3\r\ndraw_set_color(c_white)\r\ndraw_sprite_ext(global.sprite,0,view_wport[0]/2+draw_x+my_x,view_hport[0]/2+draw_y,1-scale,1-scale,0.5+scale*8,c_white,0.95+random(0.05))\r\nif global.bwoff=1 draw_sprite_ext(instructions_cspr,floor(index),view_wport[0]/2+view_wport[0]+draw_x+my_x,view_hport[0]/2+draw_y,view_wport[0]/800-scale,view_hport[0]/425-scale,my_angle,c_white,0.95+random(0.05)) else draw_sprite_ext(instructions_bwspr,floor(index),view_wport[0]/2+view_wport[0]+draw_x+my_x,view_hport[0]/2+draw_y,view_wport[0]/800-scale,view_hport[0]/425-scale,my_angle,c_white,0.95+random(0.05))\r\ndraw_set_blend_mode(bm_add)\r\ndraw_set_color(make_color_hsv(0,0,v))\r\ndraw_rectangle(0,0,view_wport[0],view_hport[0],0)\r\nif highlight=1 {if v<50 v+=random(12) else {highlight=0} if round(random(20))=1 highlight=0} else {if v>10 v-=5 else v=0}\r\ndraw_set_blend_mode(bm_subtract)\r\nd3d_set_shading(1)\r\nrepeat (floor(random(32))) draw_sprite_ext(sprite_index,random(13),random(640),random(340),0.25+random(0.5),0.25+random(0.5),random(360),make_color_hsv(0,0,random(100)),1)\r\ndraw_circle_color(view_wport[0]/2,view_hport[0]/2,view_hport[0]*1.5+random(8),c_black,make_color_hsv(0,0,10+random(5)),0)\r\nflash=0\r\ndraw_set_blend_mode(bm_normal)\r\ndraw_x+=-0.1+random(0.2)\r\ndraw_y+=-0.1+random(0.2)\r\nif round(random(30))=1 draw_x=0\r\nif round(random(30))=1 draw_y=0\r\nif global.bwoff=1 background_color=make_color_hsv(0,30,90-random(5)) else background_color=make_color_hsv(0,0,90-random(5))\r\nif round(random(200))=1 {highlight=1}\r\n\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 80,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "start=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress P"
+  },
+  {
+   "type": 9,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=0\r\nindex+=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress right"
+  },
+  {
+   "type": 9,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "on=0\r\nif index>0 index-=1 else index=2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress left"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "start=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "start=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "pause_obj",
+ "index": 43,
+ "sprite_name": "sprite2",
+ "mask_name": null,
+ "parent_name": null
+}

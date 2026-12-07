@@ -1,0 +1,6 @@
+if argument0=0 return "Light"
+if argument0=1 return "Medium"
+if argument0=2 return "Heavy"
+if argument0=3 return "Nail"
+if argument0=4 return "Rocket"
+if argument0=5 return "Grenade"

@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 128,
+ "height": 128,
+ "bbox_left": 50,
+ "bbox_right": 76,
+ "bbox_bottom": 127,
+ "bbox_top": 32,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "preacher1",
+ "index": 22,
+ "frame_count": 3,
+ "files": [
+  "preacher1/0.png",
+  "preacher1/1.png",
+  "preacher1/2.png"
+ ]
+}

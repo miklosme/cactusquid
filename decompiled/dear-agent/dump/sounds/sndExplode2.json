@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "explode2.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndExplode2",
+ "index": 4,
+ "stored_compressed": true,
+ "file": "sndExplode2.wav"
+}

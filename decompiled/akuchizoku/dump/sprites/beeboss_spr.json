@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 2,
+ "bbox_right": 31,
+ "bbox_bottom": 31,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 19,
+ "origin_y": 0,
+ "name": "beeboss_spr",
+ "index": 17,
+ "frame_count": 8,
+ "files": [
+  "beeboss_spr/0.png",
+  "beeboss_spr/1.png",
+  "beeboss_spr/2.png",
+  "beeboss_spr/3.png",
+  "beeboss_spr/4.png",
+  "beeboss_spr/5.png",
+  "beeboss_spr/6.png",
+  "beeboss_spr/7.png"
+ ]
+}

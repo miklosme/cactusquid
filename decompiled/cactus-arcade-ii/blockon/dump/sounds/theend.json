@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "end.wav",
+ "effects": 0,
+ "volume": 0.88,
+ "pan": 0.0,
+ "preload": true,
+ "name": "theend",
+ "index": 2,
+ "stored_compressed": true,
+ "file": "theend.wav"
+}

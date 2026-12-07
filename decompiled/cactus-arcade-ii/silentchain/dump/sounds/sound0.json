@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a3236.wav",
+ "effects": 4,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sound0",
+ "index": 0,
+ "stored_compressed": true,
+ "file": "sound0.wav"
+}

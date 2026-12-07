@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 13,
+ "height": 7,
+ "bbox_left": 0,
+ "bbox_right": 12,
+ "bbox_bottom": 5,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 3,
+ "name": "sprFire",
+ "index": 30,
+ "frame_count": 4,
+ "files": [
+  "sprFire/0.png",
+  "sprFire/1.png",
+  "sprFire/2.png",
+  "sprFire/3.png"
+ ]
+}

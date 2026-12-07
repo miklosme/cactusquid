@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 21,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=8\r\nimage_yscale=8\r\nimage_speed=0.2\r\nreload=0\r\nenergie=100\r\nhurt_spr=ghspr\r\nalpha=0\r\nready=0\r\nname='\"GIANT UNIT\"#10:14 PM'",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=dead_giant \r\n{\r\ndir=-15\r\nif round(random(1))=0\r\n{\r\nrepeat (3)\r\n{\r\nreload=60\r\nmy_id=instance_create(x+80,y+104,smoke)\r\nmy_id.gravity_direction=90\r\nmy_id.gravity=0.05\r\nmy_id.direction=dir\r\nmy_id.speed=1+random(1)\r\ndir+=10\r\n}\r\n}\r\nif x<-100 instance_destroy()\r\nexit\r\n}\r\nelse\r\n{\r\nif x>500 {x-=1 energie=100 exit}\r\nready=1\r\nif energie<=0\r\n{\r\nrepeat (16)\r\n{\r\nmy_id=instance_create(x,y+36,coin)\r\nmy_id.speed=2+random(4)\r\nmy_id.direction=random(360)\r\n}\r\nrepeat (8) {my_id=instance_create(x-32+random(64),y+36-24+random(48),explosion_fade) my_id.direction=point_direction(x,y,my_id.x,my_id.y) my_id.gravity=0.1 my_id.gravity_direction=90 my_id.speed=random(4)}\r\nrepeat (24)\r\n{\r\nmy_id=instance_create(x,y+36,blood_spark)\r\nmy_id.direction=random(360)\r\nmy_id.speed=8+random(8)\r\n}\r\nplayer_create.shake=20\r\nsound_play(explode2)\r\nsprite_index=dead_giant\r\nimage_speed=0.25\r\nimage_index=1\r\nhspeed=-4\r\ndir=0\r\nrepeat (12)\r\n{\r\nmy_id=instance_create(x,y+36,redsmoke)\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\nmy_id.hspeed-=4\r\nmy_id.gravity=0.1\r\nmy_id.gravity_direction=90\r\ndir+=360/12\r\n}\r\n}\r\n}\r\nif reload>0 reload-=1 else\r\n{\r\ndir=-floor(random(45))\r\nsound_play(expell)\r\nrepeat (4)\r\n{\r\nreload=60\r\nmy_id=instance_create(x+88,y+104,blood_shot)\r\nmy_id.gravity_direction=170\r\nmy_id.gravity=0.05\r\nmy_id.direction=dir\r\nmy_id.speed=3\r\ndir+=10\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=dead_giant\r\n{\r\nimage_index=10\r\nimage_speed=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>500 or energie<=0 alpha=0\r\nsprite=sprite_index\r\ndraw_sprite_snap()\r\nif alpha>0 \r\n{\r\nalpha-=0.2\r\nimage_alpha=alpha\r\nsprite_index=hurt_spr\r\ndraw_sprite_snap()\r\nsprite_index=sprite\r\nimage_alpha=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "giant",
+ "index": 1,
+ "sprite_name": "giant_boss",
+ "mask_name": null,
+ "parent_name": "boss"
+}

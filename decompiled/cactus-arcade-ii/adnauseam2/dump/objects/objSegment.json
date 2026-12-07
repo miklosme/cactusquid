@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.15+random(0.05)\r\nimage_index=random(6)\r\non=0\r\nimage_xscale=0\r\nimage_yscale=0\r\ndone=0\r\nyscale=1\r\nenergie=1\r\nif x>320 angle_add=random(2) else angle_add=-random(2)\r\nangle_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_blend=make_color_hsv(h,100,v-4+random(8))\r\nif instance_exists(master)\r\n{\r\nif master.object_index=objSegment {angle_add=master.angle_add image_angle=master.image_angle+my_angle x=master.x+lengthdir_x(56*master.image_xscale,master.image_angle) y=master.y+lengthdir_y(56*master.image_xscale,master.image_angle)} else {image_angle=my_angle+master.image_angle x=master.x y=master.y}\r\n}\r\nelse\r\n{\r\nimage_angle+=angle_add\r\ngravity=0.15\r\nif speed>6 speed=6\r\n}\r\nif on=1\r\n{\r\nif image_xscale<1 image_xscale+=0.025\r\nimage_yscale=image_xscale*yscale\r\nif image_xscale>=0.5 \r\n{\r\nif segments>0 and done=0\r\n{\r\ndone=1\r\nsegments-=1\r\nmy_id=instance_create(x+lengthdir_x(32,image_angle),y+lengthdir_y(32,image_angle),objSegment)\r\nif type=0\r\n{\r\nmy_id.image_angle=image_angle\r\nmy_id.segments=segments\r\nmy_id.on=1\r\nmy_id.master=id\r\nmy_id.type=type\r\nmy_id.my_angle=0\r\nmy_id.yscale=yscale*0.9\r\nmy_id.h=h\r\nmy_id.v=v-5\r\n}\r\nif type=1\r\n{\r\nmy_id.image_angle=image_angle\r\nmy_id.my_angle=0\r\nmy_id.master=id\r\nwith my_id {turn_towards(point_direction(x,y,320,480),15)}\r\nmy_id.segments=segments\r\nmy_id.on=1\r\nmy_id.type=type\r\nmy_id.yscale=yscale*0.9\r\nmy_id.h=h\r\nmy_id.v=v-5\r\n}\r\n}\r\n}\r\n}\r\nif type=1 and segments>0 {if round(random(100))=2 angle_speed=(-0.5+random(1))*(1/segments) my_angle+=angle_speed}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(master)\r\n{\r\nglobal.my_id=id\r\nwith objSegment {if master=global.my_id {speed=master.speed direction=master.direction master=-10010}}\r\ninstance_destroy()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  }
+ ],
+ "name": "objSegment",
+ "index": 0,
+ "sprite_name": "sprArmSegment",
+ "mask_name": null,
+ "parent_name": null
+}

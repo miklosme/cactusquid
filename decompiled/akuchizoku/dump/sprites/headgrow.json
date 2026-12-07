@@ -1,0 +1,32 @@
+{
+ "version": 542,
+ "width": 16,
+ "height": 16,
+ "bbox_left": 2,
+ "bbox_right": 13,
+ "bbox_bottom": 13,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "headgrow",
+ "index": 111,
+ "frame_count": 11,
+ "files": [
+  "headgrow/0.png",
+  "headgrow/1.png",
+  "headgrow/2.png",
+  "headgrow/3.png",
+  "headgrow/4.png",
+  "headgrow/5.png",
+  "headgrow/6.png",
+  "headgrow/7.png",
+  "headgrow/8.png",
+  "headgrow/9.png",
+  "headgrow/10.png"
+ ]
+}

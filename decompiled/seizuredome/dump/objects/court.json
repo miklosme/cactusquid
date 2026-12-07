@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": 7,
+ "solid": 0,
+ "visible": 1,
+ "depth": 2,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !variable_global_exists(\"scale\") global.scale=1\r\nglobal.home=0\r\nglobal.speedup=1\r\nglobal.weak=0\r\nglobal.explup=0\r\nglobal.bounce=0\r\nscale=1/global.scale\r\nbuffer=surface_create(800*global.scale,600*global.scale)\r\nsurface_set_target(buffer)\r\ndraw_clear_alpha(c_black,1)\r\nsurface_reset_target()\r\nsurface=surface_create(800*global.scale,600*global.scale)\r\nsurface_set_target(surface)\r\ndraw_clear_alpha(c_black,1)\r\nsurface_reset_target()\r\nimage_xscale=2\r\nimage_yscale=2\r\nrate=0.01\r\nx=0\r\ny=0\r\nimage_alpha=0.1\r\nlevel=6\r\nalarm[0]=100\r\nimage_speed=1\r\nkills=0\r\nsxms_create(\"SXMS-3.dll\",0)\r\nsxeasy_init(2)\r\nsxfmod_system_createSound(\"Mother.mp3\",0,0,1)\r\nsxeasy_setVolume(1)\r\nsxfmod_sound_setLoopCount(1,10000)\r\nsxfmod_system_playSound(1,0,0)\r\nglobal.preload=10\r\ncombotime=0\r\ncombo=0\r\nmyscore=0\r\nrealscore=0\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if myscore>global.highscore submit_score()\r\nmyscore=0\r\nrealscore=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[1]"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "alarm[0]=90\r\nif !instance_exists(player) exit\r\nif instance_number(enemy)<level+instance_number(chainman)*0.75\r\n{\r\nlevel+=0.25\r\nmy_dir=random(360)\r\ntype=floor(random(level/3))\r\nif type>7 type=floor(random(5))\r\nif type=0 instance_create(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir),sumo)\r\nif type=1 instance_create(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir),woman)\r\nif type=2 instance_create(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir),baby)\r\nif type=4 instance_create(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir),head)\r\nif type=3 create_chainman(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir))\r\nif type=7 instance_create(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir),car)\r\nif type=6 instance_create(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir),tank)\r\nif type=5 instance_create(400+lengthdir_x(700,my_dir),300+lengthdir_y(700,my_dir),sumolarge)\r\n}\r\nelse alarm[0]=40",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if combotime>0 combotime-=1 else\r\n{\r\nif combo>2 and instance_exists(player)\r\n{\r\nrealscore+=(combo+combo)*100\r\ncombo=0\r\n}\r\n}\r\nif myscore<realscore-50 myscore+=50 else myscore=realscore\r\nsurface_set_target(surface)\r\nif rate>0.01 rate-=0.0025\r\ndraw_surface_ext(buffer,-((800)*((rate*global.scale)/2)),-((800)*((rate*global.scale)/2)),1+(rate),1+(rate),0.1,c_white,1-(3/(level*5)))\r\n/*with bullet draw_my_sprite()\r\nwith blood draw_my_sprite()*/\r\nwith all {if sprite_index>0 draw_my_sprite()}\r\nwith combothing\r\n{\r\ndraw_set_font(font3)\r\n/*draw_set_color(c_black)\r\ndraw_set_alpha(0.5+image_alpha)\r\ndraw_text_transformed(x,y-1,string(number)+\"x\",scale,scale,angle)\r\ndraw_text_transformed(x,y+1,string(number)+\"x\",scale,scale,angle)\r\ndraw_text_transformed(x-1,y,string(number)+\"x\",scale,scale,angle)\r\ndraw_text_transformed(x+1,y,string(number)+\"x\",scale,scale,angle)*/\r\ndraw_set_color(background_color)\r\ndraw_set_alpha(1)\r\ndraw_text_transformed(x*global.scale,y*global.scale,string(number)+\"x\",scale*global.scale,scale*global.scale,angle)\r\n}\r\nwith kill_count\r\n{\r\ndraw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(x*global.scale-1,y*global.scale,\"KILL COUNT: \"+string(court.kills),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale+1,y*global.scale,\"KILL COUNT: \"+string(court.kills),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale,y*global.scale+1,\"KILL COUNT: \"+string(court.kills),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale,y*global.scale-1,\"KILL COUNT: \"+string(court.kills),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_set_font(font2)\r\ndraw_text_transformed(x*global.scale-1,(y+32)*global.scale,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale+1,(y+32)*global.scale,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale,(y+32)*global.scale+1,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale,(y+32)*global.scale-1,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale-1,(y+52)*global.scale,\"SCORE: \"+string(court.myscore),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale+1,(y+52)*global.scale,\"SCORE: \"+string(court.myscore),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale,(y+52)*global.scale+1,\"SCORE: \"+string(court.myscore),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale,(y+52)*global.scale-1,\"SCORE: \"+string(court.myscore),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_set_color(background_color)\r\ndraw_set_font(font0)\r\ndraw_text_transformed(x*global.scale,y*global.scale,\"KILL COUNT: \"+string(court.kills),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_set_font(font2)\r\ndraw_text_transformed(x*global.scale,(y+32)*global.scale,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2*global.scale,2*global.scale,hspeed*2)\r\ndraw_text_transformed(x*global.scale,(y+52)*global.scale,\"SCORE: \"+string(court.myscore),2*global.scale,2*global.scale,hspeed*2)\r\nif instance_exists(player)\r\n{\r\ndraw_set_alpha(0.5)\r\ni=0\r\nx1=x+lengthdir_x(50,180+hspeed*2)\r\ny1=y+69+i*2+lengthdir_y(50,180+hspeed*2)\r\nrepeat (4)\r\n{\r\ndraw_set_color(make_color_hsv(50*i,random(255),210))\r\nif player.alarm[i]>0 \r\n{\r\nx2=x1+lengthdir_x(player.alarm[i]*(1/12),hspeed*2)\r\ny2=y1+lengthdir_y(player.alarm[i]*(1/12),hspeed*2)\r\ndraw_line_width(x1*global.scale,(y1+i*5)*global.scale,x2*global.scale,(y2+i*5)*global.scale,4*global.scale)\r\n}\r\ni+=1\r\n}\r\ndraw_set_color(c_gray)\r\nif player.ammo>0\r\n{\r\nx2=x1+lengthdir_x(player.ammo/2,hspeed*2)\r\ny2=y1+lengthdir_y(player.ammo/2,hspeed*2)\r\ndraw_line_width(x1*global.scale,(y1+i*5)*global.scale,x2*global.scale,(y2+i*5)*global.scale,4*global.scale)\r\n}\r\ndraw_set_alpha(1)\r\n}\r\n}\r\nsurface_reset_target()\r\nsurface_set_target(buffer)\r\ndraw_surface(surface,0,0)\r\nsurface_reset_target()\r\nif !instance_exists(player)\r\n{\r\nbackground_color=make_color_hsv(random(255),random(55),255)\r\nif level<20 level+=1\r\nrate=random(0.1)\r\nif !instance_exists(title_obj)\r\n{\r\ninstance_create(-300,-200,title_obj)\r\ninstance_create(1500,1300,title_indian)\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_surface_ext(surface,0,0,scale,scale,0,c_white,1)\r\ndraw_sprite_ext(court_spr,image_index,0,0,2,2,0,c_white,1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_alpha(0.01)\r\nv=1\r\ndraw_set_color(c_black)\r\nrepeat (120)\r\n{\r\ndraw_rectangle(0,0,800,600,0)\r\nsxeasy_setVolume(v)\r\nsleep(10)\r\nscreen_refresh()\r\nv-=0.01\r\n}\r\nsxfmod_system_release()\r\nsxms_close()\r\nsleep(1000)\r\ngame_end()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player) exit\r\nif myscore>0 exit\r\nsound_play(explode)\r\nrate=0.1\r\nwith enemy\r\n{\r\nrepeat (10)\r\n{\r\nmy_id=instance_create(x-30+random(60),y-30+random(60),blood)\r\nmy_id.image_angle=random(360)\r\nmy_id.direction=my_id.image_angle\r\nmy_id.speed=10+random(8)\r\n}\r\nrepeat (10)\r\n{\r\nmy_id=instance_create(x-30+random(60),y-30+random(60),blood_drop)\r\nmy_id.image_angle=random(360)\r\nmy_id.direction=my_id.image_angle\r\nmy_id.speed=20+random(10)\r\n}\r\ninstance_destroy()\r\n}\r\nwith all\r\n{\r\nif object_index=court or object_index=blood_drop or object_index=sxms or object_index=draw_overlay or object_index=blood or object_index=blood_drop or object_index=cursor nothing=1 else instance_destroy()\r\n}\r\ninstance_create(400,300,player)\r\nlevel=3\r\ninstance_create(400,-100,kill_count)\r\nkills=0\r\nglobal.home=0\r\nglobal.speedup=1\r\nglobal.weak=0\r\nglobal.explup=0\r\nglobal.bounce=0\r\ncombo=0\r\nmyscore=0\r\ncombotime=0\r\nrealscore=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "court",
+ "index": 7,
+ "sprite_name": "court_spr",
+ "mask_name": null,
+ "parent_name": null
+}

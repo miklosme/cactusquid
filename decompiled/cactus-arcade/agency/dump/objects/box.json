@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 3,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "z1=1\r\non=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if zmax=240 {with door on=1 sound_play(confirmed)}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=0 {if z2>1 z2-=2 else instance_destroy() exit}\r\nif player.z>z2-2.5 or player.z<z1-10 solid=0 else\r\n{\r\nif !place_meeting(x,y,player) solid=1 else {if player.z<z1 player.zspeed=0 else player.z=z2}\r\n}\r\nif !place_meeting(x,y,player) or player.z>z2\r\n{\r\nif z2<zmax-0.5 z2+=0.5\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if player.z>player.zground exit\r\nif zmax<240\r\n{\r\nother.zground=z2\r\nif other.z=z2\r\n{\r\nglobal.number=number\r\nif z2>2 \r\n{\r\nz2-=0.1\r\nother.z-=0.1\r\nother.zground=z2\r\n}\r\n}\r\n}\r\nelse\r\n{\r\nif other.z=z2\r\n{\r\nif z2>3 \r\n{\r\nz2-=2\r\nother.z=z2\r\nother.zground=z2\r\n}\r\nelse {z2=1 player.z=1 with box {if zmax<240 {if z2>3 z2-=2 else z2=1}}}\r\nglobal.check=0\r\nwith box {if z2=1 global.check+=1}\r\nif global.check=instance_number(box) {with box instance_destroy()}\r\nif instance_number(box)=1 instance_destroy()\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if number=global.number+1 {image_blend=make_color_hsv(0,0,255-random(35)) image_alpha=0.9+random(0.1) } else {image_alpha=0.5-random(0.1) image_blend=c_gray}\r\nif z2>1\r\n{\r\nd3d_set_lighting(1)\r\nd3d_light_define_point(1,x-10,y-10,z2+10,9000000,c_white)\r\nd3d_light_define_point(3,x+10,y-10,z2+10,9000000,c_white)\r\nd3d_light_define_point(2,x+26,y+26,z2+10,9000000,c_white)\r\nd3d_light_enable(1,1)\r\nd3d_light_enable(2,1)\r\nd3d_light_enable(3,1)\r\ndraw_set_color(image_blend)\r\ndraw_set_alpha(image_alpha)\r\nd3d_set_depth(point_distance(x,y,player.x,player.y)*0.1)\r\nd3d_draw_block(x+2,y+2,z1,x+14,y+14,z2,-1,1,1)\r\ndraw_set_alpha(1)\r\nd3d_set_lighting(0)\r\nd3d_light_enable(1,0)\r\nd3d_light_enable(2,0)\r\nd3d_light_enable(3,0)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "box",
+ "index": 2,
+ "sprite_name": "sprite1",
+ "mask_name": null,
+ "parent_name": "heightchanger"
+}

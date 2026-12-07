@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a94386.wav",
+ "effects": 0,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "bomb2snd",
+ "index": 23,
+ "stored_compressed": true,
+ "file": "bomb2snd.wav"
+}

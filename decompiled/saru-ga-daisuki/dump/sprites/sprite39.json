@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 8,
+ "bbox_right": 25,
+ "bbox_bottom": 31,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprite39",
+ "index": 39,
+ "frame_count": 2,
+ "files": [
+  "sprite39/0.png",
+  "sprite39/1.png"
+ ]
+}

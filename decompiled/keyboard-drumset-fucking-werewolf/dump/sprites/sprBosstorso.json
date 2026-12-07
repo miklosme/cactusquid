@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 137,
+ "bbox_right": 299,
+ "bbox_bottom": 239,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 300,
+ "origin_y": 240,
+ "name": "sprBosstorso",
+ "index": 55,
+ "frame_count": 8,
+ "files": [
+  "sprBosstorso/0.png",
+  "sprBosstorso/1.png",
+  "sprBosstorso/2.png",
+  "sprBosstorso/3.png",
+  "sprBosstorso/4.png",
+  "sprBosstorso/5.png",
+  "sprBosstorso/6.png",
+  "sprBosstorso/7.png"
+ ]
+}

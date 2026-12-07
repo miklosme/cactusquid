@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 128,
+ "height": 128,
+ "bbox_left": 6,
+ "bbox_right": 120,
+ "bbox_bottom": 97,
+ "bbox_top": 9,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "poweroff",
+ "index": 18,
+ "frame_count": 6,
+ "files": [
+  "poweroff/0.png",
+  "poweroff/1.png",
+  "poweroff/2.png",
+  "poweroff/3.png",
+  "poweroff/4.png",
+  "poweroff/5.png"
+ ]
+}

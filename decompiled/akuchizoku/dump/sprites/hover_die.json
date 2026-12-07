@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 48,
+ "bbox_left": 0,
+ "bbox_right": 44,
+ "bbox_bottom": 47,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "hover_die",
+ "index": 42,
+ "frame_count": 10,
+ "files": [
+  "hover_die/0.png",
+  "hover_die/1.png",
+  "hover_die/2.png",
+  "hover_die/3.png",
+  "hover_die/4.png",
+  "hover_die/5.png",
+  "hover_die/6.png",
+  "hover_die/7.png",
+  "hover_die/8.png",
+  "hover_die/9.png"
+ ]
+}

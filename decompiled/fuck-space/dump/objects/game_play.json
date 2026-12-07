@@ -1,0 +1,319 @@
+{
+ "version": 430,
+ "sprite": -1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "tries=3\r\nreload=100\r\nwave=100\r\nbosses=0\r\nreload=100\r\nts_i=0\r\nshow_title=1\r\nalarm[1]=60+random(100)\r\njbfmod_init(1,16)\r\njbfmod_load_song(1,'ACE2.MOD')\r\njbfmod_play_song(1)\r\njbfmod_set_master_volume(355)\r\nbg_dir=0\r\nrepeat 16\r\n{\r\ninstance_create(random(room_width),random(room_height),star)\r\n}\r\nif file_exists(\"hs_info.dat\")\r\n{\r\nfile=file_text_open_read(\"hs_info.dat\")\r\nhighscore=file_text_read_string(file)\r\nhighscore=real(highscore)\r\nfile_text_close(file)\r\n}\r\nelse\r\n{\r\nfile=file_text_open_write(\"hs_info.dat\")\r\nhighscore=file_text_write_string(file,\"0\")\r\nhighscore=0\r\nfile_text_close(file)\r\n}\r\nmy_score=0\r\nhighscore_x=-180-(string_length('TK: '+string(highscore))*24)\r\nhs_print=highscore_x\r\nscore_print=-240\r\nscore_x=-180-(string_length('K: '+string(my_score))*24)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "ts_i=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[1]"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "show_title=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player) show_title=0\r\nscore_x=-180-(string_length('TK: '+string(my_score))*24)\r\nhighscore_x=-180-(string_length('K: '+string(highscore))*24)\r\nif round(random(8))=1 instance_create(random(room_width),-8,star)\r\nif instance_exists(boss) {if bg_dir<360 bg_dir+=4 else bg_dir=0} else {if bg_dir>0 bg_dir-=4}\r\n\r\nif explode>0 {explode=0 sound_play(exp1)}\r\n\r\nif !instance_exists(player) exit\r\nif wave=19 and instance_exists(enemy) exit\r\nif wave=39 and instance_exists(enemy) exit\r\nif wave=59 and instance_exists(enemy) exit\r\nif wave=79 and instance_exists(enemy) exit\r\nif wave=99 and instance_exists(enemy) exit\r\nif wave=119 and instance_exists(enemy) exit\r\nif wave=159 and instance_exists(enemy) exit\r\nif wave=160 exit\r\n\r\nif instance_number(boss)>0 exit\r\nif reload=0 \r\n{\r\nchance=floor(random(2*(1+floor(wave/20))))\r\nwave+=1\r\n\r\nif wave=20//boss1 two_gun ship\r\n{\r\ninstance_create(320,-100,boss1)\r\nexit\r\n}\r\n\r\nif wave=40//boss2 four gun ship\r\n{\r\ninstance_create(320,-100,boss2)\r\nexit\r\n}\r\n\r\nif wave=60//boss3 crab\r\n{\r\ninstance_create(320,-100,boss3)\r\nexit\r\n}\r\n\r\nif wave=80//boss4 three head\r\n{\r\ninstance_create(320,-100,boss4)\r\nexit\r\n}\r\n\r\nif wave=100//boss5 disc\r\n{\r\ninstance_create(320,-100,boss5)\r\nexit\r\n}\r\n\r\nif wave=120//boss6 caterpillar\r\n{\r\ninstance_create(320,-100,boss6)\r\nexit\r\n}\r\n\r\nif wave=160//boss7 caterpillar\r\n{\r\ninstance_create(320,-100,boss7)\r\nexit\r\n}\r\n\r\nif chance=0//brainy\r\n{\r\nreload=round(60+random(90))\r\nnumber=2+round(random(6))\r\nif frac(number/2)=0\r\n{\r\nstart_x=64\r\nstart_y=-64\r\nrepeat(number/2)\r\n{\r\ninstance_create(320+start_x,start_y,vessel)\r\ninstance_create(320-start_x,start_y,vessel)\r\nstart_x+=192\r\nstart_y-=64\r\n}\r\n}\r\nelse\r\n{\r\nstart_x=32\r\nstart_y=-64\r\nrepeat (number)\r\n{\r\ninstance_create(start_x,start_y,vessel)\r\nstart_x+=((640-64)/(number-1))\r\nstart_y-=64\r\n}\r\n}\r\n}\r\n\r\nif chance=1//vessel\r\n{\r\nreload=round(100+random(120))\r\nnumber=2+round(random(4))\r\nif frac(number/2)=0\r\n{\r\nstart_x=64\r\nrepeat(number/2)\r\n{\r\ninstance_create(320+start_x,-32,brainy)\r\ninstance_create(320-start_x,-32,brainy)\r\nstart_x+=192\r\n}\r\n}\r\nelse\r\n{\r\nstart_x=32\r\nrepeat (number)\r\n{\r\ninstance_create(start_x,-32,brainy)\r\nstart_x+=((640-64)/(number-1))\r\n}\r\n}\r\n}\r\n\r\nif chance=2//small spider\r\n{\r\nreload=round(60+random(90))\r\nnumber=10+round(random(40))\r\nrepeat number instance_create(random(room_width),-100-random(240),small_spider)\r\n}\r\n\r\nif chance=3//crab fighter\r\n{\r\nreload=round(60+random(90))\r\nnumber=3+round(random(7))\r\ndir=round(random(1))\r\nstart_y=random(200)\r\nif dir=0 start_x=-32\r\nif dir=1 start_x=672\r\nif dir=0 target_x=32\r\nif dir=1 target_x=640-32\r\nrepeat number\r\n{\r\nmy_i=instance_create(start_x,start_y,crab_fighter)\r\nmy_i.target_x=target_x\r\nif dir=1 target_x-=((640-64)/(number-1)) else target_x+=((640-64)/(number-1))\r\nif dir=0 start_x-=96\r\nif dir=1 start_x+=96\r\n}\r\n}\r\n\r\nif chance=4//cluster\r\n{\r\nreload=round(60+random(90))\r\nnumber=4+round(random(6))\r\nrepeat number instance_create(random(room_width),-24-random(96),cluster)\r\n}\r\n\r\nif chance=5//jellyfish\r\n{\r\nreload=180\r\nrepeat 2 instance_create(random(room_width),580,jellyfish)\r\n}\r\n\r\nif chance=6//shootbird\r\n{\r\nreload=180\r\nrepeat (1+round(random(1))) instance_create(random(room_width),-96-random(256),shootbird)\r\n}\r\n\r\nif chance=7//bats\r\n{\r\nreload=round(60+random(90))\r\nnumber=3+round(random(20))\r\ndir=round(random(1))\r\nif dir=0 start_x=-32\r\nif dir=1 start_x=672\r\nrepeat number\r\n{\r\nmy_i=instance_create(start_x,random(480),bat)\r\nif dir=0 start_x-=96\r\nif dir=1 start_x+=96\r\n}\r\n}\r\n\r\nif chance=8//snake\r\n{\r\nreload=100\r\ninstance_create(random(room_width),-96-random(96),snake)\r\n}\r\n\r\nif chance=9//bubble\r\n{\r\nreload=100\r\ninstance_create(random(room_width),-96-random(96),bubble)\r\n}\r\n\r\nif chance=10//mine\r\n{\r\nreload=round(60+random(90))\r\nnumber=10+round(random(40))\r\nrepeat number instance_create(random(room_width),-100-random(240),mine)\r\n}\r\n\r\nif chance=11//shooter\r\n{\r\nreload=180\r\nrepeat 2 instance_create(random(room_width),580,shooter)\r\n}\r\n\r\n}\r\nelse reload-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if show_title=1 draw_sprite_ext(title_spr,ts_i,320,200,8,8,0,c_white,1)\r\nif ts_i>0 {if ts_i<11 ts_i+=0.25 else {ts_i=0 alarm[1]=60+random(100)}}\r\nif wave=160 and instance_exists(player) and !instance_exists(boss)\r\n{\r\nif player.visible=1\r\n{\r\nplayer.visible=0\r\nplayer.reload=1000\r\ninstance_create(player.x,player.y,fly)\r\n}\r\ndraw_set_color(c_red)\r\ndraw_set_font(font0)\r\ndraw_text_transformed(32,144,'CONGRATULATIONS!',8,8,0)\r\ndraw_text_transformed(96,200,'YOU HAVE TRULY',8,8,0)\r\ndraw_text_transformed(96,256,'FUCKED SPACE!',8,8,0)\r\n}\r\ndraw_set_color(c_red)\r\ndraw_set_font(font0)\r\ndraw_sprite_ext(highskull_spr,0,round(hs_print/8)*8,48,8,8,0,c_white,1) \r\ndraw_text_transformed(round(hs_print/8)*8+48,32,string(highscore),8,8,0)\r\ndraw_sprite_ext(skull_spr,0,round(score_print/8)*8,480-80,8,8,0,c_white,1) \r\ndraw_text_transformed(round(score_print/8)*8+48,480-96,string(my_score),8,8,0)\r\nif !instance_exists(player) and show_title=0 and tries>0 draw_text_transformed(144,240,\"LIVES LEFT: \"+string(tries),8,8,0)\r\nif show_title=1\r\n{\r\nif hs_print<32 hs_print+=8\r\nif score_print>score_x score_print-=8\r\n}\r\nelse\r\n{\r\nif score_print<32 score_print+=8\r\nif hs_print>highscore_x hs_print-=8\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if show_title=1\r\n{\r\ninstance_create(320,320,player)\r\nts_i=0\r\nshow_title=0\r\nwave=10\r\nwith enemy {instance_destroy() instance_create(x,y,explosion)}\r\nwith powerup {instance_destroy() instance_create(x,y,explosion)}\r\nmy_score=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player) exit\r\nif show_title=1 or tries=0\r\n{\r\ntries=3\r\nglobal.guns=0\r\nglobal.bombs=0\r\ninstance_create(320,320,player)\r\nts_i=0\r\nshow_title=0\r\nwave=10\r\nwith enemy {instance_destroy() instance_create(x,y,explosion)}\r\nwith powerup {instance_destroy() instance_create(x,y,explosion)}\r\nmy_score=0\r\n}\r\nelse\r\n{\r\ntries-=1\r\nif global.guns>0 global.guns-=1\r\nif global.bombs>0 global.bombs-=2\r\ninstance_create(320,320,player)\r\nwith enemy {if instance_exists(boss) exit instance_destroy() instance_create(x,y,explosion)}\r\nwith powerup {instance_destroy() instance_create(x,y,explosion)}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "game_play",
+ "index": 6,
+ "sprite_name": null,
+ "mask_name": null,
+ "parent_name": null
+}

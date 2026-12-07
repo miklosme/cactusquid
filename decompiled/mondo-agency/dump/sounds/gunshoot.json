@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a54585.wav",
+ "effects": 20,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "gunshoot",
+ "index": 17,
+ "stored_compressed": true,
+ "file": "gunshoot.wav"
+}

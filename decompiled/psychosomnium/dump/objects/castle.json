@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 30,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": 12,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "visible=0\r\nimage_xscale=2\r\nimage_yscale=2\r\non=1\r\nreload=20\r\nplayed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if visible=1 and background_color>c_black {if reload>0 reload-=1 else {reload=15 v=color_get_value(background_color) if v-50>0 v-=50 else v=0 background_color=make_color_hsv(color_get_hue(background_color),color_get_saturation(background_color),v)}}\r\nif instance_exists(P5) and on=1\r\n{\r\nif P5.x>=142 {my_id=instance_create(x,y,messager) my_id.message[0]=\"GUNMAN: What? The magician isn't here? That can't be!\" my_id.messages=0 on=0}\r\nexit\r\n}\r\nif instance_exists(messager) {exit} else\r\n{\r\nwith P5 {sound_play(die) instance_create(x,y,death) instance_destroy()}\r\n}\r\nif instance_exists(death) exit\r\nif visible=1 \r\n{\r\nif reload>0 reload-=1 else\r\n{\r\nif image_blend>c_black\r\n{\r\nreload=15\r\nv=color_get_value(image_blend)\r\nif v-51>1 v-=51 else v=0\r\nwith all\r\n{\r\nimage_blend=make_color_hsv(color_get_hue(background_color),color_get_saturation(background_color),castle.v)\r\n}\r\n}\r\nelse\r\n{\r\nglobal.endsong=bgm_LoadMod(\"little_nintendofairy.xm\") bgm_Play(global.endsong,1) room_goto_next()\r\n}\r\n}\r\nexit\r\n}\r\nif played=0 {played=1 sound_play(magicsnd)}\r\nmy_id=instance_create(x,y,messager) my_id.message[0]=\"CASTLE: I AM THE MAGICIAN!!\" my_id.messages=0 my_id.font=1\r\nvisible=1\r\nimage_speed=0.2\r\nwith block instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_snap2()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "castle",
+ "index": 25,
+ "sprite_name": "sprite30",
+ "mask_name": null,
+ "parent_name": "player"
+}

@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "submarine.wav",
+ "effects": 8,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndSubmarine",
+ "index": 19,
+ "stored_compressed": true,
+ "file": "sndSubmarine.wav"
+}

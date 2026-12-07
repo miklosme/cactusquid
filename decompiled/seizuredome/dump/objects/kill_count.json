@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 6,
+ "solid": 0,
+ "visible": 1,
+ "depth": -10,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(player)\r\n{\r\nif player.x<400 target_x=600 else target_x=200\r\nif player.y<300 target_y=430 else target_y=100\r\nmotion_add(point_direction(x,y,target_x,target_y),point_distance(x,y,target_x,target_y)*0.025)\r\nif speed>2+point_distance(x,y,target_x,target_y)*0.1 speed=2+point_distance(x,y,target_x,target_y)*0.1\r\n}\r\nelse motion_add(point_direction(400,300,x,y),0.5)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_font(font0)\r\ndraw_set_halign(fa_center)\r\ndraw_set_valign(fa_center)\r\ndraw_set_color(c_black)\r\ndraw_text_transformed(x-1,y,\"KILL COUNT: \"+string(court.kills),2,2,hspeed*2)\r\ndraw_text_transformed(x+1,y,\"KILL COUNT: \"+string(court.kills),2,2,hspeed*2)\r\ndraw_text_transformed(x,y+1,\"KILL COUNT: \"+string(court.kills),2,2,hspeed*2)\r\ndraw_text_transformed(x,y-1,\"KILL COUNT: \"+string(court.kills),2,2,hspeed*2)\r\ndraw_set_font(font2)\r\ndraw_text_transformed(x-1,y+32,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2,2,hspeed*2)\r\ndraw_text_transformed(x+1,y+32,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2,2,hspeed*2)\r\ndraw_text_transformed(x,y+1+32,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2,2,hspeed*2)\r\ndraw_text_transformed(x,y-1+32,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2,2,hspeed*2)\r\ndraw_text_transformed(x-1,y+52,\"SCORE: \"+string(court.myscore),2,2,hspeed*2)\r\ndraw_text_transformed(x+1,y+52,\"SCORE: \"+string(court.myscore),2,2,hspeed*2)\r\ndraw_text_transformed(x,y+1+52,\"SCORE: \"+string(court.myscore),2,2,hspeed*2)\r\ndraw_text_transformed(x,y-1+52,\"SCORE: \"+string(court.myscore),2,2,hspeed*2)\r\ndraw_set_color(background_color)\r\ndraw_set_font(font0)\r\ndraw_text_transformed(x,y,\"KILL COUNT: \"+string(court.kills),2,2,hspeed*2)\r\ndraw_set_font(font2)\r\ndraw_text_transformed(x,y+32,\"COMBO: \"+string(court.combo)+\" TIME: \"+string(ceil(court.combotime*(1/60))),2,2,hspeed*2)\r\ndraw_text_transformed(x,y+52,\"SCORE: \"+string(court.myscore),2,2,hspeed*2)\r\nif instance_exists(player)\r\n{\r\ndraw_set_alpha(0.5)\r\ni=0\r\nx1=x+lengthdir_x(50,180+hspeed*2)\r\ny1=y+69+i*2+lengthdir_y(50,180+hspeed*2)\r\nrepeat (4)\r\n{\r\ndraw_set_color(make_color_hsv(50*i,random(255),210))\r\nif player.alarm[i]>0 \r\n{\r\nx2=x1+lengthdir_x(player.alarm[i]*(1/12),hspeed*2)\r\ny2=y1+lengthdir_y(player.alarm[i]*(1/12),hspeed*2)\r\ndraw_line_width(x1,y1+i*5,x2,y2+i*5,4)\r\n}\r\ni+=1\r\n}\r\ndraw_set_color(c_gray)\r\nif player.ammo>0\r\n{\r\nx2=x1+lengthdir_x(player.ammo/2,hspeed*2)\r\ny2=y1+lengthdir_y(player.ammo/2,hspeed*2)\r\ndraw_line_width(x1,y1+i*5,x2,y2+i*5,4)\r\n}\r\ndraw_set_alpha(1)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "kill_count",
+ "index": 19,
+ "sprite_name": "sprite6",
+ "mask_name": null,
+ "parent_name": null
+}

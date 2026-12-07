@@ -1,0 +1,233 @@
+{
+ "version": 430,
+ "sprite": 72,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 0,
+ "parent": 48,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0.15+random(0.2)\r\nimage_index=random(100)\r\nimage_blend=make_color_hsv(10,50,120)\r\nimage_xscale=(4+random(2))*(1-round(random(1))*2)\r\nimage_yscale=5-random(1)\r\nmove_contact_solid(270,-1)\r\nblood=100\r\ndead=0\r\nstep=0\r\nmeated=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprWolfIdle {\r\nimage_speed=0.25\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if speed>0 {\r\nif place_free(x,y) move_contact_solid(270,5)\r\nif !place_free(x,y) y-=12\r\nif step>0 step-=1 else {\r\nstep=7\r\nif x>view_xview[0]-50 and x<view_xview[0]+view_wview[0]+100 sound_play(sndBearStep)\r\n}\r\n}\r\nif dead=1 {\r\nfriction=0.5\r\nif sprite_index=sprWolfDie nothing=1 else {\r\nif sprite_index=sprWolfIdle image_xscale=-image_xscale\r\nsound_play(sndHeadBlow2)\r\nsound_play(sndBloodFlow1)\r\nif abs(hspeed)>0 image_xscale=-sign(hspeed)*abs(image_xscale)\r\nsprite_index=sprWolfDie\r\nimage_index=1\r\nimage_speed=0.25\r\n}\r\nif blood>0 {\r\nblood-=1\r\nmy_id=instance_create(x-image_xscale*2-10+random(20),y+image_yscale*1+image_index*image_yscale-10+random(20),objBloodDrop)\r\nmy_id.direction=90+image_xscale*5+random(image_xscale*12)\r\nmy_id.speed=4+random(8)+blood*0.02\r\n}\r\nexit\r\n}\r\n\r\nif point_distance(x,y,objPlayer.x,objPlayer.y)<400 and dead=0 and speed=0 {\r\nif sprite_index=sprWolfIdle {\r\nsound_play(sndGrowl1)\r\nif objPlayer.x<x {\r\nimage_xscale=-abs(image_xscale)\r\nhspeed=-9\r\n} else {\r\nimage_xscale=abs(image_xscale)\r\nhspeed=9\r\n}\r\n}\r\nsprite_index=sprWolf\r\nimage_speed=0.4\r\n} else {\r\nif x<view_xview[0]+view_wview[0] and x>view_xview[0] and round(random(150))=2 {\r\nsound_play(sndGrowl1)\r\n}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprWolfDie image_speed=0\r\nif sprite_index=sprWolfIdle {\r\nalarm[0]=200+random(100)\r\nimage_speed=0\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if x>view_xview[0]-100 and x<view_xview[0]+view_wview[0]+100 {\r\nx-=image_xscale\r\ny-=image_xscale\r\nimage_blend=c_black\r\ndraw_snap()\r\nimage_blend=make_color_hsv(0,0,150)\r\ny+=image_xscale\r\nx+=image_xscale\r\ndraw_snap()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "objWolf",
+ "index": 67,
+ "sprite_name": "sprWolfIdle",
+ "mask_name": null,
+ "parent_name": "objEnemy"
+}

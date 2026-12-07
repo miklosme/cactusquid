@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "sndCutHead.wav",
+ "effects": 0,
+ "volume": 0.86,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndCutHead",
+ "index": 72,
+ "stored_compressed": true,
+ "file": "sndCutHead.wav"
+}

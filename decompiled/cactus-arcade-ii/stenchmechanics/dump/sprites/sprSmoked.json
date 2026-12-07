@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 72,
+ "bbox_left": 16,
+ "bbox_right": 43,
+ "bbox_bottom": 71,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 40,
+ "name": "sprSmoked",
+ "index": 53,
+ "frame_count": 10,
+ "files": [
+  "sprSmoked/0.png",
+  "sprSmoked/1.png",
+  "sprSmoked/2.png",
+  "sprSmoked/3.png",
+  "sprSmoked/4.png",
+  "sprSmoked/5.png",
+  "sprSmoked/6.png",
+  "sprSmoked/7.png",
+  "sprSmoked/8.png",
+  "sprSmoked/9.png"
+ ]
+}

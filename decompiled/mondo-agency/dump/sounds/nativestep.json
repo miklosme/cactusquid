@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a88746.wav",
+ "effects": 20,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "nativestep",
+ "index": 8,
+ "stored_compressed": true,
+ "file": "nativestep.wav"
+}

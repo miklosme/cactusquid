@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a75993.wav",
+ "effects": 16,
+ "volume": 1.0,
+ "pan": 0.0,
+ "preload": true,
+ "name": "deny",
+ "index": 8,
+ "stored_compressed": true,
+ "file": "deny.wav"
+}

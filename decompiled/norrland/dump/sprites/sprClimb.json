@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 24,
+ "height": 32,
+ "bbox_left": 1,
+ "bbox_right": 20,
+ "bbox_bottom": 31,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 16,
+ "name": "sprClimb",
+ "index": 97,
+ "frame_count": 4,
+ "files": [
+  "sprClimb/0.png",
+  "sprClimb/1.png",
+  "sprClimb/2.png",
+  "sprClimb/3.png"
+ ]
+}

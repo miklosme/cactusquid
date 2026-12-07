@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 48,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "my_dir1=90\r\nmy_dir2=90\r\nselect=0\r\nselected=0\r\nchange=0\r\nfirst=0\r\nv1=0\r\nv2=255/2\r\ninstance_create(320,362,details)\r\nback=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(details) details.image_index=first\r\nif first=1 details.image_blend=make_color_hsv(v1,255,255) else details.image_blend=make_color_hsv(v2,255,255)\r\nif v1<255 v1+=1 else v1=0\r\nif v2<255 v2+=1 else v2=0\r\nif first=0\r\n{\r\nif change=0 and selected=0\r\n{\r\nif my_dir1>0 my_dir1-=3\r\nif my_dir2<180 my_dir2+=3\r\n}\r\nif change=1 and selected=0\r\n{\r\nif my_dir1<45\r\n{\r\nmy_dir1+=3\r\nmy_dir2-=3\r\n}\r\nelse {change=0 first=1}\r\n}\r\nif selected=1\r\n{\r\nif my_dir1<90 \r\n{\r\nmy_dir1+=3\r\nmy_dir2-=3\r\n}\r\nelse {global.my_player=player1 instance_destroy() if back=0 instance_create(x,y,map) else {my_id=instance_create(24,6,face) my_id.visible=1 my_id=instance_create(288,216,title) my_id.visible=1}}\r\n}\r\ndraw_sprite_ext(sprite_index,1,800+lengthdir_x(380,my_dir2),0,image_xscale,image_yscale,image_angle,make_color_hsv(v1,255,255),image_alpha)\r\ndraw_sprite_ext(sprite_index,0,-160+lengthdir_x(380,my_dir1),0,image_xscale,image_yscale,image_angle,make_color_hsv(v2,255,255),image_alpha)\r\n}\r\n\r\nif first=1\r\n{\r\nif change=0 and selected=0\r\n{\r\nif my_dir1>0 my_dir1-=3\r\nif my_dir2<180 my_dir2+=3\r\n}\r\nif change=1 and selected=0\r\n{\r\nif my_dir1<45\r\n{\r\nmy_dir1+=3\r\nmy_dir2-=3\r\n}\r\nelse {change=0 first=0}\r\n}\r\nif selected=1\r\n{\r\nif my_dir1<90 \r\n{\r\nmy_dir1+=3\r\nmy_dir2-=3\r\n}\r\nelse {global.my_player=player2 instance_destroy() if back=0 instance_create(x,y,map) else {my_id=instance_create(24,6,face) my_id.visible=1 my_id=instance_create(288,216,title) my_id.visible=1}}\r\n}\r\ndraw_sprite_ext(sprite_index,0,-160+lengthdir_x(380,my_dir1),0,image_xscale,image_yscale,image_angle,make_color_hsv(v2,255,255),image_alpha)\r\ndraw_sprite_ext(sprite_index,1,800+lengthdir_x(380,my_dir2),0,image_xscale,image_yscale,image_angle,make_color_hsv(v1,255,255),image_alpha)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if my_dir1>0 exit\r\nchange=1\r\nsound_play(select_snd)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress right"
+  },
+  {
+   "type": 9,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if my_dir1>0 exit\r\nchange=1\r\nsound_play(select_snd)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress left"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if change=0 and selected=0 {selected=1 back=1 sound_play(enter_snd) details.on=1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if change=0 and selected=0 {selected=1 sound_play(enter_snd) details.on=1}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "player_select",
+ "index": 57,
+ "sprite_name": "players_spr",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 96,
+ "bbox_left": 2,
+ "bbox_right": 57,
+ "bbox_bottom": 95,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 48,
+ "name": "sprBoss",
+ "index": 31,
+ "frame_count": 9,
+ "files": [
+  "sprBoss/0.png",
+  "sprBoss/1.png",
+  "sprBoss/2.png",
+  "sprBoss/3.png",
+  "sprBoss/4.png",
+  "sprBoss/5.png",
+  "sprBoss/6.png",
+  "sprBoss/7.png",
+  "sprBoss/8.png"
+ ]
+}

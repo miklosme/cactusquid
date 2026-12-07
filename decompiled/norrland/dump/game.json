@@ -1,0 +1,1749 @@
+{
+ "gm_version": "7.0",
+ "game_id": 86109,
+ "trailing_bytes_after_parse": 3844,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 33,
+   "name": "rmStart"
+  },
+  {
+   "index": 16,
+   "name": "rmTitleScreen"
+  },
+  {
+   "index": 14,
+   "name": "rmHouse"
+  },
+  {
+   "index": 21,
+   "name": "rmCarGo"
+  },
+  {
+   "index": 13,
+   "name": "rmForrest1"
+  },
+  {
+   "index": 29,
+   "name": "rmPoop"
+  },
+  {
+   "index": 3,
+   "name": "rmQuestions"
+  },
+  {
+   "index": 30,
+   "name": "rmPee"
+  },
+  {
+   "index": 31,
+   "name": "rmPorn"
+  },
+  {
+   "index": 27,
+   "name": "rmRowBoat"
+  },
+  {
+   "index": 19,
+   "name": "rmStartFire"
+  },
+  {
+   "index": 26,
+   "name": "rmFallAsleep"
+  },
+  {
+   "index": 24,
+   "name": "rmMosquito"
+  },
+  {
+   "index": 20,
+   "name": "rmFishing"
+  },
+  {
+   "index": 22,
+   "name": "rmFeed"
+  },
+  {
+   "index": 23,
+   "name": "rmBeer"
+  },
+  {
+   "index": 18,
+   "name": "rmClimb"
+  },
+  {
+   "index": 15,
+   "name": "rmFight"
+  },
+  {
+   "index": 17,
+   "name": "rmBeatYourself"
+  },
+  {
+   "index": 10,
+   "name": "rmCarCrash"
+  },
+  {
+   "index": 12,
+   "name": "rmFishes"
+  },
+  {
+   "index": 5,
+   "name": "rmDance"
+  },
+  {
+   "index": 7,
+   "name": "rmDrummer"
+  },
+  {
+   "index": 8,
+   "name": "rmDrummerAngry"
+  },
+  {
+   "index": 0,
+   "name": "rmChicken"
+  },
+  {
+   "index": 1,
+   "name": "rmChickenDie"
+  },
+  {
+   "index": 6,
+   "name": "rmChickenFinish"
+  },
+  {
+   "index": 4,
+   "name": "rmRoulette"
+  },
+  {
+   "index": 2,
+   "name": "rmCar"
+  },
+  {
+   "index": 11,
+   "name": "rmMessage"
+  },
+  {
+   "index": 25,
+   "name": "rmStabHead"
+  },
+  {
+   "index": 28,
+   "name": "rmFuck"
+  },
+  {
+   "index": 32,
+   "name": "rmEnd"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 130,
+  "backgrounds": 6,
+  "sounds": 83,
+  "scripts": 2,
+  "fonts": 6,
+  "objects": 122,
+  "rooms": 33
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprFire"
+   },
+   {
+    "index": 1,
+    "name": "sprChicken"
+   },
+   {
+    "index": 2,
+    "name": "sprSmallFire"
+   },
+   {
+    "index": 3,
+    "name": "sprSun"
+   },
+   {
+    "index": 4,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 5,
+    "name": "sprCloud"
+   },
+   {
+    "index": 6,
+    "name": "sprAngerFace"
+   },
+   {
+    "index": 7,
+    "name": "sprAngerFaceNoHands"
+   },
+   {
+    "index": 8,
+    "name": "sprCar"
+   },
+   {
+    "index": 9,
+    "name": "sprHouse"
+   },
+   {
+    "index": 10,
+    "name": "sprHouseMask"
+   },
+   {
+    "index": 11,
+    "name": "sprPickUp"
+   },
+   {
+    "index": 12,
+    "name": "sprRoulette"
+   },
+   {
+    "index": 13,
+    "name": "sprHeadBlowOff"
+   },
+   {
+    "index": 14,
+    "name": "sprGun"
+   },
+   {
+    "index": 15,
+    "name": "sprBullets"
+   },
+   {
+    "index": 16,
+    "name": "sprHand"
+   },
+   {
+    "index": 17,
+    "name": "sprBlood"
+   },
+   {
+    "index": 18,
+    "name": "sprDancing"
+   },
+   {
+    "index": 19,
+    "name": "sprDrummer"
+   },
+   {
+    "index": 20,
+    "name": "sprDrummerSnap"
+   },
+   {
+    "index": 21,
+    "name": "sprDrummerTalk"
+   },
+   {
+    "index": 22,
+    "name": "sprDrummerAngryTalk"
+   },
+   {
+    "index": 23,
+    "name": "sprScanlines"
+   },
+   {
+    "index": 24,
+    "name": "sprSpikes"
+   },
+   {
+    "index": 25,
+    "name": "sprRoad"
+   },
+   {
+    "index": 26,
+    "name": "sprNorthman"
+   },
+   {
+    "index": 27,
+    "name": "sprNorthmanGun"
+   },
+   {
+    "index": 28,
+    "name": "sprFish1"
+   },
+   {
+    "index": 29,
+    "name": "sprFish2"
+   },
+   {
+    "index": 30,
+    "name": "sprBigBird"
+   },
+   {
+    "index": 31,
+    "name": "sprNorthmanShoot"
+   },
+   {
+    "index": 32,
+    "name": "sprNorthmanJump"
+   },
+   {
+    "index": 33,
+    "name": "sprNorthmanClimb"
+   },
+   {
+    "index": 34,
+    "name": "sprMuzzleFlash"
+   },
+   {
+    "index": 36,
+    "name": "sprCarCrash"
+   },
+   {
+    "index": 37,
+    "name": "sprSwim"
+   },
+   {
+    "index": 38,
+    "name": "sprBubble"
+   },
+   {
+    "index": 39,
+    "name": "sprSnake"
+   },
+   {
+    "index": 40,
+    "name": "sprBear"
+   },
+   {
+    "index": 41,
+    "name": "sprBearDead"
+   },
+   {
+    "index": 42,
+    "name": "sprRifle"
+   },
+   {
+    "index": 43,
+    "name": "sprBirdIdle"
+   },
+   {
+    "index": 44,
+    "name": "sprBirdFly"
+   },
+   {
+    "index": 45,
+    "name": "sprHouse"
+   },
+   {
+    "index": 46,
+    "name": "sprTV"
+   },
+   {
+    "index": 47,
+    "name": "sprBed"
+   },
+   {
+    "index": 48,
+    "name": "sprFridge"
+   },
+   {
+    "index": 49,
+    "name": "sprBeer"
+   },
+   {
+    "index": 50,
+    "name": "sprStove"
+   },
+   {
+    "index": 51,
+    "name": "sprRifleSmall"
+   },
+   {
+    "index": 52,
+    "name": "sprTable"
+   },
+   {
+    "index": 53,
+    "name": "sprTrash"
+   },
+   {
+    "index": 54,
+    "name": "sprFishingRod"
+   },
+   {
+    "index": 56,
+    "name": "sprBlock"
+   },
+   {
+    "index": 57,
+    "name": "sprNorthmanMask"
+   },
+   {
+    "index": 58,
+    "name": "sprTrees"
+   },
+   {
+    "index": 59,
+    "name": "sprBlockSmall"
+   },
+   {
+    "index": 60,
+    "name": "sprReloadInstructions"
+   },
+   {
+    "index": 61,
+    "name": "sprBullet"
+   },
+   {
+    "index": 62,
+    "name": "sprBearIdle"
+   },
+   {
+    "index": 63,
+    "name": "sprDrop"
+   },
+   {
+    "index": 64,
+    "name": "sprMoose"
+   },
+   {
+    "index": 65,
+    "name": "sprMooseDie"
+   },
+   {
+    "index": 66,
+    "name": "sprMooseMan"
+   },
+   {
+    "index": 67,
+    "name": "sprMooseManCut"
+   },
+   {
+    "index": 68,
+    "name": "sprRound"
+   },
+   {
+    "index": 69,
+    "name": "sprMosquito"
+   },
+   {
+    "index": 70,
+    "name": "sprFeather"
+   },
+   {
+    "index": 71,
+    "name": "sprWolf"
+   },
+   {
+    "index": 72,
+    "name": "sprWolfIdle"
+   },
+   {
+    "index": 73,
+    "name": "sprWolfDie"
+   },
+   {
+    "index": 74,
+    "name": "sprMushrooms"
+   },
+   {
+    "index": 75,
+    "name": "sprRabbitIdle"
+   },
+   {
+    "index": 76,
+    "name": "sprRabbitDie"
+   },
+   {
+    "index": 77,
+    "name": "sprRabbit"
+   },
+   {
+    "index": 78,
+    "name": "sprDeer"
+   },
+   {
+    "index": 80,
+    "name": "sprMooseIdle"
+   },
+   {
+    "index": 81,
+    "name": "sprDeerIdle"
+   },
+   {
+    "index": 82,
+    "name": "sprRocks"
+   },
+   {
+    "index": 83,
+    "name": "sprNorthmanShootSit"
+   },
+   {
+    "index": 84,
+    "name": "sprMooseManTransform"
+   },
+   {
+    "index": 85,
+    "name": "sprBulletMask"
+   },
+   {
+    "index": 86,
+    "name": "sprPlayerPunch"
+   },
+   {
+    "index": 87,
+    "name": "sprWolfAttack"
+   },
+   {
+    "index": 88,
+    "name": "sprBearAttack"
+   },
+   {
+    "index": 89,
+    "name": "sprMooseAttack"
+   },
+   {
+    "index": 90,
+    "name": "sprHeadEat"
+   },
+   {
+    "index": 91,
+    "name": "sprHandFeed"
+   },
+   {
+    "index": 92,
+    "name": "sprFood"
+   },
+   {
+    "index": 93,
+    "name": "sprBeatYourself"
+   },
+   {
+    "index": 94,
+    "name": "sprBeatUp"
+   },
+   {
+    "index": 95,
+    "name": "sprMosquitoBig"
+   },
+   {
+    "index": 96,
+    "name": "sprDrinkBeer"
+   },
+   {
+    "index": 97,
+    "name": "sprClimb"
+   },
+   {
+    "index": 98,
+    "name": "sprClimbingTree"
+   },
+   {
+    "index": 99,
+    "name": "sprDeadTree"
+   },
+   {
+    "index": 100,
+    "name": "sprFireStarter"
+   },
+   {
+    "index": 101,
+    "name": "sprFireStarted"
+   },
+   {
+    "index": 102,
+    "name": "sprBoat"
+   },
+   {
+    "index": 103,
+    "name": "sprOar"
+   },
+   {
+    "index": 104,
+    "name": "sprRow"
+   },
+   {
+    "index": 105,
+    "name": "sprFishing"
+   },
+   {
+    "index": 106,
+    "name": "sprFish"
+   },
+   {
+    "index": 107,
+    "name": "sprTitleScreen"
+   },
+   {
+    "index": 108,
+    "name": "sprMosquitoArm"
+   },
+   {
+    "index": 109,
+    "name": "spr"
+   },
+   {
+    "index": 110,
+    "name": "sprCarGo"
+   },
+   {
+    "index": 111,
+    "name": "sprite111"
+   },
+   {
+    "index": 112,
+    "name": "sprMosquitePunch"
+   },
+   {
+    "index": 113,
+    "name": "sprAmmo"
+   },
+   {
+    "index": 114,
+    "name": "sprBirdAttack"
+   },
+   {
+    "index": 115,
+    "name": "sprTreeBird"
+   },
+   {
+    "index": 116,
+    "name": "sprHook"
+   },
+   {
+    "index": 117,
+    "name": "sprWaterSplash"
+   },
+   {
+    "index": 118,
+    "name": "sprCutHead"
+   },
+   {
+    "index": 119,
+    "name": "sprKnife"
+   },
+   {
+    "index": 120,
+    "name": "sprClimbTree"
+   },
+   {
+    "index": 121,
+    "name": "sprFallAsleep"
+   },
+   {
+    "index": 122,
+    "name": "sprLake"
+   },
+   {
+    "index": 123,
+    "name": "sprMasturbate"
+   },
+   {
+    "index": 124,
+    "name": "sprPorn"
+   },
+   {
+    "index": 125,
+    "name": "sprPenis"
+   },
+   {
+    "index": 126,
+    "name": "sprAnts"
+   },
+   {
+    "index": 127,
+    "name": "sprAntsDead"
+   },
+   {
+    "index": 128,
+    "name": "sprPoop"
+   },
+   {
+    "index": 129,
+    "name": "sprCookFish"
+   },
+   {
+    "index": 130,
+    "name": "sprFucking"
+   },
+   {
+    "index": 131,
+    "name": "sprStartCar"
+   },
+   {
+    "index": 132,
+    "name": "sprHanging"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "sndDrum"
+   },
+   {
+    "index": 1,
+    "name": "sndSnap"
+   },
+   {
+    "index": 2,
+    "name": "sndRoll"
+   },
+   {
+    "index": 3,
+    "name": "sndCloseGun"
+   },
+   {
+    "index": 4,
+    "name": "sndCock"
+   },
+   {
+    "index": 5,
+    "name": "sndClick"
+   },
+   {
+    "index": 6,
+    "name": "sndShoot"
+   },
+   {
+    "index": 7,
+    "name": "sndTalk"
+   },
+   {
+    "index": 8,
+    "name": "sndYell"
+   },
+   {
+    "index": 9,
+    "name": "sndCar"
+   },
+   {
+    "index": 10,
+    "name": "sndExplosion"
+   },
+   {
+    "index": 11,
+    "name": "sndTransform"
+   },
+   {
+    "index": 12,
+    "name": "sndTransformComplete"
+   },
+   {
+    "index": 13,
+    "name": "sndAngry"
+   },
+   {
+    "index": 14,
+    "name": "sndBuild"
+   },
+   {
+    "index": 15,
+    "name": "sndBurn"
+   },
+   {
+    "index": 16,
+    "name": "sndFlyAway"
+   },
+   {
+    "index": 17,
+    "name": "sndCarCrash"
+   },
+   {
+    "index": 18,
+    "name": "sndMarble"
+   },
+   {
+    "index": 19,
+    "name": "sndSubmarine"
+   },
+   {
+    "index": 20,
+    "name": "sound20"
+   },
+   {
+    "index": 21,
+    "name": "sndRifle"
+   },
+   {
+    "index": 22,
+    "name": "sndBurnTrash"
+   },
+   {
+    "index": 23,
+    "name": "sndPick1"
+   },
+   {
+    "index": 24,
+    "name": "sndPick2"
+   },
+   {
+    "index": 25,
+    "name": "sndCloseFridge"
+   },
+   {
+    "index": 26,
+    "name": "sndOpenFridge"
+   },
+   {
+    "index": 27,
+    "name": "sndZap"
+   },
+   {
+    "index": 28,
+    "name": "sndStep"
+   },
+   {
+    "index": 29,
+    "name": "sndWind"
+   },
+   {
+    "index": 30,
+    "name": "sndBear1"
+   },
+   {
+    "index": 31,
+    "name": "sndBear2"
+   },
+   {
+    "index": 32,
+    "name": "sndGrowl1"
+   },
+   {
+    "index": 33,
+    "name": "sndSqueek"
+   },
+   {
+    "index": 34,
+    "name": "sndBear3"
+   },
+   {
+    "index": 35,
+    "name": "sndBird1"
+   },
+   {
+    "index": 36,
+    "name": "sndBird2"
+   },
+   {
+    "index": 37,
+    "name": "sndRoar"
+   },
+   {
+    "index": 38,
+    "name": "sndBear4"
+   },
+   {
+    "index": 39,
+    "name": "sndMoo"
+   },
+   {
+    "index": 40,
+    "name": "sndBear5"
+   },
+   {
+    "index": 41,
+    "name": "sndBloodFlow1"
+   },
+   {
+    "index": 42,
+    "name": "sndBloodFlow2"
+   },
+   {
+    "index": 43,
+    "name": "sndBloodFlow3"
+   },
+   {
+    "index": 44,
+    "name": "sndHeadBlow1"
+   },
+   {
+    "index": 45,
+    "name": "sndHeadBlow2"
+   },
+   {
+    "index": 46,
+    "name": "sndBearStep"
+   },
+   {
+    "index": 47,
+    "name": "sndBirdFly"
+   },
+   {
+    "index": 48,
+    "name": "sndCarGo"
+   },
+   {
+    "index": 49,
+    "name": "sndThrowHook"
+   },
+   {
+    "index": 50,
+    "name": "sndSwing"
+   },
+   {
+    "index": 51,
+    "name": "sndGetFish"
+   },
+   {
+    "index": 52,
+    "name": "sndHookWater"
+   },
+   {
+    "index": 53,
+    "name": "sndFishingBg"
+   },
+   {
+    "index": 54,
+    "name": "sndDie"
+   },
+   {
+    "index": 55,
+    "name": "sndPunchEnemy"
+   },
+   {
+    "index": 56,
+    "name": "sndKO"
+   },
+   {
+    "index": 57,
+    "name": "sndPunch1"
+   },
+   {
+    "index": 58,
+    "name": "sndPunch2"
+   },
+   {
+    "index": 59,
+    "name": "sndStartFight"
+   },
+   {
+    "index": 60,
+    "name": "sndSelect"
+   },
+   {
+    "index": 61,
+    "name": "sndContinue"
+   },
+   {
+    "index": 62,
+    "name": "sndRabbit"
+   },
+   {
+    "index": 63,
+    "name": "sndStartFireBg"
+   },
+   {
+    "index": 64,
+    "name": "sndClimbingTreeBg"
+   },
+   {
+    "index": 65,
+    "name": "sndPickUp"
+   },
+   {
+    "index": 66,
+    "name": "sndEat"
+   },
+   {
+    "index": 67,
+    "name": "sndDrinkBeerBg"
+   },
+   {
+    "index": 68,
+    "name": "sndEatBg"
+   },
+   {
+    "index": 69,
+    "name": "sndMeat"
+   },
+   {
+    "index": 70,
+    "name": "sndMosquito"
+   },
+   {
+    "index": 71,
+    "name": "sndCutHeadBg"
+   },
+   {
+    "index": 72,
+    "name": "sndCutHead"
+   },
+   {
+    "index": 73,
+    "name": "sndFallAsleep"
+   },
+   {
+    "index": 74,
+    "name": "sndRowBg"
+   },
+   {
+    "index": 75,
+    "name": "sndAnt"
+   },
+   {
+    "index": 76,
+    "name": "sndEnd"
+   },
+   {
+    "index": 77,
+    "name": "sndMasturbate"
+   },
+   {
+    "index": 78,
+    "name": "sndFuck"
+   },
+   {
+    "index": 79,
+    "name": "sndPee"
+   },
+   {
+    "index": 80,
+    "name": "sndPoop"
+   },
+   {
+    "index": 81,
+    "name": "sndIntro"
+   },
+   {
+    "index": 82,
+    "name": "sndIntro2"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   },
+   {
+    "index": 1,
+    "name": "background1"
+   },
+   {
+    "index": 2,
+    "name": "background2"
+   },
+   {
+    "index": 3,
+    "name": "background3"
+   },
+   {
+    "index": 4,
+    "name": "background4"
+   },
+   {
+    "index": 5,
+    "name": "background5"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_snap"
+   },
+   {
+    "index": 1,
+    "name": "shoot"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   },
+   {
+    "index": 2,
+    "name": "font2"
+   },
+   {
+    "index": 3,
+    "name": "font3"
+   },
+   {
+    "index": 4,
+    "name": "font4"
+   },
+   {
+    "index": 5,
+    "name": "font5"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objFire"
+   },
+   {
+    "index": 1,
+    "name": "objTexter"
+   },
+   {
+    "index": 2,
+    "name": "objChicken"
+   },
+   {
+    "index": 3,
+    "name": "objBurningChicken"
+   },
+   {
+    "index": 4,
+    "name": "objSmoke"
+   },
+   {
+    "index": 5,
+    "name": "objSun"
+   },
+   {
+    "index": 6,
+    "name": "objCloud"
+   },
+   {
+    "index": 7,
+    "name": "objBigSun"
+   },
+   {
+    "index": 8,
+    "name": "objBigChicken"
+   },
+   {
+    "index": 9,
+    "name": "objAngerFace"
+   },
+   {
+    "index": 10,
+    "name": "objHouse"
+   },
+   {
+    "index": 11,
+    "name": "objCar"
+   },
+   {
+    "index": 12,
+    "name": "objPickUp"
+   },
+   {
+    "index": 13,
+    "name": "objRoulette"
+   },
+   {
+    "index": 14,
+    "name": "objRouletteRoll"
+   },
+   {
+    "index": 15,
+    "name": "objHeadBlowOff"
+   },
+   {
+    "index": 16,
+    "name": "objBlood"
+   },
+   {
+    "index": 17,
+    "name": "objDrummer"
+   },
+   {
+    "index": 18,
+    "name": "objDancers"
+   },
+   {
+    "index": 19,
+    "name": "objSurfacer"
+   },
+   {
+    "index": 20,
+    "name": "objTerrain"
+   },
+   {
+    "index": 21,
+    "name": "objRoad"
+   },
+   {
+    "index": 22,
+    "name": "objBigBird"
+   },
+   {
+    "index": 23,
+    "name": "objDrummerTalk"
+   },
+   {
+    "index": 24,
+    "name": "objDrummerAngry"
+   },
+   {
+    "index": 25,
+    "name": "objCarCrash"
+   },
+   {
+    "index": 26,
+    "name": "objFish"
+   },
+   {
+    "index": 27,
+    "name": "objSwim"
+   },
+   {
+    "index": 28,
+    "name": "objBubble"
+   },
+   {
+    "index": 29,
+    "name": "objSnake"
+   },
+   {
+    "index": 30,
+    "name": "objSnaker"
+   },
+   {
+    "index": 31,
+    "name": "objHouse"
+   },
+   {
+    "index": 32,
+    "name": "objTV"
+   },
+   {
+    "index": 33,
+    "name": "objStove"
+   },
+   {
+    "index": 34,
+    "name": "objBed"
+   },
+   {
+    "index": 35,
+    "name": "objFridge"
+   },
+   {
+    "index": 36,
+    "name": "objBeer"
+   },
+   {
+    "index": 37,
+    "name": "objTable"
+   },
+   {
+    "index": 38,
+    "name": "objRifle"
+   },
+   {
+    "index": 40,
+    "name": "objPlayerHouse"
+   },
+   {
+    "index": 41,
+    "name": "objTrash"
+   },
+   {
+    "index": 42,
+    "name": "objFishingRod"
+   },
+   {
+    "index": 43,
+    "name": "objMessager"
+   },
+   {
+    "index": 44,
+    "name": "objSolid"
+   },
+   {
+    "index": 45,
+    "name": "objPlayer"
+   },
+   {
+    "index": 46,
+    "name": "objMuzzleFlame"
+   },
+   {
+    "index": 47,
+    "name": "objBullet"
+   },
+   {
+    "index": 48,
+    "name": "objEnemy"
+   },
+   {
+    "index": 49,
+    "name": "objRifleReload"
+   },
+   {
+    "index": 50,
+    "name": "objBlock"
+   },
+   {
+    "index": 51,
+    "name": "objTree"
+   },
+   {
+    "index": 52,
+    "name": "objBlockSmall"
+   },
+   {
+    "index": 53,
+    "name": "objCamera"
+   },
+   {
+    "index": 54,
+    "name": "objSunTwo"
+   },
+   {
+    "index": 55,
+    "name": "objBloodDrop"
+   },
+   {
+    "index": 56,
+    "name": "objRound"
+   },
+   {
+    "index": 57,
+    "name": "objMosquitos"
+   },
+   {
+    "index": 58,
+    "name": "objBear"
+   },
+   {
+    "index": 59,
+    "name": "objBearCub"
+   },
+   {
+    "index": 60,
+    "name": "objBird"
+   },
+   {
+    "index": 61,
+    "name": "objFeather"
+   },
+   {
+    "index": 62,
+    "name": "objLandscape"
+   },
+   {
+    "index": 63,
+    "name": "objMushroom"
+   },
+   {
+    "index": 64,
+    "name": "objRocks"
+   },
+   {
+    "index": 65,
+    "name": "objMoose"
+   },
+   {
+    "index": 66,
+    "name": "objDeer"
+   },
+   {
+    "index": 67,
+    "name": "objWolf"
+   },
+   {
+    "index": 68,
+    "name": "objRabbit"
+   },
+   {
+    "index": 69,
+    "name": "objPlayerPunch"
+   },
+   {
+    "index": 70,
+    "name": "objTitleScreen"
+   },
+   {
+    "index": 71,
+    "name": "objBeatYourself"
+   },
+   {
+    "index": 72,
+    "name": "objClimbingTree"
+   },
+   {
+    "index": 73,
+    "name": "objStartFire"
+   },
+   {
+    "index": 74,
+    "name": "objFireStarted"
+   },
+   {
+    "index": 75,
+    "name": "objTwigTree"
+   },
+   {
+    "index": 76,
+    "name": "objTwig"
+   },
+   {
+    "index": 77,
+    "name": "objMosquitoBig"
+   },
+   {
+    "index": 78,
+    "name": "objFishing"
+   },
+   {
+    "index": 79,
+    "name": "objHook"
+   },
+   {
+    "index": 80,
+    "name": "objWaterSplash"
+   },
+   {
+    "index": 81,
+    "name": "objFishCamera"
+   },
+   {
+    "index": 82,
+    "name": "objSunThree"
+   },
+   {
+    "index": 83,
+    "name": "objNewCloud"
+   },
+   {
+    "index": 84,
+    "name": "objFishingFish"
+   },
+   {
+    "index": 85,
+    "name": "objBloodSplat"
+   },
+   {
+    "index": 86,
+    "name": "objCarGo"
+   },
+   {
+    "index": 87,
+    "name": "objHeadEat"
+   },
+   {
+    "index": 88,
+    "name": "objHandFeed"
+   },
+   {
+    "index": 89,
+    "name": "objFood"
+   },
+   {
+    "index": 90,
+    "name": "objDrinkBeer"
+   },
+   {
+    "index": 91,
+    "name": "objMosquitoArm"
+   },
+   {
+    "index": 92,
+    "name": "objSlap"
+   },
+   {
+    "index": 93,
+    "name": "objCutHead"
+   },
+   {
+    "index": 94,
+    "name": "objKnife"
+   },
+   {
+    "index": 95,
+    "name": "objBloodDrop2"
+   },
+   {
+    "index": 96,
+    "name": "objInvisibleWall"
+   },
+   {
+    "index": 97,
+    "name": "objGoFishing"
+   },
+   {
+    "index": 98,
+    "name": "objMosquitoAttack"
+   },
+   {
+    "index": 99,
+    "name": "objClimbTree"
+   },
+   {
+    "index": 100,
+    "name": "objFallAsleep"
+   },
+   {
+    "index": 101,
+    "name": "objSleepAttack"
+   },
+   {
+    "index": 102,
+    "name": "objBeerAttack"
+   },
+   {
+    "index": 103,
+    "name": "objFoodAttack"
+   },
+   {
+    "index": 104,
+    "name": "objBoat"
+   },
+   {
+    "index": 105,
+    "name": "objRowBoat"
+   },
+   {
+    "index": 106,
+    "name": "objLake"
+   },
+   {
+    "index": 107,
+    "name": "objSkipper"
+   },
+   {
+    "index": 108,
+    "name": "objMooseFuck"
+   },
+   {
+    "index": 109,
+    "name": "objSemen"
+   },
+   {
+    "index": 110,
+    "name": "objPoop"
+   },
+   {
+    "index": 111,
+    "name": "objShit"
+   },
+   {
+    "index": 112,
+    "name": "objPeeing"
+   },
+   {
+    "index": 113,
+    "name": "objPee"
+   },
+   {
+    "index": 114,
+    "name": "objAnt"
+   },
+   {
+    "index": 115,
+    "name": "objPorn"
+   },
+   {
+    "index": 116,
+    "name": "objMasturbate"
+   },
+   {
+    "index": 119,
+    "name": "objPeeAttack"
+   },
+   {
+    "index": 120,
+    "name": "objPornAttack"
+   },
+   {
+    "index": 121,
+    "name": "objShitAttack"
+   },
+   {
+    "index": 122,
+    "name": "objEnd"
+   },
+   {
+    "index": 123,
+    "name": "objMoosehead"
+   },
+   {
+    "index": 124,
+    "name": "objPlayerCar"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "rmChicken"
+   },
+   {
+    "index": 1,
+    "name": "rmChickenDie"
+   },
+   {
+    "index": 2,
+    "name": "rmCar"
+   },
+   {
+    "index": 3,
+    "name": "rmQuestions"
+   },
+   {
+    "index": 4,
+    "name": "rmRoulette"
+   },
+   {
+    "index": 5,
+    "name": "rmDance"
+   },
+   {
+    "index": 6,
+    "name": "rmChickenFinish"
+   },
+   {
+    "index": 7,
+    "name": "rmDrummer"
+   },
+   {
+    "index": 8,
+    "name": "rmDrummerAngry"
+   },
+   {
+    "index": 10,
+    "name": "rmCarCrash"
+   },
+   {
+    "index": 11,
+    "name": "rmMessage"
+   },
+   {
+    "index": 12,
+    "name": "rmFishes"
+   },
+   {
+    "index": 13,
+    "name": "rmForrest1"
+   },
+   {
+    "index": 14,
+    "name": "rmHouse"
+   },
+   {
+    "index": 15,
+    "name": "rmFight"
+   },
+   {
+    "index": 16,
+    "name": "rmTitleScreen"
+   },
+   {
+    "index": 17,
+    "name": "rmBeatYourself"
+   },
+   {
+    "index": 18,
+    "name": "rmClimb"
+   },
+   {
+    "index": 19,
+    "name": "rmStartFire"
+   },
+   {
+    "index": 20,
+    "name": "rmFishing"
+   },
+   {
+    "index": 21,
+    "name": "rmCarGo"
+   },
+   {
+    "index": 22,
+    "name": "rmFeed"
+   },
+   {
+    "index": 23,
+    "name": "rmBeer"
+   },
+   {
+    "index": 24,
+    "name": "rmMosquito"
+   },
+   {
+    "index": 25,
+    "name": "rmStabHead"
+   },
+   {
+    "index": 26,
+    "name": "rmFallAsleep"
+   },
+   {
+    "index": 27,
+    "name": "rmRowBoat"
+   },
+   {
+    "index": 28,
+    "name": "rmFuck"
+   },
+   {
+    "index": 29,
+    "name": "rmPoop"
+   },
+   {
+    "index": 30,
+    "name": "rmPee"
+   },
+   {
+    "index": 31,
+    "name": "rmPorn"
+   },
+   {
+    "index": 32,
+    "name": "rmEnd"
+   },
+   {
+    "index": 33,
+    "name": "rmStart"
+   }
+  ]
+ }
+}

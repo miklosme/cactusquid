@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 1,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "target=-120\r\nalpha=0\r\ntext=\"\"\r\ntitle=\"\"\r\nrestart=0\r\nreload=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if instance_exists(target)\r\n{\r\nif place_meeting(x,y,target) {if alpha<1 alpha+=0.05} else {if alpha>0 alpha-=0.05 else {target=-120 title=\"\"}}  \r\n}\r\nelse \r\n{\r\nif alpha=0 \r\n{\r\ntitle=\"WELCOME TO CACTUS GAME ARCADE!\" \r\ntext=\"This is a collection of freeware games made by cactus. Hold the cursor over a thumbnail to see information about#the corresponding game. Click the thumbnail to give the game a go. You can also move the mouse toward the edges#of the screen to scroll through the other games.##Most of the games were made as small experiments to try out gameplay mechanics or graphical styles, and created#with a very short development time. Hopefully you will still find them enjoyable!###PRESS ALT + F4 TO QUIT THIS APPLICATION!\"\r\n}\r\nif string_length(title)>0 and !place_meeting(x,y,game)\r\n{\r\nif alpha<1 alpha+=0.05\r\n}\r\nelse {if alpha>0 alpha-=0.05 else alpha=0}\r\n}\r\nx=mouse_x\r\ny=mouse_y\r\nif restart=1 \r\n{\r\ndisplay_set_size(1024,768)\r\nwindow_set_fullscreen(0)\r\nwindow_set_fullscreen(1)\r\nrestart=0\r\nsleep(1500)\r\n}\r\nif reload>0 reload-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if alpha=0 and target=-120 {target=other.id text=other.text title=other.title}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with game"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_set_alpha(alpha)\r\ndraw_set_font(font0)\r\ndraw_set_color(c_white)\r\ndraw_text(70,505,title)\r\n\r\ndraw_set_font(font1)\r\ndraw_text(70,565,text)\r\ndraw_set_alpha(1)\r\nif atmosphere.alpha>0\r\n{\r\natmosphere.alpha-=0.01\r\ndraw_set_color(c_black)\r\ndraw_set_alpha(atmosphere.alpha)\r\ndraw_rectangle(0,0,1024,768,0)\r\ndraw_set_alpha(1)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "informer",
+ "index": 3,
+ "sprite_name": "sprite1",
+ "mask_name": null,
+ "parent_name": null
+}

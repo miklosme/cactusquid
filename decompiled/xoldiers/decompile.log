@@ -1,0 +1,6 @@
+== xoldiers.exe: gm7 (Game Maker 7.0 (gamedata magic at 1980000))
+header at 1980000, version 700
+OK 7.0 {"sprites": 24, "backgrounds": 1, "sounds": 9, "scripts": 53, "fonts": 3, "objects": 37, "rooms": 30}
+Dec 07, 2026 12:59:52 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check xoldiers.gmk: LGM_OK Shader=0 Constants=-1 Script=53 Path=0 Sound=9 Background=1 Timeline=0 GmObject=37 Room=30 Include=0 Sprite=24 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=3

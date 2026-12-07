@@ -1,0 +1,6 @@
+last[0]="GUN"
+last[1]="CANNON"
+last[2]="BLASTER"
+last[3]="RIFLE"
+last[4]="LAUNCHER"
+last[5]="LOADER"

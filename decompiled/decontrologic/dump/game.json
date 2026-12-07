@@ -1,0 +1,592 @@
+{
+ "gm_version": "6.x",
+ "game_id": 616708,
+ "trailing_bytes_after_parse": 4856,
+ "settings": {
+  "header_unknown": 0,
+  "raw_ints": [
+   600,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 9,
+   "name": "poppen"
+  },
+  {
+   "index": 0,
+   "name": "intro"
+  },
+  {
+   "index": 3,
+   "name": "button_room"
+  },
+  {
+   "index": 2,
+   "name": "the_crack"
+  },
+  {
+   "index": 1,
+   "name": "phone_room"
+  },
+  {
+   "index": 4,
+   "name": "start_room"
+  },
+  {
+   "index": 5,
+   "name": "computer_screen"
+  },
+  {
+   "index": 7,
+   "name": "beyond_crack"
+  },
+  {
+   "index": 6,
+   "name": "robot_room"
+  },
+  {
+   "index": 8,
+   "name": "endroom"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "D3DX8.dll",
+   "extracted": false
+  },
+  {
+   "name": "fmod.dll",
+   "extracted": true
+  },
+  {
+   "name": "jbfmod.dll",
+   "extracted": true
+  },
+  {
+   "name": "c-heart.xm",
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 19,
+  "backgrounds": 1,
+  "sounds": 5,
+  "scripts": 49,
+  "fonts": 2,
+  "objects": 26,
+  "rooms": 10,
+  "included_files": 3
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "test_spr"
+   },
+   {
+    "index": 1,
+    "name": "bubble_spr"
+   },
+   {
+    "index": 2,
+    "name": "you_spr"
+   },
+   {
+    "index": 3,
+    "name": "timmyjimmy"
+   },
+   {
+    "index": 4,
+    "name": "crack_spr"
+   },
+   {
+    "index": 5,
+    "name": "woman_spr"
+   },
+   {
+    "index": 6,
+    "name": "flower_spr"
+   },
+   {
+    "index": 7,
+    "name": "button_spr"
+   },
+   {
+    "index": 8,
+    "name": "computer_spr"
+   },
+   {
+    "index": 9,
+    "name": "lamp_spr"
+   },
+   {
+    "index": 10,
+    "name": "robot_spr"
+   },
+   {
+    "index": 11,
+    "name": "shot_spr"
+   },
+   {
+    "index": 13,
+    "name": "vent_spr"
+   },
+   {
+    "index": 15,
+    "name": "robot_side_spr"
+   },
+   {
+    "index": 16,
+    "name": "black_spr"
+   },
+   {
+    "index": 17,
+    "name": "exit_spr"
+   },
+   {
+    "index": 18,
+    "name": "black_big_spr"
+   },
+   {
+    "index": 19,
+    "name": "mask_spr"
+   },
+   {
+    "index": 20,
+    "name": "poppenkast_spr"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "beep"
+   },
+   {
+    "index": 1,
+    "name": "next"
+   },
+   {
+    "index": 2,
+    "name": "shoot"
+   },
+   {
+    "index": 3,
+    "name": "smack"
+   },
+   {
+    "index": 4,
+    "name": "appear"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "maintiles"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "jbfmod_close"
+   },
+   {
+    "index": 1,
+    "name": "jbfmod_close_spectrum"
+   },
+   {
+    "index": 2,
+    "name": "jbfmod_get_bpm"
+   },
+   {
+    "index": 3,
+    "name": "jbfmod_get_channels_playing"
+   },
+   {
+    "index": 4,
+    "name": "jbfmod_get_cpu_usage"
+   },
+   {
+    "index": 5,
+    "name": "jbfmod_get_current_song"
+   },
+   {
+    "index": 6,
+    "name": "jbfmod_get_errorcode"
+   },
+   {
+    "index": 7,
+    "name": "jbfmod_get_errormessage"
+   },
+   {
+    "index": 8,
+    "name": "jbfmod_get_frequency"
+   },
+   {
+    "index": 9,
+    "name": "jbfmod_get_info"
+   },
+   {
+    "index": 10,
+    "name": "jbfmod_get_instrument_played"
+   },
+   {
+    "index": 11,
+    "name": "jbfmod_get_instrument_playedonce"
+   },
+   {
+    "index": 12,
+    "name": "jbfmod_get_master_volume"
+   },
+   {
+    "index": 13,
+    "name": "jbfmod_get_name"
+   },
+   {
+    "index": 14,
+    "name": "jbfmod_get_num_channels"
+   },
+   {
+    "index": 15,
+    "name": "jbfmod_get_num_instruments"
+   },
+   {
+    "index": 16,
+    "name": "jbfmod_get_num_orders"
+   },
+   {
+    "index": 17,
+    "name": "jbfmod_get_num_patterns"
+   },
+   {
+    "index": 18,
+    "name": "jbfmod_get_num_samples"
+   },
+   {
+    "index": 19,
+    "name": "jbfmod_get_order"
+   },
+   {
+    "index": 20,
+    "name": "jbfmod_get_packinfo"
+   },
+   {
+    "index": 21,
+    "name": "jbfmod_get_pattern"
+   },
+   {
+    "index": 22,
+    "name": "jbfmod_get_pattern_length"
+   },
+   {
+    "index": 23,
+    "name": "jbfmod_get_paused"
+   },
+   {
+    "index": 24,
+    "name": "jbfmod_get_row"
+   },
+   {
+    "index": 25,
+    "name": "jbfmod_get_song_exists"
+   },
+   {
+    "index": 26,
+    "name": "jbfmod_get_spectrum"
+   },
+   {
+    "index": 27,
+    "name": "jbfmod_get_spectrum_mean"
+   },
+   {
+    "index": 28,
+    "name": "jbfmod_get_speed"
+   },
+   {
+    "index": 29,
+    "name": "jbfmod_get_time"
+   },
+   {
+    "index": 30,
+    "name": "jbfmod_get_timeformat"
+   },
+   {
+    "index": 31,
+    "name": "jbfmod_get_type"
+   },
+   {
+    "index": 32,
+    "name": "jbfmod_get_zxx"
+   },
+   {
+    "index": 33,
+    "name": "jbfmod_get_zxx_played"
+   },
+   {
+    "index": 34,
+    "name": "jbfmod_get_zxx_playedonce"
+   },
+   {
+    "index": 35,
+    "name": "jbfmod_get_zxxonce"
+   },
+   {
+    "index": 36,
+    "name": "jbfmod_init"
+   },
+   {
+    "index": 37,
+    "name": "jbfmod_init_spectrum"
+   },
+   {
+    "index": 38,
+    "name": "jbfmod_is_finished"
+   },
+   {
+    "index": 39,
+    "name": "jbfmod_is_playing"
+   },
+   {
+    "index": 40,
+    "name": "jbfmod_load_song"
+   },
+   {
+    "index": 41,
+    "name": "jbfmod_load_song_pack"
+   },
+   {
+    "index": 42,
+    "name": "jbfmod_play_song"
+   },
+   {
+    "index": 43,
+    "name": "jbfmod_set_looping"
+   },
+   {
+    "index": 44,
+    "name": "jbfmod_set_master_volume"
+   },
+   {
+    "index": 45,
+    "name": "jbfmod_set_order"
+   },
+   {
+    "index": 46,
+    "name": "jbfmod_set_pan_seperation"
+   },
+   {
+    "index": 47,
+    "name": "jbfmod_set_paused"
+   },
+   {
+    "index": 48,
+    "name": "jbfmod_stop_song"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "intro_test"
+   },
+   {
+    "index": 1,
+    "name": "you"
+   },
+   {
+    "index": 2,
+    "name": "timmy"
+   },
+   {
+    "index": 3,
+    "name": "jimmy"
+   },
+   {
+    "index": 4,
+    "name": "message"
+   },
+   {
+    "index": 5,
+    "name": "talker"
+   },
+   {
+    "index": 6,
+    "name": "crack"
+   },
+   {
+    "index": 7,
+    "name": "flower"
+   },
+   {
+    "index": 8,
+    "name": "examine"
+   },
+   {
+    "index": 9,
+    "name": "woman"
+   },
+   {
+    "index": 10,
+    "name": "button"
+   },
+   {
+    "index": 11,
+    "name": "computer"
+   },
+   {
+    "index": 12,
+    "name": "lamp"
+   },
+   {
+    "index": 13,
+    "name": "computer_on"
+   },
+   {
+    "index": 14,
+    "name": "computer_interface"
+   },
+   {
+    "index": 15,
+    "name": "robot"
+   },
+   {
+    "index": 16,
+    "name": "bullet"
+   },
+   {
+    "index": 17,
+    "name": "airvent"
+   },
+   {
+    "index": 18,
+    "name": "open_crack"
+   },
+   {
+    "index": 19,
+    "name": "other_vent"
+   },
+   {
+    "index": 20,
+    "name": "non_robot"
+   },
+   {
+    "index": 21,
+    "name": "block"
+   },
+   {
+    "index": 22,
+    "name": "not_exit"
+   },
+   {
+    "index": 23,
+    "name": "real_exit"
+   },
+   {
+    "index": 24,
+    "name": "outro_text"
+   },
+   {
+    "index": 25,
+    "name": "object25"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "intro"
+   },
+   {
+    "index": 1,
+    "name": "phone_room"
+   },
+   {
+    "index": 2,
+    "name": "the_crack"
+   },
+   {
+    "index": 3,
+    "name": "button_room"
+   },
+   {
+    "index": 4,
+    "name": "start_room"
+   },
+   {
+    "index": 5,
+    "name": "computer_screen"
+   },
+   {
+    "index": 6,
+    "name": "robot_room"
+   },
+   {
+    "index": 7,
+    "name": "beyond_crack"
+   },
+   {
+    "index": 8,
+    "name": "endroom"
+   },
+   {
+    "index": 9,
+    "name": "poppen"
+   }
+  ]
+ }
+}

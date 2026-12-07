@@ -1,0 +1,1027 @@
+{
+ "gm_version": "7.0",
+ "game_id": 385253,
+ "trailing_bytes_after_parse": 556,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   0,
+   0,
+   1,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 6,
+   "name": "TitleScreen"
+  },
+  {
+   "index": 2,
+   "name": "x4y8"
+  },
+  {
+   "index": 9,
+   "name": "x3y8"
+  },
+  {
+   "index": 8,
+   "name": "x3y7"
+  },
+  {
+   "index": 7,
+   "name": "x3y6"
+  },
+  {
+   "index": 5,
+   "name": "x3y5"
+  },
+  {
+   "index": 1,
+   "name": "x3y4"
+  },
+  {
+   "index": 12,
+   "name": "x5y9"
+  },
+  {
+   "index": 13,
+   "name": "x5y8"
+  },
+  {
+   "index": 14,
+   "name": "x5y7"
+  },
+  {
+   "index": 15,
+   "name": "x5y6"
+  },
+  {
+   "index": 10,
+   "name": "x5y5"
+  },
+  {
+   "index": 11,
+   "name": "x4y9"
+  },
+  {
+   "index": 3,
+   "name": "x4y7"
+  },
+  {
+   "index": 4,
+   "name": "x4y6"
+  },
+  {
+   "index": 16,
+   "name": "x4y5"
+  },
+  {
+   "index": 17,
+   "name": "x4y4"
+  },
+  {
+   "index": 0,
+   "name": "x5y4"
+  },
+  {
+   "index": 19,
+   "name": "ending"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "lamb_-_day_and_night.xm",
+   "meta": {
+    "version": 620,
+    "filename": "lamb_-_day_and_night.xm",
+    "filepath": "E:\\Games\\132wasteland_1.0\\lamb_-_day_and_night.xm",
+    "original": 1,
+    "original_size": 30000,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 0,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "bass.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bass.dll",
+    "filepath": "E:\\Games\\bass.dll",
+    "original": 1,
+    "original_size": 92728,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 0,
+    "remove_at_end": 0
+   },
+   "extracted": true
+  },
+  {
+   "name": "lamb_-_mind_validator.xm",
+   "meta": {
+    "version": 620,
+    "filename": "lamb_-_mind_validator.xm",
+    "filepath": "E:\\Games\\132wasteland_1.0\\lamb_-_mind_validator.xm",
+    "original": 1,
+    "original_size": 28000,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  },
+  {
+   "name": "bgm.dll",
+   "meta": {
+    "version": 620,
+    "filename": "bgm.dll",
+    "filepath": "E:\\Games\\bgm.dll",
+    "original": 1,
+    "original_size": 33792,
+    "stored": 1,
+    "export_kind": 2,
+    "export_folder": "",
+    "overwrite": 0,
+    "free_memory": 1,
+    "remove_at_end": 1
+   },
+   "extracted": true
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 67,
+  "backgrounds": 2,
+  "sounds": 6,
+  "scripts": 39,
+  "fonts": 2,
+  "objects": 63,
+  "rooms": 19,
+  "included_files": 4
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprTank"
+   },
+   {
+    "index": 1,
+    "name": "sprSmoke"
+   },
+   {
+    "index": 2,
+    "name": "sprPlayer"
+   },
+   {
+    "index": 3,
+    "name": "sprBlock"
+   },
+   {
+    "index": 4,
+    "name": "sprPlayerClimb"
+   },
+   {
+    "index": 5,
+    "name": "sprLadder"
+   },
+   {
+    "index": 6,
+    "name": "sprPlayerMask"
+   },
+   {
+    "index": 7,
+    "name": "sprPlayerFall"
+   },
+   {
+    "index": 8,
+    "name": "sprPuffer1"
+   },
+   {
+    "index": 9,
+    "name": "sprPuffer2"
+   },
+   {
+    "index": 10,
+    "name": "sprPlayerNaked"
+   },
+   {
+    "index": 11,
+    "name": "sprPlayerNakedClimb"
+   },
+   {
+    "index": 12,
+    "name": "sprPlayerNakedFall"
+   },
+   {
+    "index": 13,
+    "name": "sprPlayerGun"
+   },
+   {
+    "index": 14,
+    "name": "sprPlayerNakedGun"
+   },
+   {
+    "index": 15,
+    "name": "sprBed"
+   },
+   {
+    "index": 16,
+    "name": "sprBedSleeping"
+   },
+   {
+    "index": 17,
+    "name": "sprBedRise"
+   },
+   {
+    "index": 18,
+    "name": "sprStove"
+   },
+   {
+    "index": 19,
+    "name": "sprCupboard"
+   },
+   {
+    "index": 20,
+    "name": "sprStuff"
+   },
+   {
+    "index": 21,
+    "name": "sprSomething"
+   },
+   {
+    "index": 22,
+    "name": "sprTable"
+   },
+   {
+    "index": 23,
+    "name": "sprChair1"
+   },
+   {
+    "index": 24,
+    "name": "sprSuit"
+   },
+   {
+    "index": 25,
+    "name": "sprShower"
+   },
+   {
+    "index": 26,
+    "name": "sprDoor"
+   },
+   {
+    "index": 27,
+    "name": "sprFade"
+   },
+   {
+    "index": 28,
+    "name": "sprLight"
+   },
+   {
+    "index": 29,
+    "name": "sprSwitch"
+   },
+   {
+    "index": 30,
+    "name": "sprShowerWater"
+   },
+   {
+    "index": 31,
+    "name": "sprChair2"
+   },
+   {
+    "index": 32,
+    "name": "sprToilet"
+   },
+   {
+    "index": 33,
+    "name": "sprMachine1"
+   },
+   {
+    "index": 34,
+    "name": "sprMachine2"
+   },
+   {
+    "index": 35,
+    "name": "sprAnimalWalk"
+   },
+   {
+    "index": 36,
+    "name": "sprAnimalBreathe"
+   },
+   {
+    "index": 37,
+    "name": "sprAnimalPeek"
+   },
+   {
+    "index": 38,
+    "name": "sprStretcher1"
+   },
+   {
+    "index": 39,
+    "name": "sprVent"
+   },
+   {
+    "index": 40,
+    "name": "sprStretcher2"
+   },
+   {
+    "index": 41,
+    "name": "sprStretcher3"
+   },
+   {
+    "index": 42,
+    "name": "sprLocker"
+   },
+   {
+    "index": 43,
+    "name": "sprStar"
+   },
+   {
+    "index": 44,
+    "name": "sprCaptain"
+   },
+   {
+    "index": 45,
+    "name": "sprGymThings"
+   },
+   {
+    "index": 46,
+    "name": "sprCrate1"
+   },
+   {
+    "index": 47,
+    "name": "sprCrate2"
+   },
+   {
+    "index": 48,
+    "name": "sprCrate3"
+   },
+   {
+    "index": 49,
+    "name": "sprNote"
+   },
+   {
+    "index": 50,
+    "name": "sprBlood"
+   },
+   {
+    "index": 51,
+    "name": "sprGiraffe"
+   },
+   {
+    "index": 52,
+    "name": "sprite52"
+   },
+   {
+    "index": 53,
+    "name": "sprSmoked"
+   },
+   {
+    "index": 54,
+    "name": "sprGiraffeIdle"
+   },
+   {
+    "index": 55,
+    "name": "sprBullet"
+   },
+   {
+    "index": 56,
+    "name": "sprHit"
+   },
+   {
+    "index": 57,
+    "name": "sprBloodDrop"
+   },
+   {
+    "index": 58,
+    "name": "sprBloodSmoke"
+   },
+   {
+    "index": 59,
+    "name": "sprCaptainGun"
+   },
+   {
+    "index": 60,
+    "name": "sprPorn1"
+   },
+   {
+    "index": 61,
+    "name": "sprPorn2"
+   },
+   {
+    "index": 62,
+    "name": "sprPorn3"
+   },
+   {
+    "index": 63,
+    "name": "sprporn4"
+   },
+   {
+    "index": 64,
+    "name": "sprPorn5"
+   },
+   {
+    "index": 65,
+    "name": "sprPorn6"
+   },
+   {
+    "index": 66,
+    "name": "sprPorn7"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "shoot"
+   },
+   {
+    "index": 1,
+    "name": "flick"
+   },
+   {
+    "index": 2,
+    "name": "step"
+   },
+   {
+    "index": 3,
+    "name": "explode1"
+   },
+   {
+    "index": 4,
+    "name": "explode2"
+   },
+   {
+    "index": 5,
+    "name": "talk"
+   }
+  ],
+  "backgrounds": [
+   {
+    "index": 0,
+    "name": "background0"
+   },
+   {
+    "index": 1,
+    "name": "background1"
+   }
+  ],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "draw_sprite_snap"
+   },
+   {
+    "index": 1,
+    "name": "go_to_next"
+   },
+   {
+    "index": 2,
+    "name": "fade_out"
+   },
+   {
+    "index": 3,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 4,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 5,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 9,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 10,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 11,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 15,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 16,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 21,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 25,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 26,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 27,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 29,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 30,
+    "name": "bgm_init"
+   },
+   {
+    "index": 31,
+    "name": "bgm_close"
+   },
+   {
+    "index": 32,
+    "name": "bgm_play"
+   },
+   {
+    "index": 33,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 34,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 35,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 36,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 37,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 38,
+    "name": "bgm_SetLibDir"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   },
+   {
+    "index": 1,
+    "name": "font1"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objTank"
+   },
+   {
+    "index": 1,
+    "name": "objPlayer"
+   },
+   {
+    "index": 2,
+    "name": "objLadder"
+   },
+   {
+    "index": 3,
+    "name": "objBlock"
+   },
+   {
+    "index": 4,
+    "name": "objPuffer1"
+   },
+   {
+    "index": 5,
+    "name": "objSmoke"
+   },
+   {
+    "index": 6,
+    "name": "sprPuffer2"
+   },
+   {
+    "index": 7,
+    "name": "objWake"
+   },
+   {
+    "index": 8,
+    "name": "objStove"
+   },
+   {
+    "index": 9,
+    "name": "objCupboard"
+   },
+   {
+    "index": 10,
+    "name": "objSink"
+   },
+   {
+    "index": 11,
+    "name": "objSomething"
+   },
+   {
+    "index": 12,
+    "name": "objTable"
+   },
+   {
+    "index": 13,
+    "name": "objChair"
+   },
+   {
+    "index": 14,
+    "name": "objSuit"
+   },
+   {
+    "index": 15,
+    "name": "objShower1"
+   },
+   {
+    "index": 16,
+    "name": "objDoor"
+   },
+   {
+    "index": 17,
+    "name": "objFader"
+   },
+   {
+    "index": 18,
+    "name": "objLight"
+   },
+   {
+    "index": 19,
+    "name": "objSwitch"
+   },
+   {
+    "index": 20,
+    "name": "objWaterDrop"
+   },
+   {
+    "index": 21,
+    "name": "objChair2"
+   },
+   {
+    "index": 22,
+    "name": "objBed"
+   },
+   {
+    "index": 23,
+    "name": "objToilet"
+   },
+   {
+    "index": 24,
+    "name": "objWorker"
+   },
+   {
+    "index": 25,
+    "name": "objShower2"
+   },
+   {
+    "index": 26,
+    "name": "objAutoLight"
+   },
+   {
+    "index": 27,
+    "name": "objMachine1"
+   },
+   {
+    "index": 28,
+    "name": "objMachine2"
+   },
+   {
+    "index": 29,
+    "name": "objMessage"
+   },
+   {
+    "index": 30,
+    "name": "objStretcher1"
+   },
+   {
+    "index": 31,
+    "name": "objStretcher2"
+   },
+   {
+    "index": 32,
+    "name": "objStretcher3"
+   },
+   {
+    "index": 33,
+    "name": "objLocker"
+   },
+   {
+    "index": 34,
+    "name": "objAnimal"
+   },
+   {
+    "index": 35,
+    "name": "objVent"
+   },
+   {
+    "index": 36,
+    "name": "objCaptain"
+   },
+   {
+    "index": 37,
+    "name": "objGymThings"
+   },
+   {
+    "index": 38,
+    "name": "objCrate1"
+   },
+   {
+    "index": 39,
+    "name": "objCrate2"
+   },
+   {
+    "index": 40,
+    "name": "objCrate3"
+   },
+   {
+    "index": 41,
+    "name": "objTitle"
+   },
+   {
+    "index": 42,
+    "name": "objNote"
+   },
+   {
+    "index": 43,
+    "name": "objPatologist"
+   },
+   {
+    "index": 44,
+    "name": "objBlood"
+   },
+   {
+    "index": 45,
+    "name": "objHit"
+   },
+   {
+    "index": 46,
+    "name": "objSmoked"
+   },
+   {
+    "index": 47,
+    "name": "objGiraffe"
+   },
+   {
+    "index": 48,
+    "name": "objBullet"
+   },
+   {
+    "index": 49,
+    "name": "objBloodDrop"
+   },
+   {
+    "index": 50,
+    "name": "objBloodSmoke"
+   },
+   {
+    "index": 51,
+    "name": "objCutsceneBullet"
+   },
+   {
+    "index": 52,
+    "name": "objPlayerEnd1"
+   },
+   {
+    "index": 53,
+    "name": "objPlayerEnd2"
+   },
+   {
+    "index": 54,
+    "name": "objPlayerEnd"
+   },
+   {
+    "index": 55,
+    "name": "objPorn1"
+   },
+   {
+    "index": 56,
+    "name": "objPorn2"
+   },
+   {
+    "index": 57,
+    "name": "objPorn3"
+   },
+   {
+    "index": 58,
+    "name": "objPorn4"
+   },
+   {
+    "index": 59,
+    "name": "objPorn5"
+   },
+   {
+    "index": 60,
+    "name": "objPorn6"
+   },
+   {
+    "index": 61,
+    "name": "objPorn7"
+   },
+   {
+    "index": 62,
+    "name": "objEnding"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "x5y4"
+   },
+   {
+    "index": 1,
+    "name": "x3y4"
+   },
+   {
+    "index": 2,
+    "name": "x4y8"
+   },
+   {
+    "index": 3,
+    "name": "x4y7"
+   },
+   {
+    "index": 4,
+    "name": "x4y6"
+   },
+   {
+    "index": 5,
+    "name": "x3y5"
+   },
+   {
+    "index": 6,
+    "name": "TitleScreen"
+   },
+   {
+    "index": 7,
+    "name": "x3y6"
+   },
+   {
+    "index": 8,
+    "name": "x3y7"
+   },
+   {
+    "index": 9,
+    "name": "x3y8"
+   },
+   {
+    "index": 10,
+    "name": "x5y5"
+   },
+   {
+    "index": 11,
+    "name": "x4y9"
+   },
+   {
+    "index": 12,
+    "name": "x5y9"
+   },
+   {
+    "index": 13,
+    "name": "x5y8"
+   },
+   {
+    "index": 14,
+    "name": "x5y7"
+   },
+   {
+    "index": 15,
+    "name": "x5y6"
+   },
+   {
+    "index": 16,
+    "name": "x4y5"
+   },
+   {
+    "index": 17,
+    "name": "x4y4"
+   },
+   {
+    "index": 19,
+    "name": "ending"
+   }
+  ]
+ }
+}

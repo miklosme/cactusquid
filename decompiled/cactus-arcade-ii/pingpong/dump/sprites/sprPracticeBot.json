@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 192,
+ "height": 96,
+ "bbox_left": 42,
+ "bbox_right": 167,
+ "bbox_bottom": 95,
+ "bbox_top": 3,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "sprPracticeBot",
+ "index": 24,
+ "frame_count": 5,
+ "files": [
+  "sprPracticeBot/0.png",
+  "sprPracticeBot/1.png",
+  "sprPracticeBot/2.png",
+  "sprPracticeBot/3.png",
+  "sprPracticeBot/4.png"
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "version": 542,
+ "width": 20,
+ "height": 40,
+ "bbox_left": 4,
+ "bbox_right": 15,
+ "bbox_bottom": 31,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 16,
+ "name": "sprShowerWater",
+ "index": 30,
+ "frame_count": 8,
+ "files": [
+  "sprShowerWater/0.png",
+  "sprShowerWater/1.png",
+  "sprShowerWater/2.png",
+  "sprShowerWater/3.png",
+  "sprShowerWater/4.png",
+  "sprShowerWater/5.png",
+  "sprShowerWater/6.png",
+  "sprShowerWater/7.png"
+ ]
+}

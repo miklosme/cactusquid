@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 26,
+ "height": 24,
+ "bbox_left": 0,
+ "bbox_right": 25,
+ "bbox_bottom": 23,
+ "bbox_top": 12,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 8,
+ "name": "sprDeadBeast",
+ "index": 32,
+ "frame_count": 1,
+ "files": [
+  "sprDeadBeast/0.png"
+ ]
+}

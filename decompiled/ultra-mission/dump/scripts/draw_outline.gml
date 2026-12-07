@@ -1,0 +1,5 @@
+draw_sprite_ext(argument0,argument1,argument2-1,argument3,image_xscale,image_yscale,image_angle,c_black,1)
+draw_sprite_ext(argument0,argument1,argument2,argument3+1,image_xscale,image_yscale,image_angle,c_black,1)
+draw_sprite_ext(argument0,argument1,argument2+1,argument3,image_xscale,image_yscale,image_angle,c_black,1)
+draw_sprite_ext(argument0,argument1,argument2,argument3-1,image_xscale,image_yscale,image_angle,c_black,1)
+draw_sprite_ext(argument0,argument1,argument2,argument3,image_xscale,image_yscale,image_angle,c_white,1)

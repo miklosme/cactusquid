@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 96,
+ "bbox_left": 0,
+ "bbox_right": 95,
+ "bbox_bottom": 95,
+ "bbox_top": 5,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 48,
+ "origin_y": 48,
+ "name": "sprite29",
+ "index": 32,
+ "frame_count": 6,
+ "files": [
+  "sprite29/0.png",
+  "sprite29/1.png",
+  "sprite29/2.png",
+  "sprite29/3.png",
+  "sprite29/4.png",
+  "sprite29/5.png"
+ ]
+}

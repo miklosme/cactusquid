@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "en_liten_pling_hög_fan.wav",
+ "effects": 0,
+ "volume": 0.94,
+ "pan": 0.0,
+ "preload": true,
+ "name": "sndIntroMusic",
+ "index": 4,
+ "stored_compressed": true,
+ "file": "sndIntroMusic.wav"
+}

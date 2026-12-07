@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "size=0.5+random(1)\r\nspike=instance_create(x,y,enemy_spike)\r\nspike.image_xscale=size\r\nspike.image_yscale=size\r\nspike.size=size\r\nspike.target=id\r\nvspeed=3-(size*2)\r\nenergie=1\r\ncolor2=merge_color(global.the_pcol2,global.the_ecol2,energie)\r\ncolor1=merge_color(global.the_pcol1,global.the_ecol1,energie)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 4,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie-0.1>0 energie-=0.1 else \r\n{\r\nspike.speed=size*3 spike.anglespeed=0 spike.direction=spike.image_angle\r\ngameplay.kills+=1+instance_number(player_piece)\r\nstart_size=size\r\nwhile size>0\r\n{\r\nmy_size=random(start_size)\r\nmy_id=instance_create(x-random(size/2)+random(size),y-random(size/2)+random(size),splat)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.color1=color1\r\nmy_id.color2=color2\r\nmy_id.speed=random(3)\r\nmy_id.size=my_size\r\nsize-=my_size*0.2\r\n}\r\nsound_play(sound1)\r\ngameplay.level+=0.02\r\ninstance_destroy() \r\n}\r\ncolor2=merge_color(global.the_pcol2,global.the_ecol2,energie)\r\ncolor1=merge_color(global.the_pcol1,global.the_ecol1,energie)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with shot"
+  },
+  {
+   "type": 4,
+   "subtype": 6,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie>0 energie-=0.05 else \r\n{\r\nwith player\r\n{\r\ndead=1\r\nstart_size=size\r\nmy_id=instance_create(x,y,player_piece) \r\nmy_id.size=size my_id.target=other.id\r\nwhile size>0\r\n{\r\nmy_size=random(start_size*0.5)\r\nmy_id=instance_create(x-random(size/2)+random(size),y-random(size/2)+random(size),splat)\r\nmy_id.direction=point_direction(x,y,my_id.x,my_id.y)\r\nmy_id.speed=random(3)\r\nmy_id.size=my_size\r\nmy_id.color2=global.the_pcol2\r\nmy_id.color1=global.the_pcol1\r\nsize-=my_size*0.2\r\n}\r\nsound_play(sound1)\r\ninstance_destroy()\r\n}\r\ngameplay.kills+=1+instance_number(player_piece) \r\ninstance_destroy() \r\nmy_id=instance_create(x,y,player_piece) \r\nmy_id.size=size my_id.target=other.id spike.speed=size*3 \r\nspike.anglespeed=0 spike.direction=spike.image_angle \r\ngameplay.level+=0.02 exit\r\n}\r\ncolor2=merge_color(global.the_pcol2,global.the_ecol2,energie)\r\ncolor1=merge_color(global.the_pcol1,global.the_ecol1,energie)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player"
+  },
+  {
+   "type": 4,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie>0.025 energie-=0.025 else {gameplay.kills+=1+instance_number(player_piece) instance_destroy() my_id=instance_create(x,y,player_piece) my_id.size=size my_id.target=other.id spike.speed=size*3 spike.anglespeed=0 spike.direction=spike.image_angle gameplay.level+=0.02 exit}\r\ncolor2=merge_color(global.the_pcol2,global.the_ecol2,energie)\r\ncolor1=merge_color(global.the_pcol1,global.the_ecol1,energie)\r\nif other.size<2 other.size+=0.015",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with player_piece"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y>560 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if energie=1\r\n{\r\ncolor2=merge_color(global.the_pcol2,global.the_ecol2,energie)\r\ncolor1=merge_color(global.the_pcol1,global.the_ecol1,energie)\r\n}\r\nimage_xscale=size\r\nimage_yscale=size\r\ndraw_set_color(image_blend)\r\ndraw_circle_color(x,y,size*32,color1,color2,0)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "enemy",
+ "index": 1,
+ "sprite_name": "sprite0",
+ "mask_name": null,
+ "parent_name": null
+}

@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 72,
+ "bbox_left": 16,
+ "bbox_right": 43,
+ "bbox_bottom": 71,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 40,
+ "name": "sprPlayerNaked",
+ "index": 10,
+ "frame_count": 10,
+ "files": [
+  "sprPlayerNaked/0.png",
+  "sprPlayerNaked/1.png",
+  "sprPlayerNaked/2.png",
+  "sprPlayerNaked/3.png",
+  "sprPlayerNaked/4.png",
+  "sprPlayerNaked/5.png",
+  "sprPlayerNaked/6.png",
+  "sprPlayerNaked/7.png",
+  "sprPlayerNaked/8.png",
+  "sprPlayerNaked/9.png"
+ ]
+}

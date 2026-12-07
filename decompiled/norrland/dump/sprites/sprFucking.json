@@ -1,0 +1,24 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 32,
+ "bbox_left": 3,
+ "bbox_right": 40,
+ "bbox_bottom": 31,
+ "bbox_top": 5,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 16,
+ "name": "sprFucking",
+ "index": 130,
+ "frame_count": 3,
+ "files": [
+  "sprFucking/0.png",
+  "sprFucking/1.png",
+  "sprFucking/2.png"
+ ]
+}

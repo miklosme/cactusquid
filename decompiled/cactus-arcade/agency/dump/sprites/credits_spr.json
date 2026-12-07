@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 96,
+ "height": 96,
+ "bbox_left": 40,
+ "bbox_right": 55,
+ "bbox_bottom": 93,
+ "bbox_top": 2,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "credits_spr",
+ "index": 19,
+ "frame_count": 10,
+ "files": [
+  "credits_spr/0.png",
+  "credits_spr/1.png",
+  "credits_spr/2.png",
+  "credits_spr/3.png",
+  "credits_spr/4.png",
+  "credits_spr/5.png",
+  "credits_spr/6.png",
+  "credits_spr/7.png",
+  "credits_spr/8.png",
+  "credits_spr/9.png"
+ ]
+}

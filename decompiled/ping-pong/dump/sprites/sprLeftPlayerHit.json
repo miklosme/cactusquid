@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 192,
+ "height": 96,
+ "bbox_left": 18,
+ "bbox_right": 191,
+ "bbox_bottom": 95,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 96,
+ "origin_y": 48,
+ "name": "sprLeftPlayerHit",
+ "index": 10,
+ "frame_count": 6,
+ "files": [
+  "sprLeftPlayerHit/0.png",
+  "sprLeftPlayerHit/1.png",
+  "sprLeftPlayerHit/2.png",
+  "sprLeftPlayerHit/3.png",
+  "sprLeftPlayerHit/4.png",
+  "sprLeftPlayerHit/5.png"
+ ]
+}

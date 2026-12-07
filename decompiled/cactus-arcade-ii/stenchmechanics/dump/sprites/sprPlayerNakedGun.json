@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 72,
+ "bbox_left": 16,
+ "bbox_right": 43,
+ "bbox_bottom": 71,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 32,
+ "origin_y": 40,
+ "name": "sprPlayerNakedGun",
+ "index": 14,
+ "frame_count": 10,
+ "files": [
+  "sprPlayerNakedGun/0.png",
+  "sprPlayerNakedGun/1.png",
+  "sprPlayerNakedGun/2.png",
+  "sprPlayerNakedGun/3.png",
+  "sprPlayerNakedGun/4.png",
+  "sprPlayerNakedGun/5.png",
+  "sprPlayerNakedGun/6.png",
+  "sprPlayerNakedGun/7.png",
+  "sprPlayerNakedGun/8.png",
+  "sprPlayerNakedGun/9.png"
+ ]
+}

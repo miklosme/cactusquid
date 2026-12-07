@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 148,
+ "bbox_left": 17,
+ "bbox_right": 79,
+ "bbox_bottom": 129,
+ "bbox_top": 119,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 60,
+ "origin_y": 64,
+ "name": "sprWerewolfShadow",
+ "index": 26,
+ "frame_count": 1,
+ "files": [
+  "sprWerewolfShadow/0.png"
+ ]
+}

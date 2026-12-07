@@ -1,0 +1,27 @@
+{
+ "version": 542,
+ "width": 200,
+ "height": 150,
+ "bbox_left": 9,
+ "bbox_right": 179,
+ "bbox_bottom": 139,
+ "bbox_top": 90,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 95,
+ "origin_y": 117,
+ "name": "sprSkeletonparts2",
+ "index": 81,
+ "frame_count": 6,
+ "files": [
+  "sprSkeletonparts2/0.png",
+  "sprSkeletonparts2/1.png",
+  "sprSkeletonparts2/2.png",
+  "sprSkeletonparts2/3.png",
+  "sprSkeletonparts2/4.png",
+  "sprSkeletonparts2/5.png"
+ ]
+}

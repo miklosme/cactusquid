@@ -1,0 +1,276 @@
+{
+ "version": 430,
+ "sprite": 44,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=4\r\nimage_yscale=4\r\nheadindex=0\r\nmy_x=0\r\nmy_y=0\r\nalarm[0]=90\r\n\r\npresses=0\r\ndir=0\r\nimage_speed=0.15\r\n\r\nx+=32\r\nshake=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if headindex<2 headindex+=1 else headindex=0\r\nalarm[0]=90",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if presses>=30 and sprite_index=sprForm01 {\r\nsprite_index=sprChange01\r\nimage_index=0\r\nimage_speed=0\r\n}\r\n\r\nif presses>=60 and sprite_index=sprForm02 {\r\nsprite_index=sprChange02\r\nimage_index=0\r\nimage_speed=0\r\n}\r\n\r\nif presses>=90 and sprite_index=sprForm03 {\r\nsprite_index=sprChange03\r\nshake=30\r\nimage_index=0\r\nimage_speed=0\r\nrepeat (32) {\r\nmy_id=instance_create(x-128+random(256),y-240+random(480),objSmoke)\r\nmy_id.direction=point_direction(x-16,y,my_id.x,my_id.y)\r\nmy_id.image_angle=my_id.direction\r\nmy_id.speed=8+random(10)\r\nmy_id.image_blend=merge_color(c_red,c_maroon,random(0.3))\r\nmy_id.image_xscale=3+random(2)\r\nmy_id.image_yscale=3+random(1)\r\n}\r\n}\r\n\r\nif sprite_index=sprChange01 or sprite_index=sprChange02 or sprite_index=sprChange03 {\r\nimage_speed=0\r\nobjSun.on=2\r\nif sprite_index!=sprChange03 {\r\nshake=5\r\n}\r\nif sprite_index=sprChange01 {if image_index<11 image_index+=0.12 else sprite_index=sprForm02}\r\nif sprite_index=sprChange02 {if image_index<13 image_index+=0.12 else sprite_index=sprForm03}\r\nif sprite_index=sprChange03 {if image_index<3 image_index+=0.08}\r\n} else image_speed=0.15\r\n\r\nif shake>0 {\r\nmy_x=shake-random(shake*2)\r\nmy_y=shake-random(shake*2)\r\nshake-=1\r\n}\r\n\r\ny=room_height/2+lengthdir_y(16,dir)\r\ndir+=3",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if round(random(5))=2 image_angle+=-2+random(4)\r\nif image_angle>10 image_angle=10\r\nif image_angle<-10 image_angle=-10\r\ndraw_sprite_ext(sprite_index,image_index,x+my_x,y+my_y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\nmy_x+=0.3-random(0.6)\r\nmy_y+=0.3-random(0.6)\r\nif round(random(30))=2 my_x=0\r\nif round(random(30))=2 my_y=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if objSun.on=0 {presses+=1\r\nshake=6\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 88,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if objSun.on=0 {presses+=1\r\nshake=6\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress X"
+  }
+ ],
+ "name": "objFlex",
+ "index": 15,
+ "sprite_name": "sprForm01",
+ "mask_name": null,
+ "parent_name": null
+}

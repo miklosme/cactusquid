@@ -1,0 +1,30 @@
+{
+ "version": 542,
+ "width": 48,
+ "height": 48,
+ "bbox_left": 7,
+ "bbox_right": 39,
+ "bbox_bottom": 40,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 24,
+ "origin_y": 24,
+ "name": "sprite112",
+ "index": 112,
+ "frame_count": 9,
+ "files": [
+  "sprite112/0.png",
+  "sprite112/1.png",
+  "sprite112/2.png",
+  "sprite112/3.png",
+  "sprite112/4.png",
+  "sprite112/5.png",
+  "sprite112/6.png",
+  "sprite112/7.png",
+  "sprite112/8.png"
+ ]
+}

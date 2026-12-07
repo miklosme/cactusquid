@@ -1,0 +1,22 @@
+{
+ "version": 542,
+ "width": 18,
+ "height": 36,
+ "bbox_left": 2,
+ "bbox_right": 15,
+ "bbox_bottom": 31,
+ "bbox_top": 4,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 10,
+ "origin_y": 16,
+ "name": "mskWaller",
+ "index": 36,
+ "frame_count": 1,
+ "files": [
+  "mskWaller/0.png"
+ ]
+}

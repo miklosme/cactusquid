@@ -1,0 +1,367 @@
+{
+ "gm_version": "6.x",
+ "game_id": 601340,
+ "trailing_bytes_after_parse": 64,
+ "settings": {
+  "header_unknown": 0,
+  "raw_ints": [
+   600,
+   1,
+   0,
+   0,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   0,
+   255,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 0,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 1,
+   "name": "room1"
+  },
+  {
+   "index": 0,
+   "name": "room0"
+  }
+ ],
+ "included_files": [
+  {
+   "name": "D3DX8.dll",
+   "extracted": false
+  }
+ ],
+ "extensions": [],
+ "counts": {
+  "sprites": 27,
+  "sounds": 11,
+  "fonts": 1,
+  "objects": 27,
+  "rooms": 2
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprite0"
+   },
+   {
+    "index": 1,
+    "name": "sprite1"
+   },
+   {
+    "index": 2,
+    "name": "sprite2"
+   },
+   {
+    "index": 3,
+    "name": "sprite3"
+   },
+   {
+    "index": 4,
+    "name": "sprite4"
+   },
+   {
+    "index": 5,
+    "name": "sprite5"
+   },
+   {
+    "index": 6,
+    "name": "sprite6"
+   },
+   {
+    "index": 7,
+    "name": "sprite7"
+   },
+   {
+    "index": 8,
+    "name": "sprite8"
+   },
+   {
+    "index": 9,
+    "name": "sprite9"
+   },
+   {
+    "index": 10,
+    "name": "sprite10"
+   },
+   {
+    "index": 11,
+    "name": "sprite11"
+   },
+   {
+    "index": 12,
+    "name": "sprite12"
+   },
+   {
+    "index": 13,
+    "name": "sprite13"
+   },
+   {
+    "index": 14,
+    "name": "sprite14"
+   },
+   {
+    "index": 15,
+    "name": "sprite15"
+   },
+   {
+    "index": 16,
+    "name": "sprite16"
+   },
+   {
+    "index": 17,
+    "name": "sprite17"
+   },
+   {
+    "index": 18,
+    "name": "sprite18"
+   },
+   {
+    "index": 19,
+    "name": "sprite19"
+   },
+   {
+    "index": 20,
+    "name": "sprite20"
+   },
+   {
+    "index": 21,
+    "name": "sprite21"
+   },
+   {
+    "index": 22,
+    "name": "sprite22"
+   },
+   {
+    "index": 23,
+    "name": "sprite23"
+   },
+   {
+    "index": 24,
+    "name": "sprite24"
+   },
+   {
+    "index": 25,
+    "name": "sprite25"
+   },
+   {
+    "index": 26,
+    "name": "sprite26"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 0,
+    "name": "sound0"
+   },
+   {
+    "index": 1,
+    "name": "sound1"
+   },
+   {
+    "index": 2,
+    "name": "tarry_speak"
+   },
+   {
+    "index": 3,
+    "name": "ted_speak"
+   },
+   {
+    "index": 4,
+    "name": "ted_read"
+   },
+   {
+    "index": 5,
+    "name": "dino_sound"
+   },
+   {
+    "index": 6,
+    "name": "ted_chew"
+   },
+   {
+    "index": 7,
+    "name": "explode"
+   },
+   {
+    "index": 8,
+    "name": "bee_sound"
+   },
+   {
+    "index": 9,
+    "name": "click"
+   },
+   {
+    "index": 10,
+    "name": "throw"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "tedfuzz"
+   },
+   {
+    "index": 1,
+    "name": "rain"
+   },
+   {
+    "index": 2,
+    "name": "grass"
+   },
+   {
+    "index": 3,
+    "name": "title"
+   },
+   {
+    "index": 4,
+    "name": "bootdisk"
+   },
+   {
+    "index": 5,
+    "name": "Tarry"
+   },
+   {
+    "index": 6,
+    "name": "temp"
+   },
+   {
+    "index": 7,
+    "name": "fire"
+   },
+   {
+    "index": 8,
+    "name": "bee"
+   },
+   {
+    "index": 9,
+    "name": "blood"
+   },
+   {
+    "index": 10,
+    "name": "hostile"
+   },
+   {
+    "index": 11,
+    "name": "important"
+   },
+   {
+    "index": 12,
+    "name": "fire2"
+   },
+   {
+    "index": 13,
+    "name": "dino"
+   },
+   {
+    "index": 14,
+    "name": "flower"
+   },
+   {
+    "index": 15,
+    "name": "note"
+   },
+   {
+    "index": 16,
+    "name": "lake"
+   },
+   {
+    "index": 17,
+    "name": "Ped"
+   },
+   {
+    "index": 18,
+    "name": "Zed"
+   },
+   {
+    "index": 19,
+    "name": "coconut"
+   },
+   {
+    "index": 20,
+    "name": "Giant_Jed"
+   },
+   {
+    "index": 21,
+    "name": "ghost_banana"
+   },
+   {
+    "index": 22,
+    "name": "Froogle"
+   },
+   {
+    "index": 23,
+    "name": "Ped_head"
+   },
+   {
+    "index": 24,
+    "name": "end_text"
+   },
+   {
+    "index": 25,
+    "name": "by_cactus"
+   },
+   {
+    "index": 26,
+    "name": "Zed_head"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "room0"
+   },
+   {
+    "index": 1,
+    "name": "room1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "version": 542,
+ "width": 26,
+ "height": 26,
+ "bbox_left": 0,
+ "bbox_right": 24,
+ "bbox_bottom": 20,
+ "bbox_top": 8,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 12,
+ "origin_y": 12,
+ "name": "turret_sgspr",
+ "index": 200,
+ "frame_count": 5,
+ "files": [
+  "turret_sgspr/0.png",
+  "turret_sgspr/1.png",
+  "turret_sgspr/2.png",
+  "turret_sgspr/3.png",
+  "turret_sgspr/4.png"
+ ]
+}

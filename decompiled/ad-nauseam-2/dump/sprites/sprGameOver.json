@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 212,
+ "height": 64,
+ "bbox_left": 8,
+ "bbox_right": 201,
+ "bbox_bottom": 55,
+ "bbox_top": 7,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 106,
+ "origin_y": 32,
+ "name": "sprGameOver",
+ "index": 39,
+ "frame_count": 4,
+ "files": [
+  "sprGameOver/0.png",
+  "sprGameOver/1.png",
+  "sprGameOver/2.png",
+  "sprGameOver/3.png"
+ ]
+}

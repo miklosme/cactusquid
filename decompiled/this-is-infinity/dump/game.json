@@ -1,0 +1,483 @@
+{
+ "gm_version": "7.0",
+ "game_id": 620154,
+ "trailing_bytes_after_parse": 10984,
+ "settings": {
+  "raw_ints": [
+   702,
+   1,
+   1,
+   1,
+   0,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "raw_ints_2": [
+   1,
+   0,
+   0
+  ],
+  "raw_ints_3": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "constants": []
+ },
+ "game_info": {
+  "version": 600,
+  "bg_color": -16777192,
+  "separate_window": 1,
+  "caption": "Game Information",
+  "left": -1,
+  "top": -1,
+  "width": 600,
+  "height": 400,
+  "show_border": 1,
+  "allow_resize": 1,
+  "stay_on_top": 0,
+  "pause_game": 1
+ },
+ "room_order": [
+  {
+   "index": 6,
+   "name": "rmInit"
+  },
+  {
+   "index": 0,
+   "name": "rmForest"
+  },
+  {
+   "index": 2,
+   "name": "rmLevel3"
+  },
+  {
+   "index": 1,
+   "name": "rmLevel2"
+  },
+  {
+   "index": 3,
+   "name": "rmLevel4"
+  },
+  {
+   "index": 5,
+   "name": "rmLevel1"
+  },
+  {
+   "index": 4,
+   "name": "rmLevel5"
+  }
+ ],
+ "included_files": [],
+ "extensions": [],
+ "counts": {
+  "sprites": 23,
+  "sounds": 3,
+  "scripts": 38,
+  "fonts": 1,
+  "objects": 20,
+  "rooms": 7
+ },
+ "resources": {
+  "sprites": [
+   {
+    "index": 0,
+    "name": "sprTexture1"
+   },
+   {
+    "index": 1,
+    "name": "sprTexture2"
+   },
+   {
+    "index": 2,
+    "name": "sprTexture3"
+   },
+   {
+    "index": 3,
+    "name": "sprTexture4"
+   },
+   {
+    "index": 4,
+    "name": "sprTexture5"
+   },
+   {
+    "index": 5,
+    "name": "sprTree"
+   },
+   {
+    "index": 6,
+    "name": "sprCatRun"
+   },
+   {
+    "index": 7,
+    "name": "sprCatTransform"
+   },
+   {
+    "index": 8,
+    "name": "sprBirdWalk"
+   },
+   {
+    "index": 9,
+    "name": "sprBirdFly"
+   },
+   {
+    "index": 10,
+    "name": "sprCross"
+   },
+   {
+    "index": 11,
+    "name": "sprCharacter"
+   },
+   {
+    "index": 12,
+    "name": "sprMask"
+   },
+   {
+    "index": 13,
+    "name": "sprWindTexture"
+   },
+   {
+    "index": 14,
+    "name": "sprPickUp"
+   },
+   {
+    "index": 15,
+    "name": "sprRoad"
+   },
+   {
+    "index": 16,
+    "name": "sprGoal"
+   },
+   {
+    "index": 17,
+    "name": "sprTexture6"
+   },
+   {
+    "index": 18,
+    "name": "sprWallTexture"
+   },
+   {
+    "index": 19,
+    "name": "sprVertWall"
+   },
+   {
+    "index": 20,
+    "name": "sprHorWall"
+   },
+   {
+    "index": 21,
+    "name": "sprSpiralTexture"
+   },
+   {
+    "index": 22,
+    "name": "sprLadder"
+   }
+  ],
+  "sounds": [
+   {
+    "index": 1,
+    "name": "sndBG"
+   },
+   {
+    "index": 2,
+    "name": "sndTransport"
+   },
+   {
+    "index": 3,
+    "name": "sndPickup"
+   }
+  ],
+  "backgrounds": [],
+  "paths": [],
+  "scripts": [
+   {
+    "index": 0,
+    "name": "get_message"
+   },
+   {
+    "index": 1,
+    "name": "draw_sprite_camera"
+   },
+   {
+    "index": 2,
+    "name": "bgm_Init"
+   },
+   {
+    "index": 3,
+    "name": "bgm_Close"
+   },
+   {
+    "index": 4,
+    "name": "bgm_Load"
+   },
+   {
+    "index": 5,
+    "name": "bgm_LoadMod"
+   },
+   {
+    "index": 6,
+    "name": "bgm_LoadSample"
+   },
+   {
+    "index": 7,
+    "name": "bgm_LoadStream"
+   },
+   {
+    "index": 8,
+    "name": "bgm_LoadNetStream"
+   },
+   {
+    "index": 9,
+    "name": "bgm_Unload"
+   },
+   {
+    "index": 10,
+    "name": "bgm_IsLoaded"
+   },
+   {
+    "index": 11,
+    "name": "bgm_Play"
+   },
+   {
+    "index": 12,
+    "name": "bgm_Stop"
+   },
+   {
+    "index": 13,
+    "name": "bgm_Pause"
+   },
+   {
+    "index": 14,
+    "name": "bgm_Unpause"
+   },
+   {
+    "index": 15,
+    "name": "bgm_IsPlaying"
+   },
+   {
+    "index": 16,
+    "name": "bgm_GetLen"
+   },
+   {
+    "index": 17,
+    "name": "bgm_GetPos"
+   },
+   {
+    "index": 18,
+    "name": "bgm_GetOrder"
+   },
+   {
+    "index": 19,
+    "name": "bgm_GetRow"
+   },
+   {
+    "index": 20,
+    "name": "bgm_GetAttr"
+   },
+   {
+    "index": 21,
+    "name": "bgm_SetAttr"
+   },
+   {
+    "index": 22,
+    "name": "bgm_GetGlobalAttr"
+   },
+   {
+    "index": 23,
+    "name": "bgm_SetGlobalAttr"
+   },
+   {
+    "index": 24,
+    "name": "bgm_FadeVol"
+   },
+   {
+    "index": 25,
+    "name": "bgm_VolIsFading"
+   },
+   {
+    "index": 26,
+    "name": "bgm_Error"
+   },
+   {
+    "index": 27,
+    "name": "bgm_SetShowErrors"
+   },
+   {
+    "index": 28,
+    "name": "bgm_SetReportErrors"
+   },
+   {
+    "index": 29,
+    "name": "bgm_init"
+   },
+   {
+    "index": 30,
+    "name": "bgm_close"
+   },
+   {
+    "index": 31,
+    "name": "bgm_play"
+   },
+   {
+    "index": 32,
+    "name": "bgm_stop"
+   },
+   {
+    "index": 33,
+    "name": "bgm_pause"
+   },
+   {
+    "index": 34,
+    "name": "bgm_unpause"
+   },
+   {
+    "index": 35,
+    "name": "bgm_vol"
+   },
+   {
+    "index": 36,
+    "name": "bgm_isplaying"
+   },
+   {
+    "index": 37,
+    "name": "bgm_SetLibDir"
+   }
+  ],
+  "fonts": [
+   {
+    "index": 0,
+    "name": "font0"
+   }
+  ],
+  "timelines": [],
+  "objects": [
+   {
+    "index": 0,
+    "name": "objCamera"
+   },
+   {
+    "index": 1,
+    "name": "objStopper"
+   },
+   {
+    "index": 2,
+    "name": "objBird"
+   },
+   {
+    "index": 3,
+    "name": "objTree"
+   },
+   {
+    "index": 4,
+    "name": "objCharacter"
+   },
+   {
+    "index": 5,
+    "name": "objWind"
+   },
+   {
+    "index": 6,
+    "name": "objCat"
+   },
+   {
+    "index": 7,
+    "name": "objPickUp"
+   },
+   {
+    "index": 8,
+    "name": "objPortal1"
+   },
+   {
+    "index": 9,
+    "name": "objRoad"
+   },
+   {
+    "index": 10,
+    "name": "objGoal"
+   },
+   {
+    "index": 11,
+    "name": "objPortal2"
+   },
+   {
+    "index": 12,
+    "name": "objHorWall"
+   },
+   {
+    "index": 13,
+    "name": "objVertWall"
+   },
+   {
+    "index": 14,
+    "name": "objSpiral"
+   },
+   {
+    "index": 15,
+    "name": "objPortal3"
+   },
+   {
+    "index": 16,
+    "name": "objWall"
+   },
+   {
+    "index": 17,
+    "name": "objCone"
+   },
+   {
+    "index": 18,
+    "name": "objLadder"
+   },
+   {
+    "index": 19,
+    "name": "objPortal4"
+   }
+  ],
+  "rooms": [
+   {
+    "index": 0,
+    "name": "rmForest"
+   },
+   {
+    "index": 1,
+    "name": "rmLevel2"
+   },
+   {
+    "index": 2,
+    "name": "rmLevel3"
+   },
+   {
+    "index": 3,
+    "name": "rmLevel4"
+   },
+   {
+    "index": 4,
+    "name": "rmLevel5"
+   },
+   {
+    "index": 5,
+    "name": "rmLevel1"
+   },
+   {
+    "index": 6,
+    "name": "rmInit"
+   }
+  ]
+ }
+}

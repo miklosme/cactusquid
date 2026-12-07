@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 30,
+ "solid": 0,
+ "visible": 1,
+ "depth": -2,
+ "persistent": 0,
+ "parent": 13,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=8\r\nimage_yscale=8\r\nreload=0\r\nenergie=400\r\nimage_speed=0\r\nstart_y=160\r\nmy_dir=0\r\nstart=0\r\ngunreload=30\r\nshoot_dir=0\r\nshoot=0\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if start=0\r\n{\r\nif y<start_y y+=4 else {start=1 shoot=1 gunreload=30}\r\n}\r\n\r\nif start=2 {if reload>0 reload-=1 else start=1}\r\n\r\nif start=1 and image_speed=0\r\n{\r\nif shoot=0 \r\n{\r\nif point_distance(x,y,my_x,my_y)>8 \r\n{\r\nx+=lengthdir_x(4,point_direction(x,y,my_x,my_y))\r\ny+=lengthdir_y(4,point_direction(x,y,my_x,my_y))\r\n}\r\nelse\r\n{\r\nshoot=1\r\ngunreload=30\r\n}\r\n}\r\nelse\r\n{\r\nif gunreload>0 gunreload-=1\r\nelse\r\n{\r\nsound_play(boss5_shoot)\r\nmy_bull=instance_create(x+lengthdir_x(120,my_dir+270),y+lengthdir_y(120,my_dir+270),enemy_bullet_all_dir)\r\nmy_bull.direction=my_dir+270\r\nif my_dir<360 {my_dir+=30 gunreload=6} else {shoot=0 my_dir=0 start=2 reload=60 my_x=random(room_width) my_y=random(room_height)}\r\n}\r\n}\r\n}\r\n\r\nif frac(image_index)=0 and image_speed>0\r\n{\r\ninstance_create(x-(32*8)+random(64*8),y-(12*8)+random(24*8),explosion)\r\ninstance_create(x-(12*8)+random(24*8),y-(12*8)+random(24*8),explosion)\r\ninstance_create(x-(12*8)+random(24*8),y-(12*8)+random(24*8),smoke)\r\ninstance_create(x-(32*8)+random(64*8),y-(12*8)+random(24*8),smoke)\r\n}\r\n\r\nif image_index=15 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "with other {instance_destroy() instance_create(x,y,explosion)}\r\nenergie-=1 \r\nif energie<1 image_speed=0.25",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with bullet"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_snap()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "boss5",
+ "index": 25,
+ "sprite_name": "sprite30",
+ "mask_name": null,
+ "parent_name": "boss"
+}

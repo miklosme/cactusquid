@@ -1,0 +1,14 @@
+{
+ "version": 600,
+ "kind": 0,
+ "extension": ".wav",
+ "filename": "a89946.wav",
+ "effects": 0,
+ "volume": 0.94,
+ "pan": 0.0,
+ "preload": true,
+ "name": "missile_snd",
+ "index": 6,
+ "stored_compressed": true,
+ "file": "missile_snd.wav"
+}

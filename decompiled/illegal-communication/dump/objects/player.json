@@ -1,0 +1,570 @@
+{
+ "version": 430,
+ "sprite": 0,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1,
+ "persistent": 1,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "display_mouse_set(320,240)\r\nr=0\r\narmed=object6.armed\r\nspeed=4\r\ndirection=270\r\nenergie=object6.energie\r\nlimit=object6.limit\r\nmy_dir=0\r\nactive=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    },
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 108,
+     "kind": 0,
+     "can_be_relative": 1,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 1,
+     "function": "action_set_friction",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "0.1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "sound_play(die)\r\nsound_play(die2)\r\ndir=0 \r\nrepeat (12)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=4\r\nmy_bullet.direction=dir\r\ndir+=30\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}\r\ndir=5 \r\nrepeat (18)\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=6\r\nmy_bullet.direction=dir\r\ndir+=20\r\nmy_bullet.gravity=0.2\r\nmy_bullet.gravity_direction=270\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if r=16 and active=1\r\n{\r\nif mouse_check_button(mb_right) and limit>0 nothing=1 else\r\n{\r\nif display_mouse_get_x()<300 display_mouse_set(300,display_mouse_get_y())\r\nif display_mouse_get_x()>340 display_mouse_set(340,display_mouse_get_y())\r\nif display_mouse_get_y()<220 display_mouse_set(display_mouse_get_x(),220)\r\nif display_mouse_get_y()>260 display_mouse_set(display_mouse_get_x(),260)\r\nmotion_add(point_direction(320,240,display_mouse_get_x(),display_mouse_get_y()),point_distance(320,240,display_mouse_get_x(),display_mouse_get_y())/global.sensitivity)\r\ndisplay_mouse_set(320,240)\r\nif speed>0.5 image_angle=direction\r\n}\r\n}\r\nif my_dir>360 my_dir=0 else my_dir+=4\r\nif energie<limit and !mouse_check_button(mb_left) energie+=1\r\n//direction=point_direction(320,240,display_mouse_get_x(),display_mouse_get_y())\r\n//speed+=point_distance(320,240,display_mouse_get_x(),display_mouse_get_y())/20",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 18,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 203,
+     "kind": 0,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 1,
+     "function": "action_kill_object",
+     "code": "",
+     "arg_count": 0,
+     "arg_kinds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with enemy"
+  },
+  {
+   "type": 4,
+   "subtype": 8,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.visible=1 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with shoot_door"
+  },
+  {
+   "type": 4,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.visible=1 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with armed_door"
+  },
+  {
+   "type": 4,
+   "subtype": 1,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if r>15 instance_destroy()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with wall"
+  },
+  {
+   "type": 6,
+   "subtype": 54,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if armed=1 and limit>0 display_mouse_set(x+lengthdir_x(10,image_angle),y+lengthdir_y(10,image_angle)+lengthdir_y(1,my_dir)+12)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_right_pressed"
+  },
+  {
+   "type": 6,
+   "subtype": 50,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if armed=1 and energie>0 and active=1\r\n{\r\nmy_bullet=instance_create(x,y,bullet)\r\nmy_bullet.speed=12+speed\r\nmy_bullet.direction=image_angle\r\nenergie-=1\r\nsound_play(shoot)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_button"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if active=1\r\n{\r\nif room=room_last {if x>room_width or y>room_height {show_message('End of demo') game_end() exit}}\r\n\r\nif x>room_width {room_goto_next() x-=800}\r\nif x<0 {if room=room16 x=0 else {room_goto_previous() x+=800}}\r\nif y>room_height {room_goto_next() y-=576}\r\nif y<0 {room_goto_previous() y+=576}\r\n}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if r<16 r+=0.5 else r=16\r\ndraw_set_alpha(1)\r\ndraw_set_color(c_black)\r\ndraw_circle(x,y+lengthdir_y(1,my_dir),r,0)\r\ndraw_set_alpha(0.5+random(0.5))\r\nif global.colors=0 draw_set_color(global.color) else draw_set_color(c_lime)\r\nif r>0 draw_circle(x,y+lengthdir_y(1,my_dir),r,1)\r\nif armed=1 and r=16 {if limit>0 and mouse_check_button(mb_right) nothing=1 else draw_circle(x+lengthdir_x(10,image_angle),y+lengthdir_y(10,image_angle)+lengthdir_y(1,my_dir),3,1)}\r\nif mouse_check_button(mb_right) and armed=1 and limit>0 and active=1\r\n{\r\ndraw_circle(mouse_x,mouse_y,3,1)\r\nimage_angle=point_direction(x,y,mouse_x,mouse_y)\r\n}\r\ndraw_set_alpha(1)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 13,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(vk_shift) \r\n{\r\narmed=1\r\nlimit=100\r\nroom_goto_next()\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress enter"
+  }
+ ],
+ "name": "player",
+ "index": 0,
+ "sprite_name": "sprite0",
+ "mask_name": null,
+ "parent_name": null
+}

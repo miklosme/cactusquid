@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 128,
+ "bbox_left": 14,
+ "bbox_right": 78,
+ "bbox_bottom": 126,
+ "bbox_top": 30,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 60,
+ "origin_y": 64,
+ "name": "sprEskimo",
+ "index": 42,
+ "frame_count": 12,
+ "files": [
+  "sprEskimo/0.png",
+  "sprEskimo/1.png",
+  "sprEskimo/2.png",
+  "sprEskimo/3.png",
+  "sprEskimo/4.png",
+  "sprEskimo/5.png",
+  "sprEskimo/6.png",
+  "sprEskimo/7.png",
+  "sprEskimo/8.png",
+  "sprEskimo/9.png",
+  "sprEskimo/10.png",
+  "sprEskimo/11.png"
+ ]
+}

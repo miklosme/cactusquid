@@ -1,0 +1,31 @@
+{
+ "version": 542,
+ "width": 32,
+ "height": 32,
+ "bbox_left": 5,
+ "bbox_right": 25,
+ "bbox_bottom": 31,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 0,
+ "origin_y": 0,
+ "name": "native_die",
+ "index": 17,
+ "frame_count": 10,
+ "files": [
+  "native_die/0.png",
+  "native_die/1.png",
+  "native_die/2.png",
+  "native_die/3.png",
+  "native_die/4.png",
+  "native_die/5.png",
+  "native_die/6.png",
+  "native_die/7.png",
+  "native_die/8.png",
+  "native_die/9.png"
+ ]
+}

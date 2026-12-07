@@ -1,0 +1,104 @@
+{
+ "version": 430,
+ "sprite": 2,
+ "solid": 1,
+ "visible": 1,
+ "depth": 100,
+ "persistent": 0,
+ "parent": 3,
+ "mask": 3,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_xscale=2\r\nimage_yscale=2\r\nimage_speed=0\r\nleft=place_free(x-17,y)\r\nright=place_free(x+17,y)\r\nif left=0 and right=0 image_index=0\r\nif left=1 and right=0 image_index=1\r\nif left=0 and right=1 image_index=2\r\nif left=1 and right=1 image_index=3",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "d3d_set_fog(1,c_sheldon,0,0)\r\ndraw_sprite_ext(sprite_index,image_index,x,y+2,image_xscale,image_yscale,image_angle,c_white,image_alpha)\r\nd3d_set_fog(0,0,0,0)\r\ndraw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,image_angle,image_blend,image_alpha)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "object0",
+ "index": 0,
+ "sprite_name": "sprite2",
+ "mask_name": "sprite3",
+ "parent_name": "block"
+}

@@ -1,0 +1,663 @@
+{
+ "version": 430,
+ "sprite": 70,
+ "solid": 0,
+ "visible": 1,
+ "depth": 0,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 35,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "view_speed=0\r\ndir=0\r\nreload=0\r\ngun=global.gun\r\nimage_xscale=2\r\nimage_yscale=2\r\nangle=0\r\ninvincible=180\r\nif global.tries<=0 {global.deathcause=0 game_over() room=rmGameOver}\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 1,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "destroy"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if invincible>0 invincible-=1\r\nif reload>0 reload-=1\r\nif keyboard_check_direct(vk_left) or keyboard_check_direct(vk_right) {\r\nif gravity=0 sprite_index=sprContraRun\r\n} else {\r\nif gravity=0 sprite_index=sprContraStill\r\n}\r\n\r\nif hspeed>0.25 hspeed-=0.5 else hspeed=0\r\n\r\nif keyboard_check_direct(vk_up) {\r\nif gravity=0 {\r\ndir=90\r\nsprite_index=sprContraUp\r\nif keyboard_check(vk_left) {dir=135 if gravity=0 sprite_index=sprContraCorner}\r\nif keyboard_check(vk_right) {dir=45 if gravity=0 sprite_index=sprContraCorner}\r\n}\r\n} else {\r\nif dir=90 or dir=45 dir=0\r\nif dir=135 dir=0\r\nif keyboard_check(vk_left) dir=180\r\nif keyboard_check(vk_right) dir=0\r\n}\r\n\r\nif place_free(x,y+1) {\r\ngravity=0.4\r\nimage_speed=0\r\nsprite_index=sprContravolt\r\nif image_index<4 image_index+=1\r\nangle-=image_xscale*16.5\r\n} else {\r\nangle=0\r\nimage_speed=1\r\ngravity=0\r\n}\r\n\r\nview_speed=(y-(view_yview[0]+312))*0.05\r\nview_yview[0]+=view_speed\r\n\r\nif view_yview[0]>room_height-544 view_yview[0]=room_height-544\r\nif view_yview[0]<0 view_yview[0]=0\r\nbackground_y[0]=view_yview[0]-88+(((928-544)-view_yview[0])*0.1)\r\nbackground_y[1]=view_yview[0]-88+(((928-544)-view_yview[0])*0.3)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 4,
+   "subtype": 75,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.mortal=0 or invincible>0 exit\r\ninstance_destroy()\r\nmy_id=instance_create(x,y,objDeadContra)\r\nmy_id.direction=90+image_xscale*8\r\nmy_id.speed=6\r\nmy_id=instance_create(0,720,objWerewolfContra)\r\nmy_id.hspeed=8\r\ninvincible=180\r\nglobal.tries-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objThroatBlood"
+  },
+  {
+   "type": 4,
+   "subtype": 45,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.mortal=0 or invincible>0 exit\r\ninstance_destroy()\r\nmy_id=instance_create(x,y,objDeadContra)\r\nmy_id.direction=90+image_xscale*8\r\nmy_id.speed=6\r\nmy_id=instance_create(0,720,objWerewolfContra)\r\nmy_id.hspeed=8\r\nglobal.tries-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objHeart"
+  },
+  {
+   "type": 4,
+   "subtype": 43,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.mortal=0 or invincible>0 exit\r\ninstance_destroy()\r\nmy_id=instance_create(x,y,objDeadContra)\r\nmy_id.direction=90+image_xscale*8\r\nmy_id.speed=6\r\nmy_id=instance_create(0,720,objWerewolfContra)\r\nmy_id.hspeed=8\r\nglobal.tries-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objBossBullet"
+  },
+  {
+   "type": 4,
+   "subtype": 40,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if global.mortal=0 or invincible>0 exit\r\ninstance_destroy()\r\nmy_id=instance_create(x,y,objDeadContra)\r\nmy_id.direction=90+image_xscale*8\r\nmy_id.speed=6\r\nmy_id=instance_create(0,720,objWerewolfContra)\r\nmy_id.hspeed=8\r\nglobal.tries-=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objEye"
+  },
+  {
+   "type": 4,
+   "subtype": 34,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if other.solid=0 exit\r\nmove_contact_solid(direction,speed)\r\nvspeed=0\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "collision with objJumpThrough"
+  },
+  {
+   "type": 5,
+   "subtype": 88,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if reload>0 exit\r\nif gun=0 {\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objContraBullet)\r\nmy_id.direction=dir-5+random(10)\r\nmy_id.speed=16\r\nreload=3\r\n}\r\n\r\nif gun=1 {\r\ni=0\r\nrepeat (9) {\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objContraBullet)\r\nmy_id.direction=dir-(i-4)*3\r\nmy_id.speed=16\r\ni+=1\r\n}\r\nreload=15\r\n}\r\n\r\nif gun=2 {\r\nmy_id=instance_create(x+lengthdir_x(24,dir),y+lengthdir_y(24,dir),objContraRocket)\r\nmy_id.direction=dir-5+random(10)\r\nmy_id.speed=16\r\nreload=5\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard X"
+  },
+  {
+   "type": 5,
+   "subtype": 39,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if place_free(x+8,y) {\r\nif keyboard_check_direct(vk_up) and gravity=0 nothing=1 else x+=8\r\n}\r\nimage_xscale=2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard right"
+  },
+  {
+   "type": 5,
+   "subtype": 37,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if place_free(x-8,y) {\r\nif keyboard_check_direct(vk_up) and gravity=0 nothing=1 else x-=8\r\n}\r\nimage_xscale=-2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keyboard left"
+  },
+  {
+   "type": 7,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if y<room_height exit\r\ny=room_height\r\ninstance_destroy()\r\nmy_id=instance_create(x,y,objDeadContra)\r\nmy_id.direction=90+image_xscale*8\r\nmy_id.speed=6\r\nmy_id=instance_create(0,480,objWerewolfContra)\r\nmy_id.hspeed=8",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other outside_room"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "draw_sprite_ext(sprite_index,image_index,x,y,image_xscale,image_yscale,angle,image_blend,1-frac(invincible*0.5)*2)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !place_free(x,y+1) {image_speed=0 vspeed=-12}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  },
+  {
+   "type": 9,
+   "subtype": 65,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if keyboard_check(vk_control) if gun<2 gun+=1 else gun=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress A"
+  }
+ ],
+ "name": "objWerewolfContra",
+ "index": 33,
+ "sprite_name": "sprContraStill",
+ "mask_name": "sprContra",
+ "parent_name": null
+}

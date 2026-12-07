@@ -1,0 +1,10 @@
+[
+ {
+  "exe": "54E3A-2H4B4-178.exe",
+  "engine": "gm6",
+  "detail": "Game Maker 6.x (gamedata magic at 1600000)",
+  "tool": "gm67dump.py + GMDecompiler",
+  "status": "ok",
+  "notes": "gm6 loads in LateralGM"
+ }
+]

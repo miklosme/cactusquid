@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 10,
+ "solid": 0,
+ "visible": 1,
+ "depth": 100,
+ "persistent": 0,
+ "parent": -100,
+ "mask": 11,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "image_speed=0\r\namount=0\r\ngauge=0\r\nif global.hard=1 room_speed=60\r\nglobal.mode=1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 3,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if !instance_exists(objBall) exit\r\nif sprite_index=sprLeftPlayerHit and image_speed>0 and image_index<=3 and objBall.hspeed<0\r\n{\r\nif place_meeting(x,y,objBall)\r\n{\r\nif objBall.safe=0 exit\r\nif gauge=6 and objBall.y<y-6 and global.mode=0 {\r\nsprite_index=sprLeftPlayerHit\r\nimage_index=0\r\nimage_speed=1\r\nobjBall.direction=point_direction(objBall.x,objBall.y,objTable.x+250,objTable.y+50)\r\nobjBall.speed=24\r\nobjBall.smokeball=1\r\ndraw_rectangles(x,y)\r\nsound_play(hitsnd)\r\ninstance_create(objBall.x,objBall.y,objSmack)\r\nobjBall.player=0\r\nobjBall.safe=0\r\nobjBall.gravity=0\r\nobjBall.topspinn=1\r\ngauge=0\r\nexit\r\n}\r\ngauge+=1\r\nobjBall.player=0\r\nsound_play(hitsnd)\r\nobjBall.hspeed=12-keyboard_check(vk_left)*3+keyboard_check(vk_right)*4\r\nif keyboard_check(vk_up) objBall.topspinn=1\r\nif keyboard_check(vk_down) objBall.backspinn=1\r\ninstance_create(objBall.x,objBall.y,objSmack)\r\nobjBall.safe=0\r\n}\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "step"
+  },
+  {
+   "type": 7,
+   "subtype": 7,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprLeftPlayerHit image_speed=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "other animation_end"
+  },
+  {
+   "type": 9,
+   "subtype": 90,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if sprite_index=sprLeftPlayerServe\r\n{\r\nsound_play(hitsnd)\r\nsprite_index=sprLeftPlayerHit\r\nimage_index=0\r\nimage_speed=1\r\nmy_id=instance_create(x+24,y-32,objBall)\r\nobjBall.safe=0\r\nobjBall.player=0\r\ninstance_create(my_id.x,my_id.y,objSmack)\r\nif keyboard_check(vk_up) objBall.topspinn=1\r\n//if keyboard_check(vk_down) objBall.backspinn=1\r\nmy_id.direction=point_direction(my_id.x,my_id.y,objTable.x+250,objTable.y+50)\r\nmy_id.hspeed=5+keyboard_check(vk_left)\r\n}\r\n\r\n\r\nif sprite_index=sprLeftPlayerHit and image_speed=0\r\n{\r\nif place_meeting(x,y,objBall)\r\n{\r\nif objBall.safe=0 exit\r\nif gauge=6 and objBall.y<y-6 and global.mode=0 {\r\nsprite_index=sprLeftPlayerHit\r\nimage_index=0\r\nimage_speed=1\r\nobjBall.direction=point_direction(objBall.x,objBall.y,objTable.x+250,objTable.y+50)\r\nobjBall.speed=24\r\nobjBall.gravity=0\r\nobjBall.smokeball=1\r\ndraw_rectangles(x,y)\r\nsound_play(hitsnd)\r\ninstance_create(objBall.x,objBall.y,objSmack)\r\nobjBall.player=0\r\nobjBall.safe=0\r\nobjBall.topspinn=1\r\ngauge=0\r\nexit\r\n}\r\nobjBall.player=0\r\nsound_play(hitsnd)\r\ngauge+=1\r\ndraw_set_font(font0)\r\nobjBall.hspeed=12-keyboard_check(vk_left)*3+keyboard_check(vk_right)*4\r\nif keyboard_check(vk_up) {objBall.topspinn=1}\r\nif keyboard_check(vk_down) {objBall.backspinn=1}\r\ninstance_create(objBall.x,objBall.y,objSmack)\r\nobjBall.safe=0\r\n}\r\n}\r\nif image_speed=0\r\n{\r\nsprite_index=sprLeftPlayerHit\r\nimage_index=0\r\nimage_speed=1\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress Z"
+  }
+ ],
+ "name": "objPracticePlayer",
+ "index": 19,
+ "sprite_name": "sprLeftPlayerHit",
+ "mask_name": "sprLeftPlayerHitbox",
+ "parent_name": null
+}

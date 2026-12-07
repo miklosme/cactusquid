@@ -1,0 +1,147 @@
+{
+ "version": 430,
+ "sprite": 24,
+ "solid": 0,
+ "visible": 1,
+ "depth": -3,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "select=0\r\nmy_string=\"nothing\"\r\nimage_speed=0\r\ntitle=\"\"\r\ncheck=0\r\nreload=0\r\ndraw_string=\"\"\r\nsecondary=0\r\nmy_string2=\"nothing\"\r\nroundval=0\r\nvalue=\"\"\r\ndraw_thing=1\r\ninsert=0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 6,
+   "subtype": 53,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "select=0\r\nif display_mouse_get_x()>x-1 and display_mouse_get_x()<x+100 and display_mouse_get_y()-70>y and display_mouse_get_y()-70<y+15\r\n{\r\nselect=1\r\nkeyboard_string=\"\"\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "mouse global_left_pressed"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if draw_thing>0 draw_thing-=0.01 else draw_thing=1\r\nif select=1 \r\n{\r\nif string_length(keyboard_string)>0 \r\n{\r\ninsert=1\r\nstring_replace_all(keyboard_string,\"#\",\"\")\r\nkeyboard_string=string_copy(keyboard_string,1,16)\r\nvalue=keyboard_string execute_string(\"edit_enemy.\"+my_string+\"=value\")\r\n}\r\nelse {value=\"\" if insert=1 {insert=0 execute_string(\"edit_enemy.\"+my_string+\"=value\")}}\r\n}\r\nif check=0\r\n{\r\ncheck=1\r\nexecute_string(\"value=edit_enemy.name\")\r\n}\r\n\r\ndraw_sprite(sprite_index,1,x,y)\r\ndraw_set_font(font1)\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\ndraw_set_color(c_white)\r\ndraw_text(x,y-11,title)\r\nif draw_thing>0.5 and select=1 draw_text(x+3,y+3,value+\"|\") else draw_text(x+3,y+3,value)\r\n\r\ncheck=1\r\n\r\nif display_mouse_get_x()>x-1 and display_mouse_get_x()<x+100 and display_mouse_get_y()-70>y and display_mouse_get_y()-70<y+16\r\n{\r\ndraw_set_valign(fa_center)\r\ndraw_set_halign(fa_center)\r\ndraw_set_font(font2)\r\ndraw_set_color(c_black)\r\ndraw_text(320,47,help)\r\ndraw_text(320,49,help)\r\ndraw_text(321,48,help)\r\ndraw_text(319,48,help)\r\ndraw_set_color(c_white)\r\ndraw_text(320,48,help)\r\ndraw_set_valign(fa_top)\r\ndraw_set_halign(fa_left)\r\n}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  }
+ ],
+ "name": "textfield",
+ "index": 38,
+ "sprite_name": "textfield_spr",
+ "mask_name": null,
+ "parent_name": null
+}

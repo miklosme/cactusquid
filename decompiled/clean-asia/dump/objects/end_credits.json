@@ -1,0 +1,190 @@
+{
+ "version": 430,
+ "sprite": 94,
+ "solid": 0,
+ "visible": 1,
+ "depth": -1000,
+ "persistent": 0,
+ "parent": -100,
+ "mask": -1,
+ "max_event_type": 10,
+ "events": [
+  {
+   "type": 0,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "set_highscore()\r\nimage_speed=0\r\nh1=0\r\nh2=0\r\nmy_dir=180\r\non=-1\r\nalpha=0\r\nv=jbfmod_get_master_volume()",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "create"
+  },
+  {
+   "type": 2,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on>-1 and on<1 {if my_dir=0 or my_dir=180 on+=1 alarm[0]=250}",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "alarm[0]"
+  },
+  {
+   "type": 8,
+   "subtype": 0,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "if on=-1 {on=0 alarm[0]=350}\r\ndraw_set_alpha(alpha)\r\ndraw_set_color(c_black)\r\ndraw_rectangle(0,0,640,480,0)\r\ndraw_set_alpha(1)\r\nif h1<255 h1+=1 else h1=0\r\nif h2<255 h2+=1 else h2=0\r\nif on=0 {if my_dir>0 my_dir-=2}\r\nif on=1 {if my_dir<180 my_dir+=2}\r\nif on=2 {if my_dir>0 {my_dir-=2 v-=255/90 jbfmod_set_master_volume(v)} else {if alpha<1 alpha+=0.01 else room_restart()}}\r\nif on>=1 and on<3 draw_sprite_ext(sprite_index,1,320,730+lengthdir_x(250,my_dir),1,1,0,make_color_hsv(h2,255,255),1)\r\nif on<2 draw_sprite_ext(sprite_index,0,320,730-lengthdir_x(250,my_dir),1,1,0,make_color_hsv(h1,255,255),1)\r\n",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "draw"
+  },
+  {
+   "type": 9,
+   "subtype": 27,
+   "actions": [
+    {
+     "version": 440,
+     "lib_id": 1,
+     "id": 603,
+     "kind": 7,
+     "can_be_relative": 0,
+     "is_question": 0,
+     "applies_to_something": 1,
+     "exec_type": 2,
+     "function": "",
+     "code": "",
+     "arg_count": 1,
+     "arg_kinds": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "applies_to": -1,
+     "relative": 0,
+     "args": [
+      "instance_create(320,240,restart_game)",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "not": 0
+    }
+   ],
+   "name": "keypress escape"
+  }
+ ],
+ "name": "end_credits",
+ "index": 111,
+ "sprite_name": "sprite94",
+ "mask_name": null,
+ "parent_name": null
+}

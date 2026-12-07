@@ -32,3 +32,15 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# decompiler toolchain (scripts/setup-tools.sh)
+.tools/
+
+# unpacked originals: `unzip games.zip -d vendor`
+/vendor/
+
+# regenerable decompiler output not needed for porting
+decompiled/**/project/
+decompiled/hot-throttle/swf.xml
+decompiled/hot-throttle/png/
+decompiled/hot-throttle/sprites/

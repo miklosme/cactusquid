@@ -1,0 +1,25 @@
+{
+ "version": 542,
+ "width": 120,
+ "height": 120,
+ "bbox_left": 11,
+ "bbox_right": 118,
+ "bbox_bottom": 118,
+ "bbox_top": 1,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 60,
+ "origin_y": 60,
+ "name": "sprite6",
+ "index": 6,
+ "frame_count": 4,
+ "files": [
+  "sprite6/0.png",
+  "sprite6/1.png",
+  "sprite6/2.png",
+  "sprite6/3.png"
+ ]
+}

@@ -1,0 +1,6 @@
+== gcttc.exe: gm6 (Game Maker 6.x (gamedata magic at 800000))
+header at 800000, version 600
+OK 6.x {"sprites": 12, "backgrounds": 1, "paths": 1, "scripts": 50, "fonts": 2, "objects": 24, "rooms": 3, "included_files": 3}
+Dec 07, 2026 12:59:43 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+LateralGM check gcttc.gm6: LGM_OK Shader=0 Constants=-1 Script=50 Path=1 Sound=0 Background=1 Timeline=0 GmObject=24 Room=3 Include=3 Sprite=12 GameInformation=-1 Extension=0 ExtensionPackages=-1 Font=2

@@ -1,0 +1,33 @@
+{
+ "version": 542,
+ "width": 300,
+ "height": 240,
+ "bbox_left": 90,
+ "bbox_right": 208,
+ "bbox_bottom": 125,
+ "bbox_top": 17,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 154,
+ "origin_y": 70,
+ "name": "sprUnicornCrying",
+ "index": 97,
+ "frame_count": 12,
+ "files": [
+  "sprUnicornCrying/0.png",
+  "sprUnicornCrying/1.png",
+  "sprUnicornCrying/2.png",
+  "sprUnicornCrying/3.png",
+  "sprUnicornCrying/4.png",
+  "sprUnicornCrying/5.png",
+  "sprUnicornCrying/6.png",
+  "sprUnicornCrying/7.png",
+  "sprUnicornCrying/8.png",
+  "sprUnicornCrying/9.png",
+  "sprUnicornCrying/10.png",
+  "sprUnicornCrying/11.png"
+ ]
+}

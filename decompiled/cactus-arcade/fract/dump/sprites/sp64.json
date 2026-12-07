@@ -1,0 +1,23 @@
+{
+ "version": 542,
+ "width": 64,
+ "height": 16,
+ "bbox_left": 0,
+ "bbox_right": 63,
+ "bbox_bottom": 15,
+ "bbox_top": 0,
+ "transparent": 1,
+ "smooth_edges": 0,
+ "preload": 1,
+ "bbox_mode": 0,
+ "precise_collision": 1,
+ "origin_x": 8,
+ "origin_y": 8,
+ "name": "sp64",
+ "index": 2,
+ "frame_count": 2,
+ "files": [
+  "sp64/0.png",
+  "sp64/1.png"
+ ]
+}
