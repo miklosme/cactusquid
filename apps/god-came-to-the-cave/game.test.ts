@@ -72,41 +72,126 @@ describe("God Came to the Cave", () => {
     t.game.keyDown(VK_RIGHT);
     t.steps(20);
     t.game.keyUp(VK_RIGHT);
-    t.game.keyDown(VK_DOWN);
+    expect(p.x).toBeGreaterThan(x0);
+    t.game.keyDown(VK_UP);
     t.steps(20);
-    t.game.keyUp(VK_DOWN);
-    expect(p.x !== x0 || p.y !== y0).toBe(true);
+    t.game.keyUp(VK_UP);
+    expect(p.y).toBeLessThan(y0);
 
-    // Navigate from player start (240, 1936) up-right toward crystal (512, 1504) and hover cursor over it.
-    const crystal = t.all("crystal")[0]!;
-    const iface = t.all("interface")[0]!;
-    let sawHoverText = false;
-    let minDist = Infinity;
-    for (let s = 0; s < 1500; s++) {
+    const r0 = pack.rooms[t.game.room.index]!;
+    const CELL = 32;
+    const GW = Math.ceil(r0.width / CELL);
+    const GH = Math.ceil(r0.height / CELL);
+    const bfs = (sx: number, sy: number, tx: number, ty: number, blocked: Uint8Array): [number, number][] | null => {
+      const gx0 = Math.max(0, Math.min(GW - 1, Math.floor(sx / CELL)));
+      const gy0 = Math.max(0, Math.min(GH - 1, Math.floor(sy / CELL)));
+      const gx1 = Math.max(0, Math.min(GW - 1, Math.floor(tx / CELL)));
+      const gy1 = Math.max(0, Math.min(GH - 1, Math.floor(ty / CELL)));
+      const q: [number, number][] = [[gx0, gy0]];
+      const prev = new Int32Array(GW * GH).fill(-1);
+      prev[gy0 * GW + gx0] = -2;
+      let found = -1;
+      while (q.length) {
+        const [gx, gy] = q.shift()!;
+        if (Math.abs(gx - gx1) <= 1 && Math.abs(gy - gy1) <= 1) {
+          found = gy * GW + gx;
+          break;
+        }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const nx = gx + dx;
+          const ny = gy + dy;
+          if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+          const idx = ny * GW + nx;
+          if (prev[idx] !== -1 || blocked[idx]) continue;
+          prev[idx] = gy * GW + gx;
+          q.push([nx, ny]);
+        }
+      }
+      if (found === -1) return null;
+      const path: [number, number][] = [];
+      for (let c = found; c >= 0; c = prev[c]!) path.push([(c % GW) * CELL + 16, Math.floor(c / GW) * CELL + 16]);
+      path.reverse();
+      return path;
+    };
+    const walkTo = (tx: number, ty: number, stopWhen?: () => boolean, maxSteps = 2500) => {
+      const blocked = new Uint8Array(GW * GH);
+      for (const inst of t.game.room.all) {
+        const n = pack.objects[inst.object]!.name;
+        if (
+          n === "block" ||
+          (n.endsWith("_barrier") && inst.solid && inst.image_blend !== p.image_blend) ||
+          (n.endsWith("_button") && Math.hypot(inst.x - tx, inst.y - ty) > 48)
+        ) {
+          const gx = Math.floor(inst.x / CELL);
+          const gy = Math.floor(inst.y / CELL);
+          if (gx >= 0 && gx < GW && gy >= 0 && gy < GH) blocked[gy * GW + gx] = 1;
+        }
+      }
+      const path = bfs(p.x, p.y, tx, ty, blocked);
+      expect(path).not.toBeNull();
+      path!.push([tx, ty]);
+      for (let s = 0; s < maxSteps; s++) {
+        if (stopWhen?.()) break;
+        while (path!.length > 1 && Math.hypot(path![0]![0] - p.x, path![0]![1] - p.y) < 20) path!.shift();
+        const [wx, wy] = path![0]!;
+        if (!stopWhen && path!.length === 1 && Math.hypot(wx - p.x, wy - p.y) < 12) break;
+        const dx = wx - p.x;
+        const dy = wy - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const tvx = (dx / d) * 3.0;
+        const tvy = (dy / d) * 3.0;
+        t.game.keyUp(VK_LEFT);
+        t.game.keyUp(VK_RIGHT);
+        t.game.keyUp(VK_UP);
+        t.game.keyUp(VK_DOWN);
+        if (tvx - p.hspeed > 0.3) t.game.keyDown(VK_RIGHT);
+        else if (tvx - p.hspeed < -0.3) t.game.keyDown(VK_LEFT);
+        if (tvy - p.vspeed > 0.3) t.game.keyDown(VK_DOWN);
+        else if (tvy - p.vspeed < -0.3) t.game.keyDown(VK_UP);
+        t.game.step();
+      }
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
       t.game.keyUp(VK_UP);
       t.game.keyUp(VK_DOWN);
-      if (p.x < crystal.x - 8) t.game.keyDown(VK_RIGHT);
-      else if (p.x > crystal.x + 8) t.game.keyDown(VK_LEFT);
-      if (p.y < crystal.y - 8) t.game.keyDown(VK_DOWN);
-      else if (p.y > crystal.y + 8) t.game.keyDown(VK_UP);
+    };
 
-      const d = Math.hypot(p.x - crystal.x, p.y - crystal.y);
-      if (d < minDist) minDist = d;
+    const crystal = t.all("crystal")[0]!;
+    const iface = t.all("interface")[0]!;
+    const redBtn = t.all("red_button")[0]!;
+    const blueBtn = t.all("blue_button")[0]!;
+    const soul = t.all("the_soul")[0]!;
+
+    // 1. Walk to crystal and hover cursor over it.
+    walkTo(crystal.x, crystal.y);
+    const vx1 = t.game.room.views[0]?.x ?? 0;
+    const vy1 = t.game.room.views[0]?.y ?? 0;
+    t.game.mouseMove(crystal.x - vx1, crystal.y - vy1);
+    t.steps(5);
+    expect(String(iface.vars.my_text)).toBe("IT'S THE COLOR CRYSTAL");
+
+    // 2. Press red_button, then return to crystal to absorb red (opening red_barrier).
+    walkTo(redBtn.x, redBtn.y, () => redBtn.image_index === 1);
+    expect(redBtn.image_index).toBe(1);
+    expect(crystal.image_blend).toBe(255); // c_red
+
+    walkTo(crystal.x, crystal.y, () => p.image_blend === 255);
+    expect(p.image_blend).toBe(255);
+
+    // 3. Pass red_barrier to press blue_button, then reach the_soul and hover cursor over it to advance its dialogue.
+    walkTo(blueBtn.x, blueBtn.y, () => blueBtn.image_index === 1);
+    expect(blueBtn.image_index).toBe(1);
+
+    const msgBefore = Number(soul.vars.message);
+    walkTo(soul.x, soul.y + 64);
+    expect(Math.hypot(soul.x - p.x, soul.y + 64 - p.y)).toBeLessThan(64);
+    for (let i = 0; i < 200; i++) {
       const vx = t.game.room.views[0]?.x ?? 0;
       const vy = t.game.room.views[0]?.y ?? 0;
-      t.game.mouseMove(crystal.x - vx, crystal.y - vy);
+      t.game.mouseMove(soul.x - vx, soul.y - vy);
       t.game.step();
-      if (String(iface.vars.my_text ?? "").length > 0) sawHoverText = true;
-      if (sawHoverText && minDist < 64) break;
     }
-    t.game.keyUp(VK_LEFT);
-    t.game.keyUp(VK_RIGHT);
-    t.game.keyUp(VK_UP);
-    t.game.keyUp(VK_DOWN);
-    expect(minDist).toBeLessThan(200);
-    expect(sawHoverText).toBe(true);
+    expect(Number(soul.vars.message)).toBeGreaterThan(msgBefore + 1);
   });
 
   test("room sweep: every room plays 600 steps without error", () => {

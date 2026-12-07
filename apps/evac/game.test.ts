@@ -78,6 +78,12 @@ describe("EVAC", () => {
     expect(p.y).toBeLessThan(y0);
     t.steps(25);
 
+    // Move right and assert horizontal displacement directly.
+    t.game.keyDown(VK_RIGHT);
+    t.steps(10);
+    t.game.keyUp(VK_RIGHT);
+    expect(p.x).toBeGreaterThan(x0);
+
     // Zigzag up the building ladders in room0:
     // bottom floor (y > 230): go right to x~640, climb up;
     // middle floor (y > 90 && y <= 230): go left to x~80, climb up;
@@ -123,8 +129,8 @@ describe("EVAC", () => {
     t.game.keyUp(VK_LEFT);
     t.game.keyUp(VK_RIGHT);
     t.game.keyUp(VK_UP);
-    expect(p.x !== x0 || roomsVisited.size > 1).toBe(true);
-    expect(roomsVisited.size).toBeGreaterThanOrEqual(2);
+    expect(roomsVisited.has("room0")).toBe(true);
+    expect(roomsVisited.has("room1")).toBe(true);
     expect(sawDeath).toBe(true);
     expect(sawRespawn).toBe(true);
   });

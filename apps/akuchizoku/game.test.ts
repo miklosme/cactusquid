@@ -170,7 +170,7 @@ describe("Akuchizoku", () => {
         t.exec(`room_goto(${roomIdx});`);
         t.steps(1);
       }
-      if (roomName !== "loadroom") expect(t.room()).toBe(roomName);
+      expect(t.room()).toBe(roomName === "loadroom" ? "room1" : roomName);
       for (let s = 0; s < 600; s++) {
         if (s % 40 === 0) { t.game.keyUp(VK_LEFT); t.game.keyDown(VK_RIGHT); }
         if (s % 40 === 20) { t.game.keyUp(VK_RIGHT); t.game.keyDown(VK_LEFT); }
@@ -191,58 +191,103 @@ describe("Akuchizoku", () => {
     }
   }, { timeout: 60000 });
 
-  test("long session: 20000 steps of scripted play with milestones", () => {
+  test("long session: 16000 steps of scripted combat defeats giant and beeboss mid-bosses", () => {
     const t = play(1);
     startStoryIntoRoom0(t);
 
-    const roomsSeen = new Set<string>([t.room()]);
-    let bulletsSpawned = 0;
-    let maxScore = 0;
+    // Akuchizoku has no score variable (//global.score+=100 is commented out in the original GML);
+    // track real combat progression: bullets fired, enemies destroyed, and bosses defeated.
+    const enemyParent = pack.objects.findIndex((o) => o?.name === "enemy");
+    const ebulletParent = pack.objects.findIndex((o) => o?.name === "enemy_bullet");
+    const bossParent = pack.objects.findIndex((o) => o?.name === "boss");
+    const isChildOf = (objIdx: number, parentIdx: number) => {
+      let cur = objIdx;
+      while (cur >= 0) {
+        if (cur === parentIdx) return true;
+        cur = pack.objects[cur]?.parent ?? -100;
+      }
+      return false;
+    };
 
-    for (let s = 0; s < 20000; s++) {
-      roomsSeen.add(t.room());
-      maxScore = Math.max(maxScore, t.game.score);
-      if (t.room() === "room1") {
-        // Re-enter story mode if we returned to menu after game over.
-        t.tap(VK_ENTER);
-        t.steps(2);
-        t.tap(VK_ENTER);
-      } else if (
-        t.room() === "institute_intro" ||
-        t.room() === "meeting_grant" ||
-        t.room() === "the_hangar1" ||
-        t.room() === "hospital1" ||
-        t.room() === "the_hangar2" ||
-        t.room() === "hospital2" ||
-        t.room() === "the_hangar3"
-      ) {
-        if (s % 30 === 0) t.tap(VK_SPACE);
-        else t.game.step();
-      } else {
-        const p = t.all("player")[0];
-        if (p) {
-          t.game.keyUp(VK_UP);
-          t.game.keyUp(VK_DOWN);
-          if (p.y > 260) t.game.keyDown(VK_UP);
-          else if (p.y < 140) t.game.keyDown(VK_DOWN);
-          else if (s % 60 < 30) t.game.keyDown(VK_UP);
+    let bulletsSpawned = 0;
+    let enemiesKilled = 0;
+    const bossesDefeated = new Set<string>();
+    let prevEnemyIds = new Set<number>();
+
+    for (let s = 0; s < 16000 && !t.ended(); s++) {
+      const curEnemies = t.game.room.all.filter(
+        (i) => isChildOf(i.object, enemyParent) || isChildOf(i.object, bossParent),
+      );
+      const curIds = new Set(curEnemies.map((i) => i.id));
+      for (const id of prevEnemyIds) if (!curIds.has(id)) enemiesKilled++;
+      prevEnemyIds = curIds;
+      for (const b of curEnemies) {
+        if (isChildOf(b.object, bossParent) && Number(b.vars.energie) <= 0) {
+          bossesDefeated.add(pack.objects[b.object]!.name);
+        }
+      }
+
+      const p = t.all("player")[0];
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      t.game.keyUp(VK_UP);
+      t.game.keyUp(VK_DOWN);
+      if (p) {
+        const hazards = t.game.room.all.filter(
+          (i) => isChildOf(i.object, ebulletParent) || isChildOf(i.object, enemyParent),
+        );
+        const close = hazards.filter((h) => Math.hypot(h.x - p.x, h.y - p.y) < 105);
+        if (close.length > 0) {
+          let upDanger = 0;
+          let downDanger = 0;
+          for (const h of close) {
+            const dy = h.y - p.y;
+            const w = 1 / Math.max(8, Math.hypot(h.x - p.x, dy));
+            if (dy < 0) upDanger += w;
+            else downDanger += w;
+          }
+          if (upDanger > downDanger && p.y < 320) t.game.keyDown(VK_DOWN);
+          else if (p.y > 40) t.game.keyDown(VK_UP);
           else t.game.keyDown(VK_DOWN);
+          if (p.x > 40) t.game.keyDown(VK_LEFT);
+        } else {
+          if (p.x > 55) t.game.keyDown(VK_LEFT);
+          else if (p.x < 30) t.game.keyDown(VK_RIGHT);
+          const boss = curEnemies.find((e) => isChildOf(e.object, bossParent) && Number(e.vars.energie) > 0);
+          const tgt = boss ?? curEnemies.find((e) => e.x > p.x) ?? curEnemies[0];
+          if (tgt) {
+            const bn = pack.objects[tgt.object]!.name;
+            const aimY =
+              bn === "beakboss"
+                ? 240
+                : isChildOf(tgt.object, bossParent)
+                  ? Math.min(310, tgt.y + 80)
+                  : tgt.y;
+            if (p.y < aimY - 6 && p.y < 320) t.game.keyDown(VK_DOWN);
+            else if (p.y > aimY + 6 && p.y > 40) t.game.keyDown(VK_UP);
+          }
         }
         t.game.keyDown(VK_Z);
-        if (s % 90 === 0) t.tap(VK_X);
-        if (s % 300 === 0) t.tap(VK_C);
         const beforeB = t.all("bullet").length;
-        t.game.step();
+        if (s % 16 === 0 && Number(p.vars.missiles) > 0) t.tap(VK_X);
+        else if (close.length >= 4 && Number(p.vars.bombs) > 0 && Number(p.vars.rage) === 0) t.tap(VK_C);
+        else t.game.step();
         if (t.all("bullet").length > beforeB) bulletsSpawned++;
+      } else {
+        t.game.step();
       }
-      if (t.ended()) break;
+      if (bossesDefeated.has("giant") && bossesDefeated.has("beeboss") && enemiesKilled >= 60) break;
     }
+    t.game.keyUp(VK_LEFT);
+    t.game.keyUp(VK_RIGHT);
     t.game.keyUp(VK_UP);
     t.game.keyUp(VK_DOWN);
     t.game.keyUp(VK_Z);
 
     expect(t.ended()).toBe(false);
     expect(bulletsSpawned).toBeGreaterThan(50);
-    expect(roomsSeen.has("room0")).toBe(true);
+    expect(enemiesKilled).toBeGreaterThanOrEqual(50);
+    expect(bossesDefeated.has("giant")).toBe(true);
+    expect(bossesDefeated.has("beeboss")).toBe(true);
   }, { timeout: 60000 });
 });

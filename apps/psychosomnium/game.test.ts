@@ -45,6 +45,132 @@ function dismissMessages(t: ReturnType<typeof play>, maxSteps = 300) {
   }
 }
 
+function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
+  const playerParent = pack.objects.findIndex((o) => o?.name === "player");
+  const blockParent = pack.objects.findIndex((o) => o?.name === "block");
+  const dangerParent = pack.objects.findIndex((o) => o?.name === "dangerous");
+  const isChildOf = (objIdx: number, parentIdx: number) => {
+    let cur = objIdx;
+    while (cur >= 0) {
+      if (cur === parentIdx) return true;
+      cur = pack.objects[cur]?.parent ?? -100;
+    }
+    return false;
+  };
+
+  const roomsVisited = new Set<string>([t.room()]);
+  let deaths = 0;
+  let wasDying = false;
+  let holdingUp = false;
+  let wrappedRoom3 = false;
+  let p2Active = false;
+
+  for (let s = 0; s < maxSteps && !t.ended(); s++) {
+    const r = t.room();
+    roomsVisited.add(r);
+    const dying = t.all("death").length > 0;
+    if (dying && !wasDying) deaths++;
+    wasDying = dying;
+    if (dying) {
+      t.game.step();
+      continue;
+    }
+    if (t.all("messager").length > 0) {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      if (holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      if (s % 4 === 0) t.tap(VK_Z);
+      else t.game.step();
+      continue;
+    }
+    const players = t.game.room.all.filter(
+      (i) => isChildOf(i.object, playerParent) && Number(i.vars.active) === 1,
+    );
+    const p = players[0];
+    if (!p) {
+      t.game.step();
+      continue;
+    }
+    const pName = pack.objects[p.object]!.name;
+    if (pName === "P2") p2Active = true;
+
+    // room3's puzzle: walking off the left edge wraps to the right side across the impassable gap.
+    if (r === "room3" && p.x > 400) wrappedRoom3 = true;
+    const goLeft = r === "room3" && !wrappedRoom3;
+
+    const blocks = t.game.room.all.filter((i) => isChildOf(i.object, blockParent));
+    const dangers = t.game.room.all.filter((i) => isChildOf(i.object, dangerParent));
+    const hasBlockAt = (cx: number, cy: number) =>
+      blocks.some(
+        (b) =>
+          cx >= b.x &&
+          cx <= b.x + 17 * Math.abs(b.image_xscale) &&
+          cy >= b.y &&
+          cy <= b.y + 17 * Math.abs(b.image_yscale),
+      );
+    const hasDangerNear = (cx: number, cy: number) =>
+      dangers.some(
+        (d) => cx >= d.x - 10 && cx <= d.x + 42 && cy >= d.y - 10 && cy <= d.y + 42,
+      );
+
+    // room0's puzzle: P1 cannot cross the spike wall; dying hands control to P2 on the right side.
+    const sacrifice = r === "room0" && pName === "P1";
+
+    const dir = goLeft ? -1 : 1;
+    const wallAhead = hasBlockAt(p.x + 18 * dir, p.y) || hasBlockAt(p.x + 18 * dir, p.y - 12);
+    const floorAhead = hasBlockAt(p.x + 4 * dir, p.y + 20);
+    const dangerAhead =
+      !sacrifice && (hasDangerNear(p.x + 22 * dir, p.y) || hasDangerNear(p.x + 22 * dir, p.y + 12));
+    const dangerAbove =
+      hasDangerNear(p.x, p.y - 56) || hasDangerNear(p.x + 16, p.y - 56) || hasDangerNear(p.x, p.y - 80);
+    const onGround =
+      hasBlockAt(p.x, p.y + 18) || hasBlockAt(p.x - 10, p.y + 18) || hasBlockAt(p.x + 10, p.y + 18);
+
+    const blockBelow =
+      hasBlockAt(p.x, p.y + 28) ||
+      hasBlockAt(p.x, p.y + 52) ||
+      hasBlockAt(p.x, p.y + 76) ||
+      hasBlockAt(p.x, p.y + 100);
+    const safeHereBelow =
+      !hasDangerNear(p.x, p.y + 16) && !hasDangerNear(p.x, p.y + 40) && !hasDangerNear(p.x, p.y + 64);
+    const dangerRightBelow =
+      hasDangerNear(p.x + 26, p.y + 16) ||
+      hasDangerNear(p.x + 26, p.y + 40) ||
+      hasDangerNear(p.x + 26, p.y + 64) ||
+      hasDangerNear(p.x + 26, p.y + 88);
+    const islandEndBelow =
+      !hasBlockAt(p.x + 24, p.y + 28) &&
+      !hasBlockAt(p.x + 24, p.y + 52) &&
+      !hasBlockAt(p.x + 24, p.y + 76);
+    const dropHere =
+      !goLeft && !onGround && blockBelow && safeHereBelow && (dangerRightBelow || (p.vspeed > 0 && islandEndBelow));
+
+    t.game.keyUp(VK_LEFT);
+    t.game.keyUp(VK_RIGHT);
+    if (goLeft) t.game.keyDown(VK_LEFT);
+    else if (!dropHere) t.game.keyDown(VK_RIGHT);
+
+    const wantUp =
+      !goLeft && !sacrifice && !dropHere && ((onGround && (wallAhead || !floorAhead || dangerAhead)) || (p.vspeed < 0 && !dangerAbove));
+    if (wantUp && !holdingUp) {
+      t.game.keyDown(VK_UP);
+      holdingUp = true;
+    } else if (!wantUp && holdingUp) {
+      t.game.keyUp(VK_UP);
+      holdingUp = false;
+    }
+    t.game.step();
+    if (roomsVisited.has("room7") && deaths > 0 && maxSteps <= 6000) break;
+  }
+  t.game.keyUp(VK_LEFT);
+  t.game.keyUp(VK_RIGHT);
+  if (holdingUp) t.game.keyUp(VK_UP);
+  return { roomsVisited, deaths, p2Active };
+}
+
 describe("Psychosomnium", () => {
   test("the pack carries the whole game", () => {
     expect(pack.unsupported).toEqual([]);
@@ -64,7 +190,7 @@ describe("Psychosomnium", () => {
     expect(t.all("P1").length).toBe(1);
   });
 
-  test("scripted player moves, jumps, dismisses dialogue, advances through multiple rooms, and dies/respawns", () => {
+  test("scripted player jumps, hands control to P2 in room0, wraps room3, and plays through room7", () => {
     const t = play(1);
     t.tap(VK_ENTER);
     t.steps(210);
@@ -82,31 +208,30 @@ describe("Psychosomnium", () => {
     expect(p.y).toBeLessThan(y0);
     t.steps(30);
 
-    // Walk right and jump across room1 -> room2 -> room0 (and die to pits/hazards to trigger death/respawn).
-    const roomsVisited = new Set<string>([t.room()]);
-    let sawDeath = false;
-    for (let s = 0; s < 4000; s++) {
-      roomsVisited.add(t.room());
-      if (t.all("death").length > 0) sawDeath = true;
-      if (t.all("messager").length > 0) {
-        t.game.keyUp(VK_RIGHT);
-        t.game.keyUp(VK_UP);
-        dismissMessages(t, 120);
-        continue;
-      }
-      t.game.keyDown(VK_RIGHT);
-      // Vary jump cadence so platforms of different heights are cleared.
-      const period = 20 + (Math.floor(s / 300) % 4) * 6;
-      if (s % period === 0) t.game.keyDown(VK_UP);
-      if (s % period === 12) t.game.keyUp(VK_UP);
-      t.game.step();
-      if (roomsVisited.size >= 3 && sawDeath) break;
-    }
+    // Walk right and confirm horizontal movement directly.
+    t.game.keyDown(VK_RIGHT);
+    t.steps(10);
     t.game.keyUp(VK_RIGHT);
-    t.game.keyUp(VK_UP);
-    expect(p.x !== x0 || roomsVisited.size > 1).toBe(true);
-    expect(roomsVisited.size).toBeGreaterThanOrEqual(3);
-    expect(sawDeath).toBe(true);
+    expect(p.x).toBeGreaterThan(x0);
+
+    // Play through room1 -> room2 -> room0 (P1->P2) -> room3 (wrap) -> room4 -> room5 -> room21 -> room6 -> room8 -> room7.
+    const res = runPlatformerBot(t, 6000);
+    expect(res.p2Active).toBe(true);
+    expect(res.deaths).toBeGreaterThan(0);
+    for (const r of [
+      "room1",
+      "room2",
+      "room0",
+      "room3",
+      "room4",
+      "room5",
+      "room21",
+      "room6",
+      "room8",
+      "room7",
+    ]) {
+      expect(res.roomsVisited.has(r)).toBe(true);
+    }
   });
 
   test("room sweep: every room plays 600 steps without error", () => {
@@ -149,39 +274,11 @@ describe("Psychosomnium", () => {
     t.steps(125);
     expect(t.room()).toBe("room1");
 
-    const roomsVisited = new Set<string>([t.room()]);
-    let deaths = 0;
-    let wasDying = false;
-
-    for (let s = 0; s < 20000; s++) {
-      roomsVisited.add(t.room());
-      const dying = t.all("death").length > 0;
-      if (dying && !wasDying) deaths++;
-      wasDying = dying;
-
-      if (t.all("messager").length > 0) {
-        t.game.keyUp(VK_RIGHT);
-        t.game.keyUp(VK_LEFT);
-        t.game.keyUp(VK_UP);
-        if (s % 6 === 0) t.tap(VK_Z);
-        else t.game.step();
-        continue;
-      }
-      // Mostly push right with varied jumps, occasionally left to unstick.
-      const phase = Math.floor(s / 180) % 6;
-      t.game.keyUp(VK_LEFT);
-      t.game.keyUp(VK_RIGHT);
-      if (phase === 5) t.game.keyDown(VK_LEFT);
-      else t.game.keyDown(VK_RIGHT);
-
-      if (s % 26 === 0) t.game.keyDown(VK_UP);
-      if (s % 26 === 14) t.game.keyUp(VK_UP);
-      t.game.step();
-      if (t.ended()) break;
-    }
+    const res = runPlatformerBot(t, 20000);
 
     expect(t.ended()).toBe(false);
-    expect(roomsVisited.size).toBeGreaterThanOrEqual(2);
-    expect(deaths).toBeGreaterThan(0);
+    expect(res.p2Active).toBe(true);
+    expect(res.roomsVisited.size).toBeGreaterThanOrEqual(10);
+    expect(res.deaths).toBeGreaterThan(0);
   }, { timeout: 60000 });
 });

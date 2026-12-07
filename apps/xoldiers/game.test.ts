@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { buildPack } from "@cactusquid/pack";
-import { Game, NullGfx, type GamePack } from "@cactusquid/runner";
+import { Game, NullGfx, SilentMusic, type GamePack } from "@cactusquid/runner";
 import definition from "./game.ts";
 
 const VK_ENTER = 13;
@@ -18,14 +18,48 @@ beforeAll(() => {
   pack = buildPack(join(import.meta.dir, "../../decompiled", definition.dump)).pack;
 });
 
+class RecordingMusic extends SilentMusic {
+  readonly handles = new Map<number, string>();
+  readonly loaded: { room: string; file: string }[] = [];
+  readonly failedLoads: string[] = [];
+  readonly played: { room: string; file: string; loop: boolean }[] = [];
+  readonly stopped: { room: string; file: string }[] = [];
+  currentRoom = () => "";
+
+  override load(filename: string): number {
+    const h = super.load(filename);
+    if (h > 0) {
+      this.handles.set(h, filename);
+      this.loaded.push({ room: this.currentRoom(), file: filename });
+    } else {
+      this.failedLoads.push(filename);
+    }
+    return h;
+  }
+
+  override play(handle: number, loop: boolean): void {
+    super.play(handle, loop);
+    const file = this.handles.get(handle);
+    if (file) this.played.push({ room: this.currentRoom(), file, loop });
+  }
+
+  override stop(handle: number): void {
+    super.stop(handle);
+    const file = this.handles.get(handle);
+    if (file) this.stopped.push({ room: this.currentRoom(), file });
+  }
+}
+
 function play(seed = 1) {
   const gfx = new NullGfx();
+  const music = new RecordingMusic(pack.music);
   let ended = false;
-  const game = new Game(pack, { gfx, seed, onEnd: () => (ended = true) });
+  const game = new Game(pack, { gfx, music, seed, onEnd: () => (ended = true) });
+  const room = () => pack.rooms[game.room.index]!.name;
+  music.currentRoom = room;
   game.start();
   const names = () => game.room.all.map((i) => pack.objects[i.object]!.name);
   const all = (name: string) => game.room.all.filter((i) => pack.objects[i.object]!.name === name);
-  const room = () => pack.rooms[game.room.index]!.name;
   const tap = (vk: number, char?: string) => {
     game.keyDown(vk, char);
     game.step();
@@ -38,7 +72,7 @@ function play(seed = 1) {
     const self = game.room.all[0]!;
     game.interp.run(game.interp.compile(code, "test"), self, self);
   };
-  return { game, gfx, names, all, room, tap, steps, exec, ended: () => ended };
+  return { game, gfx, music, names, all, room, tap, steps, exec, ended: () => ended };
 }
 
 function toMenu(t: ReturnType<typeof play>) {
@@ -68,7 +102,7 @@ describe("xOLDIERS", () => {
     ]);
   });
 
-  test("it opens on the name entry screen and loads music cleanly on rmMenu without an error box", () => {
+  test("it opens on the name entry screen, loads the 3 modules on rmMenu, and switches music for gameplay", () => {
     const t = play();
     expect(t.room()).toBe("rmInit");
     expect(t.names()).toContain("entername");
@@ -77,9 +111,27 @@ describe("xOLDIERS", () => {
     expect(t.room()).toBe("rmMenu");
     expect(t.game.dialogs.isOpen).toBe(false);
     expect(t.game.globals.name).toBe("XOL");
+    expect(t.music.failedLoads).toEqual([]);
+    expect(t.music.loaded).toEqual([
+      { room: "rmMenu", file: "flies_in_my_eyes.mod" },
+      { room: "rmMenu", file: "curt_cool_-_violence.mod" },
+      { room: "rmMenu", file: "curt_cool_-_fusion.mod" },
+    ]);
+    expect(t.music.played).toEqual([
+      { room: "rmMenu", file: "curt_cool_-_violence.mod", loop: true },
+    ]);
+
+    // Advancing through rmBriefing1 stops the menu theme and starts the battle theme for rmLevel1.
+    t.tap(VK_ENTER);
+    expect(t.room()).toBe("rmBriefing1");
+    let guard = 0;
+    while (t.room() === "rmBriefing1" && guard++ < 20) t.tap(VK_ENTER);
+    expect(t.room()).toBe("rmLevel1");
+    expect(t.music.stopped).toContainEqual({ room: "rmBriefing1", file: "curt_cool_-_violence.mod" });
+    expect(t.music.played).toContainEqual({ room: "rmBriefing1", file: "flies_in_my_eyes.mod", loop: true });
   });
 
-  test("Quit ends the game, and Start Game enters rmLevel1 with movement, shooting, cover, grenades, scoring, and progression", () => {
+  test("Quit ends the game, and Start Game clears rmLevel1 and rmLevel2 into heavytraffic by play", () => {
     const tQuit = play();
     toMenu(tQuit);
     tQuit.tap(VK_DOWN);
@@ -110,49 +162,72 @@ describe("xOLDIERS", () => {
     t.steps(5);
     t.game.keyUp(VK_X);
 
-    // Advance toward castles, shoot and throw grenades until we score and either clear rmLevel1 or lose soldiers.
+    // Clear rmLevel1 (all castles destroyed) -> rmBriefing2 -> rmLevel2 -> BriefingTraffic -> heavytraffic.
     let maxScore = 0;
-    let soldierDrops = 0;
-    let prevSoldiers = t.all("player").length;
+    let level1Cleared = false;
+    let level2Cleared = false;
     const roomsVisited = new Set<string>([t.room()]);
-    for (let s = 0; s < 5000; s++) {
-      roomsVisited.add(t.room());
-      if (t.room().toLowerCase().includes("briefing") || t.room() === "rmMenu" || t.all("castle").length === 0 || t.all("player").length === 0) {
+    for (let s = 0; s < 12000 && !t.ended(); s++) {
+      const r = t.room();
+      roomsVisited.add(r);
+      if (r === "rmMenu" || r.toLowerCase().includes("briefing")) {
+        t.tap(VK_ENTER);
+        continue;
+      }
+      const castles = t.all("castle");
+      const players = t.all("player");
+      if (castles.length === 0 && players.length > 0) {
+        if (r === "rmLevel1") level1Cleared = true;
+        if (r === "rmLevel2") level2Cleared = true;
+        t.tap(VK_ENTER);
+        continue;
+      }
+      if (players.length === 0) {
         t.tap(VK_ENTER);
         continue;
       }
       const ctrl = t.all("controller")[0];
       const sc = Number(t.game.globals.gamescore ?? 0) + Number(ctrl?.vars.levelscore ?? 0);
       if (sc > maxScore) maxScore = sc;
-      const curSoldiers = t.all("player").length;
-      if (curSoldiers < prevSoldiers) soldierDrops++;
-      prevSoldiers = curSoldiers;
 
-      const pl = t.all("player")[0];
-      const target = t.all("castle")[0] ?? t.all("enemy")[0];
+      const pl = players[0]!;
+      const target = t.all("enemy")[0] ?? castles[0]!;
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
       t.game.keyUp(VK_UP);
       t.game.keyUp(VK_DOWN);
-      if (pl && target) {
-        if (pl.x < target.x - 40) t.game.keyDown(VK_RIGHT);
-        else if (pl.x > target.x + 40) t.game.keyDown(VK_LEFT);
-        if (pl.y < target.y - 12) t.game.keyDown(VK_DOWN);
-        else if (pl.y > target.y + 12) t.game.keyDown(VK_UP);
+      const dist = Math.hypot(pl.x - target.x, pl.y - target.y);
+      if (dist > 110) {
+        if (pl.x < target.x - 20) t.game.keyDown(VK_RIGHT);
+        else if (pl.x > target.x + 20) t.game.keyDown(VK_LEFT);
+      } else if (dist < 60) {
+        if (pl.x < target.x) t.game.keyDown(VK_LEFT);
+        else t.game.keyDown(VK_RIGHT);
       }
-      if (s % 12 < 6) t.game.keyDown(VK_Z);
+      if (pl.y < target.y - 6) t.game.keyDown(VK_DOWN);
+      else if (pl.y > target.y + 6) t.game.keyDown(VK_UP);
+      if (s % 6 < 3) t.game.keyDown(VK_Z);
       else t.game.keyUp(VK_Z);
-      if (s % 60 === 0) t.tap(VK_C);
+      if (s % 45 === 0) t.tap(VK_C);
       else t.game.step();
-      if (roomsVisited.size >= 2 && maxScore > 0) break;
+      if (roomsVisited.has("heavytraffic") && maxScore > 5000) break;
     }
     t.game.keyUp(VK_LEFT);
     t.game.keyUp(VK_RIGHT);
     t.game.keyUp(VK_UP);
     t.game.keyUp(VK_DOWN);
     t.game.keyUp(VK_Z);
-    expect(maxScore).toBeGreaterThan(0);
-    expect(roomsVisited.size + soldierDrops).toBeGreaterThanOrEqual(2);
+
+    expect(level1Cleared).toBe(true);
+    expect(level2Cleared).toBe(true);
+    expect(roomsVisited.has("rmBriefing2")).toBe(true);
+    expect(roomsVisited.has("rmLevel2")).toBe(true);
+    expect(roomsVisited.has("BriefingTraffic")).toBe(true);
+    expect(roomsVisited.has("heavytraffic")).toBe(true);
+    expect(Number(t.game.globals.gamescore)).toBeGreaterThan(0);
+    expect(maxScore).toBeGreaterThan(5000);
+    expect(t.music.played).toContainEqual({ room: "rmLevel1", file: "curt_cool_-_violence.mod", loop: true });
+    expect(t.music.played).toContainEqual({ room: "rmBriefing2", file: "flies_in_my_eyes.mod", loop: true });
   });
 
   test("room sweep: every room plays 600 steps without error", () => {
@@ -210,8 +285,9 @@ describe("xOLDIERS", () => {
     const roomsVisited = new Set<string>([t.room()]);
 
     for (let s = 0; s < 20000; s++) {
-      roomsVisited.add(t.room());
-      if (t.room() === "rmMenu" || t.room().toLowerCase().includes("briefing") || t.all("castle").length === 0 || t.all("player").length === 0) {
+      const r = t.room();
+      roomsVisited.add(r);
+      if (r === "rmMenu" || r.toLowerCase().includes("briefing") || t.all("castle").length === 0 || t.all("player").length === 0) {
         if (s % 10 === 0) t.tap(VK_ENTER);
         else t.game.step();
         continue;
@@ -224,27 +300,35 @@ describe("xOLDIERS", () => {
       prevSoldiers = curSoldiers;
 
       const pl = t.all("player")[0];
-      const target = t.all("castle")[0] ?? t.all("enemy")[0];
+      const target = t.all("enemy")[0] ?? t.all("castle")[0];
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
       t.game.keyUp(VK_UP);
       t.game.keyUp(VK_DOWN);
       if (pl && target) {
-        if (pl.x < target.x - 40) t.game.keyDown(VK_RIGHT);
-        else if (pl.x > target.x + 40) t.game.keyDown(VK_LEFT);
-        if (pl.y < target.y - 12) t.game.keyDown(VK_DOWN);
-        else if (pl.y > target.y + 12) t.game.keyDown(VK_UP);
+        const dist = Math.hypot(pl.x - target.x, pl.y - target.y);
+        if (dist > 110) {
+          if (pl.x < target.x - 20) t.game.keyDown(VK_RIGHT);
+          else if (pl.x > target.x + 20) t.game.keyDown(VK_LEFT);
+        } else if (dist < 60) {
+          if (pl.x < target.x) t.game.keyDown(VK_LEFT);
+          else t.game.keyDown(VK_RIGHT);
+        }
+        if (pl.y < target.y - 6) t.game.keyDown(VK_DOWN);
+        else if (pl.y > target.y + 6) t.game.keyDown(VK_UP);
       }
-      if (s % 16 < 8) t.game.keyDown(VK_Z);
+      if (s % 6 < 3) t.game.keyDown(VK_Z);
       else t.game.keyUp(VK_Z);
-      if (s % 90 === 0) t.tap(VK_C);
+      if (s % 45 === 0) t.tap(VK_C);
       else if (s % 150 === 0) { t.game.keyDown(VK_X); t.game.step(); t.game.keyUp(VK_X); }
       else t.game.step();
       if (t.ended()) break;
     }
     expect(t.ended()).toBe(false);
-    expect(maxScore).toBeGreaterThan(0);
-    expect(roomsVisited.size).toBeGreaterThanOrEqual(2);
+    expect(maxScore).toBeGreaterThan(5000);
+    expect(roomsVisited.has("rmLevel1")).toBe(true);
+    expect(roomsVisited.has("rmLevel2")).toBe(true);
+    expect(roomsVisited.has("heavytraffic")).toBe(true);
     expect(soldierDrops).toBeGreaterThan(0);
   }, { timeout: 60000 });
 });

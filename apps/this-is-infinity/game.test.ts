@@ -163,7 +163,7 @@ describe("This is Infinity", () => {
         t.exec(`room_goto(${roomIdx});`);
         t.steps(1);
       }
-      if (roomName !== "rmInit") expect(t.room()).toBe(roomName);
+      expect(t.room()).toBe(roomName === "rmInit" ? "rmForest" : roomName);
       for (let s = 0; s < 600; s++) {
         if (s % 40 === 0) t.game.mouseMoveDelta(20, 5);
         if (s % 40 === 20) t.game.mouseMoveDelta(-20, -5);
