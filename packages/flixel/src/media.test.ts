@@ -3,13 +3,17 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   Event,
+  FlxHost,
+  getTimer,
   MemoryAssetStore,
   MemoryStorage,
   mp3DurationMs,
   setPlatform,
   Sound,
   SoundTransform,
+  Sprite,
   TtfFontRasterizer,
+  TweenLite,
 } from "./index.ts";
 import { BrowserAudioPort } from "./web.ts";
 
@@ -254,5 +258,211 @@ describe("flash.media & BrowserAudioPort", () => {
     } finally {
       console.error = origError;
     }
+  });
+
+  test("returns build-time Sound.length without decoding and deduplicates lazy fetches/decodes", async () => {
+    const { ctx, sources } = createMockAudioContext(3.2);
+    let fetchCount = 0;
+    let decodeCount = 0;
+    const origDecode = ctx.decodeAudioData.bind(ctx);
+    ctx.decodeAudioData = async (arr: ArrayBuffer) => {
+      decodeCount++;
+      return origDecode(arr);
+    };
+
+    const audio = new BrowserAudioPort(
+      "http://test/",
+      { cutscene1: "cutscene.mp3", cutscene2: "cutscene.mp3" },
+      {
+        createContext: () => ctx,
+        fetchFn: async () => {
+          fetchCount++;
+          return new Response(new Uint8Array([0, 1, 2, 3]), { status: 200 });
+        },
+        soundDurations: { "cutscene.mp3": 3210.5 },
+      },
+    );
+
+    setPlatform({
+      assets: new MemoryAssetStore(),
+      audio,
+      storage: new MemoryStorage(),
+      fonts: new TtfFontRasterizer(),
+      nowMs: 0,
+      openUrl() {},
+    });
+
+    // Sound.length is available immediately from manifest metadata without any fetch or decode.
+    expect(new Sound("cutscene1").length).toBeCloseTo(3210.5, 3);
+    expect(new Sound("cutscene2").length).toBeCloseTo(3210.5, 3);
+    expect(fetchCount).toBe(0);
+    expect(decodeCount).toBe(0);
+
+    // Concurrent play() calls on two assetIds sharing one content path trigger only 1 fetch + 1 decode.
+    const ch1 = new Sound("cutscene1").play(0, 0)!;
+    const ch2 = new Sound("cutscene2").play(0, 0)!;
+    await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(fetchCount).toBe(1);
+    expect(decodeCount).toBe(1);
+    expect(sources.length).toBe(2);
+    expect(new Sound("cutscene1").length).toBeCloseTo(3200, 3);
+    ch1.stop();
+    ch2.stop();
+    audio.dispose();
+  });
+
+  test("starts lazily-decoded sounds at the position Flash would be at (and completes if already past end)", async () => {
+    const { ctx, sources } = createMockAudioContext(4.0);
+    let resolveMusicFetch!: (res: Response) => void;
+    let resolveSfxFetch!: (res: Response) => void;
+
+    const audio = new BrowserAudioPort(
+      "http://test/",
+      { music: "music.mp3", sfx: "sfx.mp3" },
+      {
+        createContext: () => ctx,
+        fetchFn: (url) =>
+          new Promise<Response>((resolve) => {
+            if (url.endsWith("music.mp3")) resolveMusicFetch = resolve;
+            else resolveSfxFetch = resolve;
+          }),
+        soundDurations: { "music.mp3": 4000, "sfx.mp3": 500 },
+      },
+    );
+
+    setPlatform({
+      assets: new MemoryAssetStore(),
+      audio,
+      storage: new MemoryStorage(),
+      fonts: new TtfFontRasterizer(),
+      nowMs: 0,
+      openUrl() {},
+    });
+
+    // Request looped music (start=1000ms, 3 loops => 3s/loop, 9s total) before it is decoded.
+    const musicCh = new Sound("music").play(1000, 3)!;
+    ctx.advanceTime(0.6);
+    // Position projects forward while still fetching.
+    expect(musicCh.position).toBeCloseTo(1600, 3);
+
+    // Finish fetch + decode: should start at 1.6s with 8.4s remaining, looping back to 1.0s.
+    resolveMusicFetch(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(sources.length).toBe(1);
+    expect(sources[0]!.loop).toBe(true);
+    expect(sources[0]!.loopStart).toBeCloseTo(1.0, 5);
+    expect(sources[0]!.loopEnd).toBeCloseTo(4.0, 5);
+    expect(sources[0]!.startedArgs![1]).toBeCloseTo(1.6, 5);
+    expect(sources[0]!.startedArgs![2]).toBeCloseTo(8.4, 5);
+    ctx.advanceTime(0.4);
+    expect(musicCh.position).toBeCloseTo(2000, 3);
+    musicCh.stop();
+
+    // Request a short one-shot SFX whose entire duration elapses before decode completes:
+    // it should not start playback and should still fire SOUND_COMPLETE.
+    const { ctx: ctxShort, sources: shortSources } = createMockAudioContext(0.5);
+    const audioShort = new BrowserAudioPort(
+      "http://test/",
+      { sfx: "sfx.mp3" },
+      {
+        createContext: () => ctxShort,
+        fetchFn: () => new Promise<Response>((resolve) => (resolveSfxFetch = resolve)),
+        soundDurations: { "sfx.mp3": 500 },
+      },
+    );
+    setPlatform({
+      assets: new MemoryAssetStore(),
+      audio: audioShort,
+      storage: new MemoryStorage(),
+      fonts: new TtfFontRasterizer(),
+      nowMs: 0,
+      openUrl() {},
+    });
+
+    let completed = 0;
+    const sfxCh = new Sound("sfx").play(0, 0)!;
+    sfxCh.addEventListener(Event.SOUND_COMPLETE, () => completed++);
+    ctxShort.advanceTime(0.8);
+    resolveSfxFetch(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(shortSources.length).toBe(0);
+    expect(completed).toBe(1);
+
+    audio.dispose();
+    audioShort.dispose();
+  });
+
+  test("failed lazy sound reports error via onAudioError and completes its pending channel", async () => {
+    const origError = console.error;
+    console.error = () => {};
+    try {
+      const { ctx } = createMockAudioContext(1.0);
+      const errors: Error[] = [];
+      const audio = new BrowserAudioPort("http://test/", { broken: "broken.mp3" }, {
+        createContext: () => ctx,
+        fetchFn: async () => new Response(null, { status: 500 }),
+        onAudioError: (e) => errors.push(e),
+      });
+      setPlatform({
+        assets: new MemoryAssetStore(),
+        audio,
+        storage: new MemoryStorage(),
+        fonts: new TtfFontRasterizer(),
+        nowMs: 0,
+        openUrl() {},
+      });
+
+      let completed = 0;
+      const ch = new Sound("broken").play(0, 0)!;
+      ch.addEventListener(Event.SOUND_COMPLETE, () => completed++);
+      await new Promise((r) => setTimeout(r, 10));
+
+      expect(errors.length).toBe(1);
+      expect(errors[0]!.message).toContain("HTTP 500");
+      expect(completed).toBe(1);
+      expect(audio.hasActivePlayback()).toBe(false);
+      audio.dispose();
+    } finally {
+      console.error = origError;
+    }
+  });
+});
+
+describe("FlxHost clock and focus events", () => {
+  test("wall-clock option drives getTimer() and TweenLite by real elapsed time", () => {
+    let fakeNow = 1000;
+    class DummyGame extends Sprite {}
+    const host = new FlxHost(DummyGame, { clock: () => fakeNow });
+
+    const obj = { x: 0 };
+    TweenLite.to(obj, 1.0, { x: 100 });
+    expect(getTimer()).toBe(0);
+
+    // Advance wall clock by 250 ms (a slow frame) and step once.
+    fakeNow += 250;
+    host.step();
+    expect(getTimer()).toBe(250);
+    expect(obj.x).toBeGreaterThan(20);
+    expect(obj.x).toBeLessThan(100);
+
+    // Advance another 800 ms (total 1050 ms > 1.0 s) and step once: tween finishes.
+    fakeNow += 800;
+    host.step();
+    expect(getTimer()).toBe(1050);
+    expect(obj.x).toBe(100);
+  });
+
+  test("deactivate() and activate() dispatch Event.DEACTIVATE and Event.ACTIVATE on stage", () => {
+    class DummyGame extends Sprite {}
+    const host = new FlxHost(DummyGame);
+    const seen: string[] = [];
+    host.stage.addEventListener(Event.DEACTIVATE, () => seen.push("deactivate"));
+    host.stage.addEventListener(Event.ACTIVATE, () => seen.push("activate"));
+
+    host.deactivate();
+    host.activate();
+    expect(seen).toEqual(["deactivate", "activate"]);
   });
 });

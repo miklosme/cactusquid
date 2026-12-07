@@ -36,6 +36,13 @@ export interface FlxHostOptions {
   storage?: StoragePort;
   fonts?: FontRasterizer;
   openUrl?: (url: string, target?: string) => void;
+  /**
+   * Optional wall-clock source in milliseconds (e.g. `() => performance.now()` in the browser).
+   * When provided, `getTimer()` reads real elapsed time since host creation and `step()` advances
+   * `TweenLite` by the real elapsed delta since the previous step. When omitted, the host uses a
+   * deterministic clock driven solely by `step(dtSec)`.
+   */
+  clock?: () => number;
 }
 
 export class FlxHost {
@@ -46,18 +53,31 @@ export class FlxHost {
   readonly height: number;
   readonly zoom: number;
   private readonly openedUrls: string[] = [];
+  private readonly clock: (() => number) | null;
+  private readonly clockOriginMs: number;
+  private lastStepNowMs = 0;
 
   constructor(GameCtor: new () => Sprite, opts: FlxHostOptions = {}) {
     this.width = opts.width ?? 400;
     this.height = opts.height ?? 300;
     this.zoom = opts.zoom ?? 2;
+    this.clock = opts.clock ?? null;
+    this.clockOriginMs = this.clock ? this.clock() : 0;
 
+    let simNowMs = 0;
+    const clockFn = this.clock;
+    const originMs = this.clockOriginMs;
     this.platform = {
       assets: opts.assets ?? new MemoryAssetStore(),
       audio: opts.audio ?? silentAudio,
       storage: opts.storage ?? new MemoryStorage(),
       fonts: opts.fonts ?? new TtfFontRasterizer(),
-      nowMs: 0,
+      get nowMs(): number {
+        return clockFn ? Math.max(0, clockFn() - originMs) : simNowMs;
+      },
+      set nowMs(v: number) {
+        simNowMs = v;
+      },
       openUrl: opts.openUrl ?? ((url) => this.openedUrls.push(url)),
     };
 
@@ -75,10 +95,23 @@ export class FlxHost {
     this.stage.addChild(this.game);
   }
 
-  /** Advance one fixed frame (default 1/60s = 16.6667ms). */
-  step(dtSec = 1 / 60): void {
-    this.platform.nowMs += dtSec * 1000;
-    TweenLite.advance(dtSec);
+  /**
+   * Advance one Flash `ENTER_FRAME` tick.
+   * With a wall-clock (`opts.clock`), calling `step()` with no argument computes the real elapsed
+   * seconds since the previous step. Without a wall-clock, `dtSec` defaults to `1 / 60`.
+   */
+  step(dtSec?: number): void {
+    let dt: number;
+    if (this.clock) {
+      const now = this.platform.nowMs;
+      dt = dtSec !== undefined ? dtSec : Math.max(0, (now - this.lastStepNowMs) / 1000);
+      this.lastStepNowMs = now;
+    } else {
+      dt = dtSec ?? 1 / 60;
+      this.platform.nowMs += dt * 1000;
+      this.lastStepNowMs = this.platform.nowMs;
+    }
+    TweenLite.advance(dt);
     // In Flash, ENTER_FRAME is broadcast to every DisplayObject on the stage.
     const targets: DisplayObject[] = [];
     const collect = (node: DisplayObject) => {
@@ -95,6 +128,16 @@ export class FlxHost {
   /** Advance `count` fixed 60fps frames. */
   stepFrames(count: number, dtSec = 1 / 60): void {
     for (let i = 0; i < count; i++) this.step(dtSec);
+  }
+
+  /** Dispatch Flash `Event.DEACTIVATE` on the stage (window blur / hidden tab). */
+  deactivate(): void {
+    this.stage.dispatchEvent(new Event(Event.DEACTIVATE));
+  }
+
+  /** Dispatch Flash `Event.ACTIVATE` on the stage (window focus / visible tab). */
+  activate(): void {
+    this.stage.dispatchEvent(new Event(Event.ACTIVATE));
   }
 
   keyDown(keyCode: number): void {

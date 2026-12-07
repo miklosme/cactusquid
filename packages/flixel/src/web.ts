@@ -19,6 +19,8 @@ export interface FlixelPackManifest {
   images: Record<string, string>;
   binaries: Record<string, string>;
   sounds: Record<string, string>;
+  /** Relative sound path (or assetId) -> duration in ms computed from MP3 frame headers at build time. */
+  soundDurations?: Record<string, number>;
   fonts: { name: string; path: string; isDefault: boolean }[];
 }
 
@@ -66,6 +68,8 @@ export interface BrowserAudioOptions {
   fetchFn?: (url: string) => Promise<Response>;
   /** Called when an audio asset fails to fetch or decode (in addition to `console.error`). */
   onAudioError?: (error: Error) => void;
+  /** Precomputed durations in milliseconds keyed by sound path (or assetId). */
+  soundDurations?: Record<string, number>;
 }
 
 export class BrowserAudioPort implements AudioPort {
@@ -93,6 +97,14 @@ export class BrowserAudioPort implements AudioPort {
       });
     this.fetchFn = opts.fetchFn ?? ((url) => fetch(url));
     this.onAudioError = opts.onAudioError;
+    if (opts.soundDurations) {
+      for (const [key, ms] of Object.entries(opts.soundDurations)) {
+        if (ms > 0) {
+          const path = this.soundPaths[key] ?? key;
+          this.durationsMs.set(path, ms);
+        }
+      }
+    }
   }
 
   private ensureContext(): AudioContext | null {
@@ -182,8 +194,11 @@ export class BrowserAudioPort implements AudioPort {
     const ctx = this.ensureContext();
     if (!path || !ctx || this.disposed) return null;
 
-    // Flash `Sound.play(startTime, loops)` semantics: loops <= 1 plays once; loops = N (> 1)
-    // plays N total iterations, looping back to `startTime` each time, then fires SOUND_COMPLETE.
+    // Flash `Sound.play(startTime, loops)` semantics: loops <= 1 plays 1 total iteration;
+    // loops = N (> 1) plays N total iterations, looping back to `startTime` each time, then fires
+    // SOUND_COMPLETE. Matches Adobe's AS3 Developer Guide and Ruffle (`loops.max(1)`). In Hot
+    // Throttle, every call goes through `FlxSound.as`, which only ever passes `loops = 0` (one-shot
+    // SFX and paused-sound resume) or `loops = 9999` (looped music); `loops = 1` is never used.
     const playCount = loops > 1 ? Math.trunc(loops) : 1;
     let stopped = false;
     let curVol = volume;
@@ -191,23 +206,41 @@ export class BrowserAudioPort implements AudioPort {
     let source: AudioBufferSourceNode | null = null;
     let gainNode: GainNode | null = null;
     let pannerNode: StereoPannerNode | null = null;
+    const requestedAtCtxSec = ctx.currentTime;
+    const estDurationSec = this.getLengthMs(assetId) / 1000;
     let startedAtCtxSec = 0;
-    let offsetSec = Math.max(0, startTimeMs / 1000);
+    let catchUpSec = 0;
+    let baseOffsetSec = Math.max(0, startTimeMs / 1000);
     let bufDurationSec = 0;
     let iterSec = 0;
     let totalDurationSec = 0;
     let lastPosMs = Math.max(0, startTimeMs);
 
     const computePosMs = (): number => {
-      if (stopped || !source || !this.ctx || bufDurationSec <= 0) return lastPosMs;
-      const elapsedSec = Math.max(0, this.ctx.currentTime - startedAtCtxSec);
+      if (stopped || !this.ctx) return lastPosMs;
+      if (!source) {
+        if (estDurationSec <= 0) return lastPosMs;
+        const baseOff = Math.min(Math.max(0, startTimeMs / 1000), estDurationSec);
+        const elapsed = Math.max(0, this.ctx.currentTime - requestedAtCtxSec);
+        if (playCount === 1) {
+          return Math.min(estDurationSec * 1000, (baseOff + elapsed) * 1000);
+        }
+        const iter = Math.max(0, estDurationSec - baseOff);
+        if (iter <= 0) return estDurationSec * 1000;
+        const total = iter * playCount;
+        const clamped = Math.min(elapsed, total);
+        const inLoop = clamped >= total ? iter : clamped % iter;
+        return Math.min(estDurationSec * 1000, (baseOff + inLoop) * 1000);
+      }
+      if (bufDurationSec <= 0) return lastPosMs;
+      const totalElapsedSec = catchUpSec + Math.max(0, this.ctx.currentTime - startedAtCtxSec);
       if (playCount === 1) {
-        return Math.min(bufDurationSec * 1000, (offsetSec + elapsedSec) * 1000);
+        return Math.min(bufDurationSec * 1000, (baseOffsetSec + totalElapsedSec) * 1000);
       }
       if (iterSec <= 0) return bufDurationSec * 1000;
-      const clamped = Math.min(elapsedSec, totalDurationSec);
+      const clamped = Math.min(totalElapsedSec, totalDurationSec);
       const inLoopSec = clamped >= totalDurationSec ? iterSec : clamped % iterSec;
-      return Math.min(bufDurationSec * 1000, (offsetSec + inLoopSec) * 1000);
+      return Math.min(bufDurationSec * 1000, (baseOffsetSec + inLoopSec) * 1000);
     };
 
     const handle: AudioChannelHandle = {
@@ -243,14 +276,25 @@ export class BrowserAudioPort implements AudioPort {
     this.active.add(handle);
 
     const startWithBuffer = (buf: AudioBuffer | null) => {
-      if (stopped || this.disposed || !buf || !this.ctx) {
+      if (stopped || this.disposed) {
         this.active.delete(handle);
         return;
       }
+      if (!buf || !this.ctx) {
+        // Fetch/decode failed (already reported via reportAudioError -> onAudioError).
+        // Complete the handle so no caller is left waiting for SOUND_COMPLETE.
+        stopped = true;
+        this.active.delete(handle);
+        queueMicrotask(() => handle.onComplete?.());
+        return;
+      }
       bufDurationSec = buf.duration;
-      offsetSec = bufDurationSec > 0 ? Math.min(Math.max(0, startTimeMs / 1000), bufDurationSec) : 0;
-      iterSec = Math.max(0, bufDurationSec - offsetSec);
-      if (iterSec <= 0) {
+      baseOffsetSec = bufDurationSec > 0 ? Math.min(Math.max(0, startTimeMs / 1000), bufDurationSec) : 0;
+      iterSec = Math.max(0, bufDurationSec - baseOffsetSec);
+      totalDurationSec = playCount > 1 ? iterSec * playCount : iterSec;
+      catchUpSec = Math.max(0, this.ctx.currentTime - requestedAtCtxSec);
+
+      if (iterSec <= 0 || catchUpSec >= totalDurationSec) {
         lastPosMs = bufDurationSec * 1000;
         stopped = true;
         this.active.delete(handle);
@@ -286,18 +330,21 @@ export class BrowserAudioPort implements AudioPort {
       try {
         if (playCount > 1) {
           src.loop = true;
-          src.loopStart = offsetSec;
+          src.loopStart = baseOffsetSec;
           src.loopEnd = bufDurationSec;
-          totalDurationSec = iterSec * playCount;
-          src.start(0, offsetSec, totalDurationSec);
+          const actualOffsetSec = baseOffsetSec + (catchUpSec % iterSec);
+          const remainingSec = totalDurationSec - catchUpSec;
+          src.start(0, actualOffsetSec, remainingSec);
         } else {
           src.loop = false;
-          totalDurationSec = iterSec;
-          src.start(0, offsetSec);
+          const actualOffsetSec = baseOffsetSec + catchUpSec;
+          src.start(0, actualOffsetSec);
         }
       } catch (err) {
+        stopped = true;
         this.active.delete(handle);
         this.reportAudioError(path, err);
+        queueMicrotask(() => handle.onComplete?.());
       }
     };
 
@@ -408,50 +455,76 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   const store = new MemoryAssetStore();
   const fonts = new TtfFontRasterizer();
 
-  // Deduplicate fetches by relative path so shared assets are fetched and decoded once.
-  const imageByPath = new Map<string, Promise<DecodedImage>>();
-  for (const path of new Set(Object.values(manifest.images))) {
-    imageByPath.set(path, decodeImageUrl(`${packUrl}${path}`));
+  // Separate frame-1 preloader images (29.9 KB in Hot Throttle) from the rest of the pack so
+  // the game's own Preloader renders at once while remaining images, binaries, and fonts stream
+  // in the background and drive `loaderInfo.bytesLoaded / bytesTotal`.
+  const preloaderImageEntries: [string, string][] = [];
+  const deferredImageEntries: [string, string][] = [];
+  for (const entry of Object.entries(manifest.images)) {
+    if (entry[0].startsWith("Preloader_")) preloaderImageEntries.push(entry);
+    else deferredImageEntries.push(entry);
   }
-  const binaryByPath = new Map<string, Promise<Uint8Array>>();
-  for (const path of new Set(Object.values(manifest.binaries))) {
-    binaryByPath.set(
-      path,
-      fetch(`${packUrl}${path}`).then(async (r) => {
-        if (!r.ok) throw new Error(`Failed to fetch binary ${path} (${r.status})`);
-        return new Uint8Array(await r.arrayBuffer());
+  const hasStagedPreload = preloaderImageEntries.length > 0;
+  const initialImageEntries = hasStagedPreload ? preloaderImageEntries : deferredImageEntries;
+
+  // Deduplicate fetches by relative path so shared assets are fetched and decoded once.
+  const loadImageEntries = async (entries: [string, string][], onItem?: () => void): Promise<void> => {
+    const byPath = new Map<string, string[]>();
+    for (const [assetId, path] of entries) {
+      let list = byPath.get(path);
+      if (!list) {
+        list = [];
+        byPath.set(path, list);
+      }
+      list.push(assetId);
+    }
+    await Promise.all(
+      [...byPath.entries()].map(async ([path, ids]) => {
+        const img = await decodeImageUrl(`${packUrl}${path}`);
+        for (const id of ids) store.images.set(id, img);
+        onItem?.();
       }),
     );
-  }
-  const fontPromises = manifest.fonts.map(async (f) => {
-    const r = await fetch(`${packUrl}${f.path}`);
-    if (!r.ok) throw new Error(`Failed to fetch font ${f.path} (${r.status})`);
-    fonts.registerFont(f.name, new Uint8Array(await r.arrayBuffer()), f.isDefault);
-  });
+  };
 
-  const [resolvedImages, resolvedBinaries] = await Promise.all([
-    Promise.all([...imageByPath.entries()].map(async ([p, pr]) => [p, await pr] as const)),
-    Promise.all([...binaryByPath.entries()].map(async ([p, pr]) => [p, await pr] as const)),
-    Promise.all(fontPromises),
-  ]);
+  const loadBinariesAndFonts = async (onItem?: () => void): Promise<void> => {
+    const binByPath = new Map<string, string[]>();
+    for (const [assetId, path] of Object.entries(manifest.binaries)) {
+      let list = binByPath.get(path);
+      if (!list) {
+        list = [];
+        binByPath.set(path, list);
+      }
+      list.push(assetId);
+    }
+    await Promise.all([
+      ...[...binByPath.entries()].map(async ([path, ids]) => {
+        const r = await fetch(`${packUrl}${path}`);
+        if (!r.ok) throw new Error(`Failed to fetch binary ${path} (${r.status})`);
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        for (const id of ids) store.binaries.set(id, bytes);
+        onItem?.();
+      }),
+      ...manifest.fonts.map(async (f) => {
+        const r = await fetch(`${packUrl}${f.path}`);
+        if (!r.ok) throw new Error(`Failed to fetch font ${f.path} (${r.status})`);
+        fonts.registerFont(f.name, new Uint8Array(await r.arrayBuffer()), f.isDefault);
+        onItem?.();
+      }),
+    ]);
+  };
 
-  const decodedImageMap = new Map(resolvedImages);
-  for (const [assetId, path] of Object.entries(manifest.images)) {
-    const img = decodedImageMap.get(path);
-    if (img) store.images.set(assetId, img);
+  await loadImageEntries(initialImageEntries);
+  if (!hasStagedPreload) {
+    await loadBinariesAndFonts();
   }
-  const decodedBinaryMap = new Map(resolvedBinaries);
-  for (const [assetId, path] of Object.entries(manifest.binaries)) {
-    const bin = decodedBinaryMap.get(path);
-    if (bin) store.binaries.set(assetId, bin);
-  }
+
   for (const assetId of Object.keys(manifest.sounds)) {
     store.sounds.add(assetId);
+    const path = manifest.sounds[assetId]!;
+    const ms = manifest.soundDurations?.[path] ?? manifest.soundDurations?.[assetId] ?? 0;
+    if (ms > 0) store.soundDurations.set(assetId, ms);
   }
-
-  const audio = new BrowserAudioPort(packUrl, manifest.sounds);
-  await audio.preload();
-  const storage = new LocalStoragePort(opts.storagePrefix ?? "cactusquid:flixel");
 
   const canvas = opts.canvas;
   canvas.width = width;
@@ -464,28 +537,21 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   ctx.imageSmoothingEnabled = false;
   const imageData = ctx.createImageData(width, height);
 
-  const host = new FlxHost(opts.GameCtor, {
-    width,
-    height,
-    zoom,
-    assets: store,
-    audio,
-    storage,
-    fonts,
-    openUrl: (url, target) => {
-      try {
-        window.open(url, target ?? "_blank", "noopener,noreferrer");
-      } catch {
-        // Ignore popup-blocked external links.
-      }
-    },
-  });
-
   let stopped = false;
   let rafId = 0;
   let hiddenTimerId: ReturnType<typeof setTimeout> | null = null;
   const heldKeys = new Set<number>();
   let pointerDown = false;
+  let cleanupListeners = () => {};
+
+  // Sounds are fetched and decoded lazily on first use (deduplicated by content path in the
+  // manifest), while build-time `soundDurations` keep `Sound.length` accurate from frame 0.
+  // Any fetch/decode failure stops the game with the error shown below the canvas.
+  const audio = new BrowserAudioPort(packUrl, manifest.sounds, {
+    soundDurations: manifest.soundDurations,
+    onAudioError: (err) => fail(err),
+  });
+  const storage = new LocalStoragePort(opts.storagePrefix ?? "cactusquid:flixel");
 
   const stop = () => {
     if (stopped) return;
@@ -495,14 +561,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
       clearTimeout(hiddenTimerId);
       hiddenTimerId = null;
     }
-    window.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("keyup", onKeyUp);
-    window.removeEventListener("blur", onBlur);
-    canvas.removeEventListener("pointermove", onPointerMove);
-    canvas.removeEventListener("pointerdown", onPointerDown);
-    window.removeEventListener("pointerup", onPointerUp);
-    window.removeEventListener("pointercancel", onPointerCancel);
-    document.removeEventListener("visibilitychange", onVisibilityChange);
+    cleanupListeners();
     audio.dispose();
   };
 
@@ -513,6 +572,52 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     else showFlixelError(canvas, error);
   };
 
+  const host = new FlxHost(opts.GameCtor, {
+    width,
+    height,
+    zoom,
+    assets: store,
+    audio,
+    storage,
+    fonts,
+    clock: () => performance.now(),
+    openUrl: (url, target) => {
+      try {
+        window.open(url, target ?? "_blank", "noopener,noreferrer");
+      } catch {
+        // Ignore popup-blocked external links.
+      }
+    },
+  });
+
+  if (hasStagedPreload) {
+    const uniqueDeferredImages = new Set(deferredImageEntries.map(([, p]) => p)).size;
+    const uniqueBinaries = new Set(Object.values(manifest.binaries)).size;
+    const totalDeferred = Math.max(1, uniqueDeferredImages + uniqueBinaries + manifest.fonts.length);
+    const mc = host.game as any;
+    mc.framesLoaded = 1;
+    if (mc.root?.loaderInfo) {
+      mc.root.loaderInfo.bytesLoaded = 0;
+      mc.root.loaderInfo.bytesTotal = totalDeferred;
+    }
+    let loadedItems = 0;
+    const bumpProgress = () => {
+      loadedItems++;
+      if (!stopped && mc.root?.loaderInfo) {
+        mc.root.loaderInfo.bytesLoaded = Math.min(totalDeferred, loadedItems);
+      }
+    };
+    void Promise.all([loadImageEntries(deferredImageEntries, bumpProgress), loadBinariesAndFonts(bumpProgress)])
+      .then(() => {
+        if (stopped) return;
+        if (mc.root?.loaderInfo) mc.root.loaderInfo.bytesLoaded = totalDeferred;
+        mc.framesLoaded = mc.totalFrames ?? 2;
+      })
+      .catch((error) => {
+        if (!stopped) fail(error);
+      });
+  }
+
   const guarded = (fn: () => void) => {
     if (stopped) return;
     try {
@@ -520,6 +625,25 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     } catch (error) {
       fail(error);
     }
+  };
+
+  const releaseInputs = () => {
+    for (const code of heldKeys) host.keyUp(code);
+    heldKeys.clear();
+    if (pointerDown) {
+      pointerDown = false;
+      host.mouseUp();
+    }
+  };
+
+  let isActive = !document.hidden;
+  const setActive = (next: boolean) => {
+    if (next === isActive) return;
+    isActive = next;
+    guarded(() => {
+      if (next) host.activate();
+      else host.deactivate();
+    });
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -539,14 +663,12 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   };
 
   const onBlur = () => {
-    guarded(() => {
-      for (const code of heldKeys) host.keyUp(code);
-      heldKeys.clear();
-      if (pointerDown) {
-        pointerDown = false;
-        host.mouseUp();
-      }
-    });
+    guarded(releaseInputs);
+    setActive(false);
+  };
+
+  const onFocus = () => {
+    if (!document.hidden) setActive(true);
   };
 
   const clientToGame = (clientX: number, clientY: number): [number, number] => {
@@ -602,41 +724,40 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     }
   };
 
-  let lastTime = performance.now();
-  let accMs = 0;
+  let lastStepTime = performance.now();
 
-  // Flash Player 10.1+ throttles hidden tabs to a reduced frame rate (8 fps while
-  // audio is active, 2 fps when silent) rather than freezing like requestAnimationFrame.
+  // Flash Player 10.1+ throttles hidden tabs to 8 fps while audio is active and 2 fps when
+  // silent, and dispatches Event.DEACTIVATE (which causes FlxGame to pause gameplay and sounds).
+  // Each tick advances getTimer() and TweenLite by real elapsed wall time, while FlxGame clamps
+  // gameplay FlxG.elapsed to MAX_ELAPSED (0.0333 s).
   const scheduleHiddenTick = () => {
     if (stopped || !document.hidden) return;
     const delayMs = audio.hasActivePlayback() ? 125 : 500;
     hiddenTimerId = setTimeout(() => {
       hiddenTimerId = null;
       if (stopped || !document.hidden) return;
-      const fps = host.stage.frameRate || 60;
-      guarded(() => host.step(1 / fps));
+      lastStepTime = performance.now();
+      guarded(() => host.step());
       scheduleHiddenTick();
     }, delayMs);
   };
 
   const tick = (now: number) => {
     if (stopped || document.hidden) return;
-    const dtMs = Math.min(100, Math.max(0, now - lastTime));
-    lastTime = now;
-    accMs += dtMs;
     const fps = host.stage.frameRate || 60;
     const stepMs = 1000 / fps;
-    let stepped = false;
-    try {
-      while (accMs >= stepMs) {
-        host.step(1 / fps);
-        accMs -= stepMs;
-        stepped = true;
+    // Dispatch at most one ENTER_FRAME per display refresh (as Flash Player does), with a 1 ms
+    // tolerance so 60 Hz displays don't skip frames on minor vblank jitter. Slow frames pass real
+    // elapsed time to getTimer()/TweenLite and FlxGame clamps FlxG.elapsed to MAX_ELAPSED.
+    if (now - lastStepTime >= stepMs - 1) {
+      lastStepTime = now;
+      try {
+        host.step();
+        present();
+      } catch (error) {
+        fail(error);
+        return;
       }
-      if (stepped) present();
-    } catch (error) {
-      fail(error);
-      return;
     }
     if (!stopped) rafId = requestAnimationFrame(tick);
   };
@@ -644,6 +765,8 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   const onVisibilityChange = () => {
     if (stopped) return;
     if (document.hidden) {
+      guarded(releaseInputs);
+      setActive(false);
       cancelAnimationFrame(rafId);
       rafId = 0;
       if (hiddenTimerId === null) scheduleHiddenTick();
@@ -652,15 +775,27 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
         clearTimeout(hiddenTimerId);
         hiddenTimerId = null;
       }
-      lastTime = performance.now();
-      accMs = 0;
+      setActive(true);
       rafId = requestAnimationFrame(tick);
     }
+  };
+
+  cleanupListeners = () => {
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", onBlur);
+    window.removeEventListener("focus", onFocus);
+    canvas.removeEventListener("pointermove", onPointerMove);
+    canvas.removeEventListener("pointerdown", onPointerDown);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerCancel);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
   };
 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
+  window.addEventListener("focus", onFocus);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerdown", onPointerDown);
   window.addEventListener("pointerup", onPointerUp);
@@ -669,7 +804,8 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   canvas.focus({ preventScroll: true });
 
   try {
-    host.step(1 / (host.stage.frameRate || 60));
+    lastStepTime = performance.now();
+    host.step();
     present();
   } catch (error) {
     fail(error);
