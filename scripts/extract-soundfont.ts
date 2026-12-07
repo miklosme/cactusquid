@@ -158,8 +158,8 @@ function extractSf2(inputPath: string, outputPath: string, targetRate: number): 
   const sampleMap = new Map<string, number>();
   const outSamples: { shdr: Shdr; pcm: Int16Array }[] = [];
 
-  const remapSample = (oldIdx: number, sampleMode: number): number => {
-    const key = `${oldIdx}:${sampleMode & 1}`;
+  const remapSample = (oldIdx: number, sampleMode: number, pairedRightIdx?: number): number => {
+    const key = `${oldIdx}:${pairedRightIdx ?? -1}:${sampleMode & 1}`;
     const existing = sampleMap.get(key);
     if (existing !== undefined) return existing;
     const s = shdrs[oldIdx]!;
@@ -174,6 +174,26 @@ function extractSf2(inputPath: string, outputPath: string, targetRate: number): 
       srcLen = Math.min(rawLen, Math.round(s.sampleRate * 2.0));
     }
     const raw = smpl.subarray(s.start, s.start + srcLen);
+    // If this is a left sample paired with a right sample that we dropped, downmix L+R to true mono.
+    let monoRaw: Int16Array = raw;
+    const rightIdx =
+      pairedRightIdx !== undefined
+        ? pairedRightIdx
+        : s.sampleType === 4 && s.sampleLink < shdrs.length
+          ? s.sampleLink
+          : -1;
+    if (rightIdx >= 0 && rightIdx < shdrs.length) {
+      const right = shdrs[rightIdx];
+      if (right && right.sampleRate === s.sampleRate && (pairedRightIdx !== undefined || right.sampleType === 2)) {
+        const rightLen = Math.min(srcLen, right.end - right.start);
+        const mixed = new Int16Array(srcLen);
+        for (let i = 0; i < rightLen; i++) {
+          mixed[i] = Math.round((raw[i]! + smpl[right.start + i]!) * 0.5);
+        }
+        for (let i = rightLen; i < srcLen; i++) mixed[i] = raw[i]!;
+        monoRaw = mixed;
+      }
+    }
     let pcm: Int16Array;
     let rate = s.sampleRate;
     let startLoop = Math.max(0, s.startLoop - s.start);
@@ -181,20 +201,20 @@ function extractSf2(inputPath: string, outputPath: string, targetRate: number): 
 
     if (targetRate > 0 && s.sampleRate > targetRate) {
       const ratio = s.sampleRate / targetRate;
-      const newLen = Math.max(8, Math.round(raw.length / ratio));
+      const newLen = Math.max(8, Math.round(monoRaw.length / ratio));
       pcm = new Int16Array(newLen);
       for (let i = 0; i < newLen; i++) {
         const pos = i * ratio;
         const i0 = Math.floor(pos);
-        const i1 = Math.min(raw.length - 1, i0 + 1);
+        const i1 = Math.min(monoRaw.length - 1, i0 + 1);
         const f = pos - i0;
-        pcm[i] = Math.round(raw[i0]! * (1 - f) + raw[i1]! * f);
+        pcm[i] = Math.round(monoRaw[i0]! * (1 - f) + monoRaw[i1]! * f);
       }
       rate = targetRate;
       startLoop = Math.max(0, Math.min(newLen - 1, Math.round(startLoop / ratio)));
       endLoop = Math.max(startLoop, Math.min(newLen, Math.round(endLoop / ratio)));
     } else {
-      pcm = new Int16Array(raw);
+      pcm = new Int16Array(monoRaw);
     }
 
     // Smooth fade-out if we truncated a non-looped sample
@@ -271,8 +291,10 @@ function extractSf2(inputPath: string, outputPath: string, targetRate: number): 
         return 0;
       })();
 
-      interface IZoneInfo { gens: Gen[]; smpIdx: number; kLo: number; kHi: number; vLo: number; vHi: number; }
+      interface IZoneInfo { gens: Gen[]; smpIdx: number; pairedRightIdx?: number; kLo: number; kHi: number; vLo: number; vHi: number; }
       const rawIZones: IZoneInfo[] = [];
+      let droppedStereo = false;
+      const toSigned16 = (u: number) => (u >= 0x8000 ? u - 0x10000 : u);
 
       for (let ibi = iBagStart; ibi < iBagEnd; ibi++) {
         const ig = igens.slice(ibags[ibi]!, ibags[ibi + 1]!);
@@ -282,9 +304,28 @@ function extractSf2(inputPath: string, outputPath: string, targetRate: number): 
           continue;
         }
         const oldSmp = shdrs[smpGen.amount]!;
-        if (oldSmp.sampleType === 2) continue; // skip rightSample duplicate
+        if (oldSmp.sampleType === 2) {
+          droppedStereo = true;
+          continue; // skip rightSample duplicate (downmixed into leftSample)
+        }
         const [kLo, kHi] = getRange(ig, 43);
         const [vLo, vHi] = getRange(ig, 44);
+        // Some stereo instruments (e.g. MuseScore_General Strings) store L/R pairs as two
+        // monoSample zones with identical key/vel ranges where iGlobal sets pan=-500 and the
+        // right zone sets pan=+500. Collapse those pairs to mono just like sampleType 4/2.
+        const panGen = ig.find((g) => g.oper === 17);
+        const globalPan = iGlobal?.find((g) => g.oper === 17);
+        const effPan = panGen ? toSigned16(panGen.amount) : globalPan ? toSigned16(globalPan.amount) : 0;
+        if (effPan === 500) {
+          const mate = rawIZones.find(
+            (z) => z.kLo === kLo && z.kHi === kHi && z.vLo === vLo && z.vHi === vHi && z.pairedRightIdx === undefined,
+          );
+          if (mate) {
+            mate.pairedRightIdx = smpGen.amount;
+            droppedStereo = true;
+            continue;
+          }
+        }
         rawIZones.push({ gens: ig, smpIdx: smpGen.amount, kLo, kHi, vLo, vHi });
       }
 
@@ -310,29 +351,42 @@ function extractSf2(inputPath: string, outputPath: string, targetRate: number): 
             keptIZones.push({ ...z });
           }
         }
-        // Widen kept zones to cover [0..127] seamlessly so no note can ever miss a zone
+        // Widen kept zones to cover [0..127] seamlessly with no gaps or overlaps.
+        // Snapshot original bounds first so earlier mutations don't skew later midpoints.
+        const origBounds = keptIZones.map((z) => ({ kLo: z.kLo, kHi: z.kHi }));
         for (let i = 0; i < keptIZones.length; i++) {
           const z = keptIZones[i]!;
-          const lo = i === 0 ? 0 : Math.floor((keptIZones[i - 1]!.kHi + z.kLo) / 2) + 1;
-          const hi = i === keptIZones.length - 1 ? 127 : Math.floor((z.kHi + keptIZones[i + 1]!.kLo) / 2);
+          const lo = i === 0 ? 0 : keptIZones[i - 1]!.kHi + 1;
+          const hi =
+            i === keptIZones.length - 1
+              ? 127
+              : Math.min(127, Math.max(lo, Math.floor((origBounds[i]!.kHi + origBounds[i + 1]!.kLo) / 2)));
           z.kLo = lo;
-          z.kHi = Math.max(lo, hi);
+          z.kHi = hi;
         }
       }
 
       if (keptIZones.length === 0) continue;
       const newIZones: Zone[] = [];
-      if (iGlobal) newIZones.push({ gens: iGlobal });
+      const instCollapsedStereo = droppedStereo || keptIZones.some((iz) => shdrs[iz.smpIdx]!.sampleType !== 1);
+      if (iGlobal) {
+        const cleanedGlobal = instCollapsedStereo ? iGlobal.filter((g) => g.oper !== 17) : iGlobal;
+        if (cleanedGlobal.length > 0) newIZones.push({ gens: cleanedGlobal });
+      }
 
       for (const iz of keptIZones) {
         const mode = iz.gens.find((g) => g.oper === 54)?.amount ?? globalSampleMode;
-        const newSmpIdx = remapSample(iz.smpIdx, mode);
-        // Strip velRange (so single layer covers 0..127) and address offsets (invalid after resample)
+        const oldSmp = shdrs[iz.smpIdx]!;
+        const collapsedStereo = instCollapsedStereo || oldSmp.sampleType !== 1 || iz.pairedRightIdx !== undefined;
+        const newSmpIdx = remapSample(iz.smpIdx, mode, iz.pairedRightIdx);
+        // Strip velRange (so single layer covers 0..127), pan (gen 17) on collapsed stereo pairs
+        // so left-channel hard-pan (-500) isn't kept as mono pan, and address offsets (invalid after resample).
         const stripped = iz.gens.filter(
           (g) =>
             g.oper !== 44 &&
             g.oper !== 43 &&
             g.oper !== 53 &&
+            !(collapsedStereo && g.oper === 17) &&
             !(targetRate > 0 && (g.oper === 0 || g.oper === 1 || g.oper === 2 || g.oper === 3 || g.oper === 4 || g.oper === 12 || g.oper === 45 || g.oper === 50)),
         );
         // keyRange must be first generator if present; sampleID must be last

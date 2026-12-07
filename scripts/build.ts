@@ -127,12 +127,17 @@ function copySoundFont(outdir: string): void {
   cpSync(join(ROOT, "packages/web/vendor/soundfont"), join(outdir, "soundfont"), { recursive: true });
 }
 
+function copyAudioFx(outdir: string): void {
+  cpSync(join(ROOT, "packages/web/vendor/audio-fx"), join(outdir, "audio-fx"), { recursive: true });
+}
+
 /** Builds the site: `index.html`, its script, `libopenmpt/` and `games/<folder>/` for every app. */
 export async function buildSite(outdir = join(ROOT, "dist"), minify = true): Promise<void> {
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "site/index.html"), outdir, minify);
   copyLibOpenMpt(outdir);
   copySoundFont(outdir);
+  copyAudioFx(outdir);
   for (const game of await apps()) await pack(game, join(outdir, "games", game.folder));
   // GitHub Pages serves the folder as it is, without running Jekyll over it.
   writeFileSync(join(outdir, ".nojekyll"), "");
@@ -147,6 +152,7 @@ export async function buildApp(folder: string, minify = true): Promise<string> {
   await bundle(join(ROOT, "apps", folder, "index.html"), outdir, minify);
   copyLibOpenMpt(outdir);
   copySoundFont(outdir);
+  copyAudioFx(outdir);
   await pack(game, join(outdir, "pack"));
   return outdir;
 }
