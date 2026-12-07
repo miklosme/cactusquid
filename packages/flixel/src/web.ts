@@ -33,6 +33,10 @@ export interface BootFlixelOptions {
   width?: number;
   height?: number;
   zoom?: number;
+  /** Initial SWF stage frame rate (falls back to `GameCtor.SWF_META.frameRate` or 60). */
+  frameRate?: number;
+  /** Initial SWF stage background color (falls back to `GameCtor.SWF_META.backgroundColor` or `0xffffff`). */
+  backgroundColor?: number;
   storagePrefix?: string;
   /** Called when the game stops on a runtime error. Without it the error is shown below the canvas. */
   onError?: (error: unknown) => void;
@@ -618,6 +622,8 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     width,
     height,
     zoom,
+    frameRate: opts.frameRate,
+    backgroundColor: opts.backgroundColor,
     assets: store,
     audio,
     storage,
@@ -631,6 +637,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
       }
     },
   });
+  (canvas as HTMLCanvasElement & { __flxHost?: FlxHost }).__flxHost = host;
 
   // Prepare staged preload progress state before frame 1 paints; network fetches start
   // right after frame 1 paints so the Preloader appears immediately.
@@ -818,6 +825,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   };
 
   let lastStepTime = performance.now();
+  let lastFrameRate = host.stage.frameRate > 0 ? host.stage.frameRate : 60;
 
   // Flash Player 10.1+ throttles hidden tabs to 8 fps while audio is active and 2 fps when
   // silent, and dispatches Event.DEACTIVATE (which causes FlxGame to pause gameplay and sounds).
@@ -837,19 +845,29 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
 
   const tick = (now: number) => {
     if (stopped || document.hidden) return;
-    const fps = host.stage.frameRate || 60;
+    if (now < lastStepTime) lastStepTime = now;
+    const fps = host.stage.frameRate > 0 ? host.stage.frameRate : 60;
     const stepMs = 1000 / fps;
+    if (fps !== lastFrameRate) {
+      lastFrameRate = fps;
+      if (now - lastStepTime > stepMs) lastStepTime = now - stepMs;
+    }
     // Dispatch at most one ENTER_FRAME per display refresh (as Flash Player does), with a 1 ms
-    // tolerance so 60 Hz displays don't skip frames on minor vblank jitter. Slow frames pass real
-    // elapsed time to getTimer()/TweenLite and FlxGame clamps FlxG.elapsed to MAX_ELAPSED.
+    // tolerance so 60 Hz displays don't skip frames on minor vblank jitter. Advance lastStepTime
+    // by stepMs (clamped when behind) so fractional refresh ratios track stage.frameRate accurately.
     if (now - lastStepTime >= stepMs - 1) {
-      lastStepTime = now;
+      lastStepTime = now - lastStepTime > stepMs * 2 ? now : Math.min(now, lastStepTime + stepMs);
       try {
         host.step();
         present();
       } catch (error) {
         fail(error);
         return;
+      }
+      const nextFps = host.stage.frameRate > 0 ? host.stage.frameRate : 60;
+      if (nextFps !== lastFrameRate) {
+        lastFrameRate = nextFps;
+        lastStepTime = now;
       }
     }
     if (!stopped) rafId = requestAnimationFrame(tick);

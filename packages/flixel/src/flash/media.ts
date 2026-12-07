@@ -1,7 +1,7 @@
 // Minimal faithful implementation of `flash.media.*`.
 
 import { getPlatform, type AudioChannelHandle } from "../ports.ts";
-import { Event, EventDispatcher } from "./events.ts";
+import { Event, EventDispatcher, IOErrorEvent } from "./events.ts";
 
 export class SoundTransform {
   constructor(public volume = 1, public pan = 0) {}
@@ -42,9 +42,9 @@ export class SoundChannel extends EventDispatcher {
 export class Sound extends EventDispatcher {
   protected readonly _assetId: string;
 
-  constructor(assetId = "") {
+  constructor(assetId: string | any = "") {
     super();
-    this._assetId = assetId;
+    this._assetId = typeof assetId === "string" ? assetId : "";
   }
 
   /** Length of the sound in milliseconds, matching Flash `flash.media.Sound.length`. */
@@ -53,7 +53,9 @@ export class Sound extends EventDispatcher {
   }
 
   load(_req: any): void {
-    // External URL sound loading not used by embedded game audio.
+    // External URL sound streaming is unreachable offline and unused by embedded game audio;
+    // behave as a failed connection (IO_ERROR), matching Flash Player offline.
+    this.dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, "offline"));
   }
 
   play(startTime = 0, loops = 0, sndTransform: SoundTransform | null = null): SoundChannel | null {

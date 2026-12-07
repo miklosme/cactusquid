@@ -4,6 +4,7 @@ import { encodePng } from "@cactusquid/flixel/node";
 import { loadHotThrottleAssets } from "./src/assets.ts";
 import { BurningEnthusiasm, FlxG, GameData, MenuState, Preloader, registerAllClasses } from "./src/generated/index.ts";
 import { FlxSprite } from "./src/generated/org/flixel/FlxSprite.ts";
+import { FlxKong } from "./src/generated/org/flixel/data/FlxKong.ts";
 
 // Deterministic seeded Math.random for reproducible tests.
 function withSeed<T>(seed: number, fn: () => T): T {
@@ -811,6 +812,70 @@ describe("Hot Throttle", () => {
       expect(FlxG.mute).toBe(true);
       tap(host, 77);
       expect(FlxG.mute).toBe(false);
+    });
+  }, { timeout: 30_000 });
+
+  test("Preloader runs at SWF 30 fps, FlxGame switches to 60 fps and 10 fps on pause, and FlxKong stays null offline", () => {
+    withSeed(19, () => {
+      const host = bootGame({ usePreloader: true });
+      const pre = host.game as any;
+      expect(host.stage.frameRate).toBe(30);
+      expect(host.stage.stageWidth).toBe(800);
+      expect(host.stage.stageHeight).toBe(600);
+      expect(host.stage.color).toBe(0xffffff);
+      expect(host.stage.scaleMode).toBe("noBorder");
+      expect(host.stage.align).toBe("TL");
+      expect(host.steps).toBe(0);
+
+      // Hold preloader in loading state and verify tummy bar + 30 fps timing (30 frames = 1.0 s).
+      pre.framesLoaded = 1;
+      pre.root.loaderInfo.bytesTotal = 1000;
+      pre.root.loaderInfo.bytesLoaded = 250;
+      host.stepFrames(15); // 0.5 s at 30 fps
+      expect(host.steps).toBe(15);
+      expect(host.platform.nowMs).toBeCloseTo(500, 2);
+      expect(host.stage.frameRate).toBe(30);
+      expect(pre.loadingTummy.visible).toBe(true);
+      expect(pre.loadingTummy.scrollRect.height).toBeCloseTo(pre.loadingTummyHeight * 0.25, 3);
+      // Scrolling background tween (13 s for 320 px) advances 0.5 s => ~12.31 px at 30 fps.
+      expect(pre._bg.y).toBeCloseTo((320 * 0.5) / 13, 2);
+
+      // Finish loading: 30 more frames (1.0 s total) completes the 0.45 s crowd & 0.7 s button tweens at 30 fps.
+      pre.root.loaderInfo.bytesLoaded = 1000;
+      pre.framesLoaded = pre.totalFrames;
+      host.stepFrames(30);
+      expect(host.stage.frameRate).toBe(30);
+      expect(pre.doneLoading).toBe(true);
+      expect(pre.playButton.visible).toBe(true);
+      expect(pre.crowdLeft.x).toBe(0);
+      expect(pre.crowdRight.x).toBe(0);
+
+      // Clicking CLICK TO PLAY mounts BurningEnthusiasm; FlxGame raises stage.frameRate to 60 and sets SHOW_ALL/LEFT.
+      host.mouseMove(200, 250);
+      host.mouseDown();
+      host.mouseUp();
+      host.stepFrames(3);
+      expect(host.stage.frameRate).toBe(60);
+      expect(host.stage.scaleMode).toBe("showAll");
+      expect(host.stage.align).toBe("L");
+      expect(FlxG.state).toBeInstanceOf(MenuState);
+
+      // Pausing drops stage.frameRate to 10; resuming restores 60.
+      host.deactivate();
+      host.step();
+      expect(FlxG.pause).toBe(true);
+      expect(host.stage.frameRate).toBe(10);
+      host.activate();
+      host.step();
+      expect(FlxG.pause).toBe(false);
+      expect(host.stage.frameRate).toBe(60);
+
+      // FlxKong is never constructed by the game; if init() is called offline, API stays null cleanly.
+      expect(FlxG.kong).toBeNull();
+      const kong = new FlxKong();
+      host.stage.addChild(kong);
+      kong.init();
+      expect(kong.API).toBeNull();
     });
   }, { timeout: 30_000 });
 });

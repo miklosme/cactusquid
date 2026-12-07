@@ -2,7 +2,7 @@
 // Flixel 2.x renders entirely by blitting `BitmapData` onto `FlxG.buffer`.
 
 import { getPlatform, NotImplemented } from "../ports.ts";
-import { EventDispatcher } from "./events.ts";
+import { EventDispatcher, IOErrorEvent } from "./events.ts";
 import { ColorTransform, Matrix, Point, Rectangle } from "./geom.ts";
 
 export class BlendMode {
@@ -28,7 +28,19 @@ export class StageScaleMode {
 export class StageAlign {
   static readonly TOP_LEFT = "TL";
   static readonly TOP = "T";
+  static readonly TOP_RIGHT = "TR";
   static readonly LEFT = "L";
+  static readonly RIGHT = "R";
+  static readonly BOTTOM_LEFT = "BL";
+  static readonly BOTTOM = "B";
+  static readonly BOTTOM_RIGHT = "BR";
+}
+
+export class StageQuality {
+  static readonly LOW = "low";
+  static readonly MEDIUM = "medium";
+  static readonly HIGH = "high";
+  static readonly BEST = "best";
 }
 
 function clampByte(v: number): number {
@@ -146,8 +158,12 @@ export class BitmapData {
     // No-op in JS GC environment.
   }
 
-  lock(): void {}
-  unlock(): void {}
+  lock(): void {
+    // Rendering is software-blitted on demand; Flash's dirty-region lock hint has no observable effect.
+  }
+  unlock(): void {
+    // Paired with lock(); no-op for software-blitted BitmapData.
+  }
 
   fillRect(rect: Rectangle, color: number): void {
     const c = color >>> 0;
@@ -958,8 +974,16 @@ export class MovieClip extends Sprite {
   framesLoaded = 2;
   totalFrames = 2;
   currentFrame = 1;
-  stop(): void {}
-  play(): void {}
+  private _playing = true;
+  stop(): void {
+    this._playing = false;
+  }
+  play(): void {
+    this._playing = true;
+  }
+  get isPlaying(): boolean {
+    return this._playing;
+  }
   nextFrame(): void {
     if (this.currentFrame < this.totalFrames) this.currentFrame++;
   }
@@ -968,31 +992,43 @@ export class MovieClip extends Sprite {
   }
   gotoAndStop(frame: number): void {
     this.currentFrame = frame;
+    this._playing = false;
   }
   gotoAndPlay(frame: number): void {
     this.currentFrame = frame;
+    this._playing = true;
   }
 }
 
 export class Stage extends DisplayObjectContainer {
   stageWidth: number;
   stageHeight: number;
-  frameRate = 60;
-  scaleMode = StageScaleMode.NO_SCALE;
-  align = StageAlign.TOP_LEFT;
+  frameRate: number;
+  color: number;
+  scaleMode = StageScaleMode.SHOW_ALL;
+  align = "";
+  quality = StageQuality.HIGH;
   showDefaultContextMenu = false;
 
-  constructor(width = 800, height = 600) {
+  constructor(width = 800, height = 600, frameRate = 60, color = 0xffffff) {
     super();
     this.stageWidth = width;
     this.stageHeight = height;
+    this.frameRate = frameRate;
+    this.color = color & 0xffffff;
     this.stage = this;
   }
 }
 
 export class Loader extends DisplayObjectContainer {
   readonly contentLoaderInfo = new LoaderInfo();
+  get content(): DisplayObject | null {
+    return this.contentLoaderInfo.content;
+  }
   load(_req: any): void {
-    // External SWF loading (e.g. Kongregate API) is a no-op on the web; servers are gone.
+    // External SWF loading (e.g. Kongregate API) cannot reach defunct servers on the web;
+    // behave as an offline/failed connection (dispatch IO_ERROR, never COMPLETE), matching
+    // Flash Player when offline and leaving content null.
+    this.contentLoaderInfo.dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, "offline"));
   }
 }

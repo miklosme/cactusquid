@@ -31,6 +31,10 @@ export interface FlxHostOptions {
   width?: number;
   height?: number;
   zoom?: number;
+  /** Initial SWF stage frame rate (e.g. 30 from `[SWF(frameRate="30")]`). Falls back to `GameCtor.SWF_META.frameRate` or 60. */
+  frameRate?: number;
+  /** Initial SWF stage background color (24-bit RGB). Falls back to `GameCtor.SWF_META.backgroundColor` or `0xffffff`. */
+  backgroundColor?: number;
   assets?: AssetStore;
   audio?: AudioPort;
   storage?: StoragePort;
@@ -52,6 +56,8 @@ export class FlxHost {
   readonly width: number;
   readonly height: number;
   readonly zoom: number;
+  /** Count of Flash `ENTER_FRAME` frames stepped since host creation. */
+  steps = 0;
   private readonly openedUrls: string[] = [];
   private readonly clock: (() => number) | null;
   private readonly clockOriginMs: number;
@@ -86,7 +92,10 @@ export class FlxHost {
     TweenLite.reset();
     setPlatform(this.platform);
 
-    this.stage = new Stage(this.width * this.zoom, this.height * this.zoom);
+    const swfMeta = (GameCtor as any).SWF_META as { frameRate?: number; backgroundColor?: number } | undefined;
+    const initialFrameRate = opts.frameRate ?? swfMeta?.frameRate ?? 60;
+    const initialBgColor = opts.backgroundColor ?? swfMeta?.backgroundColor ?? 0xffffff;
+    this.stage = new Stage(this.width * this.zoom, this.height * this.zoom, initialFrameRate, initialBgColor);
     _setPendingDocumentStage(this.stage);
     try {
       this.game = new GameCtor();
@@ -99,7 +108,7 @@ export class FlxHost {
   /**
    * Advance one Flash `ENTER_FRAME` tick.
    * With a wall-clock (`opts.clock`), calling `step()` with no argument computes the real elapsed
-   * seconds since the previous step. Without a wall-clock, `dtSec` defaults to `1 / 60`.
+   * seconds since the previous step. Without a wall-clock, `dtSec` defaults to `1 / stage.frameRate`.
    */
   step(dtSec?: number): void {
     let dt: number;
@@ -108,10 +117,12 @@ export class FlxHost {
       dt = dtSec !== undefined ? dtSec : Math.max(0, (now - this.lastStepNowMs) / 1000);
       this.lastStepNowMs = now;
     } else {
-      dt = dtSec ?? 1 / 60;
+      const fps = this.stage.frameRate > 0 ? this.stage.frameRate : 60;
+      dt = dtSec ?? 1 / fps;
       this.platform.nowMs += dt * 1000;
       this.lastStepNowMs = this.platform.nowMs;
     }
+    this.steps++;
     TweenLite.advance(dt);
     // In Flash, ENTER_FRAME is broadcast to every DisplayObject on the stage.
     const targets: DisplayObject[] = [];
@@ -126,8 +137,8 @@ export class FlxHost {
     for (const t of targets) t.dispatchEvent(ev);
   }
 
-  /** Advance `count` fixed 60fps frames. */
-  stepFrames(count: number, dtSec = 1 / 60): void {
+  /** Advance `count` frames (each `dtSec` seconds, or `1 / stage.frameRate` when omitted). */
+  stepFrames(count: number, dtSec?: number): void {
     for (let i = 0; i < count; i++) this.step(dtSec);
   }
 
@@ -223,7 +234,8 @@ export class FlxHost {
       return out;
     }
     // Preloader or other stage display list before FlxGame is created.
-    const out = new BitmapData(this.width, this.height, false, 0xffffffff);
+    const bg = (0xff000000 | (this.stage.color & 0xffffff)) >>> 0;
+    const out = new BitmapData(this.width, this.height, false, bg);
     const scale = new Matrix(1 / this.zoom, 0, 0, 1 / this.zoom, 0, 0);
     out.draw(this.game, scale);
     return out;
