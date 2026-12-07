@@ -443,9 +443,13 @@ describe("cactus-arcade-ii launcher and twin children", () => {
     }
     expect(roomName(g)).toBe("intro");
 
-    // Escape on intro opens bgm_Unload error dialog; Enter dismisses it and ends the game.
-    tapKey(g, 27, 1, 2);
-    if (g.dialogs.isOpen) g.dialogs.dismiss();
+    // Escape on intro calls bgm_Unload() with no argument (objExit.gml:9), which triggers
+    // show_error via bgm_UnloadById(0) returning 0; assert the error dialog opens, dismiss it, and exit.
+    g.keyDown(27);
+    g.step();
+    g.keyUp(27);
+    expect(g.dialogs.isOpen).toBe(true);
+    g.dialogs.dismiss();
     stepN(g, 4);
     assertReturnedToLauncher(launcher, host, "pingpong");
   });
@@ -453,7 +457,7 @@ describe("cactus-arcade-ii launcher and twin children", () => {
   // =========================================================================
   // 6. protogandaii (differs from protoganda-2: rockets, big_bullet, draw_lighting)
   // =========================================================================
-  test("protogandaii: launched from arcade, splash -> title -> play, shoots/scores, dies, quits", () => {
+  test("protogandaii: launched from arcade, splash -> title -> play, damages boss & advances level, dies, quits", () => {
     const { launcher, host } = startLauncher(1);
     const child = launchChild(launcher, host, "protogandaii");
     const g = child.game;
@@ -474,41 +478,53 @@ describe("cactus-arcade-ii launcher and twin children", () => {
     expect(p0.x).toBeGreaterThan(x0);
     expect(instancesOf(g, "bullet").length).toBeGreaterThan(0);
 
-    // Fight the boss while dodging ebullets until boss energie drops significantly (and/or level advances) and witness a death.
+    // Protoganda II has no score variable; progress is boss damage (enemy.energie) and level advancement (global.level).
+    // Fight the first boss until it is destroyed and global.level advances past 2.
     const boss0 = instancesOf(g, "enemy")[0]!;
     const initBossHp = Number(boss0.vars.energie ?? 72);
     let minBossHp = initBossHp;
     let maxLevel = Number(g.globals.level ?? 0);
     let sawDeath = false;
-    for (let s = 0; s < 3500 && !g.ended; s++) {
+    for (let s = 0; s < 8000 && !g.ended; s++) {
       maxLevel = Math.max(maxLevel, Number(g.globals.level ?? 0));
       const boss = instancesOf(g, "enemy")[0];
       if (boss) minBossHp = Math.min(minBossHp, Number(boss.vars.energie ?? initBossHp));
       const p = instancesOf(g, "player")[0];
       if (!p) {
         sawDeath = true;
-        if (minBossHp < initBossHp - 10 || maxLevel > 2) break;
+        if (minBossHp < initBossHp - 10 && maxLevel >= 3) break;
         if (instancesOf(g, "part").length === 0 && s % 10 === 0) tapKey(g, 13, 1, 2);
         else g.step();
         continue;
       }
+      if (minBossHp < initBossHp - 10 && maxLevel >= 3) break;
       releaseAllKeys(g);
-      const threat = instancesOf(g, "ebullet").find(
-        (b) => Math.abs(b.x - p.x) < 35 && b.y < p.y && p.y - b.y < 140,
-      );
-      const target = instancesOf(g, "part")[0] ?? boss;
+      const threats = [
+        ...instancesOf(g, "ebullet"),
+        ...instancesOf(g, "part").filter((b) => b.gravity > 0),
+      ].filter((b) => Math.hypot(b.x - p.x, b.y - p.y) < 85 && b.y < p.y + 20);
+      const threat = threats.sort(
+        (a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y),
+      )[0];
+      const target = instancesOf(g, "part").find((pt) => Number(pt.vars.energie ?? 0) > 0) ?? boss;
       if (threat) {
         if (threat.x >= p.x && p.x > 60) g.keyDown(37);
-        else g.keyDown(39);
+        else if (p.x < 580) g.keyDown(39);
+        else g.keyDown(37);
+        if (threat.y < p.y && p.y < 420) g.keyDown(40);
+        else if (p.y > 300) g.keyDown(38);
       } else if (target) {
         if (p.x < target.x - 4) g.keyDown(39);
         else if (p.x > target.x + 4) g.keyDown(37);
+        if (p.y < 360) g.keyDown(40);
+        else if (p.y > 390) g.keyDown(38);
       }
-      if (s % 4 < 2) g.keyDown(90);
+      g.keyDown(90);
       g.step();
     }
     releaseAllKeys(g);
-    expect(minBossHp < initBossHp - 10 || maxLevel > 2).toBe(true);
+    expect(minBossHp).toBeLessThan(initBossHp - 10);
+    expect(maxLevel).toBeGreaterThan(2);
 
     // If player didn't die yet, fly into enemy bullets until destroyed.
     if (!sawDeath) {
@@ -562,11 +578,39 @@ describe("cactus-arcade-ii launcher and twin children", () => {
     expect(cody.x).toBeGreaterThan(x0);
 
     const ammo0 = Number(g.globals.ammo);
-    g.mouseMove(cody.x + 150, cody.y);
-    g.mouseDown(1);
-    stepN(g, 12);
+    // Aim at the nearest zombie (in screen coordinates relative to view 0) and fire until at least one zombie is killed.
+    const initialZombieIds = new Set(instancesOf(g, "objZombie").map((z) => z.id));
+    expect(initialZombieIds.size).toBeGreaterThan(0);
+    let killedZombie = false;
+    let sawExplosionOrChunk = false;
+    for (let s = 0; s < 400 && !killedZombie; s++) {
+      const p = instancesOf(g, "objCody")[0];
+      if (!p) break;
+      const zombies = instancesOf(g, "objZombie");
+      const target = zombies.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      if (target) {
+        const vx = g.room.views[0]?.x ?? 0;
+        const vy = g.room.views[0]?.y ?? 0;
+        g.mouseMove(target.x - vx, target.y - vy);
+        g.mouseDown(1);
+      }
+      g.step();
+      if (instancesOf(g, "objChunk").length > 0 || instancesOf(g, "objExplosion").length > 0) {
+        sawExplosionOrChunk = true;
+      }
+      const aliveIds = new Set(instancesOf(g, "objZombie").map((z) => z.id));
+      for (const id of initialZombieIds) {
+        if (!aliveIds.has(id)) {
+          killedZombie = true;
+          break;
+        }
+      }
+    }
     g.mouseUp(1);
     expect(Number(g.globals.ammo)).toBeLessThan(ammo0);
+    expect(killedZombie).toBe(true);
+    expect(sawExplosionOrChunk).toBe(true);
+    expect(instancesOf(g, "objCody").length).toBe(1);
 
     // Walk back left to x=1920 and stand still until zombies drain energie and destroy objCody.
     g.keyDown(65);
@@ -635,17 +679,20 @@ describe("cactus-arcade-ii launcher and twin children", () => {
   // =========================================================================
   // 9. thisisinfinity (differs from this-is-infinity: recreates surf, climbs any solid)
   // =========================================================================
-  test("thisisinfinity: launched from arcade, 3D forest WASD+mouse, enters portal & completes rmLevel1, quits", () => {
+  test("thisisinfinity: launched from arcade, 3D forest WASD+mouse, completes rmLevel1 & rmLevel4, quits", () => {
     const { launcher, host } = startLauncher(1);
     const child = launchChild(launcher, host, "thisisinfinity");
     const g = child.game;
 
     expect(roomName(g)).toBe("rmForest");
-    // Steer camera east into objPortal1 (720, 192) -> rmLevel1.
-    const steerTo = (tx: number, ty: number, expectedRoom: string, maxSteps = 600) => {
+    expect(Number(g.globals.level)).toBe(0);
+
+    const steerTo = (tx: number, ty: number, expectedRoom: string, maxSteps = 900) => {
       for (let i = 0; i < maxSteps && roomName(g) === expectedRoom; i++) {
         const c = instancesOf(g, "objCamera")[0];
-        if (!c) break;
+        if (!c || Math.hypot(tx - c.x, ty - c.y) < 2) break;
+        const px = c.x;
+        const py = c.y;
         const desired = ((Math.atan2(c.y - ty, tx - c.x) * 180) / Math.PI + 360) % 360;
         const cur = ((Number(c.vars.dir) % 360) + 360) % 360;
         let diff = desired - cur;
@@ -655,25 +702,46 @@ describe("cactus-arcade-ii launcher and twin children", () => {
         g.keyDown(87);
         g.step();
         g.keyUp(87);
+        if (Math.abs(diff) < 10 && Math.hypot(c.x - px, c.y - py) < 0.2) {
+          g.keyDown(68);
+          for (let k = 0; k < 12 && roomName(g) === expectedRoom; k++) g.step();
+          g.keyUp(68);
+        }
       }
     };
 
+    // Steer camera east into objPortal1 (720, 192) -> rmLevel1.
     steerTo(720, 192, "rmForest", 600);
+    for (let i = 0; i < 100 && roomName(g) === "rmForest"; i++) g.step();
     expect(roomName(g)).toBe("rmLevel1");
 
-    // Verify mouse look works in 3D and push against a solid wall with W to verify bundle-specific climbing (z rises).
+    // Verify mouse look works in 3D.
     const c1 = instancesOf(g, "objCamera")[0]!;
     const dir1 = Number(c1.vars.dir);
     g.mouseMoveDelta(40, -20);
     g.step();
     expect(Number(c1.vars.dir)).not.toBe(dir1);
 
-    const z0 = Number(c1.vars.z ?? 0);
-    steerTo(16, 16, "rmLevel1", 200);
-    g.keyDown(87);
-    stepN(g, 30);
-    g.keyUp(87);
-    expect(Number(c1.vars.z ?? 0)).toBeGreaterThanOrEqual(z0);
+    // Collect every objPickUp in rmLevel1 -> wait=150 countdown + fade back to rmForest with global.level=1.
+    const pickups = instancesOf(g, "objPickUp");
+    expect(pickups.length).toBeGreaterThan(0);
+    for (const p of pickups) {
+      steerTo(p.x, p.y, "rmLevel1", 1200);
+    }
+    for (let i = 0; i < 300 && roomName(g) === "rmLevel1"; i++) g.step();
+    expect(roomName(g)).toBe("rmForest");
+    expect(Number(g.globals.level)).toBe(1);
+
+    // Also clear rmLevel4 via objPortal4 (336, 392) -> collect all objCones -> returns to rmForest with global.level=2.
+    steerTo(336, 392, "rmForest", 1200);
+    for (let i = 0; i < 100 && roomName(g) === "rmForest"; i++) g.step();
+    expect(roomName(g)).toBe("rmLevel4");
+    for (const cone of [...instancesOf(g, "objCone")]) {
+      steerTo(cone.x, cone.y, "rmLevel4", 1200);
+    }
+    for (let i = 0; i < 100 && roomName(g) === "rmLevel4"; i++) g.step();
+    expect(roomName(g)).toBe("rmForest");
+    expect(Number(g.globals.level)).toBe(2);
 
     tapKey(g, 27, 2, 4);
     assertReturnedToLauncher(launcher, host, "thisisinfinity");
@@ -732,7 +800,7 @@ describe("cactus-arcade-ii launcher and twin children", () => {
   // =========================================================================
   // 11. xoldiers (identical to standalone xoldiers)
   // =========================================================================
-  test("xoldiers: launched from arcade, name -> menu -> briefing -> rmLevel1, fights/scores, quits via QUIT menu", () => {
+  test("xoldiers: launched from arcade, name -> menu -> briefing -> rmLevel1, destroys castle & scores, quits via QUIT menu", () => {
     const { launcher, host } = startLauncher(1);
     const child = launchChild(launcher, host, "xoldiers");
     const g = child.game;
@@ -758,32 +826,42 @@ describe("cactus-arcade-ii launcher and twin children", () => {
     expect(p0.x).toBeGreaterThan(x0);
     expect(instancesOf(g, "bullet").length).toBeGreaterThan(0);
 
-    // Fight enemies with Z and grenades (C) until score rises and at least one soldier is lost.
+    // Fight enemies and destroy at least one castle in rmLevel1.
+    const initialCastles = instancesOf(g, "castle").length;
+    expect(initialCastles).toBeGreaterThan(0);
     let maxScore = 0;
-    let soldierDrops = 0;
-    let prevSoldiers = instancesOf(g, "player").length;
-    for (let s = 0; s < 2500 && roomName(g) === "rmLevel1"; s++) {
+    let minCastles = initialCastles;
+    for (let s = 0; s < 4000 && roomName(g) === "rmLevel1"; s++) {
+      const castles = instancesOf(g, "castle");
+      minCastles = Math.min(minCastles, castles.length);
       const players = instancesOf(g, "player");
-      if (players.length < prevSoldiers) soldierDrops++;
-      prevSoldiers = players.length;
       const ctrl = instancesOf(g, "controller")[0];
       maxScore = Math.max(maxScore, Number(g.globals.gamescore ?? 0) + Number(ctrl?.vars.levelscore ?? 0));
-      if (maxScore > 0 && soldierDrops > 0) break;
-      if (players.length === 0) break;
+      if (minCastles < initialCastles && maxScore > 0) break;
+      if (players.length === 0) {
+        tapKey(g, 13, 1, 2);
+        continue;
+      }
       const pl = players[0]!;
-      const target = instancesOf(g, "enemy")[0] ?? instancesOf(g, "castle")[0];
+      const target = instancesOf(g, "enemy")[0] ?? castles[0];
       releaseAllKeys(g);
       if (target) {
-        if (pl.x < target.x - 40) g.keyDown(39);
-        else if (pl.x > target.x + 40) g.keyDown(37);
+        const dist = Math.hypot(pl.x - target.x, pl.y - target.y);
+        if (dist > 110) {
+          if (pl.x < target.x - 20) g.keyDown(39);
+          else if (pl.x > target.x + 20) g.keyDown(37);
+        } else if (dist < 60) {
+          if (pl.x < target.x) g.keyDown(37);
+          else g.keyDown(39);
+        }
         if (pl.y < target.y - 6) g.keyDown(40);
         else if (pl.y > target.y + 6) g.keyDown(38);
       }
       if (s % 6 < 3) g.keyDown(90);
-      if (s % 45 === 0) g.keyDown(67);
       g.step();
     }
     releaseAllKeys(g);
+    expect(minCastles).toBeLessThan(initialCastles);
     expect(maxScore).toBeGreaterThan(0);
 
     // Quit xoldiers: Escape returns to rmMenu (or selects QUIT=3 on rmMenu), then Enter quits!

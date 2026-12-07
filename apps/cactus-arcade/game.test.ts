@@ -326,13 +326,22 @@ describe("cactus-arcade children (differs from standalone)", () => {
     c.game.mouseUp(MB_LEFT);
     expect(maxScore).toBeGreaterThan(0);
 
-    // Run into the arena border to lose a life.
-    if (c.one("player")) {
-      c.game.keyDown(VK_W);
-      for (let i = 0; i < 300 && c.one("player"); i++) c.game.step();
-      c.game.keyUp(VK_W);
+    // Player must still be alive after scoring, then run upward into the arena border (court) to die.
+    const alivePlayer = c.one("player");
+    expect(alivePlayer).toBeDefined();
+    const yBeforeBorder = alivePlayer!.y;
+    const bloodBefore = c.all("blood").length;
+    let minY = yBeforeBorder;
+    c.game.keyDown(VK_W);
+    for (let i = 0; i < 300 && c.one("player"); i++) {
+      minY = Math.min(minY, c.one("player")!.y);
+      c.game.step();
     }
+    c.game.keyUp(VK_W);
+    expect(minY).toBeLessThan(yBeforeBorder);
     expect(c.one("player")).toBeUndefined();
+    expect(Number(court.vars.rate)).toBeCloseTo(0.1, 5);
+    expect(c.all("blood").length).toBeGreaterThan(bloodBefore);
 
     // Quit via Escape -> court fades out and calls game_end().
     c.tap(VK_ESCAPE);
@@ -446,12 +455,24 @@ describe("cactus-arcade children (differs from standalone)", () => {
     }
     expect(maxScore).toBeGreaterThan(0);
 
-    // Hold still until enemy destroys player.
-    if (c.one("player")) {
-      c.game.mouseMove(320, 240);
-      for (let i = 0; i < 3000 && c.one("player"); i++) c.game.step();
+    // Player must still be alive after scoring, then wait for invincibility to end and collide with an enemy.
+    expect(c.one("player")).toBeDefined();
+    expect(c.one("sledge")).toBeDefined();
+    let hadEnemyAtDeath = false;
+    let invincibleAtDeath = -1;
+    c.game.mouseMove(320, 240);
+    for (let i = 0; i < 3000 && c.one("player"); i++) {
+      const pl = c.one("player")!;
+      hadEnemyAtDeath = c.all("enemy").length > 0 || c.all("boss").length > 0;
+      invincibleAtDeath = Number(pl.vars.invincible ?? 0);
+      c.game.step();
     }
     expect(c.one("player")).toBeUndefined();
+    expect(hadEnemyAtDeath).toBe(true);
+    expect(invincibleAtDeath).toBe(0);
+    expect(c.one("sledge")).toBeUndefined();
+    expect(c.one("rings")).toBeDefined();
+    expect(Number(gp.vars.draw)).toBeCloseTo(5.99, 1);
 
     // Quit via Escape -> returns to launcher.
     c.tap(VK_ESCAPE);
@@ -888,9 +909,11 @@ describe("cactus-arcade children (identical to standalone)", () => {
 
     const roomsVisited = new Set<string>([c.room()]);
     let sawDeath = false;
+    let sawRespawn = false;
     for (let s = 0; s < 4000; s++) {
       roomsVisited.add(c.room());
       if (c.one("death")) sawDeath = true;
+      if (sawDeath && !c.one("death") && c.one("P1")) sawRespawn = true;
       if (c.one("messager")) {
         c.game.keyUp(VK_RIGHT);
         c.game.keyUp(VK_UP);
@@ -902,12 +925,14 @@ describe("cactus-arcade children (identical to standalone)", () => {
       if (s % period === 0) c.game.keyDown(VK_UP);
       if (s % period === 12) c.game.keyUp(VK_UP);
       c.game.step();
-      if (roomsVisited.size >= 3 && sawDeath) break;
+      if (roomsVisited.size >= 3 && sawDeath && sawRespawn) break;
     }
     c.game.keyUp(VK_RIGHT);
     c.game.keyUp(VK_UP);
     expect(roomsVisited.size).toBeGreaterThanOrEqual(3);
     expect(sawDeath).toBe(true);
+    expect(sawRespawn).toBe(true);
+    expect(c.one("P1")).toBeDefined();
 
     // Quit via Escape -> returns to launcher.
     c.tap(VK_ESCAPE);
