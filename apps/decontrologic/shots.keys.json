@@ -1,0 +1,5 @@
+[
+  { "wait": 3000 },
+  { "key": "Enter", "repeat": 6, "after": 350 },
+  { "wait": 1200 }
+]

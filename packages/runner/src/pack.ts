@@ -28,6 +28,11 @@ export interface GamePack {
   includedFiles?: PackIncludedFile[];
   /** Child programs reachable from this launcher via `execute_program`, keyed by normalized path. */
   programs?: Record<string, { pack: string }>;
+  /**
+   * Optional relative or absolute base URL for content-addressed asset files (`<file>`, `sounds/<file>`,
+   * `music/<file>`). When omitted, assets are resolved relative to the pack's own folder.
+   */
+  assetBase?: string;
   /** Resource kinds present in the dump that the pack does not carry yet. */
   unsupported: string[];
 }

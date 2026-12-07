@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Game, NullGfx, type GamePack } from "@cactusquid/runner";
 import { auditDump } from "./audit.ts";
-import { compactError, evaluateGamePorted, formatTotalsLine, hasAppSource, isDumpClean } from "./status.ts";
+import { compactError, evaluateGamePorted, formatTotalsLine, hasAppSource, isDumpClean, smokeFlixel } from "./status.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
 
@@ -153,5 +153,40 @@ describe("status and audit instruments", () => {
     const trash = auditDump(join(ROOT, "decompiled", "burn-the-trash", "dump"));
     expect(trash.missingFunctions).toEqual([]);
     expect(trash.missingNames).toEqual([]);
+  });
+
+  test("auditDump does not match inherited Object.prototype names as implemented built-ins", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cactusquid-audit-proto-"));
+    try {
+      mkdirSync(join(dir, "scripts"), { recursive: true });
+      writeFileSync(
+        join(dir, "game.json"),
+        JSON.stringify({
+          gm_version: "7.0",
+          resources: {
+            scripts: [{ index: 0, name: "scr_test" }],
+            objects: [],
+            rooms: [],
+            timelines: [],
+          },
+        }),
+      );
+      writeFileSync(join(dir, "scripts", "scr_test.gml"), "x = toString(1); y = valueOf(2); z = constructor();\n");
+      const result = auditDump(dir);
+      expect(result.missingFunctions).toEqual(["constructor", "toString", "valueOf"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("evaluateGamePorted requires nonGmRuns for non-Game-Maker apps and smokeFlixel runs Hot Throttle", async () => {
+    expect(evaluateGamePorted({ app: true, test: true, hasSource: true, dumps: [], nonGmRuns: null }).ported).toBe(false);
+    expect(evaluateGamePorted({ app: true, test: true, hasSource: true, dumps: [], nonGmRuns: false }).ported).toBe(false);
+    expect(evaluateGamePorted({ app: true, test: true, hasSource: true, dumps: [], nonGmRuns: true }).ported).toBe(true);
+
+    const res = await smokeFlixel("hot-throttle");
+    expect(res.clean).toBe(true);
+    expect(res.error).toBeNull();
+    expect(res.frames).toBeGreaterThan(0);
   });
 });

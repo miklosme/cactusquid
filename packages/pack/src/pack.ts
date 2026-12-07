@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { extname, join } from "node:path";
+import { extname, join, relative } from "node:path";
 import {
   getBakedFont,
   rasterizeFontAtlas,
@@ -390,9 +391,63 @@ export function buildPack(dump: string): BuiltPack {
   return { pack, pages: atlas.pages, sounds, music };
 }
 
+export interface WritePackOptions {
+  /** Shared folder for music files (used by standalone bundle builds). */
+  musicDir?: string;
+  /**
+   * Shared content-addressed asset directory on disk. When set, atlas pages are written to
+   * `<assetDir>/<hash>.png`, sounds to `<assetDir>/sounds/<hash><ext>`, and music to
+   * `<assetDir>/music/<hash><ext>`, each stored once per distinct SHA-256 digest.
+   */
+  assetDir?: string;
+  /** Base URL written to `pack.assetBase` (defaults to the relative path from `outDir` to `assetDir`). */
+  assetBase?: string;
+  /** When true (with `assetDir`), write assets into `assetDir` and return the pack without creating `outDir/game.json`. */
+  skipGameJson?: boolean;
+}
+
+function writeContentAddressed(assetDir: string, subdir: string, ext: string, bytes: Uint8Array): string {
+  const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 24);
+  const file = `${hash}${ext.toLowerCase()}`;
+  const dir = subdir ? join(assetDir, subdir) : assetDir;
+  const dest = join(dir, file);
+  if (!existsSync(dest)) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(dest, bytes);
+  }
+  return file;
+}
+
 /** Builds a pack and writes it to a folder: `game.json`, the atlas pages, `sounds/` and `music/`. */
-export function writePack(dump: string, outDir: string, options?: { musicDir?: string }): GamePack {
+export function writePack(dump: string, outDir: string, options?: WritePackOptions): GamePack {
   const built = buildPack(dump);
+  if (options?.assetDir) {
+    const { assetDir } = options;
+    built.pages.forEach((page, i) => {
+      built.pack.atlas[i]!.file = writeContentAddressed(assetDir, "", ".png", encodePng(page));
+    });
+    const soundSources = new Map(built.sounds.map((s) => [s.file, s.source]));
+    for (const s of built.pack.sounds) {
+      if (!s?.file) continue;
+      const source = soundSources.get(s.file);
+      if (!source) continue;
+      s.file = writeContentAddressed(assetDir, "sounds", extname(s.file), readFileSync(source));
+    }
+    const musicSources = new Map(built.music.map((m) => [m.file, m.source]));
+    for (const m of built.pack.music ?? []) {
+      const source = musicSources.get(m.file);
+      if (!source) continue;
+      m.file = writeContentAddressed(assetDir, "music", extname(m.file), readFileSync(source));
+    }
+    const rel = options.assetBase ?? `${relative(outDir, assetDir).replaceAll("\\", "/")}/`;
+    built.pack.assetBase = rel.endsWith("/") ? rel : `${rel}/`;
+    if (!options.skipGameJson) {
+      rmSync(outDir, { recursive: true, force: true });
+      mkdirSync(outDir, { recursive: true });
+      writeFileSync(join(outDir, "game.json"), JSON.stringify(built.pack));
+    }
+    return built.pack;
+  }
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(join(outDir, "sounds"), { recursive: true });
   writeFileSync(join(outDir, "game.json"), JSON.stringify(built.pack));

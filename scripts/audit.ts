@@ -34,17 +34,17 @@ export function auditDump(dump: string): DumpAudit {
       syntaxErrors++;
     }
   }
-  const missingFunctions = [...names.called].filter((name) => !scripts.has(name) && !(name in functions)).sort();
+  const missingFunctions = [...names.called].filter((name) => !scripts.has(name) && !Object.hasOwn(functions, name)).sort();
   const missingNamesSet = new Set<string>();
   // Check any referenced Game Maker built-in variable (read or written) not yet implemented.
   for (const name of names.read) {
-    if (knownNames.has(name) || name in instVars || name in globalVars) continue;
+    if (knownNames.has(name) || Object.hasOwn(instVars, name) || Object.hasOwn(globalVars, name)) continue;
     if (GM_BUILTIN_VARS.has(name) || (!names.assigned.has(name) && GM_CONSTANT_PREFIX.test(name))) {
       missingNamesSet.add(name);
     }
   }
   for (const name of names.assigned) {
-    if (knownNames.has(name) || name in instVars || name in globalVars) continue;
+    if (knownNames.has(name) || Object.hasOwn(instVars, name) || Object.hasOwn(globalVars, name)) continue;
     if (GM_BUILTIN_VARS.has(name)) missingNamesSet.add(name);
   }
   return { missingFunctions, missingNames: [...missingNamesSet].sort(), syntaxErrors };
