@@ -209,6 +209,29 @@ export class FileSystem {
     this.addParentDirs(norm);
   }
 
+  /** Reads raw file bytes by game path, or null if the file does not exist. */
+  readBytes(raw: string): Uint8Array | null {
+    const norm = this.resolvePath(raw);
+    if (!norm) return null;
+    const content = this.readRaw(norm);
+    if (content === null) return null;
+    const out = new Uint8Array(content.length);
+    for (let i = 0; i < content.length; i++) out[i] = content.charCodeAt(i) & 0xff;
+    return out;
+  }
+
+  /** Writes raw file bytes by game path into the virtual file system. */
+  writeBytes(raw: string, bytes: Uint8Array): void {
+    const norm = this.resolvePath(raw);
+    if (!norm) return;
+    let out = "";
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      out += String.fromCharCode(...bytes.subarray(i, Math.min(bytes.length, i + CHUNK)));
+    }
+    this.writeRaw(norm, out);
+  }
+
   // ---- included files ------------------------------------------------------------------------
 
   private exportIncludedEntry(entry: IncludedEntry): void {

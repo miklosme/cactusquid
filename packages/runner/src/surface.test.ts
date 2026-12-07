@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fixturePack, global, run } from "./fixture.ts";
-import { Game, NotImplemented, NullGfx, type Gfx } from "./index.ts";
+import { Game, NullGfx, type Gfx } from "./index.ts";
 
 interface QuadCall {
   id: number;
@@ -184,8 +184,9 @@ describe("surfaces", () => {
     expect(global(g, "p_miss")).toBe(0);
     expect(global(g, "p_blue")).toBe(0xff0000);
 
-    // draw_getpixel on the screen backbuffer throws NotImplemented.
-    expect(() => run(`global.p = draw_getpixel(0, 0)`)).toThrow(NotImplemented);
+    // draw_getpixel on the screen backbuffer reads through Gfx.screenRead (0 under NullGfx).
+    const screenG = run(`global.p = draw_getpixel(0, 0)`);
+    expect(global(screenG, "p")).toBe(0);
   });
 
   test("surface_copy and surface_copy_part", () => {
