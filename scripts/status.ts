@@ -109,6 +109,8 @@ export function evaluateGamePorted(params: {
   return { runs, ported };
 }
 
+export const STATUS_SCOPE_NOTE = `Scope: each dump runs ${SMOKE_STEPS} headless steps (seed 1) with a fixed blind key/mouse rotation — no game-specific input; does not verify later levels or browser behaviour.`;
+
 export function formatTotalsLine(totals: StatusTotals): string {
   return (
     `PORTED ${totals.ported}/${totals.games}` +
@@ -372,6 +374,7 @@ async function main(): Promise<void> {
       (ignoreDumps.length ? ` (${ignoreDumps.join(", ")})` : "") +
       "; the rest throw.",
   );
+  lines.push(STATUS_SCOPE_NOTE);
   lines.push("", formatTotalsLine(totals));
 
   mkdirSync(outDir, { recursive: true });

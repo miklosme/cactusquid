@@ -16,6 +16,7 @@
     "shots": "bun scripts/shots.ts",
     "smoke": "bun scripts/smoke.ts",
     "check:gl": "bun scripts/gl-check.ts",
+    "check:browser": "bun scripts/check-browser.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

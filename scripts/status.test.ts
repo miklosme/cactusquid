@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Game, NullGfx, type GamePack } from "@cactusquid/runner";
 import { auditDump } from "./audit.ts";
-import { compactError, evaluateGamePorted, formatTotalsLine, hasAppSource, isDumpClean, smokeFlixel } from "./status.ts";
+import { compactError, evaluateGamePorted, formatTotalsLine, hasAppSource, isDumpClean, smokeFlixel, STATUS_SCOPE_NOTE } from "./status.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
 
@@ -142,6 +142,8 @@ describe("status and audit instruments", () => {
       ignoredErrors: 3,
     });
     expect(line).toBe("PORTED 35/39   CLEAN DUMPS 72/72   STEPS 216000/216000   MISSING 12   IGNORED ERRORS 3");
+    expect(STATUS_SCOPE_NOTE).toContain("3000");
+    expect(STATUS_SCOPE_NOTE).toContain("headless");
   });
 
   test("auditDump counts real missing built-ins and ignores game variables read without assignment", () => {
