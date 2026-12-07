@@ -24,7 +24,7 @@ const WIDTH = 960;
 const HEIGHT = 720;
 // Windows virtual key, DOM code and key, tapped in order with 400 ms between taps.
 const TAPS: [vk: number, code: string, key: string][] = [
-  [13, "Enter", "Enter"], [32, "Space", " "], [90, "KeyZ", "z"], [88, "KeyX", "x"], [13, "Enter", "Enter"],
+  [13, "Enter", "Enter"], [32, "Space", " "], [90, "KeyZ", "z"], [88, "KeyX", "x"], [65, "KeyA", "a"], [13, "Enter", "Enter"],
   [39, "ArrowRight", "ArrowRight"], [38, "ArrowUp", "ArrowUp"], [32, "Space", " "],
 ];
 
@@ -56,10 +56,24 @@ function writeSheets(outDir: string, names: string[]): void {
         const h = Math.max(1, Math.floor(image.height * scale));
         const left = col * CELL_W + ((CELL_W - w) >> 1);
         const top = row * CELL_H + ((CELL_H - h) >> 1);
+        // Each cell pixel is the average of the source pixels it covers, so thin strokes survive.
         for (let y = 0; y < h; y++) {
+          const y0 = Math.floor(y / scale);
+          const y1 = Math.max(y0 + 1, Math.min(image.height, Math.floor((y + 1) / scale)));
           for (let x = 0; x < w; x++) {
-            const from = (Math.floor(y / scale) * image.width + Math.floor(x / scale)) * 4;
-            data.set(image.data.subarray(from, from + 3), ((top + y) * width + left + x) * 4);
+            const x0 = Math.floor(x / scale);
+            const x1 = Math.max(x0 + 1, Math.min(image.width, Math.floor((x + 1) / scale)));
+            let r = 0, g = 0, b = 0;
+            for (let sy = y0; sy < y1; sy++) {
+              for (let sx = x0; sx < x1; sx++) {
+                const from = (sy * image.width + sx) * 4;
+                r += image.data[from]!;
+                g += image.data[from + 1]!;
+                b += image.data[from + 2]!;
+              }
+            }
+            const n = (y1 - y0) * (x1 - x0);
+            data.set([Math.round(r / n), Math.round(g / n), Math.round(b / n)], ((top + y) * width + left + x) * 4);
           }
         }
       });
@@ -151,7 +165,10 @@ async function main(): Promise<void> {
     [
       chromePath, "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(scratch, "profile")}`,
       "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--autoplay-policy=no-user-gesture-required", "--mute-audio",
-      "--no-first-run", "--hide-scrollbars", `--window-size=${WIDTH},${HEIGHT}`, "about:blank",
+      "--no-first-run", "--hide-scrollbars", `--window-size=${WIDTH},${HEIGHT}`,
+      // Several games are captured at once, each in its own window; none may be slowed for being in the background.
+      "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
+      "about:blank",
     ],
     { stdout: "ignore", stderr: "pipe" },
   );
@@ -167,12 +184,12 @@ async function main(): Promise<void> {
     reader.releaseLock();
     const cdp = await Cdp.open(wsUrl);
 
-    // A few tabs at a time: each capture is mostly waiting.
+    // A few windows at a time: each capture is mostly waiting.
     const queue = [...targets];
     const capture = async (target: (typeof targets)[number]) => {
       const dir = join(outDir, target.name);
       mkdirSync(dir, { recursive: true });
-      const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+      const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", newWindow: true });
       const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
       await cdp.send("Runtime.enable", {}, sessionId);
       await cdp.send("Page.enable", {}, sessionId);
