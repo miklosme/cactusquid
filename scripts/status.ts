@@ -7,9 +7,10 @@
 //
 // A dump is "clean" when its pack leaves nothing out and the game plays SMOKE_STEPS steps under a
 // fixed seed and a fixed script of key presses without an error and without ending. A game is
-// "ported" when it has an app with a test and every dump under its folder is clean. Games without
-// a Game Maker dump (Hot Throttle, Dungeon) count as ported once they have an app with a test.
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+// "ported" when it has an app with a test, the site lists it, and every dump under its folder is
+// clean. Games without a Game Maker dump (Hot Throttle, Dungeon) have no dump to run here: for them
+// the flag only says that an app, a test and the site entry exist.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { collectNames, parse } from "@cactusquid/gml";
 import { buildPack, findDumps, readCode } from "@cactusquid/pack";
@@ -132,9 +133,10 @@ async function main(): Promise<void> {
   );
 
   const lines: string[] = [];
+  const site = readFileSync(join(ROOT, "site", "games.ts"), "utf8");
   const rows = games.map((g) => {
     const dumps = dumpsOf.get(g.folder)!.map((d) => results.get(d)!);
-    const app = existsSync(join(ROOT, "apps", g.folder, "index.html"));
+    const app = existsSync(join(ROOT, "apps", g.folder, "index.html")) && site.includes(`"@cactusquid/${g.folder}"`);
     const test = existsSync(join(ROOT, "apps", g.folder, "game.test.ts"));
     const runs = dumps.every((d) => d.clean);
     return { folder: g.folder, name: g.name, app, test, runs: dumps.length ? runs : null, ported: app && test && runs, dumps };
