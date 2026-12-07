@@ -1,6 +1,6 @@
 import { inverseViewPoint, transformViewPoint } from "../input.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
-import { gmString, toInt, toNumber, type Value } from "../values.ts";
+import { gmString, NotImplemented, toInt, toNumber, type Value } from "../values.ts";
 
 const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
 const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
@@ -35,16 +35,15 @@ export const functions: Record<string, Builtin> = {
   display_mouse_get_x: (g) => g.window.originX() + g.input.mouseX,
   display_mouse_get_y: (g) => g.window.originY() + g.input.mouseY,
   display_mouse_set: (g, _f, a) => {
-    // Browsers cannot warp the OS pointer; update the runner's virtual pointer position so
-    // games that re-centre the cursor (e.g. FPS mouselook) read consistent deltas.
     g.input.mouseMove(num(a, 0) - g.window.originX(), num(a, 1) - g.window.originY());
+    g.host.requestPointerLock();
   },
 
   window_mouse_get_x: (g) => g.input.mouseX,
   window_mouse_get_y: (g) => g.input.mouseY,
   window_mouse_set: (g, _f, a) => {
-    // Browsers cannot warp the OS pointer; update the runner's window-space pointer position.
     g.input.mouseMove(num(a, 0), num(a, 1));
+    g.host.requestPointerLock();
   },
 
   window_view_mouse_get_x: (g, _f, a) => {
@@ -63,6 +62,7 @@ export const functions: Record<string, Builtin> = {
     } else {
       g.input.mouseMove(num(a, 1), num(a, 2));
     }
+    g.host.requestPointerLock();
   },
   window_views_mouse_get_x: (g) => g.mouseRoomPos()[0],
   window_views_mouse_get_y: (g) => g.mouseRoomPos()[1],
@@ -76,13 +76,13 @@ export const functions: Record<string, Builtin> = {
     } else {
       g.input.mouseMove(rx, ry);
     }
+    g.host.requestPointerLock();
   },
 
   // ---- general I/O -----------------------------------------------------------------------------
   io_clear: (g) => g.input.clearAll(),
   io_handle: () => {
-    // Browser input events arrive asynchronously between frames; there is no synchronous OS
-    // message queue to pump inside a step.
+    throw new NotImplemented("io_handle");
   },
 };
 

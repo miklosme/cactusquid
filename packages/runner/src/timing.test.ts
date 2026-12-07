@@ -93,7 +93,8 @@ describe("timing and display sequencing", () => {
     g.start();
 
     expect(gfx.refreshes).toBe(0);
-    expect(gfx.waitedMs).toBeCloseTo(3250, 6);
+    // OpenGMK rounds sleep duration to integer ms: 250 + 180 * round(3000/180) = 250 + 180 * 17 = 3310.
+    expect(gfx.waitedMs).toBe(3310);
   });
 
   test("screen_redraw runs draw events now and presents", () => {

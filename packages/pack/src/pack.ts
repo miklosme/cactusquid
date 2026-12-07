@@ -281,7 +281,10 @@ export function buildPack(dump: string): BuiltPack {
     const name = String(inc.name);
     const ext = extname(name).toLowerCase();
     const filePath = join(includedDir, name);
-    const content = !binaryIncludedExts.has(ext) && existsSync(filePath) ? readFileSync(filePath, "latin1") : undefined;
+    const hasFile = existsSync(filePath);
+    const isBinary = binaryIncludedExts.has(ext);
+    const content = hasFile && !isBinary ? readFileSync(filePath, "latin1") : undefined;
+    const contentBase64 = hasFile && isBinary ? readFileSync(filePath).toString("base64") : undefined;
     includedFiles.push({
       name,
       exportKind: inc.meta?.export_kind ?? 2,
@@ -289,6 +292,7 @@ export function buildPack(dump: string): BuiltPack {
       overwrite: !!inc.meta?.overwrite,
       removeAtEnd: !!inc.meta?.remove_at_end,
       ...(content !== undefined ? { content } : {}),
+      ...(contentBase64 !== undefined ? { contentBase64 } : {}),
     });
   }
 
@@ -301,7 +305,15 @@ export function buildPack(dump: string): BuiltPack {
   const pack: GamePack = {
     format: 1,
     gmVersion: game.gm_version,
-    settings: { startFullscreen: !!raw[1], interpolate: !!raw[2], showCursor: !!raw[4], zeroUninitializedVars: !!raw3[3], raw },
+    settings: {
+      startFullscreen: !!raw[1],
+      interpolate: !!raw[2],
+      showCursor: !!raw[4],
+      displayErrors: raw3.length > 0 ? !!raw3[0] : true,
+      abortOnError: !!raw3[2],
+      zeroUninitializedVars: !!raw3[3],
+      raw,
+    },
     constants: game.settings?.constants ?? [],
     roomOrder: (game.room_order as any[]).map((r) => r.index),
     atlas: atlas.pages.map((p, i) => ({ file: `atlas-${i}.png`, width: p.width, height: p.height })),

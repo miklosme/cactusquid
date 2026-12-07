@@ -22,6 +22,7 @@ export class WindowState {
   caption = "";
   cursor: number;
   cursorSprite = -1;
+  cursorSpriteFrame = 0;
   showBorder = true;
   showIcons = true;
   stayOnTop = false;

@@ -15,7 +15,11 @@ const bool = (b: boolean): number => (b ? 1 : 0);
  */
 export const functions: Record<string, Builtin> = {
   // ---- window ----------------------------------------------------------------------------------
-  window_set_visible: (g, _f, a) => void (g.window.visible = flag(a, 0)),
+  window_set_visible: (g, _f, a) => {
+    const visible = flag(a, 0);
+    g.window.visible = visible;
+    g.host.setVisible(visible);
+  },
   window_get_visible: (g) => bool(g.window.visible),
   window_set_fullscreen: (g, _f, a) => void (g.window.fullscreen = flag(a, 0)),
   window_get_fullscreen: (g) => bool(g.window.fullscreen),
@@ -29,9 +33,17 @@ export const functions: Record<string, Builtin> = {
   window_get_sizeable: (g) => bool(g.window.sizeable),
   window_set_caption: (g, _f, a) => void (g.window.caption = gmString(a[0] ?? "")),
   window_get_caption: (g) => g.window.caption,
-  window_set_cursor: (g, _f, a) => void (g.window.cursor = int(a, 0)),
+  window_set_cursor: (g, _f, a) => {
+    const cursor = int(a, 0);
+    g.window.cursor = cursor;
+    g.host.setCursor(cursor);
+  },
   window_get_cursor: (g) => g.window.cursor,
-  window_set_color: (g, _f, a) => void (g.window.color = int(a, 0)),
+  window_set_color: (g, _f, a) => {
+    const color = int(a, 0);
+    g.window.color = color;
+    g.gfx.setWindowColor?.(color);
+  },
   window_get_color: (g) => g.window.color,
 
   window_set_position: (g, _f, a) => {

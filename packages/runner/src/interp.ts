@@ -1,7 +1,7 @@
 import { parse, parseExpression, type AssignOp, type BinaryOp, type Expr, type Stmt } from "@cactusquid/gml";
 import type { Game } from "./game.ts";
 import type { Instance } from "./instance.ts";
-import { GmlError, gmRound, truthy, type Slot, type Value } from "./values.ts";
+import { GmlError, gmRound, NotImplemented, truthy, type Slot, type Value } from "./values.ts";
 
 /** A parsed and linked piece of GML: a script, a code action, or room creation code. */
 export interface Code {
@@ -340,7 +340,7 @@ export class Interp {
         const args = new Array<Value>(e.args.length);
         for (let i = 0; i < args.length; i++) args[i] = this.eval(e.args[i]!, f);
         const r = (e as { r?: CallRef }).r;
-        if (!r) throw new GmlError(`Unknown function or script: ${e.name} (line ${e.line})`);
+        if (!r) throw new NotImplemented(`Unknown function or script: ${e.name} (line ${e.line})`);
         if ("fn" in r) return r.fn(this.g, f, args) ?? 0;
         return this.g.callScript(r.script, f, args);
       }

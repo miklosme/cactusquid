@@ -229,7 +229,7 @@ export class Rooms {
       } else {
         v.x = x - Math.trunc(v.w / 2);
       }
-      v.x = Math.max(0, Math.min(v.x, r.width - v.w));
+      v.x = Math.min(Math.max(0, v.x), r.width - v.w);
 
       if (v.vborder < Math.trunc(v.h / 2)) {
         const top = y - v.vborder;
@@ -242,7 +242,7 @@ export class Rooms {
       } else {
         v.y = y - Math.trunc(v.h / 2);
       }
-      v.y = Math.max(0, Math.min(v.y, r.height - v.h));
+      v.y = Math.min(Math.max(0, v.y), r.height - v.h);
     }
   }
 

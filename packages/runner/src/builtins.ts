@@ -116,7 +116,7 @@ export const functions: Record<string, Builtin> = {
     const c1 = int(a, 0);
     const c2 = int(a, 1);
     const t = num(a, 2);
-    const mix = (shift: number) => Math.trunc(((c1 >> shift) & 255) * (1 - t) + ((c2 >> shift) & 255) * t) & 255;
+    const mix = (shift: number) => gmRound(((c1 >> shift) & 255) * (1 - t) + ((c2 >> shift) & 255) * t) & 255;
     return mix(0) | (mix(8) << 8) | (mix(16) << 16);
   },
 
@@ -157,11 +157,6 @@ export const functions: Record<string, Builtin> = {
   sound_isplaying: (g, _f, a) => bool(g.audio.isPlaying(int(a, 0))),
   sound_volume: (g, _f, a) => g.audio.setVolume(int(a, 0), num(a, 1)),
 
-  // ---- keyboard --------------------------------------------------------------------------------
-  keyboard_check: (g, _f, a) => bool(keyIn(g.keysDown, int(a, 0))),
-  keyboard_check_pressed: (g, _f, a) => bool(keyIn(g.keysPressed, int(a, 0))),
-  keyboard_check_released: (g, _f, a) => bool(keyIn(g.keysReleased, int(a, 0))),
-
   // ---- drawing ---------------------------------------------------------------------------------
   draw_set_color: (g, _f, a) => void (g.draw.color = int(a, 0)),
   draw_get_color: (g) => g.draw.color,
@@ -190,13 +185,6 @@ function sound(g: Game, a: Value[]): number {
   const index = int(a, 0);
   if (!g.pack.sounds[index]) throw new GmlError(`Sound ${index} does not exist`);
   return index;
-}
-
-/** `vk_anykey` (1) and `vk_nokey` (0) ask about the whole keyboard. */
-function keyIn(keys: Set<number>, vk: number): boolean {
-  if (vk === 1) return keys.size > 0;
-  if (vk === 0) return keys.size === 0;
-  return keys.has(vk);
 }
 
 function neighbour(g: Game, room: number, step: number): number {
@@ -302,9 +290,6 @@ export const globalVars: Record<string, GlobalVar> = {
   lives: { get: (g) => g.lives, set: (g, v) => void (g.lives = toNumber(v)) },
   health: { get: (g) => g.health, set: (g, v) => void (g.health = toNumber(v)) },
   fps: { get: (g) => g.room.speed },
-  instance_count: { get: (g) => g.room.all.length },
-  keyboard_key: { get: (g) => g.keyboardKey, set: (g, v) => void (g.keyboardKey = toInt(v)) },
-  keyboard_lastkey: { get: (g) => g.keyboardLastKey, set: (g, v) => void (g.keyboardLastKey = toInt(v)) },
   argument: {
     get: (_g, f, idx) => f.ctx.args[Math.max(0, idx)] ?? 0,
     set: (_g, v, f, idx) => void (f.ctx.args[Math.max(0, idx)] = v),
@@ -344,55 +329,74 @@ export const builtinConstants: [string, Value][] = [
   ["mb_any", -1], ["mb_none", 0], ["mb_left", 1], ["mb_right", 2], ["mb_middle", 3],
 ];
 
+/** Registers built-in entries, throwing if a name is defined by more than one module. */
+export function registerBuiltins<T>(target: Record<string, T>, source: Record<string, T>, kind = "built-in"): void {
+  for (const [k, v] of Object.entries(source)) {
+    if (Object.prototype.hasOwnProperty.call(target, k)) {
+      throw new Error(`Duplicate ${kind}: ${k}`);
+    }
+    target[k] = v;
+  }
+}
+
+const seenConstants = new Set<string>(builtinConstants.map(([k]) => k));
+export function registerConstants(entries: [string, Value][]): void {
+  for (const entry of entries) {
+    if (seenConstants.has(entry[0])) throw new Error(`Duplicate built-in constant: ${entry[0]}`);
+    seenConstants.add(entry[0]);
+    builtinConstants.push(entry);
+  }
+}
+
 // ---- language ----
 import * as language from "./builtins/language.ts";
-Object.assign(functions, language.functions);
-Object.assign(globalVars, language.globalVars);
-builtinConstants.push(...language.constants);
+registerBuiltins(functions, language.functions, "function");
+registerBuiltins(globalVars, language.globalVars, "global variable");
+registerConstants(language.constants);
 // ---- collision ----
 import * as collision from "./builtins/collision.ts";
-Object.assign(functions, collision.functions);
-Object.assign(globalVars, collision.globalVars);
+registerBuiltins(functions, collision.functions, "function");
+registerBuiltins(globalVars, collision.globalVars, "global variable");
 
 // ---- actions ----
 import * as actions from "./builtins/actions.ts";
-Object.assign(functions, actions.functions);
+registerBuiltins(functions, actions.functions, "function");
 // ---- surface ----
 import * as surface from "./builtins/surface.ts";
-Object.assign(functions, surface.functions);
+registerBuiltins(functions, surface.functions, "function");
 // ---- rooms ----
 import * as rooms from "./builtins/rooms.ts";
-Object.assign(functions, rooms.functions);
-Object.assign(globalVars, rooms.globalVars);
+registerBuiltins(functions, rooms.functions, "function");
+registerBuiltins(globalVars, rooms.globalVars, "global variable");
 // ---- timing ----
 import * as timing from "./builtins/timing.ts";
-Object.assign(functions, timing.functions);
+registerBuiltins(functions, timing.functions, "function");
 // ---- external ----
 import * as external from "./builtins/external.ts";
-Object.assign(functions, external.functions);
-builtinConstants.push(...external.constants);
+registerBuiltins(functions, external.functions, "function");
+registerConstants(external.constants);
 // ---- files ----
 import * as files from "./builtins/files.ts";
-Object.assign(functions, files.functions);
-Object.assign(globalVars, files.globalVars);
-builtinConstants.push(...files.constants);
+registerBuiltins(functions, files.functions, "function");
+registerBuiltins(globalVars, files.globalVars, "global variable");
+registerConstants(files.constants);
 // ---- input ----
 import * as inputBuiltins from "./builtins/input.ts";
-Object.assign(functions, inputBuiltins.functions);
-Object.assign(globalVars, inputBuiltins.globalVars);
-builtinConstants.push(...inputBuiltins.constants);
+registerBuiltins(functions, inputBuiltins.functions, "function");
+registerBuiltins(globalVars, inputBuiltins.globalVars, "global variable");
+registerConstants(inputBuiltins.constants);
 
 // ---- window ----
 import * as windowBuiltins from "./builtins/window.ts";
-Object.assign(functions, windowBuiltins.functions);
-Object.assign(globalVars, windowBuiltins.globalVars);
-builtinConstants.push(...windowBuiltins.constants);
+registerBuiltins(functions, windowBuiltins.functions, "function");
+registerBuiltins(globalVars, windowBuiltins.globalVars, "global variable");
+registerConstants(windowBuiltins.constants);
 // ---- draw ----
 import * as draw from "./builtins/draw.ts";
-Object.assign(functions, draw.functions);
-builtinConstants.push(...draw.constants);
+registerBuiltins(functions, draw.functions, "function");
+registerConstants(draw.constants);
 // ---- paths ----
 import * as paths from "./builtins/paths.ts";
-Object.assign(functions, paths.functions);
-Object.assign(instVars, paths.instVars);
-builtinConstants.push(...paths.constants);
+registerBuiltins(functions, paths.functions, "function");
+registerBuiltins(instVars, paths.instVars, "instance variable");
+registerConstants(paths.constants);

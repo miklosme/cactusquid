@@ -133,7 +133,13 @@ export class FileSystem {
     }
 
     for (const meta of includedFiles) {
-      const entry: IncludedEntry = { meta, content: meta.content ?? "" };
+      const content =
+        meta.content !== undefined
+          ? meta.content
+          : meta.contentBase64 !== undefined
+            ? atob(meta.contentBase64)
+            : "";
+      const entry: IncludedEntry = { meta, content };
       this.includedMeta.push(entry);
       this.exportIncludedEntry(entry);
     }

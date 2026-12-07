@@ -1,10 +1,13 @@
 import type { Builtin } from "../interp.ts";
-import { toNumber, truthy } from "../values.ts";
+import { toInt, truthy } from "../values.ts";
 
 export const functions: Record<string, Builtin> = {
   sleep: (g, _, a) => {
-    const ms = toNumber(a[0] ?? 0, "milliseconds");
-    if (ms > 0 && Number.isFinite(ms)) g.gfx.wait(ms);
+    const ms = toInt(a[0] ?? 0, "milliseconds");
+    if (ms > 0 && Number.isFinite(ms)) {
+      g.gfx.wait(ms);
+      g.clock.sleep(ms);
+    }
     return 0;
   },
   screen_refresh: (g) => {

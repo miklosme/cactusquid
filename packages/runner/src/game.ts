@@ -9,7 +9,19 @@ import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite } from "./pack.ts";
 import { PathStore } from "./paths.ts";
-import { MemoryStorage, silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort, type StoragePort } from "./ports.ts";
+import {
+  DeterministicClock,
+  MemoryStorage,
+  NullHost,
+  silentAudio,
+  SilentMusic,
+  type AudioPort,
+  type ClockPort,
+  type Gfx,
+  type HostPort,
+  type MusicPort,
+  type StoragePort,
+} from "./ports.ts";
 import { Surfaces } from "./surfaces.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
 import { TimelineStore } from "./timelines.ts";
@@ -22,6 +34,8 @@ export interface GameOptions {
   audio?: AudioPort;
   music?: MusicPort;
   storage?: StoragePort;
+  clock?: ClockPort;
+  host?: HostPort;
   /** Seed for the random number generator; omitted, it comes from the clock as in the original. */
   seed?: number;
   /** Called when the game ends itself (`game_end`). */
@@ -74,6 +88,8 @@ export class Game {
   readonly gfx: Gfx;
   readonly audio: AudioPort;
   readonly music: MusicPort;
+  readonly clock: ClockPort;
+  readonly host: HostPort;
   readonly externals: ExternalState;
   readonly rng: Rng;
   readonly draw: Draw;
@@ -153,6 +169,8 @@ export class Game {
     this.gfx = options.gfx;
     this.audio = options.audio ?? silentAudio;
     this.music = options.music ?? new SilentMusic(pack.music);
+    this.clock = options.clock ?? new DeterministicClock();
+    this.host = options.host ?? new NullHost();
     this.externals = new ExternalState(this.music);
     this.rng = new Rng(options.seed);
     this.onEnd = options.onEnd;
@@ -166,10 +184,29 @@ export class Game {
     this.window = new WindowState(pack.settings);
 
     // Resource names are constants holding the resource's index.
-    for (const list of [pack.sprites, pack.backgrounds, pack.sounds, pack.paths ?? [], pack.fonts, pack.timelines ?? [], pack.scripts, pack.objects, pack.rooms]) {
-      list.forEach((r, i) => r && this.constants.set(r.name, i));
-    }
-    pack.scripts.forEach((s, i) => s && this.scriptIndex.set(s.name, i));
+    // Order matches OpenGMK (game.rs:535-543, compiler.rs:68): first resource wins on collision,
+    // while still overriding built-in constants.
+    const seenResources = new Set<string>();
+    const registerResources = (list: ({ name: string } | null)[]) => {
+      list.forEach((r, i) => {
+        if (r && !seenResources.has(r.name)) {
+          seenResources.add(r.name);
+          this.constants.set(r.name, i);
+        }
+      });
+    };
+    registerResources(pack.objects);
+    registerResources(pack.sprites);
+    registerResources(pack.sounds);
+    registerResources(pack.backgrounds);
+    registerResources(pack.paths ?? []);
+    registerResources(pack.fonts);
+    registerResources(pack.timelines ?? []);
+    registerResources(pack.scripts);
+    registerResources(pack.rooms);
+    pack.scripts.forEach((s, i) => {
+      if (s && !this.scriptIndex.has(s.name)) this.scriptIndex.set(s.name, i);
+    });
     this.masks = pack.sprites.map((s) => (s ? new Mask(s) : null));
 
     this.family = pack.objects.map(() => []);
@@ -195,6 +232,8 @@ export class Game {
       this.constants.set(name, this.interp.eval(this.interp.compileExpr(expr), this.dummyFrame()));
     }
     this.gfx.setInterpolation(this.pack.settings.interpolate);
+    this.host.setCursor(this.window.cursor);
+    this.gfx.setWindowColor?.(this.window.color);
     this.loadRoom(first);
     this.settleScene();
   }
@@ -227,7 +266,9 @@ export class Game {
     if (this.ended) return;
     this.interp.resetBudget();
     this.steps++;
-    this.music.tick(1 / Math.max(1, this.room.speed));
+    const dt = 1 / Math.max(1, this.room.speed);
+    this.clock.step(dt * 1000);
+    this.music.tick(dt);
     this.frame();
     this.settleScene();
   }
@@ -342,6 +383,7 @@ export class Game {
         this.runEvent(i, EV.OTHER, EV_OTHER.ANIMATION_END);
       }
     }
+    this.window.cursorSpriteFrame++;
     if (this.timing.autoDraw && !this.sceneChange) this.gfx.frameEnd();
     this.input.endStep();
   }
@@ -369,6 +411,7 @@ export class Game {
         this.stored = [];
         for (const k of Object.keys(this.globals)) delete this.globals[k];
         this.gameStart = true;
+        this.window.cursorSpriteFrame = 0;
         this.loadRoom(this.pack.roomOrder[0]!);
       } else {
         this.runGameEndEvents();
@@ -482,7 +525,13 @@ export class Game {
       if (!inst.exists) continue;
       // Game Maker 6/7 runs the Create event before the instance's creation code.
       this.runEvent(inst, EV.CREATE, 0);
-      if (code.trim()) this.interp.run(this.interp.compile(code, `creation code of instance ${inst.id}`), inst, inst);
+      if (code.trim()) {
+        try {
+          this.interp.run(this.interp.compile(code, `creation code of instance ${inst.id}`), inst, inst);
+        } catch (e) {
+          if (!this.shouldIgnoreError(e)) throw e;
+        }
+      }
     }
     if (this.gameStart) {
       this.runOtherEvent(EV_OTHER.GAME_START);
@@ -490,7 +539,11 @@ export class Game {
     }
     if (!isStored && def.creationCode.trim()) {
       const dummy = new Instance(0, -1, DUMMY_OBJECT, 0, 0);
-      this.interp.run(this.interp.compile(def.creationCode, `creation code of room ${def.name}`), dummy, dummy);
+      try {
+        this.interp.run(this.interp.compile(def.creationCode, `creation code of room ${def.name}`), dummy, dummy);
+      } catch (e) {
+        if (!this.shouldIgnoreError(e)) throw e;
+      }
     }
     this.runOtherEvent(EV_OTHER.ROOM_START);
     if (!this.sceneChange) {
@@ -528,10 +581,11 @@ export class Game {
   }
 
   /** `instance_create`: makes the instance and runs its Create event at once. */
-  createInstance(x: number, y: number, object: number): Instance {
+  createInstance(x: number, y: number, object: number, beforeCreate?: (inst: Instance) => void): Instance {
     const def = this.pack.objects[object];
     if (!def) throw new GmlError(`Creating instance for non-existing object: ${object}`);
     const inst = new Instance(this.nextId++, object, def, x, y);
+    beforeCreate?.(inst);
     this.insert(inst);
     this.runEvent(inst, EV.CREATE, 0);
     return inst;
@@ -655,10 +709,19 @@ export class Game {
     if (found) this.execEvent(found.ev, found.owner, inst, other);
   }
 
+  private shouldIgnoreError(e: unknown): boolean {
+    if (e instanceof NotImplemented) return false;
+    if (!(e instanceof GmlError)) return false;
+    const { displayErrors = true, abortOnError = false } = this.pack.settings;
+    return !displayErrors && !abortOnError;
+  }
+
   private execEvent(ev: PackEvent, owner: number, inst: Instance, other: Instance): void {
     this.eventStack.push({ type: ev.type, sub: ev.subtype, owner });
     try {
       this.runActions(this.compileActions(ev, owner), inst, other);
+    } catch (e) {
+      if (!this.shouldIgnoreError(e)) throw e;
     } finally {
       this.eventStack.pop();
     }
@@ -735,7 +798,7 @@ export class Game {
         if (!list) continue;
         for (let i = 0, n = list.length; i < n; i++) {
           const inst = list[i]!;
-          if (inst.exists && test(inst)) {
+          if (inst.isActive() && test(inst)) {
             this.runEvent(inst, EV.MOUSE, sub);
             if (this.sceneChange) return;
           }
@@ -1097,18 +1160,21 @@ export class Game {
         return Number(raw);
       });
       this.actionRelative = a.relative;
-      if (a.kind === 6) {
-        // The Set Variable action.
-        const src = `${a.args[0]} ${a.relative ? "+=" : "="} ${a.args[1]}`;
-        this.interp.run(this.interp.compile(src, "a Set Variable action"), inst, o);
-      } else if (a.execType === 2) {
-        result = this.interp.run(code!, inst, o, args);
-      } else {
-        const fn = this.functions[a.function];
-        if (!fn) throw new NotImplemented(`the drag-and-drop action ${a.function}`);
-        result = fn(this, f, args) ?? 0;
+      try {
+        if (a.kind === 6) {
+          // The Set Variable action.
+          const src = `${a.args[0]} ${a.relative ? "+=" : "="} ${a.args[1]}`;
+          this.interp.run(this.interp.compile(src, "a Set Variable action"), inst, o);
+        } else if (a.execType === 2) {
+          result = this.interp.run(code!, inst, o, args);
+        } else {
+          const fn = this.functions[a.function];
+          if (!fn) throw new NotImplemented(`the drag-and-drop action ${a.function}`);
+          result = fn(this, f, args) ?? 0;
+        }
+      } finally {
+        this.actionRelative = false;
       }
-      this.actionRelative = false;
     }
     return result;
   }
@@ -1155,6 +1221,8 @@ export class Game {
     r.all.sort((a, b) => b.depth - a.depth);
     r.tiles.sort((a, b) => b.depth - a.depth);
     if (r.viewsEnabled) {
+      this.gfx.setView(0, 0, w, h, 0, 0, w, h, 0);
+      this.gfx.clear(this.window.color, 1);
       for (let i = 0; i < r.views.length; i++) {
         const v = r.views[i]!;
         if (!v.visible) continue;
@@ -1193,6 +1261,10 @@ export class Game {
       }
     }
     this.rooms.drawRoomBackgrounds(true, x, y, w, h, angle);
+    if (this.window.cursorSprite >= 0 && this.pack.sprites[this.window.cursorSprite]) {
+      const [mx, my] = this.mouseRoomPos();
+      this.draw.sprite(this.window.cursorSprite, this.window.cursorSpriteFrame, mx, my, 1, 1, 0, 0xffffff, 1);
+    }
   }
 
   // ---- dynamic objects and instances ---------------------------------------------------------

@@ -166,7 +166,7 @@ describe("file I/O and virtual file system", () => {
     expect(global(g, "drive")).toBe("C:");
     expect(global(g, "ext")).toBe(".xm");
     expect(global(g, "changed")).toBe("C:\\games\\cactus\\song.ogg");
-    expect(global(g, "no_ext")).toBe("");
+    expect(global(g, "no_ext")).toBe(".v1\\plain");
     expect(global(g, "no_drive")).toBe("");
   });
 
