@@ -1,0 +1,13 @@
+{
+  "name": "@cactusquid/this-is-infinity",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cactusquid/runner": "workspace:*",
+    "@cactusquid/web": "workspace:*"
+  },
+  "devDependencies": {
+    "@cactusquid/pack": "workspace:*"
+  },
+  "exports": "./game.ts"
+}

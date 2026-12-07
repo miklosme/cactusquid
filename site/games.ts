@@ -2,7 +2,10 @@ import type { GameDefinition } from "@cactusquid/runner";
 import cactusArcade from "@cactusquid/cactus-arcade";
 import cactusArcadeIi from "@cactusquid/cactus-arcade-ii";
 import norrland from "@cactusquid/norrland";
+import mondoMedicals from "@cactusquid/mondo-medicals";
+import mondoAgency from "@cactusquid/mondo-agency";
 import cleanAsia from "@cactusquid/clean-asia";
+import akuchizoku from "@cactusquid/akuchizoku";
 import adNauseam2 from "@cactusquid/ad-nauseam-2";
 import stenchMechanics from "@cactusquid/stench-mechanics";
 import pingPong from "@cactusquid/ping-pong";
@@ -12,6 +15,7 @@ import ultraMission from "@cactusquid/ultra-mission";
 import burnTheTrash from "@cactusquid/burn-the-trash";
 import psychosomnium from "@cactusquid/psychosomnium";
 import illegalCommunication from "@cactusquid/illegal-communication";
+import thisIsInfinity from "@cactusquid/this-is-infinity";
 import gammaIv from "@cactusquid/gamma-iv";
 import dearAgent from "@cactusquid/dear-agent";
 import minubeat from "@cactusquid/minubeat";
@@ -38,7 +42,10 @@ export const ported: SiteGame[] = [
   cactusArcade,
   cactusArcadeIi,
   norrland,
+  mondoMedicals,
+  mondoAgency,
   cleanAsia,
+  akuchizoku,
   adNauseam2,
   stenchMechanics,
   pingPong,
@@ -48,6 +55,7 @@ export const ported: SiteGame[] = [
   burnTheTrash,
   psychosomnium,
   illegalCommunication,
+  thisIsInfinity,
   gammaIv,
   dearAgent,
   minubeat,

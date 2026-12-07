@@ -25,6 +25,16 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/akuchizoku": {
+      "name": "@cactusquid/akuchizoku",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/burn-the-trash": {
       "name": "@cactusquid/burn-the-trash",
       "dependencies": {
@@ -153,6 +163,26 @@
     },
     "apps/minubeat": {
       "name": "@cactusquid/minubeat",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/mondo-agency": {
+      "name": "@cactusquid/mondo-agency",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/mondo-medicals": {
+      "name": "@cactusquid/mondo-medicals",
       "dependencies": {
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/web": "workspace:*",
@@ -291,6 +321,16 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/this-is-infinity": {
+      "name": "@cactusquid/this-is-infinity",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/ultra-mission": {
       "name": "@cactusquid/ultra-mission",
       "dependencies": {
@@ -350,6 +390,7 @@
       "name": "@cactusquid/site",
       "dependencies": {
         "@cactusquid/ad-nauseam-2": "workspace:*",
+        "@cactusquid/akuchizoku": "workspace:*",
         "@cactusquid/burn-the-trash": "workspace:*",
         "@cactusquid/cactus-arcade": "workspace:*",
         "@cactusquid/cactus-arcade-ii": "workspace:*",
@@ -364,6 +405,8 @@
         "@cactusquid/hot-throttle": "workspace:*",
         "@cactusquid/illegal-communication": "workspace:*",
         "@cactusquid/minubeat": "workspace:*",
+        "@cactusquid/mondo-agency": "workspace:*",
+        "@cactusquid/mondo-medicals": "workspace:*",
         "@cactusquid/msoids": "workspace:*",
         "@cactusquid/nordic-game-jam-the-game": "workspace:*",
         "@cactusquid/norrland": "workspace:*",
@@ -378,6 +421,7 @@
         "@cactusquid/stench-mechanics": "workspace:*",
         "@cactusquid/ted-s-wet-adventure": "workspace:*",
         "@cactusquid/the-design": "workspace:*",
+        "@cactusquid/this-is-infinity": "workspace:*",
         "@cactusquid/ultra-mission": "workspace:*",
         "@cactusquid/web": "workspace:*",
         "@cactusquid/xoldiers": "workspace:*",
@@ -387,6 +431,8 @@
   },
   "packages": {
     "@cactusquid/ad-nauseam-2": ["@cactusquid/ad-nauseam-2@workspace:apps/ad-nauseam-2"],
+
+    "@cactusquid/akuchizoku": ["@cactusquid/akuchizoku@workspace:apps/akuchizoku"],
 
     "@cactusquid/burn-the-trash": ["@cactusquid/burn-the-trash@workspace:apps/burn-the-trash"],
 
@@ -420,6 +466,10 @@
 
     "@cactusquid/minubeat": ["@cactusquid/minubeat@workspace:apps/minubeat"],
 
+    "@cactusquid/mondo-agency": ["@cactusquid/mondo-agency@workspace:apps/mondo-agency"],
+
+    "@cactusquid/mondo-medicals": ["@cactusquid/mondo-medicals@workspace:apps/mondo-medicals"],
+
     "@cactusquid/msoids": ["@cactusquid/msoids@workspace:apps/msoids"],
 
     "@cactusquid/nordic-game-jam-the-game": ["@cactusquid/nordic-game-jam-the-game@workspace:apps/nordic-game-jam-the-game"],
@@ -451,6 +501,8 @@
     "@cactusquid/ted-s-wet-adventure": ["@cactusquid/ted-s-wet-adventure@workspace:apps/ted-s-wet-adventure"],
 
     "@cactusquid/the-design": ["@cactusquid/the-design@workspace:apps/the-design"],
+
+    "@cactusquid/this-is-infinity": ["@cactusquid/this-is-infinity@workspace:apps/this-is-infinity"],
 
     "@cactusquid/ultra-mission": ["@cactusquid/ultra-mission@workspace:apps/ultra-mission"],
 
