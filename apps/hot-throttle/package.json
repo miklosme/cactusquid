@@ -1,0 +1,8 @@
+{
+  "name": "@cactusquid/hot-throttle",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cactusquid/flixel": "workspace:*"
+  }
+}
