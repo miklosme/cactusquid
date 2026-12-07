@@ -3,15 +3,20 @@
 //
 //   bun run shots                       every app, into out/shots/
 //   bun run shots --out <dir> [folder]  one app, or another output folder
+//   bun run shots --dumps [text]        every dump under decompiled/ (or those whose path contains
+//                                       text), app or not, each on a bare page; folders are named
+//                                       after the dump, with "__" for "/"
 //
 // Builds the site into a scratch folder, serves it, and drives headless Chrome over the DevTools
 // protocol: per game `<folder>/title.png` (2 s after loading), `<folder>/play.png` (after a fixed
 // script of key presses), `<folder>/thumbnail.png` (from vendor/, if games.zip is unpacked there)
-// and `<folder>/log.txt` (console errors and the page's error text). Chrome is found in $CHROME or
-// on the PATH.
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+// and `<folder>/log.txt` (console errors and the page's error text). `sheets/<n>.png` puts them side
+// by side, six games to a sheet (thumbnail, title, play), and `sheets/index.txt` names the rows.
+// Chrome is found in $CHROME or on the PATH.
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, normalize, resolve, sep } from "node:path";
+import { join, normalize, relative, resolve, sep } from "node:path";
+import { decodePng, encodePng, findDumps, writePack } from "@cactusquid/pack";
 import catalogue from "../games.json";
 import { apps, buildSite, ROOT } from "./build.ts";
 
@@ -24,6 +29,47 @@ const TAPS: [vk: number, code: string, key: string][] = [
 ];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const SHEET_ROWS = 6;
+const CELL_W = 320;
+const CELL_H = 240;
+const SHEET_FILES = ["thumbnail.png", "title.png", "play.png"];
+
+/** Contact sheets of the captures in `outDir`: one row per name, each image fitted into its cell. */
+function writeSheets(outDir: string, names: string[]): void {
+  const sheets = join(outDir, "sheets");
+  rmSync(sheets, { recursive: true, force: true });
+  mkdirSync(sheets, { recursive: true });
+  const index: string[] = [];
+  for (let first = 0; first < names.length; first += SHEET_ROWS) {
+    const rows = names.slice(first, first + SHEET_ROWS);
+    const width = CELL_W * SHEET_FILES.length;
+    const data = new Uint8Array(width * CELL_H * rows.length * 4);
+    for (let i = 3; i < data.length; i += 4) data[i] = 255;
+    rows.forEach((name, row) => {
+      SHEET_FILES.forEach((file, col) => {
+        const path = join(outDir, name, file);
+        if (!existsSync(path)) return;
+        const image = decodePng(readFileSync(path));
+        const scale = Math.min(CELL_W / image.width, CELL_H / image.height);
+        const w = Math.max(1, Math.floor(image.width * scale));
+        const h = Math.max(1, Math.floor(image.height * scale));
+        const left = col * CELL_W + ((CELL_W - w) >> 1);
+        const top = row * CELL_H + ((CELL_H - h) >> 1);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const from = (Math.floor(y / scale) * image.width + Math.floor(x / scale)) * 4;
+            data.set(image.data.subarray(from, from + 3), ((top + y) * width + left + x) * 4);
+          }
+        }
+      });
+    });
+    const file = `${String(first / SHEET_ROWS + 1).padStart(2, "0")}.png`;
+    writeFileSync(join(sheets, file), encodePng({ width, height: CELL_H * rows.length, data }));
+    index.push(`${file}: ${rows.join(", ")}`);
+  }
+  writeFileSync(join(sheets, "index.txt"), index.join("\n") + "\n");
+}
 
 class Cdp {
   private next = 1;
@@ -52,14 +98,39 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   let outDir = join(ROOT, "out", "shots");
   let only: string | undefined;
+  let dumps = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--out") outDir = resolve(args[++i]!);
+    else if (args[i] === "--dumps") dumps = true;
     else only = args[i];
   }
 
   const scratch = mkdtempSync(join(tmpdir(), "cactusquid-shots-"));
   const dist = join(scratch, "dist");
-  await buildSite(dist, false);
+  const thumbnails = new Map(catalogue.map((g) => [g.folder, g.thumbnail]));
+  /** What to capture: a name for the output folder, the page to open, and the game's folder in games.json. */
+  const targets: { name: string; path: string; folder: string }[] = [];
+  if (dumps) {
+    const built = await Bun.build({ entrypoints: [join(ROOT, "scripts/shots-page/index.html")], outdir: join(dist, "_dump") });
+    if (!built.success) throw new AggregateError(built.logs, "Bundling the dump page failed");
+    const decompiled = join(ROOT, "decompiled");
+    for (const dump of findDumps(decompiled).sort()) {
+      const id = relative(decompiled, dump).replace(/\/dump$/, "");
+      if (only && !id.includes(only)) continue;
+      const name = id.replaceAll("/", "__");
+      try {
+        writePack(dump, join(dist, "_packs", name));
+        targets.push({ name, path: `/_dump/index.html?pack=/_packs/${name}/`, folder: id.split("/")[0]! });
+      } catch (error) {
+        console.log(`${name}: the pack does not build: ${error instanceof Error ? error.message : error}`);
+      }
+    }
+  } else {
+    await buildSite(dist, false);
+    for (const game of await apps()) {
+      if (!only || game.folder === only) targets.push({ name: game.folder, path: `/#/${game.folder}`, folder: game.folder });
+    }
+  }
   const server = Bun.serve({
     hostname: "localhost",
     port: 0,
@@ -96,17 +167,17 @@ async function main(): Promise<void> {
     reader.releaseLock();
     const cdp = await Cdp.open(wsUrl);
 
-    const thumbnails = new Map(catalogue.map((g) => [g.folder, g.thumbnail]));
-    for (const game of await apps()) {
-      if (only && game.folder !== only) continue;
-      const dir = join(outDir, game.folder);
+    // A few tabs at a time: each capture is mostly waiting.
+    const queue = [...targets];
+    const capture = async (target: (typeof targets)[number]) => {
+      const dir = join(outDir, target.name);
       mkdirSync(dir, { recursive: true });
       const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
       const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
       await cdp.send("Runtime.enable", {}, sessionId);
       await cdp.send("Page.enable", {}, sessionId);
       await cdp.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false }, sessionId);
-      await cdp.send("Page.navigate", { url: `http://localhost:${server.port}/#/${game.folder}` }, sessionId);
+      await cdp.send("Page.navigate", { url: `http://localhost:${server.port}${target.path}` }, sessionId);
       const shot = async (name: string) => {
         const { data } = await cdp.send("Page.captureScreenshot", { format: "png" }, sessionId);
         writeFileSync(join(dir, name), Buffer.from(data, "base64"));
@@ -136,10 +207,16 @@ async function main(): Promise<void> {
       writeFileSync(join(dir, "log.txt"), log.join("\n") + (log.length ? "\n" : ""));
       await cdp.send("Target.closeTarget", { targetId });
 
-      const thumbnail = join(ROOT, "vendor", game.folder, thumbnails.get(game.folder) ?? "");
-      if (thumbnails.get(game.folder) && existsSync(thumbnail)) copyFileSync(thumbnail, join(dir, "thumbnail.png"));
-      console.log(`${game.folder}: ${log.length ? `${log.length} log lines, first: ${log[0]!.split("\n")[0]}` : "no errors"}`);
-    }
+      const thumbnail = join(ROOT, "vendor", target.folder, thumbnails.get(target.folder) ?? "");
+      if (thumbnails.get(target.folder) && existsSync(thumbnail)) copyFileSync(thumbnail, join(dir, "thumbnail.png"));
+      console.log(`${target.name}: ${log.length ? `${log.length} log lines, first: ${log[0]!.split("\n")[0]}` : "no errors"}`);
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(6, queue.length) }, async () => {
+        for (let target = queue.shift(); target; target = queue.shift()) await capture(target);
+      }),
+    );
+    writeSheets(outDir, targets.map((target) => target.name));
   } finally {
     chrome.kill();
     server.stop(true);

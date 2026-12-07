@@ -8,6 +8,7 @@
         "@cactusquid/gml": "workspace:*",
         "@cactusquid/pack": "workspace:*",
         "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
         "@types/bun": "latest",
       },
       "peerDependencies": {
