@@ -43,6 +43,12 @@ export interface GameOptions {
   host?: HostPort;
   /** Seed for the random number generator; omitted, it comes from the clock as in the original. */
   seed?: number;
+  /**
+   * When true (the browser host), runtime `GmlError`s open Game Maker's Abort/Ignore error box
+   * per `pack.settings` (`displayErrors`/`abortOnError`) instead of throwing out of `start`/`step`.
+   * Runner gaps (`NotImplemented`) always throw.
+   */
+  errorDialog?: boolean;
   /** Called when the game ends itself (`game_end`). */
   onEnd?: () => void;
 }
@@ -126,6 +132,8 @@ export class Game {
   room!: RoomState;
   ended = false;
   waitingForProgram = false;
+  errorOccurred = false;
+  errorLast = "";
   score = 0;
   lives = -1;
   health = 100;
@@ -164,6 +172,7 @@ export class Game {
   private nextId: number;
   private accumulator = 0;
   private anyDeleted = false;
+  private readonly errorDialog: boolean;
   private readonly onEnd: (() => void) | undefined;
   private readonly scripts: (Code | null)[] = [];
   /** For each object, itself and all its descendants. */
@@ -187,6 +196,7 @@ export class Game {
     this.host = options.host ?? new NullHost();
     this.externals = new ExternalState(this.music);
     this.rng = new Rng(options.seed);
+    this.errorDialog = !!options.errorDialog;
     this.onEnd = options.onEnd;
     this.draw = new Draw(this);
     this.fonts = new Fonts(this);
@@ -527,6 +537,8 @@ export class Game {
         this.stored = [];
         for (const k of Object.keys(this.globals)) delete this.globals[k];
         this.sprites.reset();
+        this.errorOccurred = false;
+        this.errorLast = "";
         this.gameStart = true;
         this.window.cursorSpriteFrame = 0;
         this.loadRoom(this.pack.roomOrder[0]!);
@@ -668,10 +680,11 @@ export class Game {
       // Game Maker 6/7 runs the Create event before the instance's creation code.
       this.runEvent(inst, EV.CREATE, 0);
       if (code.trim()) {
+        const where = `creation code of instance ${inst.id}`;
         try {
-          this.interp.run(this.interp.compile(code, `creation code of instance ${inst.id}`), inst, inst);
+          this.interp.run(this.interp.compile(code, where), inst, inst);
         } catch (e) {
-          if (!this.shouldIgnoreError(e)) throw e;
+          this.handleGmlError(e, where);
         }
       }
     }
@@ -681,10 +694,11 @@ export class Game {
     }
     if (!isStored && def.creationCode.trim()) {
       const dummy = new Instance(0, -1, DUMMY_OBJECT, 0, 0);
+      const where = `creation code of room ${def.name}`;
       try {
-        this.interp.run(this.interp.compile(def.creationCode, `creation code of room ${def.name}`), dummy, dummy);
+        this.interp.run(this.interp.compile(def.creationCode, where), dummy, dummy);
       } catch (e) {
-        if (!this.shouldIgnoreError(e)) throw e;
+        this.handleGmlError(e, where);
       }
     }
     this.runOtherEvent(EV_OTHER.ROOM_START);
@@ -854,19 +868,46 @@ export class Game {
     if (found) this.execEvent(found.ev, found.owner, inst, other);
   }
 
-  private shouldIgnoreError(e: unknown): boolean {
-    if (e instanceof NotImplemented) return false;
-    if (!(e instanceof GmlError)) return false;
+  private formatGmlError(e: GmlError, where: string, actionNum: number | undefined, abort: boolean): string {
+    const header = abort ? "FATAL ERROR in" : "ERROR in";
+    const loc = actionNum !== undefined ? `action number ${actionNum}\nof ${where}` : where;
+    return `___________________________________________\n${header}\n${loc}:\n\n${e.message}`;
+  }
+
+  /**
+   * Handles a runtime error from GML execution per Game Maker 6/7's Global Game Settings
+   * (`displayErrors`, `abortOnError`):
+   * - `NotImplemented` (runner gaps) always rethrows.
+   * - `GmlError` always sets `error_occurred` and `error_last`.
+   * - With `displayErrors=false && abortOnError=false`, skips the failing action and continues.
+   * - With `errorDialog=true` (browser host), opens GM's Abort/Ignore error box (or ends if
+   *   `displayErrors=false && abortOnError=true`).
+   * - With `errorDialog=false` (headless tests / status), rethrows so failures remain visible.
+   */
+  private handleGmlError(e: unknown, where: string, actionNum?: number): "continue" | "stop" {
+    if (e instanceof NotImplemented) throw e;
+    if (!(e instanceof GmlError)) throw e;
     const { displayErrors = true, abortOnError = false } = this.pack.settings;
-    return !displayErrors && !abortOnError;
+    const formatted = this.formatGmlError(e, where, actionNum, abortOnError);
+    this.errorOccurred = true;
+    this.errorLast = formatted;
+    if (!displayErrors && !abortOnError) return "continue";
+    if (this.errorDialog) {
+      if (displayErrors) {
+        this.dialogs.openError(formatted, abortOnError);
+        return abortOnError ? "stop" : "continue";
+      }
+      this.requestEnd();
+      return "stop";
+    }
+    throw e;
   }
 
   private execEvent(ev: PackEvent, owner: number, inst: Instance, other: Instance): void {
     this.eventStack.push({ type: ev.type, sub: ev.subtype, owner });
+    const where = `${eventName(ev, this.pack)} Event\nfor object ${this.pack.objects[owner]?.name ?? owner}`;
     try {
-      this.runActions(this.compileActions(ev, owner), inst, other);
-    } catch (e) {
-      if (!this.shouldIgnoreError(e)) throw e;
+      this.runActions(this.compileActions(ev, owner), inst, other, where);
     } finally {
       this.eventStack.pop();
     }
@@ -1197,8 +1238,8 @@ export class Game {
     });
   }
 
-  runActionList(list: CompiledAction[], self: Instance): void {
-    this.runActions(list, self, self);
+  runActionList(list: CompiledAction[], self: Instance, where = "action list"): void {
+    this.runActions(list, self, self, where);
   }
 
   private compileActions(ev: PackEvent, owner: number): CompiledAction[] {
@@ -1215,7 +1256,7 @@ export class Game {
    * Runs an event's action list. Almost every action in these games is a single code action; the
    * rest are drag-and-drop actions, whose questions, blocks, `else`, `repeat` and `exit` are handled here.
    */
-  private runActions(list: CompiledAction[], self: Instance, other: Instance): void {
+  private runActions(list: CompiledAction[], self: Instance, other: Instance, where: string): void {
     let i = 0;
     const n = list.length;
     const frame = (): Frame => ({ self, other, ctx: { locals: Object.create(null), args: [], ret: 0 } });
@@ -1238,8 +1279,9 @@ export class Game {
         }
       }
     };
-    /** Runs one statement. Returns true if the event should stop (an Exit action). */
+    /** Runs one statement. Returns true if the event should stop (an Exit action or fatal error). */
     const runOne = (): boolean => {
+      const actionNum = i + 1;
       const item = list[i++];
       if (!item) return false;
       const { a } = item;
@@ -1257,7 +1299,14 @@ export class Game {
         case 4:
           return true;
         case 5: {
-          const count = gmRound(Number(this.interp.eval(this.interp.compileExpr(a.args[0] ?? "0"), frame())));
+          let count: number;
+          try {
+            count = gmRound(Number(this.interp.eval(this.interp.compileExpr(a.args[0] ?? "0"), frame())));
+          } catch (e) {
+            if (this.handleGmlError(e, where, actionNum) === "stop") return true;
+            skip();
+            return false;
+          }
           const start = i;
           if (count <= 0) skip();
           for (let k = 0; k < count; k++) {
@@ -1267,7 +1316,22 @@ export class Game {
           return false;
         }
       }
-      const result = this.runAction(item, self, other);
+      let result: Value;
+      try {
+        result = this.runAction(item, self, other);
+      } catch (e) {
+        // GM 6/7 catches per action: the rest of the failing action is aborted, and after Ignore
+        // (or with displayErrors=false) the event continues with the next action.
+        if (this.handleGmlError(e, where, actionNum) === "stop") return true;
+        if (a.question) {
+          skip();
+          if (list[i]?.a.kind === 3) {
+            i++;
+            skip();
+          }
+        }
+        return false;
+      }
       if (!a.question) return false;
       if (truthy(result) !== a.not) {
         if (runOne()) return true;

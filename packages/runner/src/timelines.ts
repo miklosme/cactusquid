@@ -131,7 +131,7 @@ export class TimelineStore {
         if (!moment.compiled) {
           moment.compiled = this.game.compileActionList(moment.actions, `${tl.name}, moment ${step}`);
         }
-        this.game.runActionList(moment.compiled, inst);
+        this.game.runActionList(moment.compiled, inst, `time line ${tl.name}\nat step ${step}`);
         if (this.game.hasSceneChange) return;
       }
     }

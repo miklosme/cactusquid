@@ -406,6 +406,7 @@ registerBuiltins(functions, fonts.functions, "function");
 // ---- dialogs ----
 import * as dialogs from "./builtins/dialogs.ts";
 registerBuiltins(functions, dialogs.functions, "function");
+registerBuiltins(globalVars, dialogs.globalVars, "global variable");
 // ---- sprites ----
 import * as sprites from "./builtins/sprites.ts";
 registerBuiltins(functions, sprites.functions, "function");

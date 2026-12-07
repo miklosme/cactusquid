@@ -459,9 +459,22 @@ export interface RasterizeOptions {
   rangeEnd: number;
   /** Atlas page index to store on `font.image.page` (0 for build-time pack, `-1 - imageId` for runtime). */
   page?: number;
+  /**
+   * When true, threshold pixels to 1-bit alpha (0 or 255) to match Windows GDI non-antialiased
+   * rasterisation. Defaults to true for small sizes (`<= 14pt`) as GM 6/7 bakes them.
+   */
+  monochrome?: boolean;
+  /** Integer pixel scale factor `k >= 1` for Windows bitmap/raster faces (rasterises at 1x, then scales `k`x`k`). */
+  pixelScale?: number;
+  /** Override 1x em height in pixels (used for Windows raster faces like System 13px, Fixedsys 12px). */
+  nativeEmPx?: number;
+  /** Override 1x cell height in pixels (used for Windows raster faces like System 16px, Fixedsys 15px). */
+  nativeCellPx?: number;
+  /** Character codes to omit from the rasterised atlas (e.g. already provided by a baked pack font). */
+  skipCodes?: ReadonlySet<number>;
 }
 
-const SUBSAMPLES = 4;
+const SUBSAMPLES = 8;
 
 /**
  * Rasterises a range of glyphs from an `OutlineFont` into a single white-alpha RGBA atlas and a
@@ -472,16 +485,24 @@ export function rasterizeFontAtlas(outline: OutlineFont, opts: RasterizeOptions)
   const first = Math.max(0, Math.min(255, Math.trunc(opts.rangeStart)));
   const last = Math.max(first, Math.min(255, Math.trunc(opts.rangeEnd)));
   const sizePt = Math.max(1, opts.size);
-  const px = (sizePt * 96) / 72;
+  const pixelScale = Math.max(1, Math.trunc(opts.pixelScale ?? 1));
+  const monochrome = opts.monochrome ?? (pixelScale > 1 || sizePt <= 14);
+  const px = opts.nativeEmPx ?? (sizePt * 96) / 72;
   const scale = px / outline.unitsPerEm;
-  const ascent = Math.round(outline.ascender * scale);
-  const lineHeight = Math.max(1, Math.ceil((outline.ascender - outline.descender) * scale));
+  const baseLineHeight = opts.nativeCellPx ?? Math.max(1, Math.ceil((outline.ascender - outline.descender) * scale));
+  const ascent = opts.nativeCellPx
+    ? Math.max(1, Math.min(baseLineHeight - 1, Math.round((outline.ascender / (outline.ascender - outline.descender)) * baseLineHeight)))
+    : Math.round(outline.ascender * scale);
   const shear = opts.italic ? 0.21 : 0;
 
   interface PlacedGlyph {
     code: number;
     advance: number;
     offset: number;
+    /** 1x bitmap dimensions before `pixelScale`. */
+    bw: number;
+    bh: number;
+    /** Scaled atlas dimensions (`bw * pixelScale`, `bh * pixelScale`). */
     w: number;
     h: number;
     x: number;
@@ -491,10 +512,22 @@ export function rasterizeFontAtlas(outline: OutlineFont, opts: RasterizeOptions)
 
   const placed: PlacedGlyph[] = [];
   for (let code = first; code <= last; code++) {
-    const advance = Math.max(1, Math.round(outline.advanceForCode(code) * scale));
+    if (opts.skipCodes?.has(code)) continue;
+    const baseAdvance = Math.max(1, Math.round(outline.advanceForCode(code) * scale));
     const parsed = outline.glyphForCode(code);
     if (parsed.contours.length === 0) {
-      placed.push({ code, advance, offset: 0, w: Math.max(1, advance), h: lineHeight, x: 0, y: 0, edges: [] });
+      placed.push({
+        code,
+        advance: baseAdvance * pixelScale,
+        offset: 0,
+        bw: Math.max(1, baseAdvance),
+        bh: baseLineHeight,
+        w: Math.max(1, baseAdvance) * pixelScale,
+        h: baseLineHeight * pixelScale,
+        x: 0,
+        y: 0,
+        edges: [],
+      });
       continue;
     }
     const rawEdges: Edge[] = [];
@@ -508,20 +541,44 @@ export function rasterizeFontAtlas(outline: OutlineFont, opts: RasterizeOptions)
       if (e.x1 > maxX) maxX = e.x1;
     }
     if (!Number.isFinite(minX)) {
-      placed.push({ code, advance, offset: 0, w: Math.max(1, advance), h: lineHeight, x: 0, y: 0, edges: [] });
+      placed.push({
+        code,
+        advance: baseAdvance * pixelScale,
+        offset: 0,
+        bw: Math.max(1, baseAdvance),
+        bh: baseLineHeight,
+        w: Math.max(1, baseAdvance) * pixelScale,
+        h: baseLineHeight * pixelScale,
+        x: 0,
+        y: 0,
+        edges: [],
+      });
       continue;
     }
-    const offset = Math.floor(minX);
-    const w = Math.max(1, Math.ceil(maxX) - offset);
-    const edges = rawEdges.map((e) => ({ x0: e.x0 - offset, y0: e.y0, x1: e.x1 - offset, y1: e.y1 }));
-    placed.push({ code, advance, offset, w, h: lineHeight, x: 0, y: 0, edges });
+    const baseOffset = Math.floor(minX);
+    const bw = Math.max(1, Math.ceil(maxX) - baseOffset);
+    const edges = rawEdges.map((e) => ({ x0: e.x0 - baseOffset, y0: e.y0, x1: e.x1 - baseOffset, y1: e.y1 }));
+    placed.push({
+      code,
+      advance: baseAdvance * pixelScale,
+      offset: baseOffset * pixelScale,
+      bw,
+      bh: baseLineHeight,
+      w: bw * pixelScale,
+      h: baseLineHeight * pixelScale,
+      x: 0,
+      y: 0,
+      edges,
+    });
   }
+
+  const lineHeight = baseLineHeight * pixelScale;
 
   // Shelf-pack glyphs into a compact atlas with a 1px transparent gutter.
   const totalWidth = placed.reduce((acc, g) => acc + g.w + 1, 0);
   const targetWidth = Math.max(
     64,
-    Math.min(1024, Math.ceil(Math.sqrt(totalWidth * (lineHeight + 1)))),
+    Math.min(1024, Math.ceil(Math.sqrt(Math.max(1, totalWidth) * (lineHeight + 1)))),
     ...placed.map((g) => g.w + 2),
   );
   let curX = 1;
@@ -541,13 +598,17 @@ export function rasterizeFontAtlas(outline: OutlineFont, opts: RasterizeOptions)
   const atlasH = Math.max(1, curY + lineHeight + 1);
   const rgba = new Uint8Array(atlasW * atlasH * 4);
 
-  // Rasterise each glyph with 4x vertical supersampling.
+  // Rasterise each glyph with 8x vertical supersampling + exact analytical horizontal coverage
+  // and thin-stem dropout protection so small text keeps every vertical stroke.
   const xs: number[] = [];
-  const cov = new Uint8Array(Math.max(1, ...placed.map((g) => g.w)));
+  const maxBw = Math.max(1, ...placed.map((g) => g.bw));
+  const cov = new Float32Array(maxBw);
+  const rowHit = new Uint8Array(maxBw);
   for (const g of placed) {
     if (g.edges.length === 0) continue;
-    for (let y = 0; y < g.h; y++) {
-      cov.fill(0, 0, g.w);
+    for (let y = 0; y < g.bh; y++) {
+      cov.fill(0, 0, g.bw);
+      rowHit.fill(0, 0, g.bw);
       for (let s = 0; s < SUBSAMPLES; s++) {
         const sy = y + (s + 0.5) / SUBSAMPLES;
         xs.length = 0;
@@ -561,20 +622,59 @@ export function rasterizeFontAtlas(outline: OutlineFont, opts: RasterizeOptions)
         if (xs.length < 2) continue;
         xs.sort((a, b) => a - b);
         for (let i = 0; i + 1 < xs.length; i += 2) {
-          const x0 = Math.max(0, Math.floor(xs[i]! + 0.5));
-          const x1 = Math.min(g.w, Math.floor(xs[i + 1]! + 0.5));
-          for (let x = x0; x < x1; x++) cov[x] = cov[x]! + 1;
+          const a = Math.max(0, xs[i]!);
+          const b = Math.min(g.bw, xs[i + 1]!);
+          if (b - a <= 1e-4) continue;
+          const xStart = Math.max(0, Math.floor(a));
+          const xEnd = Math.min(g.bw - 1, Math.floor(b));
+          let maxOverlap = 0;
+          for (let x = xStart; x <= xEnd; x++) {
+            const overlap = Math.min(b, x + 1) - Math.max(a, x);
+            if (overlap > 0) {
+              cov[x] = cov[x]! + overlap;
+              if (overlap > maxOverlap) maxOverlap = overlap;
+            }
+          }
+          // Thin-stem dropout control (like GDI/TrueType SCANCTRL): if a real span is narrower
+          // than a pixel or straddles a pixel boundary so no pixel gets >= 0.5 coverage, mark
+          // the midpoint pixel so thin vertical strokes (i, l, t, o) never disappear.
+          if (maxOverlap < 0.5) {
+            const mid = Math.min(g.bw - 1, Math.max(0, Math.floor((a + b) * 0.5)));
+            rowHit[mid] = rowHit[mid]! + 1;
+          }
         }
       }
-      const rowBase = (g.y + y) * atlasW + g.x;
-      for (let x = 0; x < g.w; x++) {
-        const c = cov[x]!;
-        if (c === 0) continue;
-        const off = (rowBase + x) * 4;
-        rgba[off] = 255;
-        rgba[off + 1] = 255;
-        rgba[off + 2] = 255;
-        rgba[off + 3] = Math.round((c / SUBSAMPLES) * 255);
+      for (let x = 0; x < g.bw; x++) {
+        const normCov = Math.min(1, cov[x]! / SUBSAMPLES);
+        let alpha: number;
+        if (monochrome) {
+          const hit = normCov >= 0.42 || rowHit[x]! >= SUBSAMPLES / 2;
+          alpha = hit ? 255 : 0;
+        } else {
+          const boosted = rowHit[x]! >= SUBSAMPLES / 2 ? Math.max(normCov, 0.75) : normCov;
+          alpha = Math.round(Math.min(1, boosted) * 255);
+        }
+        if (alpha === 0) continue;
+        if (pixelScale === 1) {
+          const off = ((g.y + y) * atlasW + g.x + x) * 4;
+          rgba[off] = 255;
+          rgba[off + 1] = 255;
+          rgba[off + 2] = 255;
+          rgba[off + 3] = alpha;
+        } else {
+          const dy0 = g.y + y * pixelScale;
+          const dx0 = g.x + x * pixelScale;
+          for (let sy = 0; sy < pixelScale; sy++) {
+            const rowBase = (dy0 + sy) * atlasW + dx0;
+            for (let sx = 0; sx < pixelScale; sx++) {
+              const off = (rowBase + sx) * 4;
+              rgba[off] = 255;
+              rgba[off + 1] = 255;
+              rgba[off + 2] = 255;
+              rgba[off + 3] = alpha;
+            }
+          }
+        }
       }
     }
   }

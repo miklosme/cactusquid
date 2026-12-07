@@ -371,7 +371,7 @@ export class Draw {
         const [gx, gy, gw, gh, advance, offset] = glyph;
         const dx = (offset + cx) * xs;
         const dy = cy * ys;
-        const img = { page: font.image.page, x: font.image.x + gx, y: font.image.y + gy, w: gw, h: gh };
+        const img = font.glyphRects?.[code] ?? { page: font.image.page, x: font.image.x + gx, y: font.image.y + gy, w: gw, h: gh };
         let k0 = this.color, k1 = this.color, k2 = this.color, k3 = this.color;
         if (colors) {
           const [c1, c2, c3, c4] = colors;

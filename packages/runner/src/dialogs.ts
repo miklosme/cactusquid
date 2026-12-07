@@ -16,6 +16,12 @@ export interface DialogRect {
   h: number;
 }
 
+export interface DialogButton {
+  readonly label: string;
+  readonly action: "ok" | "ignore" | "abort";
+  rect: DialogRect;
+}
+
 interface FontSpec {
   name: string;
   size: number;
@@ -35,11 +41,12 @@ const COL_LIGHT = 0xffffff;
 const COL_DARK = 0x808080;
 const COL_BLACK = 0x000000;
 const COL_TITLE = 0x800000; // navy blue
-const COL_TITLE_ERR = 0x000080; // maroon for show_error
+const COL_TITLE_ERR = 0x000080; // maroon for GM error dialog
 const COL_WHITE = 0xffffff;
+const ERROR_FONT_SPEC: FontSpec = { name: "Arial", size: 10, color: COL_BLACK, style: 0 };
 
 /**
- * Modal message/error dialog state (`show_message`, `show_error`, `message_*`).
+ * Modal message/error dialog state (`show_message`, `show_error`, runtime `GmlError`, `message_*`).
  *
  * Because the GML interpreter is synchronous, opening a dialog queues it so the calling event
  * finishes, then `Game` holds before running any further step or scene transition until the player
@@ -51,12 +58,7 @@ export class Dialogs {
   alpha = 1;
   textFont: FontSpec = { name: "Arial", size: 10, color: 0x000000, style: 0 };
   buttonFont: FontSpec = { name: "Arial", size: 10, color: 0x000000, style: 0 };
-  inputFont: FontSpec = { name: "Arial", size: 10, color: 0x000000, style: 0 };
-  textCharset = 1;
-  buttonCharset = 1;
-  inputCharset = 1;
   mouseColor = 0x800000;
-  inputColor = 0xffffff;
   posX = -1;
   posY = -1;
   width = -1;
@@ -67,14 +69,15 @@ export class Dialogs {
   readonly queue: ModalDialog[] = [];
   mouseX = 0;
   mouseY = 0;
-  buttonHovered = false;
-  buttonPressed = false;
-  buttonRect: DialogRect = { x: 0, y: 0, w: 0, h: 0 };
+  buttons: DialogButton[] = [];
+  hoveredButtonIndex = -1;
+  pressedButtonIndex = -1;
   boxRect: DialogRect = { x: 0, y: 0, w: 0, h: 0 };
   needsDraw = false;
 
   private cachedTextFont: CachedDialogFont | null = null;
   private cachedButtonFont: CachedDialogFont | null = null;
+  private cachedErrorFont: CachedDialogFont | null = null;
 
   constructor(private readonly g: Game) {}
 
@@ -84,6 +87,20 @@ export class Dialogs {
 
   get isOpen(): boolean {
     return this.queue.length > 0;
+  }
+
+  /** Primary/default button rect (`OK`, `Ignore`, or `Abort` when fatal). */
+  get buttonRect(): DialogRect {
+    const primary = this.buttons.find((b) => b.action !== "abort") ?? this.buttons[0];
+    return primary?.rect ?? { x: 0, y: 0, w: 0, h: 0 };
+  }
+
+  get buttonHovered(): boolean {
+    return this.hoveredButtonIndex >= 0;
+  }
+
+  get buttonPressed(): boolean {
+    return this.pressedButtonIndex >= 0;
   }
 
   openMessage(text: string): void {
@@ -102,7 +119,7 @@ export class Dialogs {
     this.queue.push({
       kind: "error",
       text,
-      caption: this.caption || "Error",
+      caption: "Error",
       abort,
     });
     if (!wasOpen) this.onOpen();
@@ -110,19 +127,22 @@ export class Dialogs {
 
   private onOpen(): void {
     this.g.input.clearInput();
-    this.buttonHovered = false;
-    this.buttonPressed = false;
+    this.hoveredButtonIndex = -1;
+    this.pressedButtonIndex = -1;
     this.needsDraw = true;
     this.computeLayout();
   }
 
-  /** Dismisses the currently active dialog. Returns the closed dialog, or null if none was open. */
-  dismiss(): ModalDialog | null {
+  /**
+   * Dismisses the currently active dialog. `chooseAbort` overrides whether the game ends
+   * (e.g. clicking the Abort button on a non-fatal error box); omitted, uses `dialog.abort`.
+   */
+  dismiss(chooseAbort?: boolean): ModalDialog | null {
     const closed = this.queue.shift() ?? null;
     if (!closed) return null;
-    this.buttonHovered = false;
-    this.buttonPressed = false;
-    if (closed.abort) {
+    this.hoveredButtonIndex = -1;
+    this.pressedButtonIndex = -1;
+    if (chooseAbort ?? closed.abort) {
       this.g.requestEnd();
     }
     if (this.queue.length > 0) {
@@ -136,57 +156,65 @@ export class Dialogs {
   }
 
   onKeyDown(vk: number): void {
-    // Enter, Space, or Escape dismisses GM message/error boxes.
+    // Enter, Space, or Escape activates the default button (OK / Ignore, or Abort when fatal).
     if (vk === 13 || vk === 32 || vk === 27) {
-      this.dismiss();
+      const dialog = this.active;
+      if (dialog) this.dismiss(dialog.abort);
     }
   }
 
   onMouseMove(x: number, y: number): void {
     this.mouseX = x;
     this.mouseY = y;
-    const hit = this.inButton(x, y);
-    if (hit !== this.buttonHovered) {
-      this.buttonHovered = hit;
+    const hit = this.hitButton(x, y);
+    if (hit !== this.hoveredButtonIndex) {
+      this.hoveredButtonIndex = hit;
       this.needsDraw = true;
     }
   }
 
   onMouseDown(button: number): void {
     if (button !== 1) return;
-    if (this.inButton(this.mouseX, this.mouseY)) {
-      this.buttonPressed = true;
+    const hit = this.hitButton(this.mouseX, this.mouseY);
+    if (hit >= 0) {
+      this.pressedButtonIndex = hit;
       this.needsDraw = true;
     }
   }
 
   onMouseUp(button: number): void {
     if (button !== 1) return;
-    const wasPressed = this.buttonPressed;
-    this.buttonPressed = false;
-    if (wasPressed && this.inButton(this.mouseX, this.mouseY)) {
-      this.dismiss();
-    } else if (wasPressed) {
+    const pressed = this.pressedButtonIndex;
+    this.pressedButtonIndex = -1;
+    if (pressed >= 0 && this.hitButton(this.mouseX, this.mouseY) === pressed) {
+      const btn = this.buttons[pressed];
+      this.dismiss(btn?.action === "abort");
+    } else if (pressed >= 0) {
       this.needsDraw = true;
     }
   }
 
-  private inButton(x: number, y: number): boolean {
-    const r = this.buttonRect;
-    return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+  private hitButton(x: number, y: number): number {
+    for (let i = 0; i < this.buttons.length; i++) {
+      const r = this.buttons[i]!.rect;
+      if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return i;
+    }
+    return -1;
   }
 
-  private resolveDialogFont(spec: FontSpec, slot: "text" | "button"): PackFont {
+  private resolveDialogFont(spec: FontSpec, slot: "text" | "button" | "error"): PackFont {
     const bold = (spec.style & 1) !== 0;
     const italic = (spec.style & 2) !== 0;
     const key = `${spec.name}|${spec.size}|${bold ? 1 : 0}|${italic ? 1 : 0}`;
-    const existing = slot === "text" ? this.cachedTextFont : this.cachedButtonFont;
+    const existing =
+      slot === "text" ? this.cachedTextFont : slot === "button" ? this.cachedButtonFont : this.cachedErrorFont;
     if (existing && existing.key === key) return existing.font;
     if (existing && existing.imageId !== null) this.g.gfx.imageFree(existing.imageId);
     const entry = this.g.fonts.createDynamic(`__msg_${slot}`, spec.name, spec.size, bold, italic, 32, 255);
     const cached: CachedDialogFont = { key, font: entry.font, imageId: entry.imageId };
     if (slot === "text") this.cachedTextFont = cached;
-    else this.cachedButtonFont = cached;
+    else if (slot === "button") this.cachedButtonFont = cached;
+    else this.cachedErrorFont = cached;
     return cached.font;
   }
 
@@ -197,9 +225,46 @@ export class Dialogs {
     textFont: PackFont;
     btnFont: PackFont;
     wrapW: number;
+    panelRect: DialogRect | null;
   } {
     const dialog = this.active;
     const [winW, winH] = this.g.room ? this.g.windowSize() : [640, 480];
+    const isErr = dialog?.kind === "error";
+
+    if (isErr && dialog) {
+      const errFont = this.resolveDialogFont(ERROR_FONT_SPEC, "error");
+      const titleH = 22;
+      const btnW = 75;
+      const btnH = 24;
+      const btnGap = 12;
+      const maxAutoW = Math.max(220, Math.min(winW - 24, 480));
+      const measured = this.g.draw.measureWithFont(errFont, dialog.text, -1, maxAutoW - 36);
+      const minW = dialog.abort ? 240 : 260;
+      const boxW = Math.max(minW, Math.min(maxAutoW, measured.width + 40));
+      const panelH = Math.max(48, Math.min(winH - titleH - btnH - 44, measured.height + 16));
+      const boxH = Math.min(winH - 16, titleH + panelH + btnH + 26);
+      const bx = Math.floor((winW - boxW) / 2);
+      const by = Math.floor((winH - boxH) / 2);
+      const panelRect: DialogRect = { x: bx + 8, y: by + titleH + 6, w: boxW - 16, h: panelH };
+      const btnY = Math.floor(by + boxH - btnH - 8);
+
+      const defs: { label: string; action: "ignore" | "abort" }[] = dialog.abort
+        ? [{ label: "Abort", action: "abort" }]
+        : [
+            { label: "Abort", action: "abort" },
+            { label: "Ignore", action: "ignore" },
+          ];
+      const totalBtnW = defs.length * btnW + (defs.length - 1) * btnGap;
+      const startX = Math.floor(bx + (boxW - totalBtnW) / 2);
+      this.buttons = defs.map((d, idx) => ({
+        label: d.label,
+        action: d.action,
+        rect: { x: startX + idx * (btnW + btnGap), y: btnY, w: btnW, h: btnH },
+      }));
+      this.boxRect = { x: bx, y: by, w: boxW, h: boxH };
+      return { winW, winH, titleH, textFont: errFont, btnFont: errFont, wrapW: Math.max(32, panelRect.w - 14), panelRect };
+    }
+
     const textFont = this.resolveDialogFont(this.textFont, "text");
     const btnFont = this.resolveDialogFont(this.buttonFont, "button");
     const bg = this.background >= 0 ? this.g.pack.backgrounds[this.background] : null;
@@ -235,17 +300,17 @@ export class Dialogs {
     const btnY = Math.floor(by + boxH - btnH - 10);
 
     this.boxRect = { x: bx, y: by, w: boxW, h: boxH };
-    this.buttonRect = { x: btnX, y: btnY, w: btnW, h: btnH };
-    return { winW, winH, titleH, textFont, btnFont, wrapW: Math.max(32, boxW - 24) };
+    this.buttons = [{ label: "OK", action: "ok", rect: { x: btnX, y: btnY, w: btnW, h: btnH } }];
+    return { winW, winH, titleH, textFont, btnFont, wrapW: Math.max(32, boxW - 24), panelRect: null };
   }
 
   /** Draws the active modal dialog over the current frame in window coordinates. */
   draw(): void {
     const dialog = this.active;
     if (!dialog) return;
-    const { winW, winH, titleH, textFont, btnFont, wrapW } = this.computeLayout();
+    const { winW, winH, titleH, textFont, btnFont, wrapW, panelRect } = this.computeLayout();
     const { x: bx, y: by, w: boxW, h: boxH } = this.boxRect;
-    const { x: btnX, y: btnY, w: btnW, h: btnH } = this.buttonRect;
+    const isErr = dialog.kind === "error";
 
     const draw = this.g.draw;
     const gfx = this.g.gfx;
@@ -256,9 +321,9 @@ export class Dialogs {
 
     gfx.setView(0, 0, winW, winH, 0, 0, winW, winH, 0);
     gfx.setBlendMode(BM.NORMAL);
-    const a = Math.max(0, Math.min(1, this.alpha));
+    const a = isErr ? 1 : Math.max(0, Math.min(1, this.alpha));
 
-    const bg = this.background >= 0 ? this.g.pack.backgrounds[this.background] : null;
+    const bg = !isErr && this.background >= 0 ? this.g.pack.backgrounds[this.background] : null;
     if (bg && bg.image) {
       gfx.quad(
         bg.image,
@@ -271,7 +336,7 @@ export class Dialogs {
       this.fillRect(bx, by, boxW, boxH, COL_FACE, a);
       this.drawBevel(bx, by, boxW, boxH, false, a);
       if (titleH > 0) {
-        const titleCol = dialog.kind === "error" ? COL_TITLE_ERR : COL_TITLE;
+        const titleCol = isErr ? COL_TITLE_ERR : COL_TITLE;
         this.fillRect(bx + 2, by + 2, boxW - 4, titleH - 2, titleCol, a);
         draw.color = COL_WHITE;
         draw.alpha = a;
@@ -281,40 +346,58 @@ export class Dialogs {
       }
     }
 
-    // Message text centered in the area above the button.
-    const textTop = by + titleH + 8;
-    const textBottom = btnY - 6;
-    const textCenterY = Math.floor((textTop + textBottom) / 2);
-    draw.color = this.textFont.color;
-    draw.alpha = a;
-    draw.halign = 1;
-    draw.valign = 1;
-    draw.drawTextWithFont(textFont, Math.floor(bx + boxW / 2), textCenterY, dialog.text, -1, wrapW);
-
-    // OK button.
-    const btnSpr = this.buttonSprite >= 0 ? this.g.sprites.get(this.buttonSprite) : null;
-    if (btnSpr && btnSpr.frames.length > 0) {
-      let sub = 0;
-      if (this.buttonPressed && btnSpr.frames.length > 2) sub = 2;
-      else if (this.buttonHovered && btnSpr.frames.length > 1) sub = 1;
-      const frame = btnSpr.frames[sub]!;
-      gfx.quad(
-        frame,
-        btnX, btnY, btnX + btnW, btnY, btnX + btnW, btnY + btnH, btnX, btnY + btnH,
-        COL_WHITE, COL_WHITE, COL_WHITE, COL_WHITE,
-        a,
-      );
+    if (isErr && panelRect) {
+      // GM 6/7 error box: white sunken inset panel with left-aligned black error text.
+      this.fillRect(panelRect.x, panelRect.y, panelRect.w, panelRect.h, COL_WHITE, a);
+      this.drawBevel(panelRect.x, panelRect.y, panelRect.w, panelRect.h, true, a);
+      draw.color = COL_BLACK;
+      draw.alpha = a;
+      draw.halign = 0;
+      draw.valign = 0;
+      draw.drawTextWithFont(textFont, panelRect.x + 7, panelRect.y + 6, dialog.text, -1, wrapW);
     } else {
-      this.fillRect(btnX, btnY, btnW, btnH, COL_FACE, a);
-      this.drawBevel(btnX, btnY, btnW, btnH, this.buttonPressed, a);
+      // Message text centered in the area above the button.
+      const btnY = this.buttons[0]?.rect.y ?? by + boxH - 34;
+      const textTop = by + titleH + 8;
+      const textBottom = btnY - 6;
+      const textCenterY = Math.floor((textTop + textBottom) / 2);
+      draw.color = this.textFont.color;
+      draw.alpha = a;
+      draw.halign = 1;
+      draw.valign = 1;
+      draw.drawTextWithFont(textFont, Math.floor(bx + boxW / 2), textCenterY, dialog.text, -1, wrapW);
     }
 
-    draw.color = this.buttonHovered ? this.mouseColor : this.buttonFont.color;
-    draw.alpha = a;
-    draw.halign = 1;
-    draw.valign = 1;
-    const pressShift = this.buttonPressed ? 1 : 0;
-    draw.drawTextWithFont(btnFont, Math.floor(btnX + btnW / 2) + pressShift, Math.floor(btnY + btnH / 2) + pressShift, "OK", -1, -1);
+    // Buttons (OK for messages; Abort / Ignore for errors).
+    const btnSpr = !isErr && this.buttonSprite >= 0 ? this.g.sprites.get(this.buttonSprite) : null;
+    for (let i = 0; i < this.buttons.length; i++) {
+      const btn = this.buttons[i]!;
+      const { x: btnX, y: btnY, w: btnW, h: btnH } = btn.rect;
+      const hovered = this.hoveredButtonIndex === i;
+      const pressed = this.pressedButtonIndex === i;
+      if (btnSpr && btnSpr.frames.length > 0) {
+        let sub = 0;
+        if (pressed && btnSpr.frames.length > 2) sub = 2;
+        else if (hovered && btnSpr.frames.length > 1) sub = 1;
+        const frame = btnSpr.frames[sub]!;
+        gfx.quad(
+          frame,
+          btnX, btnY, btnX + btnW, btnY, btnX + btnW, btnY + btnH, btnX, btnY + btnH,
+          COL_WHITE, COL_WHITE, COL_WHITE, COL_WHITE,
+          a,
+        );
+      } else {
+        this.fillRect(btnX, btnY, btnW, btnH, COL_FACE, a);
+        this.drawBevel(btnX, btnY, btnW, btnH, pressed, a);
+      }
+
+      draw.color = isErr ? COL_BLACK : hovered ? this.mouseColor : this.buttonFont.color;
+      draw.alpha = a;
+      draw.halign = 1;
+      draw.valign = 1;
+      const pressShift = pressed ? 1 : 0;
+      draw.drawTextWithFont(btnFont, Math.floor(btnX + btnW / 2) + pressShift, Math.floor(btnY + btnH / 2) + pressShift, btn.label, -1, -1);
+    }
 
     draw.color = savedColor;
     draw.alpha = savedAlpha;

@@ -134,6 +134,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     storage,
     clock,
     host,
+    errorDialog: true,
     onEnd: () => {
       if (gfx.isWaiting()) pendingEnd = true;
       else finishEnd();
