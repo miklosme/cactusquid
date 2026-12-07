@@ -6,6 +6,11 @@ const STREAM_EXTS = new Set([".mp3", ".ogg", ".wav"]);
 const OPENMPT_RENDER_STEREOSEPARATION_PERCENT = 2;
 const SCRIPT_BUFFER_FRAMES = 2048;
 const SPECTRUM_BINS = 512;
+// W3C Web Audio AnalyserNode applies a Blackman window (coherent gain 0.42) and normalizes its
+// FFT by 1/N (not 2/N), so a full-scale 0 dBFS sine reads 0.5 * 0.42 = 0.21 (-13.56 dB).
+// FMOD 3's FSOUND_DSP_GetSpectrum returns 512 linear amplitudes in [0, 1] up to Nyquist;
+// dividing by 0.21 calibrates a full-scale sine wave to 1.0.
+const ANALYSER_AMP_SCALE = 1 / (0.5 * 0.42);
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder("utf-8");
@@ -254,21 +259,23 @@ export class LibOpenMpt {
 export async function initLibOpenMpt(jsText: string, wasmBytes: ArrayBuffer | Uint8Array): Promise<LibOpenMpt> {
   let wasmMem: WebAssembly.Memory | null = null;
   const bytes = wasmBytes instanceof Uint8Array ? wasmBytes : new Uint8Array(wasmBytes);
-  const mod: Record<string, unknown> = {
-    instantiateWasm(imports: WebAssembly.Imports, receive: (inst: WebAssembly.Instance) => void) {
-      WebAssembly.instantiate(bytes, imports).then((res) => {
-        for (const v of Object.values(res.instance.exports)) {
-          if (v instanceof WebAssembly.Memory) {
-            wasmMem = v;
-            break;
-          }
-        }
-        receive(res.instance);
-      });
-      return {};
-    },
-  };
+  const mod: Record<string, unknown> = {};
   await new Promise<void>((resolve, reject) => {
+    mod.instantiateWasm = (imports: WebAssembly.Imports, receive: (inst: WebAssembly.Instance) => void) => {
+      WebAssembly.instantiate(bytes, imports).then(
+        (res) => {
+          for (const v of Object.values(res.instance.exports)) {
+            if (v instanceof WebAssembly.Memory) {
+              wasmMem = v;
+              break;
+            }
+          }
+          receive(res.instance);
+        },
+        (err) => reject(err),
+      );
+      return {};
+    };
     mod.onRuntimeInitialized = resolve;
     mod.onAbort = (reason: unknown) => reject(new Error(`libopenmpt abort: ${String(reason)}`));
     const dummyRequire = (id: string) =>
@@ -314,6 +321,24 @@ export type PreloadedMusicAsset =
   | { kind: "module"; bytes: Uint8Array; file: string }
   | { kind: "stream"; buffer: AudioBuffer; file: string };
 
+interface LogicalTrack {
+  unloaded: boolean;
+  playing: boolean;
+  paused: boolean;
+  loop: boolean;
+  volume: number;
+  fadeStart: number;
+  fadeTarget: number;
+  fadeDuration: number;
+  fadeElapsed: number;
+  fading: boolean;
+  pan: number;
+  panSeparation: number;
+  frequency: number;
+  position: number;
+  order: number;
+}
+
 interface ActiveTrack {
   asset: PreloadedMusicAsset;
   mod: OpenMptModule | null;
@@ -336,6 +361,8 @@ interface ActiveTrack {
   // Stream playback position tracking (in seconds)
   streamStartTime: number;
   streamOffset: number;
+  /** Event-time shadow state when a `sleep` wait is ahead of this event's calls. */
+  logical: LogicalTrack | null;
 }
 
 export interface WebMusicLoadOptions {
@@ -359,6 +386,13 @@ export class WebMusic implements MusicPort {
   private readonly headlessLeft = new Float32Array(SCRIPT_BUFFER_FRAMES);
   private readonly headlessRight = new Float32Array(SCRIPT_BUFFER_FRAMES);
   private masterVolume = 1;
+  private spectrumDirty = true;
+  private spectrumTime = -1;
+  private defer: ((action: () => void) => boolean) | null = null;
+  private pendingWaitMsFn: (() => number) | null = null;
+  private pendingActions = 0;
+  private logicalWaitSeenMs = 0;
+  private logicalMasterVolume: number | null = null;
 
   constructor(
     private readonly assets: Map<string, PreloadedMusicAsset>,
@@ -427,6 +461,119 @@ export class WebMusic implements MusicPort {
     return new WebMusic(assets, openmpt, options.context);
   }
 
+  /**
+   * Hooks music mutations into a presentation queue so calls made after `sleep` run once the wait
+   * elapses. Passing `getPendingWaitMs` also lets in-event queries (`getVolume`, `isFading`,
+   * `getPosition`, `isPlaying`) project forward by the queued wait time.
+   */
+  setDefer(fn: ((action: () => void) => boolean) | null, getPendingWaitMs?: () => number): void {
+    this.defer = fn;
+    this.pendingWaitMsFn = getPendingWaitMs ?? null;
+    if (!fn) this.clearLogical();
+  }
+
+  private hasQueuedPlayback(): boolean {
+    return this.pendingActions > 0 || (this.pendingWaitMsFn?.() ?? 0) > 0;
+  }
+
+  private clearLogical(): void {
+    this.logicalWaitSeenMs = 0;
+    this.logicalMasterVolume = null;
+    for (const t of this.tracks.values()) t.logical = null;
+  }
+
+  private trackDuration(t: ActiveTrack): number {
+    if (t.mod) return t.mod.getDurationSeconds();
+    if (t.asset.kind === "stream") return t.asset.buffer.duration;
+    return 0;
+  }
+
+  private audiblePosition(t: ActiveTrack): number {
+    if (t.mod) return t.mod.getPositionSeconds();
+    if (t.asset.kind === "stream") return this.streamCurrentPosition(t);
+    return 0;
+  }
+
+  private ensureLogical(t: ActiveTrack): LogicalTrack {
+    if (!t.logical) {
+      t.logical = {
+        unloaded: false,
+        playing: t.playing,
+        paused: t.paused,
+        loop: t.loop,
+        volume: t.volume,
+        fadeStart: t.fadeStart,
+        fadeTarget: t.fadeTarget,
+        fadeDuration: t.fadeDuration,
+        fadeElapsed: t.fadeElapsed,
+        fading: t.fading,
+        pan: t.pan,
+        panSeparation: t.panSeparation,
+        frequency: t.frequency,
+        position: this.audiblePosition(t),
+        order: t.mod?.getCurrentOrder() ?? 0,
+      };
+    }
+    return t.logical;
+  }
+
+  private syncLogical(): void {
+    const waitMs = this.pendingWaitMsFn?.() ?? 0;
+    if (this.pendingActions === 0 && waitMs === 0) {
+      this.clearLogical();
+      return;
+    }
+    const deltaMs = waitMs - this.logicalWaitSeenMs;
+    if (deltaMs > 0) {
+      const dt = deltaMs / 1000;
+      for (const t of this.tracks.values()) {
+        const l = this.ensureLogical(t);
+        if (l.unloaded) continue;
+        if (l.playing && !l.paused) {
+          const dur = this.trackDuration(t);
+          const nextPos = l.position + dt * (l.frequency / 44100);
+          if (dur > 0) {
+            if (l.loop) {
+              l.position = nextPos % dur;
+            } else if (nextPos >= dur) {
+              l.position = dur;
+              l.playing = false;
+              l.paused = false;
+            } else {
+              l.position = nextPos;
+            }
+          } else {
+            l.position = nextPos;
+          }
+        }
+        if (l.fading) {
+          l.fadeElapsed += dt;
+          if (l.fadeElapsed >= l.fadeDuration) {
+            l.volume = l.fadeTarget;
+            l.fading = false;
+          } else {
+            const frac = l.fadeElapsed / l.fadeDuration;
+            l.volume = l.fadeStart + (l.fadeTarget - l.fadeStart) * frac;
+          }
+        }
+      }
+      this.logicalWaitSeenMs = waitMs;
+    }
+  }
+
+  private deferAction(fn: () => void): boolean {
+    if (!this.defer) return false;
+    const queued = this.defer(() => {
+      this.pendingActions = Math.max(0, this.pendingActions - 1);
+      fn();
+      if (this.pendingActions === 0 && (this.pendingWaitMsFn?.() ?? 0) === 0) {
+        this.clearLogical();
+      }
+    });
+    if (queued) this.pendingActions++;
+    return queued;
+  }
+
   load(filename: string): number {
     if (!filename) return 0;
     const asset = this.assets.get(musicBaseKey(filename));
@@ -472,11 +619,27 @@ export class WebMusic implements MusicPort {
       frequency: 44100,
       streamStartTime: 0,
       streamOffset: 0,
+      logical: null,
     });
     return handle;
   }
 
   unload(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    if (this.deferAction(() => this.unloadNow(handle))) {
+      this.syncLogical();
+      const l = this.ensureLogical(t);
+      l.unloaded = true;
+      l.playing = false;
+      l.paused = false;
+      l.fading = false;
+      return;
+    }
+    this.unloadNow(handle);
+  }
+
+  private unloadNow(handle: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
     this.teardownPlayback(t);
@@ -485,13 +648,39 @@ export class WebMusic implements MusicPort {
     t.gain?.disconnect();
     t.panNode?.disconnect();
     this.tracks.delete(handle);
+    this.spectrumDirty = true;
   }
 
   isLoaded(handle: number): boolean {
-    return this.tracks.has(handle);
+    const t = this.tracks.get(handle);
+    if (!t) return false;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return false;
+    }
+    return true;
   }
 
   play(handle: number, loop: boolean): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    if (this.deferAction(() => this.playNow(handle, loop))) {
+      const l = this.ensureLogical(t);
+      l.loop = loop;
+      l.playing = true;
+      l.paused = false;
+      l.position = 0;
+      l.order = 0;
+      return;
+    }
+    this.playNow(handle, loop);
+  }
+
+  private playNow(handle: number, loop: boolean): void {
     const t = this.tracks.get(handle);
     if (!t) return;
     this.teardownPlayback(t);
@@ -499,6 +688,7 @@ export class WebMusic implements MusicPort {
     t.playing = true;
     t.paused = false;
     t.streamOffset = 0;
+    this.spectrumDirty = true;
 
     if (t.asset.kind === "module" && t.mod) {
       t.mod.setRepeatCount(loop ? -1 : 0);
@@ -513,14 +703,48 @@ export class WebMusic implements MusicPort {
   stop(handle: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    if (this.deferAction(() => this.stopNow(handle))) {
+      const l = this.ensureLogical(t);
+      l.playing = false;
+      l.paused = false;
+      l.position = 0;
+      l.order = 0;
+      return;
+    }
+    this.stopNow(handle);
+  }
+
+  private stopNow(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
     this.teardownPlayback(t);
     t.playing = false;
     t.paused = false;
     t.streamOffset = 0;
     if (t.mod) t.mod.setPositionSeconds(0);
+    this.spectrumDirty = true;
   }
 
   pause(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    if (this.deferAction(() => this.pauseNow(handle))) {
+      const l = this.ensureLogical(t);
+      if (l.playing && !l.paused) l.paused = true;
+      return;
+    }
+    this.pauseNow(handle);
+  }
+
+  private pauseNow(handle: number): void {
     const t = this.tracks.get(handle);
     if (!t || !t.playing || t.paused) return;
     if (t.asset.kind === "stream") {
@@ -528,38 +752,92 @@ export class WebMusic implements MusicPort {
       this.stopStreamSource(t);
     }
     t.paused = true;
+    this.spectrumDirty = true;
   }
 
   resume(handle: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    if (this.deferAction(() => this.resumeNow(handle))) {
+      const l = this.ensureLogical(t);
+      if (l.paused) {
+        l.paused = false;
+      } else if (!l.playing) {
+        l.playing = true;
+        l.paused = false;
+        l.position = 0;
+        l.order = 0;
+      }
+      return;
+    }
+    this.resumeNow(handle);
+  }
+
+  private resumeNow(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
     if (t.paused) {
       t.paused = false;
+      this.spectrumDirty = true;
       if (t.asset.kind === "stream") {
         this.startStreamSource(t, t.streamOffset);
       } else if (t.asset.kind === "module" && !t.processor) {
         this.startModuleProcessor(t);
       }
     } else if (!t.playing) {
-      this.play(handle, t.loop);
+      this.playNow(handle, t.loop);
     }
   }
 
   isPlaying(handle: number): boolean {
     const t = this.tracks.get(handle);
-    return !!t && t.playing && !t.paused;
+    if (!t) return false;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return !t.logical.unloaded && t.logical.playing && !t.logical.paused;
+    }
+    return t.playing && !t.paused;
   }
 
   isPaused(handle: number): boolean {
     const t = this.tracks.get(handle);
-    return !!t && t.playing && t.paused;
+    if (!t) return false;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return !t.logical.unloaded && t.logical.playing && t.logical.paused;
+    }
+    return t.playing && t.paused;
   }
 
   isLooping(handle: number): boolean {
-    return this.tracks.get(handle)?.loop ?? false;
+    const t = this.tracks.get(handle);
+    if (!t) return false;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return !t.logical.unloaded && t.logical.loop;
+    }
+    return t.loop;
   }
 
   setLooping(handle: number, loop: boolean): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    if (this.deferAction(() => this.setLoopingNow(handle, loop))) {
+      this.ensureLogical(t).loop = loop;
+      return;
+    }
+    this.setLoopingNow(handle, loop);
+  }
+
+  private setLoopingNow(handle: number, loop: boolean): void {
     const t = this.tracks.get(handle);
     if (!t) return;
     t.loop = loop;
@@ -570,19 +848,66 @@ export class WebMusic implements MusicPort {
   setVolume(handle: number, volume: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
-    t.volume = clamp(volume, 0, 1);
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    const clamped = clamp(volume, 0, 1);
+    if (this.deferAction(() => this.setVolumeNow(handle, clamped))) {
+      const l = this.ensureLogical(t);
+      l.volume = clamped;
+      l.fading = false;
+      return;
+    }
+    this.setVolumeNow(handle, clamped);
+  }
+
+  private setVolumeNow(handle: number, volume: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    t.volume = volume;
     t.fading = false;
     if (t.gain) t.gain.gain.value = t.volume;
   }
 
   getVolume(handle: number): number {
-    return this.tracks.get(handle)?.volume ?? 0;
+    const t = this.tracks.get(handle);
+    if (!t) return 0;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return t.logical.unloaded ? 0 : t.logical.volume;
+    }
+    return t.volume;
   }
 
   fadeVolume(handle: number, targetVolume: number, durationMs: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
     const target = clamp(targetVolume, 0, 1);
+    if (this.deferAction(() => this.fadeVolumeNow(handle, target, durationMs))) {
+      const l = this.ensureLogical(t);
+      if (durationMs <= 0) {
+        l.volume = target;
+        l.fading = false;
+      } else {
+        l.fadeStart = l.volume;
+        l.fadeTarget = target;
+        l.fadeDuration = durationMs / 1000;
+        l.fadeElapsed = 0;
+        l.fading = true;
+      }
+      return;
+    }
+    this.fadeVolumeNow(handle, target, durationMs);
+  }
+
+  private fadeVolumeNow(handle: number, target: number, durationMs: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
     if (durationMs <= 0) {
       t.volume = target;
       t.fading = false;
@@ -597,23 +922,64 @@ export class WebMusic implements MusicPort {
   }
 
   isFading(handle: number): boolean {
-    return this.tracks.get(handle)?.fading ?? false;
+    const t = this.tracks.get(handle);
+    if (!t) return false;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return !t.logical.unloaded && t.logical.fading;
+    }
+    return t.fading;
   }
 
   setPan(handle: number, pan: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
-    t.pan = clamp(pan, -1, 1);
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    const clamped = clamp(pan, -1, 1);
+    if (this.deferAction(() => this.setPanNow(handle, clamped))) {
+      this.ensureLogical(t).pan = clamped;
+      return;
+    }
+    this.setPanNow(handle, clamped);
+  }
+
+  private setPanNow(handle: number, pan: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    t.pan = pan;
     if (t.panNode) t.panNode.pan.value = t.pan;
   }
 
   getPan(handle: number): number {
-    return this.tracks.get(handle)?.pan ?? 0;
+    const t = this.tracks.get(handle);
+    if (!t) return 0;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return t.logical.unloaded ? 0 : t.logical.pan;
+    }
+    return t.pan;
   }
 
   setFrequency(handle: number, hz: number): void {
     const t = this.tracks.get(handle);
     if (!t || !Number.isFinite(hz) || hz <= 0) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    if (this.deferAction(() => this.setFrequencyNow(handle, hz))) {
+      this.ensureLogical(t).frequency = hz;
+      return;
+    }
+    this.setFrequencyNow(handle, hz);
+  }
+
+  private setFrequencyNow(handle: number, hz: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
     if (t.asset.kind === "stream" && t.playing && !t.paused) {
       t.streamOffset = this.streamCurrentPosition(t);
       if (this.context) t.streamStartTime = this.context.currentTime;
@@ -623,38 +989,77 @@ export class WebMusic implements MusicPort {
   }
 
   getFrequency(handle: number): number {
-    return this.tracks.get(handle)?.frequency ?? 44100;
+    const t = this.tracks.get(handle);
+    if (!t) return 44100;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return t.logical.unloaded ? 44100 : t.logical.frequency;
+    }
+    return t.frequency;
   }
 
   setMasterVolume(volume: number): void {
-    this.masterVolume = clamp(volume, 0, 1);
+    const clamped = clamp(volume, 0, 1);
+    if (this.deferAction(() => this.setMasterVolumeNow(clamped))) {
+      this.syncLogical();
+      this.logicalMasterVolume = clamped;
+      return;
+    }
+    this.setMasterVolumeNow(clamped);
+  }
+
+  private setMasterVolumeNow(volume: number): void {
+    this.masterVolume = volume;
     if (this.masterGain) this.masterGain.gain.value = this.masterVolume;
   }
 
   getMasterVolume(): number {
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (this.logicalMasterVolume !== null) return this.logicalMasterVolume;
+    }
     return this.masterVolume;
   }
 
   getDuration(handle: number): number {
     const t = this.tracks.get(handle);
     if (!t) return 0;
-    if (t.mod) return t.mod.getDurationSeconds();
-    if (t.asset.kind === "stream") return t.asset.buffer.duration;
-    return 0;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return 0;
+    }
+    return this.trackDuration(t);
   }
 
   getPosition(handle: number): number {
     const t = this.tracks.get(handle);
     if (!t) return 0;
-    if (t.mod) return t.mod.getPositionSeconds();
-    if (t.asset.kind === "stream") return this.streamCurrentPosition(t);
-    return 0;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return t.logical.unloaded ? 0 : t.logical.position;
+    }
+    return this.audiblePosition(t);
   }
 
   setPosition(handle: number, seconds: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
     const pos = Math.max(0, seconds);
+    if (this.deferAction(() => this.setPositionNow(handle, pos))) {
+      const dur = this.trackDuration(t);
+      this.ensureLogical(t).position = dur > 0 ? Math.min(pos, dur) : pos;
+      return;
+    }
+    this.setPositionNow(handle, pos);
+  }
+
+  private setPositionNow(handle: number, pos: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
     if (t.mod) {
       t.mod.setPositionSeconds(pos);
     } else if (t.asset.kind === "stream") {
@@ -668,10 +1073,31 @@ export class WebMusic implements MusicPort {
   }
 
   getOrder(handle: number): number {
-    return this.tracks.get(handle)?.mod?.getCurrentOrder() ?? 0;
+    const t = this.tracks.get(handle);
+    if (!t) return 0;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) return t.logical.unloaded ? 0 : t.logical.order;
+    }
+    return t.mod?.getCurrentOrder() ?? 0;
   }
 
   setOrder(handle: number, order: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    const ord = Math.max(0, Math.trunc(order));
+    if (this.deferAction(() => this.setOrderNow(handle, ord))) {
+      this.ensureLogical(t).order = ord;
+      return;
+    }
+    this.setOrderNow(handle, ord);
+  }
+
+  private setOrderNow(handle: number, order: number): void {
     this.tracks.get(handle)?.mod?.setPositionOrderRow(order, 0);
   }
 
@@ -707,15 +1133,34 @@ export class WebMusic implements MusicPort {
     if (!this.analyser) return 0;
     const idx = Math.trunc(band);
     if (idx < 0 || idx >= SPECTRUM_BINS) return 0;
-    this.analyser.getFloatFrequencyData(this.freqDb);
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      const master = this.logicalMasterVolume ?? this.masterVolume;
+      if (master <= 0) return 0;
+      let anyPlaying = false;
+      for (const t of this.tracks.values()) {
+        const l = t.logical;
+        if (l ? !l.unloaded && l.playing && !l.paused : t.playing && !t.paused) {
+          anyPlaying = true;
+          break;
+        }
+      }
+      if (!anyPlaying) return 0;
+    }
+    const now = this.context ? this.context.currentTime : 0;
+    if (this.spectrumDirty || now !== this.spectrumTime) {
+      this.analyser.getFloatFrequencyData(this.freqDb);
+      this.spectrumTime = now;
+      this.spectrumDirty = false;
+    }
     const db = this.freqDb[idx]!;
     if (!Number.isFinite(db) || db <= -100) return 0;
-    // FMOD's GetSpectrum returns linear FFT amplitude in [0, 1].
-    return clamp(Math.pow(10, db / 20), 0, 1);
+    return clamp(Math.pow(10, db / 20) * ANALYSER_AMP_SCALE, 0, 1);
   }
 
   tick(dtSeconds: number): void {
     if (dtSeconds <= 0) return;
+    this.spectrumDirty = true;
     for (const t of this.tracks.values()) {
       if (t.fading) {
         t.fadeElapsed += dtSeconds;
@@ -744,13 +1189,21 @@ export class WebMusic implements MusicPort {
         }
       }
     }
+    if (this.pendingActions === 0 && (this.pendingWaitMsFn?.() ?? 0) === 0) {
+      this.clearLogical();
+    }
   }
 
   close(): void {
-    for (const handle of [...this.tracks.keys()]) this.unload(handle);
+    this.defer = null;
+    this.pendingWaitMsFn = null;
+    this.pendingActions = 0;
+    this.clearLogical();
+    for (const handle of [...this.tracks.keys()]) this.unloadNow(handle);
     this.masterGain?.disconnect();
     this.analyser?.disconnect();
     this.masterVolume = 1;
+    this.spectrumDirty = true;
   }
 
   getPatternLength(handle: number): number {
@@ -769,12 +1222,43 @@ export class WebMusic implements MusicPort {
   setPanSeparation(handle: number, separation: number): void {
     const t = this.tracks.get(handle);
     if (!t) return;
-    t.panSeparation = clamp(separation, 0, 2);
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return;
+    }
+    const clamped = clamp(separation, 0, 2);
+    if (this.deferAction(() => this.setPanSeparationNow(handle, clamped))) {
+      this.ensureLogical(t).panSeparation = clamped;
+      return;
+    }
+    this.setPanSeparationNow(handle, clamped);
+  }
+
+  private setPanSeparationNow(handle: number, separation: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    t.panSeparation = separation;
     t.mod?.setStereoSeparation(t.panSeparation * 100);
   }
 
   getType(handle: number): number {
     return this.tracks.get(handle)?.mod?.getType() ?? 0;
+  }
+
+  getPlayingChannels(handle: number): number {
+    const t = this.tracks.get(handle);
+    if (!t) return 0;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical) {
+        if (t.logical.unloaded || !t.logical.playing || t.logical.paused) return 0;
+        if (t.mod) return t.mod.getCurrentPlayingChannels();
+        return t.asset.kind === "stream" ? 1 : 0;
+      }
+    }
+    if (!t.playing || t.paused) return 0;
+    if (t.mod) return t.mod.getCurrentPlayingChannels();
+    return t.asset.kind === "stream" ? 1 : 0;
   }
 
   // ---- internal playback helpers ---------------------------------------------------------------

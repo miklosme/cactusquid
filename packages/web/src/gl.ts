@@ -99,8 +99,16 @@ type Op =
   | { kind: "d3dClearDepth" }
   | { kind: "d3dDraw"; texKind: number; texId: number; ax: number; ay: number; aw: number; ah: number; prim: number; vertices: Float32Array };
 
+interface BackbufferSnapshot {
+  tex: WebGLTexture;
+  width: number;
+  height: number;
+  windowColor: number;
+}
+
 type QueueItem =
   | { kind: "ops"; ops: Op[]; vertices: Uint8Array | null; present: boolean }
+  | { kind: "snapshot"; snapshot: BackbufferSnapshot }
   | { kind: "wait"; ms: number }
   | { kind: "action"; fn: () => void };
 
@@ -123,6 +131,8 @@ export class WebGLGfx implements Gfx {
   private backFbo!: WebGLFramebuffer;
   private backTex!: WebGLTexture;
   private backDepthRbo!: WebGLRenderbuffer;
+  private snapshotFbo!: WebGLFramebuffer;
+  private presentSnapshot: BackbufferSnapshot | null = null;
   private backW = 0;
   private backH = 0;
   private selfCopyTex: WebGLTexture | null = null;
@@ -225,6 +235,9 @@ export class WebGLGfx implements Gfx {
     this.backFbo = gl.createFramebuffer()!;
     this.backTex = gl.createTexture()!;
     this.backDepthRbo = gl.createRenderbuffer()!;
+    this.snapshotFbo = gl.createFramebuffer()!;
+    this.presentSnapshot = null;
+    this.queue = this.queue.filter((item) => item.kind !== "snapshot");
     this.backW = 0;
     this.backH = 0;
     this.selfCopyTex = null;
@@ -599,6 +612,15 @@ export class WebGLGfx implements Gfx {
     return this.queue.some((item) => item.kind === "wait");
   }
 
+  /** Total milliseconds of `sleep` waits currently pending in the playback queue. */
+  pendingWaitMs(): number {
+    let total = 0;
+    for (const item of this.queue) {
+      if (item.kind === "wait") total += item.ms;
+    }
+    return total;
+  }
+
   /** Schedules `fn` at the current point in playback if a `sleep` wait is ahead of it. */
   enqueue(fn: () => void): boolean {
     if (!this.isWaiting()) return false;
@@ -656,16 +678,67 @@ export class WebGLGfx implements Gfx {
     if (present) this.dirty = true;
   }
 
+  private captureBackbufferSnapshot(): BackbufferSnapshot | null {
+    const gl = this.gl;
+    if (gl.isContextLost() || this.backW === 0 || this.backH === 0) return null;
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.backFbo);
+    gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, this.backW, this.backH, 0);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    return { tex, width: this.backW, height: this.backH, windowColor: this.gpuWindowColor };
+  }
+
+  private releasePresentSnapshot(): void {
+    if (!this.presentSnapshot) return;
+    if (!this.gl.isContextLost()) this.gl.deleteTexture(this.presentSnapshot.tex);
+    this.presentSnapshot = null;
+  }
+
   /** Executes all recorded GPU ops up to now so synchronous pixel readbacks see them in order. */
   private flushForRead(): void {
     if (this.ops.length > 0) this.seal(false);
     if (this.queue.length === 0) return;
+    if (!this.isWaiting()) {
+      for (const item of this.queue) {
+        if (item.kind === "ops") {
+          this.executeOps(item);
+          if (item.present) {
+            this.releasePresentSnapshot();
+            this.dirty = true;
+          }
+        }
+      }
+      this.queue = [];
+      return;
+    }
+    // A sleep wait is pending: snapshot each presented frame before post-wait ops mutate
+    // backFbo so the earlier frame stays on screen until its wait elapses.
     const remaining: QueueItem[] = [];
+    let seenWait = false;
+    let hasSnapshotBeforeWait = false;
     for (const item of this.queue) {
       if (item.kind === "ops") {
+        if (seenWait && !hasSnapshotBeforeWait && !this.presentSnapshot && this.backW > 0 && this.backH > 0) {
+          const snap = this.captureBackbufferSnapshot();
+          if (snap) this.presentSnapshot = snap;
+        }
         this.executeOps(item);
-        if (item.present) this.dirty = true;
+        if (item.present) {
+          const snap = this.captureBackbufferSnapshot();
+          if (snap) {
+            remaining.push({ kind: "snapshot", snapshot: snap });
+            if (!seenWait) hasSnapshotBeforeWait = true;
+          }
+        }
       } else {
+        if (item.kind === "wait") seenWait = true;
+        if (item.kind === "snapshot" && !seenWait) hasSnapshotBeforeWait = true;
         remaining.push(item);
       }
     }
@@ -677,8 +750,9 @@ export class WebGLGfx implements Gfx {
   /**
    * Advances recorded `screen_refresh` / `sleep` playback by `dtMs` milliseconds and blits the
    * latest backbuffer to the canvas. Returns true while a `sleep` is still holding the game.
+   * When `onWait` is provided, it is called with each chunk of wait time consumed in order.
    */
-  advancePlayback(dtMs: number): boolean {
+  advancePlayback(dtMs: number, onWait?: (stepMs: number) => void): boolean {
     let remaining = Math.max(0, dtMs);
     let presented = false;
     while (this.queue.length > 0) {
@@ -686,18 +760,29 @@ export class WebGLGfx implements Gfx {
       if (head.kind === "ops") {
         this.queue.shift();
         this.executeOps(head);
-        if (head.present) presented = true;
+        if (head.present) {
+          this.releasePresentSnapshot();
+          presented = true;
+        }
+      } else if (head.kind === "snapshot") {
+        this.queue.shift();
+        this.releasePresentSnapshot();
+        this.presentSnapshot = head.snapshot;
+        presented = true;
       } else if (head.kind === "action") {
         this.queue.shift();
         head.fn();
       } else {
         if (remaining < head.ms) {
           head.ms -= remaining;
+          if (remaining > 0) onWait?.(remaining);
           if (presented || this.dirty) this.redraw();
           return true;
         }
-        remaining -= head.ms;
+        const step = head.ms;
+        remaining -= step;
         this.queue.shift();
+        if (step > 0) onWait?.(step);
       }
     }
     if (presented || this.dirty) this.redraw();
@@ -711,6 +796,13 @@ export class WebGLGfx implements Gfx {
 
   /** Frees the GPU resources. The canvas cannot be drawn to again. */
   dispose(): void {
+    const lost = this.gl.isContextLost();
+    this.releasePresentSnapshot();
+    if (!lost) {
+      for (const item of this.queue) {
+        if (item.kind === "snapshot") this.gl.deleteTexture(item.snapshot.tex);
+      }
+    }
     this.queue = [];
     this.ops = [];
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -1168,32 +1260,43 @@ export class WebGLGfx implements Gfx {
     }
   }
 
-  /** Blits the persistent backbuffer to the canvas, letterboxed with nearest-neighbour scaling. */
+  /** Blits the persistent backbuffer (or held pre-wait snapshot) to the canvas, letterboxed with nearest-neighbour scaling. */
   redraw(): void {
     this.dirty = false;
     const gl = this.gl;
-    if (gl.isContextLost() || this.backW === 0 || this.backH === 0) return;
+    const snap = this.presentSnapshot;
+    const srcW = snap ? snap.width : this.backW;
+    const srcH = snap ? snap.height : this.backH;
+    const winCol = snap ? snap.windowColor : this.gpuWindowColor;
+    if (gl.isContextLost() || srcW === 0 || srcH === 0) return;
     const cw = this.canvas.width;
     const ch = this.canvas.height;
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, cw, ch);
     gl.clearColor(
-      (this.gpuWindowColor & 255) / 255,
-      ((this.gpuWindowColor >> 8) & 255) / 255,
-      ((this.gpuWindowColor >> 16) & 255) / 255,
+      (winCol & 255) / 255,
+      ((winCol >> 8) & 255) / 255,
+      ((winCol >> 16) & 255) / 255,
       1,
     );
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    const scale = Math.min(cw / this.backW, ch / this.backH);
-    const dstW = Math.round(this.backW * scale);
-    const dstH = Math.round(this.backH * scale);
+    const scale = Math.min(cw / srcW, ch / srcH);
+    const dstW = Math.round(srcW * scale);
+    const dstH = Math.round(srcH * scale);
     const dstX = Math.round((cw - dstW) / 2);
     const dstY = Math.round((ch - dstH) / 2);
 
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.backFbo);
-    gl.blitFramebuffer(0, 0, this.backW, this.backH, dstX, dstY, dstX + dstW, dstY + dstH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    if (snap) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.snapshotFbo);
+      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, snap.tex, 0);
+      gl.blitFramebuffer(0, 0, srcW, srcH, dstX, dstY, dstX + dstW, dstY + dstH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
+    } else {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.backFbo);
+      gl.blitFramebuffer(0, 0, srcW, srcH, dstX, dstY, dstX + dstW, dstY + dstH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
   }
 }

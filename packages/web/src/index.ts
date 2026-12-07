@@ -55,6 +55,11 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
 
   const gfx = new WebGLGfx(canvas, pages);
   audio.setDefer((fn) => gfx.enqueue(fn));
+  music.setDefer(
+    (fn) => gfx.enqueue(fn),
+    () => gfx.pendingWaitMs(),
+  );
+  const onWait = (stepMs: number) => music.tick(stepMs / 1000);
   let stopped = false;
   let pendingEnd = false;
   let frame = 0;
@@ -135,7 +140,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
 
   try {
     game.start();
-    if (!gfx.advancePlayback(0) && pendingEnd) finishEnd();
+    if (!gfx.advancePlayback(0, onWait) && pendingEnd) finishEnd();
   } catch (error) {
     fail(error);
     return { game, stop };
@@ -149,10 +154,10 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     try {
       if (gfx.isWaiting()) {
         clock.consumeWait(dtMs);
-        if (!gfx.advancePlayback(dtMs) && pendingEnd) finishEnd();
+        if (!gfx.advancePlayback(dtMs, onWait) && pendingEnd) finishEnd();
       } else {
         game.advance(dtMs / 1000);
-        if (!gfx.advancePlayback(0) && pendingEnd) finishEnd();
+        if (!gfx.advancePlayback(0, onWait) && pendingEnd) finishEnd();
       }
     } catch (error) {
       fail(error);

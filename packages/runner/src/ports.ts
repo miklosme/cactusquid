@@ -338,6 +338,8 @@ export interface MusicPort {
   setPanSeparation(handle: number, separation: number): void;
   /** Returns the FMOD module type constant (0=none, 1=MOD, 2=S3M, 3=XM, 4=IT, 5=MIDI). */
   getType(handle: number): number;
+  /** Returns the number of currently active/playing channels in the module, or 0. */
+  getPlayingChannels(handle: number): number;
 }
 
 interface SilentTrack {
@@ -627,6 +629,10 @@ export class SilentMusic implements MusicPort {
   setPanSeparation(_handle: number, _separation: number): void {}
 
   getType(_handle: number): number {
+    return 0;
+  }
+
+  getPlayingChannels(_handle: number): number {
     return 0;
   }
 }

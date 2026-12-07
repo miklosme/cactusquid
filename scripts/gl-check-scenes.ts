@@ -538,6 +538,36 @@ async function runAll(): Promise<SceneResult[]> {
     }),
   );
 
+  // 15. Synchronous screenRead after a queued sleep must not show the later frame during the earlier wait.
+  results.push(
+    await runScene("read-during-queued-wait", () => {
+      const { canvas, gl, gfx } = makeGfx(16, 16);
+      try {
+        gfx.frameBegin(16, 16);
+        gfx.setView(0, 0, 16, 16, 0, 0, 16, 16, 0);
+        gfx.clear(RED, 1);
+        gfx.screenRefresh();
+        gfx.wait(100);
+        gfx.clear(BLUE, 1);
+        const captured = gfx.screenRead(3, 3, 1, 1);
+        gfx.frameEnd();
+
+        gfx.advancePlayback(0);
+        const early = readCanvasRgb(gl, canvas, 3, 3);
+        gfx.advancePlayback(100);
+        const late = readCanvasRgb(gl, canvas, 3, 3);
+
+        const capRgb: [number, number, number] = [captured[0]!, captured[1]!, captured[2]!];
+        assert(eqRgb(capRgb, [0, 0, 255]), `captured readback: got ${rgbStr(capRgb)}, want (0,0,255)`);
+        assert(eqRgb(early, [255, 0, 0]), `during wait: got ${rgbStr(early)}, want (255,0,0)`);
+        assert(eqRgb(late, [0, 0, 255]), `after wait: got ${rgbStr(late)}, want (0,0,255)`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
   return results;
 }
 
