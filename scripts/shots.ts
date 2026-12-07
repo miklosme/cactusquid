@@ -192,6 +192,7 @@ async function main(): Promise<void> {
     if (!built.success) throw new AggregateError(built.logs, "Bundling the dump page failed");
     cpSync(join(ROOT, "packages/web/vendor/libopenmpt"), join(dist, "_dump", "libopenmpt"), { recursive: true });
     cpSync(join(ROOT, "packages/web/vendor/soundfont"), join(dist, "_dump", "soundfont"), { recursive: true });
+    cpSync(join(ROOT, "packages/web/vendor/audio-fx"), join(dist, "_dump", "audio-fx"), { recursive: true });
     const decompiled = join(ROOT, "decompiled");
     for (const dump of findDumps(decompiled).sort()) {
       const id = relative(decompiled, dump).replace(/\/dump$/, "");
