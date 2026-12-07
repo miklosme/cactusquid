@@ -154,6 +154,26 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     errorDialog: (text, abort) => {
       console.error(`${GM_ERROR_DIALOG_PREFIX}${abort ? " (fatal)" : ""}\n${text}`);
     },
+    showQuestion: (text) => window.confirm(text),
+    getString: (text, def) => window.prompt(text, def),
+    getInteger: (text, def) => {
+      const res = window.prompt(text, String(def));
+      if (res === null) return null;
+      const trimmed = res.trim();
+      if (!trimmed) return null;
+      const n = Number(trimmed);
+      return Number.isFinite(n) ? n : null;
+    },
+    getOpenFilename: (filter, fname, existingFiles) => {
+      const display = existingFiles.map((p) => (p.toLowerCase().startsWith("c:\\game\\") ? p.slice(8) : p));
+      const header = filter ? `Open file (${filter}):` : "Open file:";
+      const list = display.length > 0 ? `\nStored files:\n${display.join("\n")}` : "\n(No stored files)";
+      return window.prompt(`${header}${list}`, fname) ?? "";
+    },
+    getSaveFilename: (filter, fname) => {
+      const header = filter ? `Save file (${filter}):` : "Save file:";
+      return window.prompt(header, fname) ?? "";
+    },
   };
   const game = new Game(pack, {
     gfx,

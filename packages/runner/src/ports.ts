@@ -758,6 +758,16 @@ export interface HostPort {
   isFullscreen(): boolean;
   /** Called when a Game Maker error box opens (`show_error` or a displayed runtime `GmlError`). */
   errorDialog?(text: string, abort: boolean): void;
+  /** Shows a blocking yes/no question (`show_question`). */
+  showQuestion(text: string): boolean;
+  /** Prompts for a string (`get_string`). Returns `null` if cancelled. */
+  getString(text: string, def: string): string | null;
+  /** Prompts for a number (`get_integer`). Returns `null` if cancelled or non-numeric. */
+  getInteger(text: string, def: number): number | null;
+  /** Prompts for an existing filename to open (`get_open_filename`). Returns `""` if cancelled. */
+  getOpenFilename(filter: string, fname: string, existingFiles: readonly string[]): string;
+  /** Prompts for a filename to save (`get_save_filename`). Returns `""` if cancelled. */
+  getSaveFilename(filter: string, fname: string): string;
 }
 
 /** Headless default `HostPort` that records host calls without touching any browser API. */
@@ -769,6 +779,16 @@ export class NullHost implements HostPort {
   debugMessages: string[] = [];
   executedPrograms: { prog: string; arg: string; wait: boolean }[] = [];
   errorDialogs: { text: string; abort: boolean }[] = [];
+  questionAnswers: boolean[] = [];
+  stringAnswers: (string | null)[] = [];
+  integerAnswers: (number | null)[] = [];
+  openFilenameAnswers: string[] = [];
+  saveFilenameAnswers: string[] = [];
+  questionCalls: string[] = [];
+  stringCalls: { text: string; def: string }[] = [];
+  integerCalls: { text: string; def: number }[] = [];
+  openFilenameCalls: { filter: string; fname: string; existingFiles: string[] }[] = [];
+  saveFilenameCalls: { filter: string; fname: string }[] = [];
 
   setCursor(cursor: number): void {
     this.cursor = cursor;
@@ -801,5 +821,30 @@ export class NullHost implements HostPort {
 
   errorDialog(text: string, abort: boolean): void {
     this.errorDialogs.push({ text, abort });
+  }
+
+  showQuestion(text: string): boolean {
+    this.questionCalls.push(text);
+    return this.questionAnswers.shift() ?? false;
+  }
+
+  getString(text: string, def: string): string | null {
+    this.stringCalls.push({ text, def });
+    return this.stringAnswers.length > 0 ? this.stringAnswers.shift()! : null;
+  }
+
+  getInteger(text: string, def: number): number | null {
+    this.integerCalls.push({ text, def });
+    return this.integerAnswers.length > 0 ? this.integerAnswers.shift()! : null;
+  }
+
+  getOpenFilename(filter: string, fname: string, existingFiles: readonly string[]): string {
+    this.openFilenameCalls.push({ filter, fname, existingFiles: [...existingFiles] });
+    return this.openFilenameAnswers.shift() ?? "";
+  }
+
+  getSaveFilename(filter: string, fname: string): string {
+    this.saveFilenameCalls.push({ filter, fname });
+    return this.saveFilenameAnswers.shift() ?? "";
   }
 }

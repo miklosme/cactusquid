@@ -146,7 +146,7 @@ describe("status and audit instruments", () => {
 
   test("auditDump counts real missing built-ins and ignores game variables read without assignment", () => {
     const aku = auditDump(join(ROOT, "decompiled", "akuchizoku", "dump"));
-    expect(aku.missingFunctions).toEqual(["get_open_filename", "get_save_filename"]);
+    expect(aku.missingFunctions).toEqual([]);
     expect(aku.missingNames).toEqual([]);
     expect(aku.syntaxErrors).toBe(0);
 

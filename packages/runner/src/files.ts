@@ -307,6 +307,12 @@ export class FileSystem {
 
   // ---- file & directory operations -----------------------------------------------------------
 
+  /** Lists the normalized paths of all files currently stored in persistent `StoragePort`. */
+  listStoredFiles(): string[] {
+    return [...this.storageIndex.values()].sort();
+  }
+
+  /** Checks whether a file exists in storage or the included overlay. */
   fileExists(raw: string): boolean {
     const norm = this.resolvePath(raw);
     if (!norm) return false;
