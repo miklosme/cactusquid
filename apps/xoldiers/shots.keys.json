@@ -1,0 +1,7 @@
+[
+  { "type": "XOL", "after": 200 },
+  { "key": "Enter", "after": 600 },
+  { "key": "Enter", "after": 600 },
+  { "key": "Enter", "repeat": 8, "after": 300 },
+  { "wait": 1500 }
+]

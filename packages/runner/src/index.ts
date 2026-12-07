@@ -1,6 +1,7 @@
 export { Game, type GameOptions } from "./game.ts";
 export { Instance } from "./instance.ts";
 export { functions, globalVars, instVars, builtinConstants, registerBuiltins, registerConstants } from "./builtins.ts";
+export { GM_BUILTIN_VARS } from "./builtins/known-vars.ts";
 export {
   BM,
   DeterministicClock,

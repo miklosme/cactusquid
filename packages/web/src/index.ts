@@ -1,4 +1,4 @@
-import { Game, normalizeProgramPath, SystemClock, type GamePack, type HostPort } from "@cactusquid/runner";
+import { Game, normalizeProgramPath, NotImplemented, SystemClock, type GamePack, type HostPort } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
 import { WebGLGfx } from "./gl.ts";
 import { listenKeyboard, listenPointer, PointerLockTracker } from "./input.ts";
@@ -12,6 +12,9 @@ export { WebGLGfx } from "./gl.ts";
 export { listenKeyboard, listenPointer, PointerLockTracker, virtualKey } from "./input.ts";
 export { initLibOpenMpt, LibOpenMpt, OpenMptModule, WebMusic } from "./music.ts";
 export { BrowserStorage } from "./storage.ts";
+
+/** Prefix logged to `console.error` whenever Game Maker's in-canvas error box opens. */
+export const GM_ERROR_DIALOG_PREFIX = "[Game Maker error dialog]";
 
 export interface BootOptions {
   /** The canvas to draw on. Its CSS size is the host's business; its pixel size is managed here. */
@@ -98,9 +101,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     stop();
     options.onEnd?.();
   };
-  const fail = (error: unknown) => {
+  const fail = (error: unknown, alreadyLogged = false) => {
     stop();
-    console.error(error);
+    if (!alreadyLogged) console.error(error);
     if (options.onError) options.onError(error);
     else showError(canvas, error);
   };
@@ -124,6 +127,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     executeProgram: (prog, _arg, wait, onDone) => {
       const target = pack.programs?.[normalizeProgramPath(prog)];
       if (!target) return false;
+      // Non-blocking child execution (running two games concurrently on one canvas) is not
+      // implemented; throw explicitly rather than silently pausing the parent.
+      if (!wait) throw new NotImplemented("execute_program with wait=false");
       pendingLaunch = { pack: target.pack, wait, onDone };
       return true;
     },
@@ -144,6 +150,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       }
     },
     isFullscreen: () => Boolean(document.fullscreenElement),
+    errorDialog: (text, abort) => {
+      console.error(`${GM_ERROR_DIALOG_PREFIX}${abort ? " (fatal)" : ""}\n${text}`);
+    },
   };
   const game = new Game(pack, {
     gfx,
@@ -214,6 +223,13 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
+    const onChildError = (error: unknown, alreadyLogged: boolean) => {
+      activeChild = null;
+      childCanvas.remove();
+      if (activeChildCanvas === childCanvas) activeChildCanvas = null;
+      canvas.style.display = "";
+      if (!stopped) fail(error, alreadyLogged);
+    };
     void boot({
       canvas: childCanvas,
       packUrl: childPackUrl,
@@ -222,7 +238,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       soundfontUrl: options.soundfontUrl,
       storageKey: `${baseStorageKey}:${launch.pack}`,
       onEnd: resume,
-      onError: options.onError,
+      onError: (error) => onChildError(error, true),
     }).then(
       (running) => {
         if (stopped) {
@@ -232,12 +248,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
         }
         activeChild = running;
       },
-      (error) => {
-        childCanvas.remove();
-        if (activeChildCanvas === childCanvas) activeChildCanvas = null;
-        canvas.style.display = "";
-        if (!stopped) fail(error);
-      },
+      (error) => onChildError(error, false),
     );
   };
 

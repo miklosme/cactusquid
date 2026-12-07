@@ -1,22 +1,24 @@
 // Screenshots of every app running in a real browser, next to the game's thumbnail, to compare a
 // port with the original by eye.
 //
-//   bun run shots                       every app, into out/shots/
-//   bun run shots --out <dir> [folder]  one app, or another output folder
-//   bun run shots --dumps [text]        every dump under decompiled/ (or those whose path contains
-//                                       text), app or not, each on a bare page; folders are named
-//                                       after the dump, with "__" for "/"
+//   bun run shots                          every app, into out/shots/
+//   bun run shots --out <dir> [folder...]  one or more apps, or another output folder
+//   bun run shots --dumps [text...]        every dump under decompiled/ (or those whose path
+//                                          matches any text), app or not, each on a bare page;
+//                                          folders are named after the dump, with "__" for "/"
 //
 // Builds the site into a scratch folder, serves it, and drives headless Chrome over the DevTools
 // protocol: per game `<folder>/title.png` (2 s after loading), `<folder>/play.png` (after a fixed
-// script of key presses), `<folder>/thumbnail.png` (from vendor/, if games.zip is unpacked there)
-// and `<folder>/log.txt` (console errors and the page's error text). `sheets/<n>.png` puts them side
-// by side, six games to a sheet (thumbnail, title, play), and `sheets/index.txt` names the rows.
+// script of key presses, or `apps/<folder>/shots.keys.json` when present), `<folder>/thumbnail.png`
+// (from vendor/, if games.zip is unpacked there) and `<folder>/log.txt` (whether a Game Maker error
+// box opened, console errors and the page's error text). `sheets/<n>.png` puts them side by side,
+// six games to a sheet (thumbnail, title, play), and `sheets/index.txt` names the rows.
 // Chrome is found in $CHROME or on the PATH.
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, normalize, relative, resolve, sep } from "node:path";
 import { decodePng, encodePng, findDumps, writePack } from "@cactusquid/pack";
+import { GM_ERROR_DIALOG_PREFIX } from "@cactusquid/web";
 import catalogue from "../games.json";
 import { apps, buildSite, ROOT } from "./build.ts";
 
@@ -27,6 +29,67 @@ const TAPS: [vk: number, code: string, key: string][] = [
   [13, "Enter", "Enter"], [32, "Space", " "], [90, "KeyZ", "z"], [88, "KeyX", "x"], [65, "KeyA", "a"], [13, "Enter", "Enter"],
   [39, "ArrowRight", "ArrowRight"], [38, "ArrowUp", "ArrowUp"], [32, "Space", " "],
 ];
+
+type KeyScriptStep =
+  | { wait: number }
+  | { key: string; hold?: number; after?: number; repeat?: number }
+  | { type: string; after?: number };
+
+const NAMED_KEYS: Record<string, [vk: number, code: string, key: string, text?: string]> = {
+  Enter: [13, "Enter", "Enter"],
+  Space: [32, "Space", " ", " "],
+  " ": [32, "Space", " ", " "],
+  ArrowLeft: [37, "ArrowLeft", "ArrowLeft"],
+  ArrowUp: [38, "ArrowUp", "ArrowUp"],
+  ArrowRight: [39, "ArrowRight", "ArrowRight"],
+  ArrowDown: [40, "ArrowDown", "ArrowDown"],
+  Shift: [16, "ShiftLeft", "Shift"],
+  Control: [17, "ControlLeft", "Control"],
+  Escape: [27, "Escape", "Escape"],
+  Backspace: [8, "Backspace", "Backspace"],
+};
+
+function resolveKey(name: string): [vk: number, code: string, key: string, text?: string] {
+  const named = NAMED_KEYS[name];
+  if (named) return named;
+  if (name.length === 1) {
+    const ch = name.toUpperCase();
+    const code = ch.charCodeAt(0);
+    if (code >= 65 && code <= 90) return [code, `Key${ch}`, name, name];
+    if (code >= 48 && code <= 57) return [code, `Digit${ch}`, name, name];
+  }
+  throw new Error(`Unknown key in shots.keys.json: ${name}`);
+}
+
+async function runKeyScript(cdp: Cdp, sessionId: string, steps: KeyScriptStep[]): Promise<void> {
+  for (const step of steps) {
+    if ("wait" in step) {
+      await sleep(step.wait);
+    } else if ("type" in step) {
+      for (const ch of step.type) {
+        const [vk, code, key, text] = resolveKey(ch);
+        const event = { windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, code, key, ...(text ? { text } : {}) };
+        await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event }, sessionId);
+        await sleep(50);
+        await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...event }, sessionId);
+        await sleep(70);
+      }
+      if (step.after) await sleep(step.after);
+    } else {
+      const [vk, code, key, text] = resolveKey(step.key);
+      const event = { windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, code, key, ...(text ? { text } : {}) };
+      const count = step.repeat ?? 1;
+      const hold = step.hold ?? 80;
+      const after = step.after ?? 320;
+      for (let i = 0; i < count; i++) {
+        await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event }, sessionId);
+        await sleep(hold);
+        await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...event }, sessionId);
+        await sleep(after);
+      }
+    }
+  }
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -111,12 +174,12 @@ class Cdp {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   let outDir = join(ROOT, "out", "shots");
-  let only: string | undefined;
+  const filters: string[] = [];
   let dumps = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--out") outDir = resolve(args[++i]!);
     else if (args[i] === "--dumps") dumps = true;
-    else only = args[i];
+    else filters.push(args[i]!);
   }
 
   const scratch = mkdtempSync(join(tmpdir(), "cactusquid-shots-"));
@@ -132,7 +195,7 @@ async function main(): Promise<void> {
     const decompiled = join(ROOT, "decompiled");
     for (const dump of findDumps(decompiled).sort()) {
       const id = relative(decompiled, dump).replace(/\/dump$/, "");
-      if (only && !id.includes(only)) continue;
+      if (filters.length && !filters.some((f) => id.includes(f))) continue;
       const name = id.replaceAll("/", "__");
       try {
         writePack(dump, join(dist, "_packs", name));
@@ -144,7 +207,7 @@ async function main(): Promise<void> {
   } else {
     await buildSite(dist, false);
     for (const game of await apps()) {
-      if (!only || game.folder === only) targets.push({ name: game.folder, path: `/#/${game.folder}`, folder: game.folder });
+      if (!filters.length || filters.includes(game.folder)) targets.push({ name: game.folder, path: `/#/${game.folder}`, folder: game.folder });
     }
   }
   const server = Bun.serve({
@@ -203,32 +266,42 @@ async function main(): Promise<void> {
       };
       await sleep(2000);
       await shot("title.png");
-      for (const [vk, code, key] of TAPS) {
-        const event = { windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, code, key };
-        await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event }, sessionId);
-        await sleep(80);
-        await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...event }, sessionId);
-        await sleep(320);
+      const keyScriptPath = join(ROOT, "apps", target.folder, "shots.keys.json");
+      if (existsSync(keyScriptPath)) {
+        const steps = JSON.parse(readFileSync(keyScriptPath, "utf8")) as KeyScriptStep[];
+        await runKeyScript(cdp, sessionId, steps);
+      } else {
+        for (const [vk, code, key] of TAPS) {
+          const event = { windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, code, key };
+          await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event }, sessionId);
+          await sleep(80);
+          await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...event }, sessionId);
+          await sleep(320);
+        }
+        await sleep(1500);
       }
-      await sleep(1500);
       await shot("play.png");
 
       const log: string[] = [];
+      let errorDialogCount = 0;
       for (const e of cdp.events) {
         if (e.sessionId !== sessionId) continue;
         if (e.method === "Runtime.exceptionThrown") log.push(`exception: ${e.params.exceptionDetails?.exception?.description ?? e.params.exceptionDetails?.text}`);
         if (e.method === "Runtime.consoleAPICalled" && (e.params.type === "error" || e.params.type === "warning")) {
-          log.push(`console.${e.params.type}: ${e.params.args.map((a: any) => a.description ?? a.value).join(" ")}`);
+          const msg = e.params.args.map((a: any) => a.description ?? a.value).join(" ");
+          if (e.params.type === "error" && msg.includes(GM_ERROR_DIALOG_PREFIX)) errorDialogCount++;
+          log.push(`console.${e.params.type}: ${msg}`);
         }
       }
       const page = await cdp.send("Runtime.evaluate", { expression: "[...document.querySelectorAll('pre, .failure')].map((e) => e.textContent).join('\\n')", returnByValue: true }, sessionId);
       if (page.result?.value) log.push(`page: ${page.result.value}`);
-      writeFileSync(join(dir, "log.txt"), log.join("\n") + (log.length ? "\n" : ""));
+      const header = `error dialog: ${errorDialogCount > 0 ? `yes (${errorDialogCount})` : "no"}`;
+      writeFileSync(join(dir, "log.txt"), [header, ...log].join("\n") + "\n");
       await cdp.send("Target.closeTarget", { targetId });
 
       const thumbnail = join(ROOT, "vendor", target.folder, thumbnails.get(target.folder) ?? "");
       if (thumbnails.get(target.folder) && existsSync(thumbnail)) copyFileSync(thumbnail, join(dir, "thumbnail.png"));
-      console.log(`${target.name}: ${log.length ? `${log.length} log lines, first: ${log[0]!.split("\n")[0]}` : "no errors"}`);
+      console.log(`${target.name}: ${log.length ? `${log.length} log lines${errorDialogCount ? ` (${errorDialogCount} error dialog)` : ""}, first: ${log[0]!.split("\n")[0]}` : "no errors"}`);
     };
     await Promise.all(
       Array.from({ length: Math.min(6, queue.length) }, async () => {

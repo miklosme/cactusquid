@@ -701,6 +701,64 @@ async function runAll(): Promise<SceneResult[]> {
     }),
   );
 
+  // 19. Un-slept screen_refresh loops pace one frame per display refresh, while slept loops still advance by dtMs.
+  results.push(
+    await runScene("unslept-screen-refresh-pacing", () => {
+      const { canvas, gl, gfx } = makeGfx(16, 16);
+      try {
+        // Part A: 3 consecutive screen_refresh calls without sleep, plus a trailing enqueued action.
+        gfx.frameBegin(16, 16);
+        gfx.setView(0, 0, 16, 16, 0, 0, 16, 16, 0);
+        gfx.clear(RED, 1);
+        gfx.screenRefresh();
+        gfx.clear(GREEN, 1);
+        gfx.screenRefresh();
+        gfx.clear(BLUE, 1);
+        gfx.screenRefresh();
+        let afterDone = false;
+        const queued = gfx.enqueue(() => {
+          afterDone = true;
+        });
+        assert(queued, "enqueue after multi-refresh should queue behind the refreshes");
+
+        assert(gfx.advancePlayback(0) === true, "tick 0 should pause after frame 1 (RED)");
+        assert(gfx.isWaiting() === true, "isWaiting should stay true after frame 1");
+        assert(!afterDone, "trailing action must not run after frame 1");
+        const p1 = readCanvasRgb(gl, canvas, 8, 8);
+        assert(eqRgb(p1, [255, 0, 0]), `frame 1 should be RED, got ${rgbStr(p1)}`);
+
+        assert(gfx.advancePlayback(16) === true, "tick 1 should pause after frame 2 (GREEN)");
+        assert(gfx.isWaiting() === true, "isWaiting should stay true after frame 2");
+        assert(!afterDone, "trailing action must not run after frame 2");
+        const p2 = readCanvasRgb(gl, canvas, 8, 8);
+        assert(eqRgb(p2, [0, 255, 0]), `frame 2 should be GREEN, got ${rgbStr(p2)}`);
+
+        assert(gfx.advancePlayback(16) === false, "tick 2 should finish after frame 3 (BLUE)");
+        assert(gfx.isWaiting() === false, "isWaiting should be false after last frame");
+        assert(afterDone, "trailing action must run once the last refresh finishes");
+        const p3 = readCanvasRgb(gl, canvas, 8, 8);
+        assert(eqRgb(p3, [0, 0, 255]), `frame 3 should be BLUE, got ${rgbStr(p3)}`);
+
+        // Part B: slept refresh loop (wait(5) between refreshes) still advances multiple iterations in one 16ms tick.
+        gfx.clear(RED, 1);
+        gfx.screenRefresh();
+        gfx.wait(5);
+        gfx.clear(GREEN, 1);
+        gfx.screenRefresh();
+        gfx.wait(5);
+        gfx.clear(YELLOW, 1);
+        gfx.screenRefresh();
+
+        assert(gfx.advancePlayback(16) === false, "slept loop with 10ms total wait should finish in one 16ms tick");
+        const p4 = readCanvasRgb(gl, canvas, 8, 8);
+        assert(eqRgb(p4, [255, 255, 0]), `slept loop should reach YELLOW in one 16ms tick, got ${rgbStr(p4)}`);
+      } finally {
+        gfx.dispose();
+        canvas.remove();
+      }
+    }),
+  );
+
   return results;
 }
 
