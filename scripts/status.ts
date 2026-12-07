@@ -6,7 +6,7 @@
 //   bun run status <folder>        only the dumps under decompiled/<folder>
 //
 // A dump is "clean" when its pack leaves nothing out and the game plays SMOKE_STEPS steps under a
-// fixed seed and a fixed script of key presses without an error and without ending. A game is
+// fixed seed and a fixed script of key presses and mouse clicks without an error and without ending. A game is
 // "ported" when it has an app with a test, the site lists it, and every dump under its folder is
 // clean. Games without a Game Maker dump (Hot Throttle, Dungeon) have no dump to run here: for them
 // the flag only says that an app, a test and the site entry exist.
@@ -81,6 +81,17 @@ function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error"
       if (steps % 23 === 4 && (steps / 23) % 3 !== 2 && held >= 0) {
         game.keyUp(held);
         held = -1;
+      }
+      // The pointer visits a 4 x 3 grid of the window and clicks: left mostly, right now and then.
+      if (steps % 31 === 0) {
+        const [w, h] = game.windowSize();
+        const cell = steps / 31;
+        game.mouseMove(Math.floor(((cell % 4) + 0.5) * (w / 4)), Math.floor(((Math.floor(cell / 4) % 3) + 0.5) * (h / 3)));
+      }
+      if (steps % 31 === 10) game.mouseDown((steps / 31) % 5 === 4 ? 2 : 1);
+      if (steps % 31 === 13) {
+        game.mouseUp(1);
+        game.mouseUp(2);
       }
       game.step();
     }
