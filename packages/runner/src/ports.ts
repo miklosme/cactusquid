@@ -54,6 +54,19 @@ export interface Gfx {
   screenRefresh(): void;
   /** Holds presentation for `ms` milliseconds (`sleep`). */
   wait(ms: number): void;
+  /** Draws a flat-coloured triangle with per-vertex BGR colour and alpha. */
+  triangle(
+    x0: number, y0: number, c0: number, a0: number,
+    x1: number, y1: number, c1: number, a1: number,
+    x2: number, y2: number, c2: number, a2: number,
+  ): void;
+  /** Draws a 1-pixel line segment with per-vertex BGR colour and alpha. */
+  line(
+    x0: number, y0: number, c0: number, a0: number,
+    x1: number, y1: number, c1: number, a1: number,
+  ): void;
+  /** Draws a single pixel at `(x, y)` with BGR colour and alpha. */
+  point(x: number, y: number, c: number, a: number): void;
 }
 
 /** What the runner needs from a sound device. Sounds are named by resource index. */
@@ -76,6 +89,9 @@ export const silentAudio: AudioPort = {
 /** A renderer that draws nothing; `quads` counts what the last frame asked for. */
 export class NullGfx implements Gfx {
   quads = 0;
+  triangles = 0;
+  lines = 0;
+  points = 0;
   frames = 0;
   surfaces = new Map<number, { width: number; height: number; clearColor: number }>();
   surfaceTarget: number | null = null;
@@ -85,6 +101,9 @@ export class NullGfx implements Gfx {
   frameBegin(): void {
     this.quads = 0;
     this.surfaceQuads = 0;
+    this.triangles = 0;
+    this.lines = 0;
+    this.points = 0;
   }
   setView(): void {}
   clear(color: number): void {
@@ -133,6 +152,15 @@ export class NullGfx implements Gfx {
   }
   wait(ms: number): void {
     if (ms > 0) this.waitedMs += ms;
+  }
+  triangle(): void {
+    this.triangles++;
+  }
+  line(): void {
+    this.lines++;
+  }
+  point(): void {
+    this.points++;
   }
 }
 

@@ -5,12 +5,14 @@ in vec2 aPosition;
 in vec2 aUv;
 in vec4 aColor;
 uniform mat3 uProjection;
+uniform float uPointSize;
 out vec2 vUv;
 out vec4 vColor;
 void main() {
   vUv = aUv;
   vColor = aColor;
   gl_Position = vec4((uProjection * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
+  gl_PointSize = uPointSize;
 }`;
 
 const FRAGMENT_SHADER = `#version 300 es
@@ -34,6 +36,9 @@ interface Surface {
   tex: WebGLTexture;
   fbo: WebGLFramebuffer;
 }
+const PRIM_TRIANGLES = 0;
+const PRIM_LINES = 1;
+const PRIM_POINTS = 2;
 
 interface View {
   x: number;
@@ -48,7 +53,7 @@ interface View {
 }
 
 type Op =
-  | { kind: "draw"; view: View; page: number; blend: number; linear: boolean; first: number; count: number }
+  | { kind: "draw"; view: View; page: number; prim: number; blend: number; linear: boolean; first: number; count: number }
   | { kind: "clear"; view: View; color: number; alpha: number };
 
 type QueueItem =
@@ -65,6 +70,7 @@ export class WebGLGfx implements Gfx {
   private gl!: WebGL2RenderingContext;
   private program!: WebGLProgram;
   private uProjection!: WebGLUniformLocation;
+  private uPointSize!: WebGLUniformLocation;
   private vbo!: WebGLBuffer;
   private textures: WebGLTexture[] = [];
   private white!: WebGLTexture;
@@ -130,6 +136,7 @@ export class WebGLGfx implements Gfx {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "Program failed to link");
     this.program = program;
     this.uProjection = gl.getUniformLocation(program, "uProjection")!;
+    this.uPointSize = gl.getUniformLocation(program, "uPointSize")!;
 
     this.vbo = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
@@ -240,19 +247,11 @@ export class WebGLGfx implements Gfx {
       this.drawToActiveSurface(tex, u0, v0, u1, v1, x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2, c3, alpha);
       return;
     }
-    const page = img ? img.page : WHITE_PAGE;
-    let op = this.current;
-    if (!op || op.page !== page) {
-      op = this.current = { kind: "draw", view: this.view, page, blend: this.blend, linear: this.linear, first: this.vertexCount, count: 0 };
-      this.ops.push(op);
-    }
-    if ((this.vertexCount + 6) * VERTEX_SIZE > this.buffer.byteLength) this.grow();
-    const a = Math.max(0, Math.min(255, Math.round(alpha * 255))) << 24;
-    // A Game Maker colour is BGR, which is the byte order R, G, B in little-endian memory.
-    const k0 = ((c0 & 0xffffff) | a) >>> 0;
-    const k1 = ((c1 & 0xffffff) | a) >>> 0;
-    const k2 = ((c2 & 0xffffff) | a) >>> 0;
-    const k3 = ((c3 & 0xffffff) | a) >>> 0;
+    const op = this.batch(img ? img.page : WHITE_PAGE, PRIM_TRIANGLES, 6);
+    const k0 = this.packColor(c0, alpha);
+    const k1 = this.packColor(c1, alpha);
+    const k2 = this.packColor(c2, alpha);
+    const k3 = this.packColor(c3, alpha);
     this.vertex(x0, y0, u0, v0, k0);
     this.vertex(x1, y1, u1, v0, k1);
     this.vertex(x2, y2, u1, v1, k2);
@@ -260,6 +259,50 @@ export class WebGLGfx implements Gfx {
     this.vertex(x2, y2, u1, v1, k2);
     this.vertex(x3, y3, u0, v1, k3);
     op.count += 6;
+  }
+
+  triangle(
+    x0: number, y0: number, c0: number, a0: number,
+    x1: number, y1: number, c1: number, a1: number,
+    x2: number, y2: number, c2: number, a2: number,
+  ): void {
+    const op = this.batch(WHITE_PAGE, PRIM_TRIANGLES, 3);
+    this.vertex(x0, y0, 0, 0, this.packColor(c0, a0));
+    this.vertex(x1, y1, 0, 0, this.packColor(c1, a1));
+    this.vertex(x2, y2, 0, 0, this.packColor(c2, a2));
+    op.count += 3;
+  }
+
+  line(
+    x0: number, y0: number, c0: number, a0: number,
+    x1: number, y1: number, c1: number, a1: number,
+  ): void {
+    const op = this.batch(WHITE_PAGE, PRIM_LINES, 2);
+    this.vertex(x0 + 0.5, y0 + 0.5, 0, 0, this.packColor(c0, a0));
+    this.vertex(x1 + 0.5, y1 + 0.5, 0, 0, this.packColor(c1, a1));
+    op.count += 2;
+  }
+
+  point(x: number, y: number, c: number, a: number): void {
+    const op = this.batch(WHITE_PAGE, PRIM_POINTS, 1);
+    this.vertex(x + 0.5, y + 0.5, 0, 0, this.packColor(c, a));
+    op.count += 1;
+  }
+
+  private batch(page: number, prim: number, verts: number): Extract<Op, { kind: "draw" }> {
+    let op = this.current;
+    if (!op || op.page !== page || op.prim !== prim) {
+      op = this.current = { kind: "draw", view: this.view, page, prim, blend: this.blend, linear: this.linear, first: this.vertexCount, count: 0 };
+      this.ops.push(op);
+    }
+    while ((this.vertexCount + verts) * VERTEX_SIZE > this.buffer.byteLength) this.grow();
+    return op;
+  }
+
+  private packColor(c: number, alpha: number): number {
+    const a = Math.max(0, Math.min(255, Math.round(alpha * 255))) << 24;
+    // A Game Maker colour is BGR, which is the byte order R, G, B in little-endian memory.
+    return ((c & 0xffffff) | a) >>> 0;
   }
 
   private vertex(x: number, y: number, u: number, v: number, color: number): void {
@@ -414,6 +457,8 @@ export class WebGLGfx implements Gfx {
           -sin * sx, cos * sy, 0,
           (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
         ]);
+        // The back buffer has the window's own resolution, so a point is one view pixel.
+        gl.uniform1f(this.uPointSize, Math.max(1, view.portW / view.w));
       }
       if (op.kind === "clear") {
         gl.clearColor((op.color & 255) / 255, ((op.color >> 8) & 255) / 255, ((op.color >> 16) & 255) / 255, op.alpha);
@@ -434,7 +479,8 @@ export class WebGLGfx implements Gfx {
       if (!tex) continue;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.bindSampler(0, op.linear ? this.linearSampler : this.nearest);
-      gl.drawArrays(gl.TRIANGLES, op.first, op.count);
+      const mode = op.prim === PRIM_LINES ? gl.LINES : op.prim === PRIM_POINTS ? gl.POINTS : gl.TRIANGLES;
+      gl.drawArrays(mode, op.first, op.count);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -516,18 +562,11 @@ export class WebGLGfx implements Gfx {
       this.drawToActiveSurface(src.tex, u0, v0, u1, v1, x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2, c3, alpha);
       return;
     }
-    const page = SURFACE_PAGE_BASE - id;
-    let op = this.current;
-    if (!op || op.page !== page) {
-      op = this.current = { kind: "draw", view: this.view, page, blend: this.blend, linear: this.linear, first: this.vertexCount, count: 0 };
-      this.ops.push(op);
-    }
-    if ((this.vertexCount + 6) * VERTEX_SIZE > this.buffer.byteLength) this.grow();
-    const a = Math.max(0, Math.min(255, Math.round(alpha * 255))) << 24;
-    const k0 = ((c0 & 0xffffff) | a) >>> 0;
-    const k1 = ((c1 & 0xffffff) | a) >>> 0;
-    const k2 = ((c2 & 0xffffff) | a) >>> 0;
-    const k3 = ((c3 & 0xffffff) | a) >>> 0;
+    const op = this.batch(SURFACE_PAGE_BASE - id, PRIM_TRIANGLES, 6);
+    const k0 = this.packColor(c0, alpha);
+    const k1 = this.packColor(c1, alpha);
+    const k2 = this.packColor(c2, alpha);
+    const k3 = this.packColor(c3, alpha);
     this.vertex(x0, y0, u0, v0, k0);
     this.vertex(x1, y1, u1, v0, k1);
     this.vertex(x2, y2, u1, v1, k2);
