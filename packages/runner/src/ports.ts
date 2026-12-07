@@ -756,6 +756,8 @@ export interface HostPort {
   executeProgram(prog: string, arg: string, wait: boolean, onDone: () => void): boolean;
   setFullscreen(fullscreen: boolean): void;
   isFullscreen(): boolean;
+  /** Called when a Game Maker error box opens (`show_error` or a displayed runtime `GmlError`). */
+  errorDialog?(text: string, abort: boolean): void;
 }
 
 /** Headless default `HostPort` that records host calls without touching any browser API. */
@@ -766,6 +768,7 @@ export class NullHost implements HostPort {
   pointerLockRequested = false;
   debugMessages: string[] = [];
   executedPrograms: { prog: string; arg: string; wait: boolean }[] = [];
+  errorDialogs: { text: string; abort: boolean }[] = [];
 
   setCursor(cursor: number): void {
     this.cursor = cursor;
@@ -794,5 +797,9 @@ export class NullHost implements HostPort {
 
   isFullscreen(): boolean {
     return this.fullscreen;
+  }
+
+  errorDialog(text: string, abort: boolean): void {
+    this.errorDialogs.push({ text, abort });
   }
 }

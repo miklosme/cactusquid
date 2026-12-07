@@ -12,10 +12,10 @@
 // the flag only says that an app, a test and the site entry exist.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { collectNames, parse } from "@cactusquid/gml";
-import { buildPack, findDumps, readCode } from "@cactusquid/pack";
-import { builtinConstants, functions, Game, globalVars, instVars, NullGfx } from "@cactusquid/runner";
+import { buildPack, findDumps } from "@cactusquid/pack";
+import { Game, NullGfx } from "@cactusquid/runner";
 import catalogue from "../games.json";
+import { auditDump } from "./audit.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
 const DECOMPILED = join(ROOT, "decompiled");
@@ -23,7 +23,7 @@ const SMOKE_STEPS = 3000;
 const DUMP_TIMEOUT_MS = 120_000;
 const PARALLEL = 8;
 
-interface DumpStatus {
+export interface DumpStatus {
   dump: string;
   missingFunctions: string[];
   missingNames: string[];
@@ -33,42 +33,91 @@ interface DumpStatus {
   steps: number;
   error: string | null;
   ended: boolean;
+  /** Runtime GML errors silently ignored because displayErrors and abortOnError were both false. */
+  ignoredErrors: number;
+  /** First ignored runtime GML error message, compacted to a single line, or null. */
+  firstIgnoredError: string | null;
   clean: boolean;
+}
+
+export interface StatusTotals {
+  ported: number;
+  games: number;
+  cleanDumps: number;
+  dumps: number;
+  steps: number;
+  maxSteps: number;
+  missing: number;
+  ignoredErrors: number;
 }
 
 // Keys a player would try, tapped and held in a fixed rotation. Escape is left out: it quits.
 const KEYS = [13, 32, 39, 90, 38, 88, 37, 40, 16, 17, 65, 83, 68, 87, 67, 39, 39, 32, 13];
 
-function audit(dump: string): Pick<DumpStatus, "missingFunctions" | "missingNames" | "syntaxErrors"> {
-  const known = new Set([...builtinConstants].map(([name]) => name));
-  const code = readCode(dump);
-  const scripts = new Set(code.scripts);
-  const names = { called: new Set(code.actionFunctions), read: new Set<string>(), assigned: new Set(code.resources) };
-  let syntaxErrors = 0;
-  for (const block of code.blocks) {
-    try {
-      collectNames(parse(block.code), names);
-    } catch {
-      syntaxErrors++;
-    }
-  }
-  return {
-    missingFunctions: [...names.called].filter((name) => !scripts.has(name) && !(name in functions)).sort(),
-    missingNames: [...names.read]
-      .filter((name) => !names.assigned.has(name) && !known.has(name) && !(name in instVars) && !(name in globalVars))
-      .sort(),
-    syntaxErrors,
-  };
+export function compactError(text: string | null): string | null {
+  if (!text) return null;
+  const cleaned = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !/^_+$/.test(line))
+    .join(" ");
+  return (cleaned || text.trim()).slice(0, 300);
 }
 
-function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error" | "ended"> {
+export function isDumpClean(d: Pick<DumpStatus, "error" | "ended" | "unsupported" | "syntaxErrors">): boolean {
+  return !d.error && !d.ended && d.unsupported.length === 0 && d.syntaxErrors === 0;
+}
+
+/**
+ * Checks whether `apps/<folder>/game.ts` names a real dump in `decompiledDir` (or declares a
+ * non-Game-Maker engine such as Flixel with an existing decompiled source directory).
+ */
+export function hasAppSource(appDir: string, decompiledDir: string, dumpCount: number): boolean {
+  const gameTs = join(appDir, "game.ts");
+  if (!existsSync(gameTs)) return false;
+  const src = readFileSync(gameTs, "utf8");
+  const dumpMatch = /\bdump\s*:\s*["']([^"']+)["']/.exec(src);
+  if (dumpMatch) {
+    return dumpCount > 0 && existsSync(join(decompiledDir, dumpMatch[1]!));
+  }
+  const engineMatch = /\bengine\s*:\s*["']([^"']+)["']/.exec(src);
+  const decompMatch = /\bdecompiled\s*:\s*["']([^"']+)["']/.exec(src);
+  if (engineMatch && decompMatch) {
+    return existsSync(join(decompiledDir, decompMatch[1]!));
+  }
+  return false;
+}
+
+export function evaluateGamePorted(params: {
+  app: boolean;
+  test: boolean;
+  hasSource: boolean;
+  dumps: readonly Pick<DumpStatus, "clean">[];
+}): { runs: boolean | null; ported: boolean } {
+  const runs = params.dumps.length > 0 ? params.dumps.every((d) => d.clean) : null;
+  const ported = params.app && params.test && params.hasSource && (runs ?? true);
+  return { runs, ported };
+}
+
+export function formatTotalsLine(totals: StatusTotals): string {
+  return (
+    `PORTED ${totals.ported}/${totals.games}` +
+    `   CLEAN DUMPS ${totals.cleanDumps}/${totals.dumps}` +
+    `   STEPS ${totals.steps}/${totals.maxSteps}` +
+    `   MISSING ${totals.missing}` +
+    `   IGNORED ERRORS ${totals.ignoredErrors}`
+  );
+}
+
+function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error" | "ended" | "ignoredErrors" | "firstIgnoredError"> {
   let steps = 0;
   let unsupported: string[] = [];
   let ended = false;
+  let game: Game | null = null;
   try {
     const { pack } = buildPack(dump);
     unsupported = pack.unsupported;
-    const game = new Game(pack, { gfx: new NullGfx(), seed: 1, onEnd: () => (ended = true) });
+    game = new Game(pack, { gfx: new NullGfx(), seed: 1, onEnd: () => (ended = true) });
     game.start();
     let held = -1;
     for (; steps < SMOKE_STEPS && !ended; steps++) {
@@ -96,17 +145,32 @@ function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error"
       }
       game.step();
     }
-    return { unsupported, steps, error: null, ended };
+    return {
+      unsupported,
+      steps,
+      error: null,
+      ended,
+      ignoredErrors: game.ignoredErrorCount,
+      firstIgnoredError: compactError(game.firstIgnoredError),
+    };
   } catch (error) {
     const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    return { unsupported, steps, error: message.split("\n")[0]!.slice(0, 300), ended };
+    return {
+      unsupported,
+      steps,
+      error: message.split("\n")[0]!.slice(0, 300),
+      ended,
+      ignoredErrors: game?.ignoredErrorCount ?? 0,
+      firstIgnoredError: compactError(game?.firstIgnoredError ?? null),
+    };
   }
 }
 
 function inspect(dump: string): DumpStatus {
-  const a = audit(dump);
+  const a = auditDump(dump);
   const s = smoke(dump);
-  return { dump: relative(DECOMPILED, dump), ...a, ...s, clean: !s.error && !s.ended && s.unsupported.length === 0 };
+  const status = { dump: relative(DECOMPILED, dump), ...a, ...s };
+  return { ...status, clean: isDumpClean(status) };
 }
 
 async function inspectInChild(dump: string): Promise<DumpStatus> {
@@ -117,7 +181,7 @@ async function inspectInChild(dump: string): Promise<DumpStatus> {
   const why = code === 0 ? "no result" : child.signalCode ? `timed out after ${DUMP_TIMEOUT_MS / 1000} s (hung?)` : `crashed: ${err.trim().split("\n").pop()}`;
   return {
     dump: relative(DECOMPILED, dump), missingFunctions: [], missingNames: [], syntaxErrors: 0, unsupported: [],
-    steps: 0, error: `the status run ${why}`.slice(0, 300), ended: false, clean: false,
+    steps: 0, error: `the status run ${why}`.slice(0, 300), ended: false, ignoredErrors: 0, firstIgnoredError: null, clean: false,
   };
 }
 
@@ -148,10 +212,12 @@ async function main(): Promise<void> {
   const site = readFileSync(join(ROOT, "site", "games.ts"), "utf8");
   const rows = games.map((g) => {
     const dumps = dumpsOf.get(g.folder)!.map((d) => results.get(d)!);
-    const app = existsSync(join(ROOT, "apps", g.folder, "index.html")) && site.includes(`"@cactusquid/${g.folder}"`);
-    const test = existsSync(join(ROOT, "apps", g.folder, "game.test.ts"));
-    const runs = dumps.every((d) => d.clean);
-    return { folder: g.folder, name: g.name, app, test, runs: dumps.length ? runs : null, ported: app && test && runs, dumps };
+    const appDir = join(ROOT, "apps", g.folder);
+    const app = existsSync(join(appDir, "index.html")) && site.includes(`"@cactusquid/${g.folder}"`);
+    const test = existsSync(join(appDir, "game.test.ts"));
+    const hasSource = hasAppSource(appDir, DECOMPILED, dumps.length);
+    const { runs, ported } = evaluateGamePorted({ app, test, hasSource, dumps });
+    return { folder: g.folder, name: g.name, app, test, runs, ported, dumps };
   });
 
   lines.push("ported app test  missing  steps  game / dump: first error");
@@ -161,13 +227,20 @@ async function main(): Promise<void> {
     const flag = (b: boolean) => (b ? "yes" : " no");
     lines.push(`${flag(r.ported).padStart(6)} ${flag(r.app)} ${flag(r.test).padStart(4)} ${String(missing).padStart(8)} ${String(steps).padStart(6)}  ${r.folder}${r.dumps.length ? "" : "  (no Game Maker dump)"}`);
     for (const d of r.dumps) {
-      const state = d.clean ? "clean" : (d.error ?? (d.ended ? "the game ended itself" : "")) + (d.unsupported.length ? ` [pack leaves out ${d.unsupported.join(", ")}]` : "");
-      lines.push(`${"".padStart(20)} ${String(d.missingFunctions.length + d.missingNames.length).padStart(4)} ${String(d.steps).padStart(6)}    ${d.dump}: ${state}`);
+      const notes: string[] = [];
+      if (d.unsupported.length) notes.push(`pack leaves out ${d.unsupported.join(", ")}`);
+      if (d.syntaxErrors > 0) notes.push(`${d.syntaxErrors} syntax ${d.syntaxErrors === 1 ? "error" : "errors"}`);
+      if (d.ignoredErrors > 0) {
+        notes.push(`${d.ignoredErrors} ignored ${d.ignoredErrors === 1 ? "error" : "errors"}: ${d.firstIgnoredError ?? ""}`);
+      }
+      const baseState = d.clean ? "clean" : (d.error ?? (d.ended ? "the game ended itself" : ""));
+      const suffix = notes.length ? `${baseState ? " " : ""}[${notes.join("; ")}]` : "";
+      lines.push(`${"".padStart(20)} ${String(d.missingFunctions.length + d.missingNames.length).padStart(4)} ${String(d.steps).padStart(6)}    ${d.dump}: ${baseState}${suffix}`);
     }
   }
 
   const all = rows.flatMap((r) => r.dumps);
-  const totals = {
+  const totals: StatusTotals = {
     ported: rows.filter((r) => r.ported).length,
     games: rows.length,
     cleanDumps: all.filter((d) => d.clean).length,
@@ -175,6 +248,7 @@ async function main(): Promise<void> {
     steps: all.reduce((n, d) => n + d.steps, 0),
     maxSteps: all.length * SMOKE_STEPS,
     missing: all.reduce((n, d) => n + d.missingFunctions.length + d.missingNames.length, 0),
+    ignoredErrors: all.reduce((n, d) => n + d.ignoredErrors, 0),
   };
   const wanted = new Map<string, number>();
   for (const d of all) {
@@ -183,10 +257,7 @@ async function main(): Promise<void> {
   }
   const top = [...wanted].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   lines.push("", `Most wanted (dumps that use them): ${top.slice(0, 80).map(([name, n]) => `${name} ${n}`).join(", ")}`);
-  lines.push(
-    "",
-    `PORTED ${totals.ported}/${totals.games}   CLEAN DUMPS ${totals.cleanDumps}/${totals.dumps}   STEPS ${totals.steps}/${totals.maxSteps}   MISSING ${totals.missing}`,
-  );
+  lines.push("", formatTotalsLine(totals));
 
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "status.txt"), lines.join("\n") + "\n");
@@ -194,4 +265,6 @@ async function main(): Promise<void> {
   console.log(lines.join("\n"));
 }
 
-await main();
+if (import.meta.main) {
+  await main();
+}

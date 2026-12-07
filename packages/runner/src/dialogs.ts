@@ -115,6 +115,7 @@ export class Dialogs {
   }
 
   openError(text: string, abort: boolean): void {
+    this.g.host.errorDialog?.(text, abort);
     const wasOpen = this.isOpen;
     this.queue.push({
       kind: "error",

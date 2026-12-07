@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { gmCursorToCss, listenKeyboard, listenPointer, PointerLockTracker, showError } from "./index.ts";
+import { Game, NotImplemented, NullGfx, NullHost, type GamePack } from "@cactusquid/runner";
+import { GM_ERROR_DIALOG_PREFIX, gmCursorToCss, listenKeyboard, listenPointer, PointerLockTracker, showError } from "./index.ts";
 
 class MiniTarget {
   private readonly listeners = new Map<string, Set<(e: any) => void>>();
@@ -169,5 +170,154 @@ describe("web host fixes (items 14-17)", () => {
     expect(tracker.onTick(800)).toBe(true);
     // Subsequent ticks do not re-signal release.
     expect(tracker.onTick(816)).toBe(false);
+  });
+
+  test("T10. error dialog opens through HostPort.errorDialog for both runtime errors and show_error", () => {
+    const pack: GamePack = {
+      format: 1,
+      gmVersion: "7.0",
+      settings: { startFullscreen: false, interpolate: false, showCursor: true, displayErrors: true, abortOnError: false, raw: [] },
+      atlas: [],
+      sprites: [],
+      backgrounds: [],
+      sounds: [],
+      fonts: [],
+      paths: [],
+      timelines: [],
+      scripts: [],
+      objects: [
+        {
+          name: "objErr",
+          sprite: -1,
+          solid: false,
+          visible: true,
+          depth: 0,
+          persistent: false,
+          parent: -1,
+          mask: -1,
+          events: [
+            {
+              type: 0,
+              subtype: 0,
+              actions: [
+                {
+                  libId: 1, id: 603, kind: 7, execType: 2, question: false, not: false, relative: false, appliesTo: -1,
+                  function: "", code: "", args: ['x = 1 + "oops"'], argKinds: [],
+                },
+                {
+                  libId: 1, id: 603, kind: 7, execType: 2, question: false, not: false, relative: false, appliesTo: -1,
+                  function: "", code: "", args: ['show_error("custom box", false)'], argKinds: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      rooms: [
+        {
+          name: "rm0",
+          caption: "",
+          width: 320,
+          height: 240,
+          speed: 30,
+          persistent: false,
+          bgColor: 0,
+          drawBgColor: true,
+          enableViews: false,
+          creationCode: "",
+          backgrounds: [],
+          views: [],
+          instances: [{ id: 100001, object: 0, x: 0, y: 0, creationCode: "" }],
+          tileCount: 0,
+          tiles: [],
+        },
+      ],
+      roomOrder: [0],
+      constants: [],
+      includedFiles: [],
+      music: [],
+      unsupported: [],
+    };
+    const logged: string[] = [];
+    const host = new NullHost();
+    host.errorDialog = (text, abort) => {
+      logged.push(`${GM_ERROR_DIALOG_PREFIX}${abort ? " (fatal)" : ""}\n${text}`);
+    };
+    const game = new Game(pack, { gfx: new NullGfx(), host, errorDialog: true });
+    game.start();
+    expect(logged).toHaveLength(2);
+    expect(logged[0]).toContain(GM_ERROR_DIALOG_PREFIX);
+    expect(logged[0]).toContain("ERROR in");
+    expect(logged[1]).toContain("custom box");
+  });
+
+  test("T10. execute_program with wait=false throws NotImplemented when the host rejects non-blocking launch", () => {
+    const pack: GamePack = {
+      format: 1,
+      gmVersion: "7.0",
+      settings: { startFullscreen: false, interpolate: false, showCursor: true, displayErrors: true, abortOnError: false, raw: [] },
+      atlas: [],
+      sprites: [],
+      backgrounds: [],
+      sounds: [],
+      fonts: [],
+      paths: [],
+      timelines: [],
+      scripts: [],
+      objects: [
+        {
+          name: "objLaunch",
+          sprite: -1,
+          solid: false,
+          visible: true,
+          depth: 0,
+          persistent: false,
+          parent: -1,
+          mask: -1,
+          events: [
+            {
+              type: 0,
+              subtype: 0,
+              actions: [{
+                libId: 1, id: 603, kind: 7, execType: 2, question: false, not: false, relative: false, appliesTo: -1,
+                function: "", code: "", args: ['execute_program("child.exe", "", 0)'], argKinds: [],
+              }],
+            },
+          ],
+        },
+      ],
+      rooms: [
+        {
+          name: "rm0",
+          caption: "",
+          width: 320,
+          height: 240,
+          speed: 30,
+          persistent: false,
+          bgColor: 0,
+          drawBgColor: true,
+          enableViews: false,
+          creationCode: "",
+          backgrounds: [],
+          views: [],
+          instances: [{ id: 100001, object: 0, x: 0, y: 0, creationCode: "" }],
+          tileCount: 0,
+          tiles: [],
+        },
+      ],
+      roomOrder: [0],
+      constants: [],
+      includedFiles: [],
+      music: [],
+      unsupported: [],
+    };
+    const host = new NullHost();
+    host.executeProgram = (_prog, _arg, wait) => {
+      if (!wait) throw new NotImplemented("execute_program with wait=false");
+      return true;
+    };
+    const game = new Game(pack, { gfx: new NullGfx(), host, errorDialog: true });
+    // NotImplemented must escape errorDialog handling rather than being swallowed.
+    expect(() => game.start()).toThrow(NotImplemented);
   });
 });

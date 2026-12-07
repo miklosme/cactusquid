@@ -134,6 +134,10 @@ export class Game {
   waitingForProgram = false;
   errorOccurred = false;
   errorLast = "";
+  /** Irreversible count of runtime GML errors silently ignored (`displayErrors=false && abortOnError=false`). */
+  ignoredErrorCount = 0;
+  /** First runtime GML error silently ignored during this run, or null. */
+  firstIgnoredError: string | null = null;
   score = 0;
   lives = -1;
   health = 100;
@@ -892,7 +896,11 @@ export class Game {
     const formatted = this.formatGmlError(e, where, actionNum, abortOnError);
     this.errorOccurred = true;
     this.errorLast = formatted;
-    if (!displayErrors && !abortOnError) return "continue";
+    if (!displayErrors && !abortOnError) {
+      this.ignoredErrorCount++;
+      if (this.firstIgnoredError === null) this.firstIgnoredError = formatted;
+      return "continue";
+    }
     if (this.errorDialog) {
       if (displayErrors) {
         this.dialogs.openError(formatted, abortOnError);

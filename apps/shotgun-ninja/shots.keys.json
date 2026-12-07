@@ -1,0 +1,6 @@
+[
+  { "type": "NIN", "after": 200 },
+  { "key": "Enter", "after": 600 },
+  { "key": "Enter", "after": 800 },
+  { "key": "Escape", "after": 3500 }
+]
