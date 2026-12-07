@@ -75,7 +75,8 @@ function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error"
       if (steps % 23 === 0) {
         if (held >= 0) game.keyUp(held);
         held = KEYS[(steps / 23) % KEYS.length]!;
-        game.keyDown(held);
+        // Letters and the space bar also type their character, as a keyboard does (name entry reads keyboard_string).
+        game.keyDown(held, held === 32 ? " " : held >= 65 && held <= 90 ? String.fromCharCode(held + 32) : undefined);
       }
       // Most presses are taps; every third one is held until the next.
       if (steps % 23 === 4 && (steps / 23) % 3 !== 2 && held >= 0) {
@@ -88,7 +89,7 @@ function smoke(dump: string): Pick<DumpStatus, "unsupported" | "steps" | "error"
         const cell = steps / 31;
         game.mouseMove(Math.floor(((cell % 4) + 0.5) * (w / 4)), Math.floor(((Math.floor(cell / 4) % 3) + 0.5) * (h / 3)));
       }
-      if (steps % 31 === 10) game.mouseDown((steps / 31) % 5 === 4 ? 2 : 1);
+      if (steps % 31 === 10) game.mouseDown(Math.floor(steps / 31) % 5 === 4 ? 2 : 1);
       if (steps % 31 === 13) {
         game.mouseUp(1);
         game.mouseUp(2);
