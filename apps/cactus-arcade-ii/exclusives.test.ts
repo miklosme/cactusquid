@@ -5,6 +5,7 @@ import {
   instancesOf,
   launchChild,
   makeDirectChild,
+  readStoredFile,
   releaseAllKeys,
   roomName,
   startLauncher,
@@ -18,7 +19,7 @@ describe("cactus-arcade-ii bundle-only children", () => {
   // 1. BLOCKON (7 rooms: Menu, level1..level5, TheEnd)
   // =========================================================================
   describe("blockon", () => {
-    test("launched from arcade, builds bridges, clears level1 & level2 into level3, loses a life, quits cleanly", () => {
+    test("launched from arcade, plays Menu -> level1..level5 -> TheEnd by input alone, verifies death reset, and quits cleanly", () => {
       const { launcher, host } = startLauncher(1);
       const child = launchChild(launcher, host, "blockon");
       const g = child.game;
@@ -27,107 +28,224 @@ describe("cactus-arcade-ii bundle-only children", () => {
       expect(child.music.loaded).toEqual(["blues.xm"]);
       expect(child.music.failedLoads).toEqual([]);
 
+      type Waypoint = { x: number; y: number; tolX?: number; tolY?: number; climb?: boolean; drop?: boolean };
+      const placeRow = (y: number, x0: number, x1: number) => {
+        for (let x = x0; x <= x1; x += 16) clickAt(g, x + 4, y + 4, 1);
+      };
+
+      const playLevel = (expectedRoom: string, nextRoom: string, waypoints: Waypoint[], maxSteps = 6000) => {
+        expect(roomName(g)).toBe(expectedRoom);
+        tapKey(g, 32, 2, 4);
+        expect(instancesOf(g, "objPlayer").length).toBe(1);
+        let wpIdx = 0;
+        let jumping = false;
+        let jumpSteps = 0;
+        let shortHop = false;
+
+        for (let s = 0; s < maxSteps && roomName(g) === expectedRoom; s++) {
+          const ed = instancesOf(g, "objEditor")[0];
+          if (ed && Number(ed.vars.on) === 2) {
+            releaseAllKeys(g);
+            g.step();
+            continue;
+          }
+          const p = instancesOf(g, "objPlayer")[0];
+          if (!p) break;
+
+          const blocks = instancesOf(g, "objBlock");
+          const hasFloor = (px: number, py: number) =>
+            blocks.some((b) => px + 2 >= b.x && px - 3 <= b.x + 15 && Math.abs(py + 16 - b.y) <= 2);
+          const onGround = p.vspeed === 0 && hasFloor(p.x, p.y);
+
+          while (wpIdx < waypoints.length - 1) {
+            const wp = waypoints[wpIdx]!;
+            const uncollected =
+              !wp.drop &&
+              instancesOf(g, "objPickUp").some(
+                (u) => u.visible && Math.abs(u.x - wp.x) < 10 && Math.abs(u.y - wp.y) < 22,
+              );
+            if (
+              !uncollected &&
+              (!wp.climb || onGround) &&
+              Math.abs(p.x - wp.x) <= (wp.tolX ?? 10) &&
+              Math.abs(p.y - wp.y) <= (wp.tolY ?? 14)
+            ) {
+              wpIdx++;
+            } else {
+              break;
+            }
+          }
+          if (wpIdx > 0 && waypoints[wpIdx]!.climb && p.y > waypoints[wpIdx - 1]!.y + 18) wpIdx--;
+
+          const wp = waypoints[wpIdx]!;
+          const dxToWp = wp.x - p.x;
+          const wantHigher = wp.y < p.y - 10;
+          let dir = dxToWp > 2 ? 1 : dxToWp < -2 ? -1 : 0;
+
+          const enemies = instancesOf(g, "objEnemy");
+          const floorSpikes = instancesOf(g, "objSpikes");
+          const fallSpikes = instancesOf(g, "objSpike");
+          const lasers = instancesOf(g, "objLaser");
+
+          const eTraj = enemies.map((e) => {
+            const xs: number[] = [e.x];
+            let ex = e.x;
+            let vx = e.hspeed;
+            for (let t = 1; t <= 22; t++) {
+              if (!hasFloor(ex + vx * 10, e.y)) vx = -vx;
+              ex += vx;
+              xs.push(ex);
+            }
+            return { y: e.y, xs };
+          });
+
+          const isHit = (px: number, py: number, dt: number, pad = 2) => {
+            const pl = px - 3 - pad;
+            const pr = px + 2 + pad;
+            const pt = py - pad;
+            const pb = py + 15 + pad;
+            for (const e of eTraj) {
+              const ex = e.xs[dt]!;
+              if (pr >= ex - 3 && pl <= ex + 2 && pb >= e.y && pt <= e.y + 15) return true;
+            }
+            for (const sp of floorSpikes) {
+              if (pr >= sp.x && pl <= sp.x + 15 && pb >= sp.y + 10 && pt <= sp.y + 15) return true;
+            }
+            for (const sp of fallSpikes) {
+              const falling = sp.gravity > 0 || sp.vspeed > 0;
+              const sy = falling ? sp.y + sp.vspeed * dt + 0.05 * dt * dt : sp.y;
+              if (pr >= sp.x - 5 && pl <= sp.x + 4 && pb >= sy && pt <= sy + 12) return true;
+            }
+            for (const l of lasers) {
+              const vis = l.alarm[0]! > 0 && dt >= l.alarm[0]! ? !l.visible : l.visible;
+              if (!vis) continue;
+              if (pr >= l.x + 4 && pl <= l.x + 10 && pb >= l.y && pt <= l.y + 15) return true;
+            }
+            return false;
+          };
+
+          const lowCeiling = blocks.some(
+            (b) => b.x <= p.x + 4 && b.x + 16 >= p.x - 4 && b.y < p.y && p.y - (b.y + 16) < 28,
+          );
+
+          const simSafeSteps = (d: number, doJump: boolean, horizon = 20) => {
+            let x = p.x;
+            let y = p.y;
+            let vy = doJump ? -3.5 : p.vspeed;
+            for (let t = 1; t <= horizon; t++) {
+              const grounded = !doJump && vy === 0 && hasFloor(x, y);
+              if (!grounded) {
+                vy = Math.min(4, vy + 0.1);
+                y += vy;
+                if (vy > 0) {
+                  const fl = blocks.find(
+                    (b) => x + 2 >= b.x && x - 3 <= b.x + 15 && y + 16 >= b.y && y + 16 - vy <= b.y + 2,
+                  );
+                  if (fl) {
+                    y = fl.y - 16;
+                    vy = 0;
+                  }
+                }
+                if (vy < 0) {
+                  const cl = blocks.find(
+                    (b) => x + 2 >= b.x && x - 3 <= b.x + 15 && y <= b.y + 16 && y - vy >= b.y + 14,
+                  );
+                  if (cl) {
+                    y = cl.y + 16;
+                    vy = 0;
+                  }
+                }
+              }
+              const nx = wp.drop && (wp.x - x) * d <= 0 ? x : x + d * 2;
+              if (!blocks.some((b) => nx + 2 >= b.x && nx - 3 <= b.x + 15 && y + 15 >= b.y && y <= b.y + 15)) {
+                x = nx;
+              }
+              if (y < -14 || y > 320 || x < 2 || x > 638) return t - 1;
+              if (isHit(x, y, t, t === 1 ? 1 : t <= 4 ? 2 : 3)) return t - 1;
+            }
+            return horizon;
+          };
+
+          if (!onGround && wantHigher && wp.climb && p.vspeed < 0 && p.y > wp.y + 2) dir = 0;
+          let wantJump = false;
+          const desiredDir = dir;
+          if (onGround) {
+            const wantClimbJump = wantHigher && !lowCeiling && Math.abs(dxToWp) < 58;
+            if (wantClimbJump && simSafeSteps(0, true, 16) >= 16) {
+              wantJump = true;
+              dir = 0;
+              shortHop = false;
+            } else {
+              const walkSafety = simSafeSteps(desiredDir, false, 16);
+              if (walkSafety < 16) {
+                const laserBlocking = lasers.some(
+                  (l) =>
+                    (l.visible || l.alarm[0]! <= 25) &&
+                    Math.abs(l.y - p.y) < 32 &&
+                    (l.x + 7 - p.x) * desiredDir > 0 &&
+                    (l.x + 7 - p.x) * desiredDir < 36,
+                );
+                const back = desiredDir !== 0 ? -desiredDir : 1;
+                const options = [
+                  { d: desiredDir, j: true, safe: simSafeSteps(desiredDir, true, 18), pref: wp.drop ? 0 : 6 },
+                  { d: 0, j: true, safe: simSafeSteps(0, true, 18), pref: laserBlocking ? 2 : 5 },
+                  { d: 0, j: false, safe: simSafeSteps(0, false, 18), pref: laserBlocking ? 5 : 2 },
+                  { d: back, j: false, safe: simSafeSteps(back, false, 18), pref: 3 },
+                  { d: back, j: true, safe: simSafeSteps(back, true, 18), pref: 1 },
+                  { d: desiredDir, j: false, safe: walkSafety, pref: 0 },
+                ];
+                options.sort((a, b) => Math.min(16, b.safe) - Math.min(16, a.safe) || b.pref - a.pref);
+                dir = options[0]!.d;
+                wantJump = options[0]!.j;
+                shortHop = wantJump;
+              }
+            }
+          } else {
+            const curSafe = simSafeSteps(desiredDir, false, 16);
+            if (curSafe < 16) {
+              let bestD = desiredDir;
+              let bestS = curSafe;
+              for (const cand of [0, -1, 1]) {
+                const sc = simSafeSteps(cand, false, 16);
+                if (sc > bestS) {
+                  bestS = sc;
+                  bestD = cand;
+                }
+              }
+              dir = bestD;
+            }
+          }
+
+          if (jumping) {
+            jumpSteps++;
+            const nearTopEdge = p.y < -4 && p.vspeed < -1.5;
+            if (p.vspeed >= 0 || nearTopEdge || (shortHop && jumpSteps >= 18)) {
+              g.keyUp(87);
+              jumping = false;
+            }
+          }
+          if (onGround && wantJump) {
+            g.keyDown(87);
+            jumping = true;
+            jumpSteps = 0;
+          }
+          g.keyUp(65);
+          g.keyUp(68);
+          if (dir > 0) g.keyDown(68);
+          else if (dir < 0) g.keyDown(65);
+          g.step();
+        }
+        releaseAllKeys(g);
+        for (let i = 0; i < 120 && roomName(g) === expectedRoom; i++) g.step();
+        expect(roomName(g)).toBe(nextRoom);
+      };
+
       // Space advances Menu -> level1.
       tapKey(g, 32, 2, 10);
       expect(roomName(g)).toBe("level1");
 
-      // Place a solid bridge of objBlock from under objDormantPlayer (192,160) to objGoal (400,144).
-      for (let bx = 176; bx <= 432; bx += 16) {
-        clickAt(g, bx + 4, 176 + 4, 1);
-      }
-      expect(instancesOf(g, "objBlock").length).toBeGreaterThanOrEqual(15);
-
-      // Space starts level1 -> spawns objPlayer.
-      tapKey(g, 32, 2, 4);
-      const p0 = instancesOf(g, "objPlayer")[0]!;
-      expect(p0).toBeDefined();
-      const startX = p0.x;
-
-      // Hold D (68) to walk right, collect objPickUp (304,160), and reach objGoal (400,144).
-      g.keyDown(68);
-      for (let i = 0; i < 200 && roomName(g) === "level1"; i++) g.step();
-      g.keyUp(68);
-      // Wait for objEditor.on=2 shrink transition into level2.
-      for (let i = 0; i < 120 && roomName(g) === "level1"; i++) g.step();
-
-      expect(roomName(g)).toBe("level2");
-      expect(g.globals.level).toBe(1);
-      expect(startX).toBeGreaterThan(0);
-
-      // Build top and bottom bridges in level2, collect all 4 pickups while hopping over spikes, and clear level2 -> level3!
-      for (let x = 64; x <= 416; x += 16) clickAt(g, x + 4, 80 + 4, 1);
-      for (let x = 160; x <= 560; x += 16) clickAt(g, x + 4, 272 + 4, 1);
-      tapKey(g, 32, 2, 4);
-
-      let jumping = false;
-      let jumpSteps = 0;
-      let shortHop = false;
-      for (let s = 0; s < 3000 && roomName(g) === "level2"; s++) {
-        const ed = instancesOf(g, "objEditor")[0];
-        if (ed && Number(ed.vars.on) === 2) {
-          releaseAllKeys(g);
-          g.step();
-          continue;
-        }
-        const p = instancesOf(g, "objPlayer")[0];
-        if (!p) break;
-        const top = instancesOf(g, "objPickUp").filter((u) => u.visible && u.y < 120);
-        const bot = instancesOf(g, "objPickUp").filter((u) => u.visible && u.y >= 120);
-        const goal = instancesOf(g, "objGoal")[0]!;
-        const [tx, ty] =
-          top.length > 0
-            ? [top[0]!.x, top[0]!.y]
-            : p.y < 120
-              ? [440, 64]
-              : bot.length > 0
-                ? [bot[0]!.x, bot[0]!.y]
-                : [goal.x + 8, goal.y + 8];
-        let dir = tx > p.x + 2 ? 1 : tx < p.x - 2 ? -1 : 0;
-        const hazards = [
-          ...instancesOf(g, "objEnemy"),
-          ...instancesOf(g, "objSpikes"),
-          ...instancesOf(g, "objSpike"),
-          ...instancesOf(g, "objLaser"),
-        ];
-        const hazardAhead = hazards.some((h) => {
-          const dx = h.x - p.x;
-          return Math.abs(h.y - p.y) < 24 && (dir === 0 ? Math.abs(dx) < 28 : dx * dir > -4 && dx * dir < 30);
-        });
-        const onGround = p.gravity === 0 && p.vspeed === 0;
-        if (!onGround && p.vspeed > 0) {
-          const below = hazards.find((h) => Math.abs(h.x - p.x) < 16 && h.y > p.y && h.y - p.y < 36);
-          if (below) dir = p.x < below.x ? -1 : 1;
-        }
-        g.keyUp(65);
-        g.keyUp(68);
-        if (dir > 0) g.keyDown(68);
-        else if (dir < 0) g.keyDown(65);
-        if (jumping) {
-          jumpSteps++;
-          if (p.vspeed >= 0 || (shortHop && jumpSteps >= 9)) {
-            g.keyUp(87);
-            jumping = false;
-          }
-        }
-        if (onGround && (hazardAhead || (ty < p.y - 20 && Math.abs(tx - p.x) < 56))) {
-          g.keyDown(87);
-          jumping = true;
-          jumpSteps = 0;
-          shortHop = hazardAhead && !(ty < p.y - 20);
-        }
-        g.step();
-      }
-      releaseAllKeys(g);
-      for (let i = 0; i < 120 && roomName(g) === "level2"; i++) g.step();
-      expect(roomName(g)).toBe("level3");
-      expect(g.globals.level).toBe(2);
-
-      // Lose a life in level3: place 20 blocks away from objDormantPlayer (required when global.level > 0),
-      // press Space, and let objPlayer fall outside the room -> objEditor resets back to edit mode (on=0).
-      for (let i = 0; i < 22; i++) {
-        clickAt(g, 16 + i * 16 + 4, 16 + 4, 1);
-      }
-      expect(instancesOf(g, "objBlock").length).toBeGreaterThanOrEqual(20);
+      // First verify life loss & editor reset in level1 (when global.level === 0, Space starts with 0 blocks):
+      // objPlayer falls outside the room -> objEditor.on=4 fades out hazards and resets back to edit mode (on=0).
       tapKey(g, 32, 2, 4);
       expect(instancesOf(g, "objPlayer").length).toBe(1);
       let died = false;
@@ -139,11 +257,133 @@ describe("cactus-arcade-ii bundle-only children", () => {
         }
       }
       expect(died).toBe(true);
-      // Wait for objEditor.on=4 reset back to on=0 with dormant player visible again.
       for (let i = 0; i < 100 && (instancesOf(g, "objEditor")[0]?.vars.on as number) !== 0; i++) g.step();
       expect(instancesOf(g, "objEditor")[0]?.vars.on).toBe(0);
 
-      // Quit via Escape -> objFrame shrinks all instances to image_yscale<=0 then game_end().
+      // level1: bridge from objDormantPlayer (192,160) across objPickUp (304,160) to objGoal (400,144).
+      placeRow(176, 176, 432);
+      expect(instancesOf(g, "objBlock").length).toBeGreaterThanOrEqual(15);
+      tapKey(g, 32, 2, 4);
+      const p0 = instancesOf(g, "objPlayer")[0]!;
+      expect(p0).toBeDefined();
+      expect(p0.x).toBeGreaterThan(0);
+      g.keyDown(68);
+      for (let i = 0; i < 200 && roomName(g) === "level1"; i++) g.step();
+      g.keyUp(68);
+      for (let i = 0; i < 120 && roomName(g) === "level1"; i++) g.step();
+      expect(roomName(g)).toBe("level2");
+      expect(g.globals.level).toBe(1);
+
+      // level2 -> level3.
+      placeRow(80, 64, 416);
+      placeRow(272, 160, 560);
+      playLevel("level2", "level3", [
+        { x: 176, y: 64 },
+        { x: 400, y: 64 },
+        { x: 440, y: 256, drop: true, tolX: 24 },
+        { x: 400, y: 256 },
+        { x: 176, y: 256 },
+        { x: 556, y: 256 },
+      ]);
+      expect(g.globals.level).toBe(2);
+
+      // level3 -> level4.
+      placeRow(272, 16, 608);
+      placeRow(224, 160, 176);
+      placeRow(192, 192, 208);
+      placeRow(160, 224, 240);
+      placeRow(128, 256, 272);
+      placeRow(96, 288, 304);
+      placeRow(64, 320, 352);
+      playLevel("level3", "level4", [
+        { x: 320, y: 256, drop: true, tolX: 24 },
+        { x: 608, y: 256 },
+        { x: 32, y: 256 },
+        { x: 140, y: 256, tolX: 8 },
+        { x: 172, y: 208, climb: true },
+        { x: 204, y: 176, climb: true },
+        { x: 236, y: 144, climb: true },
+        { x: 268, y: 112, climb: true },
+        { x: 300, y: 80, climb: true },
+        { x: 324, y: 48, climb: true },
+      ]);
+      expect(g.globals.level).toBe(3);
+
+      // level4 -> level5.
+      placeRow(176, 32, 48);
+      placeRow(144, 64, 80);
+      placeRow(112, 96, 112);
+      placeRow(80, 128, 144);
+      placeRow(64, 32, 96);
+      placeRow(64, 160, 592);
+      placeRow(128, 208, 624);
+      placeRow(240, 176, 432);
+      placeRow(288, 32, 608);
+      placeRow(240, 480, 496);
+      placeRow(208, 512, 528);
+      placeRow(176, 544, 592);
+      playLevel("level4", "level5", [
+        { x: 76, y: 128, climb: true },
+        { x: 108, y: 96, climb: true },
+        { x: 140, y: 64, climb: true },
+        { x: 100, y: 48, climb: true },
+        { x: 48, y: 48 },
+        { x: 140, y: 64, drop: true, tolX: 16 },
+        { x: 172, y: 48, climb: true },
+        { x: 592, y: 48 },
+        { x: 616, y: 112, drop: true, tolX: 16 },
+        { x: 416, y: 112 },
+        { x: 224, y: 112 },
+        { x: 192, y: 224, drop: true, tolX: 16 },
+        { x: 224, y: 224 },
+        { x: 416, y: 224 },
+        { x: 460, y: 272, drop: true, tolX: 16 },
+        { x: 48, y: 272 },
+        { x: 592, y: 272 },
+        { x: 460, y: 272, tolX: 8 },
+        { x: 488, y: 224, climb: true },
+        { x: 520, y: 192, climb: true },
+        { x: 556, y: 160, climb: true },
+        { x: 588, y: 160 },
+      ]);
+      expect(g.globals.level).toBe(4);
+
+      // level5 -> TheEnd (all 14 pickups collected + goal reached).
+      placeRow(48, 16, 592);
+      placeRow(128, 256, 624);
+      placeRow(288, 16, 624);
+      placeRow(240, 432, 448);
+      placeRow(208, 384, 400);
+      placeRow(208, 352, 368);
+      playLevel("level5", "TheEnd", [
+        { x: 176, y: 32 },
+        { x: 32, y: 32 },
+        { x: 480, y: 32 },
+        { x: 604, y: 32, tolX: 12 },
+        { x: 616, y: 112, drop: true, tolX: 16 },
+        { x: 400, y: 112 },
+        { x: 256, y: 112 },
+        { x: 224, y: 272, drop: true, tolX: 20 },
+        { x: 32, y: 272 },
+        { x: 256, y: 272 },
+        { x: 320, y: 272 },
+        { x: 336, y: 272 },
+        { x: 400, y: 272 },
+        { x: 608, y: 272 },
+        { x: 464, y: 272, tolX: 8 },
+        { x: 440, y: 224, climb: true },
+        { x: 392, y: 192, climb: true },
+        { x: 360, y: 192, climb: true },
+        { x: 336, y: 192 },
+        { x: 320, y: 192 },
+        { x: 328, y: 224, drop: true },
+      ]);
+      expect(g.globals.level).toBe(5);
+      expect(instancesOf(g, "object12").length).toBe(51);
+      expect(instancesOf(g, "objEditor").length).toBe(0);
+      expect(instancesOf(g, "objPlayer").length).toBe(0);
+
+      // Quit via Escape from TheEnd -> objFrame shrinks all instances to image_yscale<=0 then game_end().
       tapKey(g, 27, 2, 4);
       for (let i = 0; i < 80 && !g.ended; i++) g.step();
       assertReturnedToLauncher(launcher, host, "blockon");
@@ -233,10 +473,15 @@ describe("cactus-arcade-ii bundle-only children", () => {
   });
 
   // =========================================================================
-  // 2. KRYZTA (2 rooms: room1 name entry, room0 gameplay)
+  // 2. KRYZTA (2 rooms: room1 name entry, room0 endless arena)
+  //    GML verified: no final wave, boss, or win state (level rises +0.1/spawn
+  //    unbounded). Exercises all 4 enemy types, max energie=4, mine scoring,
+  //    64-bullet radial Z burst, objSledge, objCore/objRings, game over saving
+  //    kryzta.score + returning to title, and the game's own bgm_Unload() error
+  //    dialog on Escape before game_end().
   // =========================================================================
   describe("kryzta", () => {
-    test("launched from arcade, enters name, moves/collects/shoots/scores, loses a life, quits cleanly", () => {
+    test("launched from arcade, exercises all enemy types & drops to max energy/score, dies saving kryzta.score to title, and opens bgm_Unload error dialog on Escape", () => {
       const { launcher, host } = startLauncher(1);
       const child = launchChild(launcher, host, "kryzta");
       const g = child.game;
@@ -263,79 +508,159 @@ describe("cactus-arcade-ii bundle-only children", () => {
       g.keyUp(39);
       expect(p0.x).toBeGreaterThan(startX + 5);
 
-      // Kite near enemies so enemy fire/wanderers destroy enemies and drop objMines;
-      // collect objMines to build energie >= 2, then press Z to fire radial bursts!
-      let bulletsFired = 0;
+      // Play until we see all 4 enemy types (objTank, objStar, objWanderer, objPowerPlant),
+      // reach max energie=4, collect mines at max energy to score (my_score >= 3), fire a
+      // max-energy 64-bullet radial Z burst, activate objSledge (on=1), and spawn/use objCore + objRings.
+      const seenEnemies = new Set<string>();
       let maxEnergy = 1;
       let maxScore = 0;
       let maxDestroyed = 0;
-      for (let s = 0; s < 3500 && !g.ended; s++) {
+      let maxBurst = 0;
+      let activatedSledge = false;
+      let sawCore = false;
+      let sawRings = false;
+      let zappedWithCore = false;
+
+      for (let s = 0; s < 5000 && !g.ended; s++) {
         const p = instancesOf(g, "objPlayer")[0];
         if (!p) {
           tapKey(g, 13, 2, 4);
           continue;
         }
+        for (const name of ["objTank", "objStar", "objWanderer", "objPowerPlant"]) {
+          if (instancesOf(g, name).length > 0) seenEnemies.add(name);
+        }
         const en = Number(p.vars.energie ?? 1);
         maxEnergy = Math.max(maxEnergy, en);
-        const gp = instancesOf(g, "objGameplay")[0];
-        if (gp) {
-          maxScore = Math.max(maxScore, Number(gp.vars.my_score ?? 0));
-          maxDestroyed = Math.max(maxDestroyed, Number(gp.vars.destroyed ?? 0));
+        const gp = instancesOf(g, "objGameplay")[0]!;
+        const curScore = Number(gp.vars.my_score ?? 0);
+        maxScore = Math.max(maxScore, curScore);
+        maxDestroyed = Math.max(maxDestroyed, Number(gp.vars.destroyed ?? 0));
+        const sledges = instancesOf(g, "objSledge");
+        if (sledges.some((sl) => Number(sl.vars.on) === 1)) activatedSledge = true;
+        const cores = instancesOf(g, "objCore");
+        if (cores.length > 0) {
+          sawCore = true;
+          if (cores.some((c) => Math.hypot(c.x - p.x, c.y - p.y) < 16)) zappedWithCore = true;
         }
-        if (maxDestroyed > 0 && bulletsFired > 0) break;
+        if (instancesOf(g, "objRings").length > 0) sawRings = true;
+
+        if (
+          seenEnemies.size === 4 &&
+          maxEnergy === 4 &&
+          curScore >= 3 &&
+          maxDestroyed >= 10 &&
+          maxBurst >= 50 &&
+          activatedSledge &&
+          sawCore &&
+          sawRings &&
+          zappedWithCore
+        ) {
+          break;
+        }
 
         releaseAllKeys(g);
-        const mines = instancesOf(g, "objMine");
-        const enemies = [
-          ...instancesOf(g, "objTank"),
-          ...instancesOf(g, "objStar"),
-          ...instancesOf(g, "objPowerPlant"),
+        const threats = [
+          ...instancesOf(g, "objBullet").filter((b) => b.vars.parent !== p.id),
+          ...instancesOf(g, "objMissile"),
+          ...instancesOf(g, "objWanderer"),
         ];
-        if (en >= 2 && enemies.length > 0) {
+        let dangerX = 0;
+        let dangerY = 0;
+        let inDanger = false;
+        for (const t of threats) {
+          const d = Math.hypot(t.x - p.x, t.y - p.y);
+          const dFuture = Math.hypot(
+            t.x + t.hspeed * 5 - (p.x + p.hspeed * 5),
+            t.y + t.vspeed * 5 - (p.y + p.vspeed * 5),
+          );
+          if (d < 44 || dFuture < 26) {
+            inDanger = true;
+            const w = 1 / Math.max(8, Math.min(d, dFuture));
+            dangerX += (p.x - t.x) * w;
+            dangerY += (p.y - t.y) * w;
+          }
+        }
+
+        const unactSledge = sledges.find((sl) => Number(sl.vars.on) === 0);
+        const mines = instancesOf(g, "objMine");
+        const powerPlants = instancesOf(g, "objPowerPlant");
+        const stars = instancesOf(g, "objStar");
+        const tanks = instancesOf(g, "objTank");
+
+        const blastTarget =
+          (!sawCore && powerPlants[0]) ||
+          (!activatedSledge && stars[0]) ||
+          powerPlants[0] ||
+          stars[0] ||
+          tanks[0];
+        const distToBlast = blastTarget ? Math.hypot(blastTarget.x - p.x, blastTarget.y - p.y) : 999;
+
+        const wantBlastNow =
+          (en === 4 &&
+            (maxBurst < 50 ||
+              maxDestroyed < 10 ||
+              (!activatedSledge && stars.length > 0 && distToBlast < 85) ||
+              (!sawCore && powerPlants.length > 0 && distToBlast < 85)) &&
+            (curScore >= 3 || mines.length === 0)) ||
+          (!activatedSledge && en >= 2 && stars.length > 0 && Math.hypot(stars[0]!.x - p.x, stars[0]!.y - p.y) < 55);
+
+        if (wantBlastNow) {
           g.keyDown(90);
           g.step();
           g.keyUp(90);
-          bulletsFired += instancesOf(g, "objBullet").length;
+          maxBurst = Math.max(maxBurst, instancesOf(g, "objBullet").filter((b) => b.vars.parent === p.id).length);
           continue;
         }
-        if (mines.length > 0) {
-          const m = mines[0]!;
-          if (p.x < m.x - 4) g.keyDown(39);
-          else if (p.x > m.x + 4) g.keyDown(37);
-          if (p.y < m.y - 4) g.keyDown(40);
-          else if (p.y > m.y + 4) g.keyDown(38);
+
+        if (inDanger) {
+          if (p.x < 40) dangerX += 0.08;
+          if (p.x > 760) dangerX -= 0.08;
+          if (p.y < 40) dangerY += 0.08;
+          if (p.y > 440) dangerY -= 0.08;
+          if (dangerX > 0) g.keyDown(39);
+          else g.keyDown(37);
+          if (dangerY > 0) g.keyDown(40);
+          else g.keyDown(38);
         } else {
-          // Dodge incoming threats while kiting so enemy bullets/missiles/wanderers destroy enemies and drop objMine.
-          const threats = [
-            ...instancesOf(g, "objBullet").filter((b) => b.vars.parent !== p.id),
-            ...instancesOf(g, "objMissile"),
-            ...instancesOf(g, "objWanderer"),
-          ];
-          const nearest = threats.sort(
-            (a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y),
-          )[0];
-          if (nearest && Math.hypot(nearest.x - p.x, nearest.y - p.y) < 90) {
-            if (p.x < nearest.x) g.keyDown(37);
-            else g.keyDown(39);
-            if (p.y < nearest.y) g.keyDown(38);
-            else g.keyDown(40);
+          let target: { x: number; y: number } | undefined;
+          if (!zappedWithCore && cores[0]) target = cores[0];
+          else if (!activatedSledge && unactSledge) target = unactSledge;
+          else if (mines.length > 0 && (en < 4 || curScore < 5)) {
+            target = mines.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+          } else if (en === 4 && blastTarget) {
+            target = blastTarget;
+          } else if (mines.length > 0) {
+            target = mines.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
           } else {
-            // Stay near center so enemy fire crosses other enemies.
-            if (p.x < 380) g.keyDown(39);
-            else if (p.x > 420) g.keyDown(37);
-            if (p.y < 220) g.keyDown(40);
-            else if (p.y > 260) g.keyDown(38);
+            target = blastTarget ?? { x: 400, y: 240 };
+          }
+          if (target) {
+            const px = p.x + p.hspeed * 4;
+            const py = p.y + p.vspeed * 4;
+            if (px < target.x - 4) g.keyDown(39);
+            else if (px > target.x + 4) g.keyDown(37);
+            if (py < target.y - 4) g.keyDown(40);
+            else if (py > target.y + 4) g.keyDown(38);
           }
         }
         g.step();
       }
       releaseAllKeys(g);
-      expect(maxEnergy).toBeGreaterThanOrEqual(2);
-      expect(bulletsFired).toBeGreaterThan(0);
-      expect(maxScore + maxDestroyed).toBeGreaterThan(0);
+      expect([...seenEnemies].sort()).toEqual(["objPowerPlant", "objStar", "objTank", "objWanderer"]);
+      expect(maxEnergy).toBe(4);
+      expect(maxScore).toBeGreaterThanOrEqual(3);
+      expect(maxDestroyed).toBeGreaterThanOrEqual(10);
+      expect(maxBurst).toBeGreaterThanOrEqual(50);
+      expect(activatedSledge).toBe(true);
+      expect(sawCore).toBe(true);
+      expect(sawRings).toBe(true);
+      expect(zappedWithCore).toBe(true);
 
-      // Lose a life: ensure player exists, dump energy with Z if > 1, then steer into hazard until player is destroyed.
-      if (instancesOf(g, "objPlayer").length === 0) tapKey(g, 13, 2, 4);
+      // Game over: dump energy with Z if > 1, then steer into hazard -> objPlayer destroy fades out,
+      // saves global.highscore to "kryzta.score", and calls room_restart() returning to room0 title.
+      const scoreBeforeDeath = Number(instancesOf(g, "objGameplay")[0]!.vars.my_score ?? 0);
+      expect(scoreBeforeDeath).toBeGreaterThanOrEqual(3);
       let died = false;
       for (let s = 0; s < 1500 && !g.ended; s++) {
         const p = instancesOf(g, "objPlayer")[0];
@@ -364,9 +689,29 @@ describe("cactus-arcade-ii bundle-only children", () => {
       }
       releaseAllKeys(g);
       expect(died).toBe(true);
+      // Let objGameplay title banner slide from y=-240 to y=240 after room_restart().
+      stepN(g, 60);
+      expect(roomName(g)).toBe("room0");
+      expect(instancesOf(g, "objPlayer").length).toBe(0);
+      expect(instancesOf(g, "objGameplay")[0]?.y).toBe(240);
+      expect(Number(g.globals.highscore)).toBeGreaterThanOrEqual(scoreBeforeDeath);
+      expect(readStoredFile(child.storage, "kryzta.score")).toBe(String(g.globals.highscore));
 
-      // Quit via Escape -> objGameplay fades and calls game_end().
-      tapKey(g, 27, 2, 6);
+      // Quit via Escape WITHOUT auto-dismissing dialogs: objGameplay's Escape handler calls bgm_Unload()
+      // with no argument (a bug in the original GML), which opens a non-fatal error dialog before game_end().
+      g.keyDown(27);
+      g.step();
+      g.keyUp(27);
+      expect(g.dialogs.isOpen).toBe(true);
+      expect(g.dialogs.active?.kind).toBe("error");
+      expect(g.dialogs.active?.text).toContain("Failed to unload song");
+      expect(g.ended).toBe(false);
+
+      // Dismissing the error dialog with Enter resumes the Escape handler and completes game_end().
+      g.keyDown(13);
+      g.step();
+      g.keyUp(13);
+      expect(g.dialogs.isOpen).toBe(false);
       assertReturnedToLauncher(launcher, host, "kryzta");
     });
 
@@ -464,7 +809,7 @@ describe("cactus-arcade-ii bundle-only children", () => {
   // 3. PRECISION (8 rooms: room10, level1..level7; reads music spectrum)
   // =========================================================================
   describe("precision", () => {
-    test("launched from arcade, enters name, clears title, jumps/falls, clears level1..level6 into level7, reads spectrum, quits", () => {
+    test("launched from arcade, enters name, clears level1..level7 continuously to ladder, climb_down, GameOver, saves ptimes, returns to level1, and quits", () => {
       const { launcher, host } = startLauncher(1);
       const child = launchChild(launcher, host, "precision");
       const g = child.game;
@@ -476,14 +821,39 @@ describe("cactus-arcade-ii bundle-only children", () => {
       expect(child.music.loaded).toEqual(["base3.xm"]);
       expect(child.music.failedLoads).toEqual([]);
 
+      // Scripted spectrum verification: compare silent vs loud music signal on background_check's
+      // sun rays (draw_line_color length 12 + band*320), smoothed real_length, and halo circles.
+      const bg = instancesOf(g, "background_check")[0]!;
+      expect(bg).toBeDefined();
+      child.music.spectrumProvider = () => 0;
+      g.step();
+      expect(child.music.spectrumCalls).toBeGreaterThan(0);
+      expect(Number(bg.vars.length_all)).toBe(0);
+      expect(Number(bg.vars.real_length)).toBe(0);
+      const silentRayMax = child.gfx.maxLineLength;
+      const silentHaloMax = child.gfx.maxTriEdge;
+      expect(silentRayMax).toBeCloseTo(12, 0);
+
+      // Drive loud signal (0.5 across bands 0..31): rays extend to 12 + 0.5*320 = 172,
+      // length_all becomes 0.5, real_length eases toward 0.5, and sun halo circles expand.
+      child.music.spectrumProvider = (band) => (band >= 0 && band < 32 ? 0.5 : 0);
+      stepN(g, 20);
+      expect(Number(bg.vars.length_all)).toBeCloseTo(0.5, 4);
+      expect(Number(bg.vars.real_length)).toBeGreaterThan(0.4);
+      expect(child.gfx.maxLineLength).toBeGreaterThanOrEqual(170);
+      expect(child.gfx.maxTriEdge).toBeGreaterThan(silentHaloMax + 40);
+
+      // Drop spectrum back to silence: length_all returns to 0 and real_length decays back down.
+      child.music.spectrumProvider = () => 0;
+      stepN(g, 35);
+      expect(Number(bg.vars.length_all)).toBe(0);
+      expect(Number(bg.vars.real_length)).toBeLessThan(0.05);
+      expect(child.gfx.maxLineLength).toBeCloseTo(12, 0);
+
       // Enter dismisses title (floats upward until y < -100 and destroys itself).
       tapKey(g, 13, 2, 4);
       for (let i = 0; i < 120 && instancesOf(g, "title").length > 0; i++) g.step();
       expect(instancesOf(g, "title").length).toBe(0);
-
-      // Headless SilentMusic returns 0 for spectrum bands, so we assert the game actively calls
-      // jbfmod_get_spectrum (visual FFT sun rays/stars are verified in the browser screenshot).
-      expect(child.music.spectrumCalls).toBeGreaterThan(0);
 
       // Wait for player to land on first house (x=32, house at 16..144).
       for (let i = 0; i < 80; i++) {
@@ -699,10 +1069,64 @@ describe("cactus-arcade-ii bundle-only children", () => {
       expect([...levelsReached]).toEqual(["level1", "level2", "level3", "level4", "level5", "level6", "level7"]);
       expect(roomName(g)).toBe("level7");
 
-      // Quit: Escape during play returns to level1 with title; Escape on title quits the game.
-      tapKey(g, 27, 2, 10);
+      // Level 7: hold Right continuously to carry momentum across roofs 0..6, tapping Up at
+      // thresholds [78, 203, 364, 418, 618, 706, 960], collecting all 3 beers on roof 6,
+      // clearing the final gap onto roof 7 (x=1168), and reaching the ladder -> climb_down -> GameOver!
+      const l7Roofs = [
+        [32, 64, 156],
+        [160, 64, 156],
+        [336, 64, 136],
+        [432, 96, 180],
+        [560, 64, 136],
+        [720, 48, 176],
+        [896, 96, 144],
+        [1168, 96, 144],
+      ].map(([x, w, top]) => ({ l: x! + 1, r: x! + w! - 2, top: top! }));
+      const l7Thresholds = [78, 203, 364, 418, 618, 706, 960];
+      const jumpedRoofs = new Set<number>();
+      let sawClimbDown = false;
+      let upHeld = false;
+      g.keyDown(39);
+      for (let s = 0; s < 1200 && !g.ended; s++) {
+        if (upHeld) {
+          g.keyUp(38);
+          upHeld = false;
+        }
+        if (instancesOf(g, "climb_down").length > 0) sawClimbDown = true;
+        if (instancesOf(g, "GameOver").length > 0) break;
+        const pl = instancesOf(g, "player")[0];
+        if (pl) {
+          const grounded = pl.gravity === 0 && pl.vspeed === 0 && s > 5;
+          if (grounded) {
+            const k = l7Roofs.findIndex(
+              (r) => pl.x + 15 >= r.l && pl.x <= r.r && Math.abs(pl.y + 24 - r.top) <= 1,
+            );
+            if (k >= 0 && k < l7Thresholds.length && !jumpedRoofs.has(k) && pl.x >= l7Thresholds[k]!) {
+              g.keyDown(38);
+              upHeld = true;
+              jumpedRoofs.add(k);
+            }
+          }
+        }
+        g.step();
+      }
+      releaseAllKeys(g);
+
+      expect(sawClimbDown).toBe(true);
+      expect(instancesOf(g, "beer_bottle").length).toBe(0);
+      expect(instancesOf(g, "GameOver").length).toBe(1);
+      const clearTime = Number(g.globals.time);
+      expect(clearTime).toBeGreaterThan(0);
+
+      // Press Enter on GameOver: saves besttime to "ptimes" and floats GameOver upward until y < -100 -> room = level1.
+      tapKey(g, 13, 2, 4);
+      expect(Number(g.globals.besttime)).toBe(clearTime);
+      expect(readStoredFile(child.storage, "ptimes")).toBe(String(clearTime));
+      for (let i = 0; i < 150 && roomName(g) === "level7"; i++) g.step();
       expect(roomName(g)).toBe("level1");
       expect(instancesOf(g, "title").length).toBe(1);
+
+      // Escape on title quits the game cleanly back to the launcher.
       tapKey(g, 27, 2, 10);
       assertReturnedToLauncher(launcher, host, "precision");
     });
@@ -779,10 +1203,14 @@ describe("cactus-arcade-ii bundle-only children", () => {
   });
 
   // =========================================================================
-  // 4. RETRO4 (2 rooms: room1 name entry, room0 gameplay)
+  // 4. RETRO4 (2 rooms: room1 name entry, room0 endless snake arena)
+  //    GML verified: no final wave, boss, or win state (bug & flyer are unused
+  //    in the dump). Only snake spawns; segment length = 1 + random(level * 2)
+  //    caps at 15 once level >= 7 (140 kills). Plays past that cap, dies back
+  //    to title letters, saves highscore to r4data on Enter, and quits cleanly.
   // =========================================================================
   describe("retro4", () => {
-    test("launched from arcade, enters name, moves/shoots/bombs/scores, loses a life, quits cleanly", () => {
+    test("launched from arcade, plays to max snake-length cap (level >= 7, 140+ kills), dies to title letters, saves r4data on restart, and quits cleanly", () => {
       const { launcher, host } = startLauncher(1);
       const child = launchChild(launcher, host, "retro4");
       const g = child.game;
@@ -808,48 +1236,76 @@ describe("cactus-arcade-ii bundle-only children", () => {
       g.keyUp(68);
       expect(p0.x).toBeGreaterThan(startX + 5);
 
-      // Left-click fires aimed bullet; right-click fires radial bomb. Wait for reload to reach 0.
-      stepN(g, 60);
+      // Play by WASD + aimed left-click shots + right-click radial bombs until gameplay.level >= 7
+      // (140+ kills, reaching the game's hard snake-length cap of 15 segments).
+      const gp = instancesOf(g, "gameplay")[0]!;
       let maxScore = 0;
-      let fired = false;
-      for (let s = 0; s < 2500 && !g.ended; s++) {
+      let maxLevel = 0;
+      let bombsFired = 0;
+      let shotsFired = 0;
+      for (let s = 0; s < 12000 && !g.ended; s++) {
         const p = instancesOf(g, "player")[0];
         if (!p) {
           tapKey(g, 13, 2, 4);
           continue;
         }
-        const gp = instancesOf(g, "gameplay")[0]!;
-        maxScore = Math.max(maxScore, Number(gp.vars.my_score ?? 0));
-        if (maxScore > 0 && fired) break;
+        const sc = Number(gp.vars.my_score ?? 0);
+        const lv = Number(gp.vars.level ?? 0);
+        maxScore = Math.max(maxScore, sc);
+        maxLevel = Math.max(maxLevel, lv);
+        if (lv >= 7 && sc >= 140 && bombsFired > 0 && shotsFired > 0) break;
 
-        const target =
-          instancesOf(g, "bug")[0] ??
-          instancesOf(g, "flyer")[0] ??
-          instancesOf(g, "snake")[0];
-        if (target) {
-          g.mouseMove(target.x, target.y);
-          if (s % 12 === 0) {
-            g.mouseDown(1);
-            g.step();
-            g.mouseUp(1);
-            fired = true;
-            continue;
+        releaseAllKeys(g);
+        const snakes = instancesOf(g, "snake");
+        let dx = 0;
+        let dy = 0;
+        let nearest: (typeof snakes)[number] | undefined;
+        let nearestDist = 1e9;
+        for (const sn of snakes) {
+          const d = Math.hypot(sn.x - p.x, sn.y - p.y);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearest = sn;
           }
-          if (s % 60 === 30) {
-            g.mouseDown(2);
-            g.step();
-            g.mouseUp(2);
-            continue;
+          if (d < 130) {
+            const w = 1 / Math.max(12, d);
+            dx += (p.x - sn.x) * w;
+            dy += (p.y - sn.y) * w;
           }
+        }
+        dx += (320 - p.x) * 0.0002;
+        dy += (240 - p.y) * 0.0002;
+        if (dx > 0.002) g.keyDown(68);
+        else if (dx < -0.002) g.keyDown(65);
+        if (dy > 0.002) g.keyDown(83);
+        else if (dy < -0.002) g.keyDown(87);
+
+        if (Number(p.vars.reload ?? 0) === 0 && snakes.length >= 2) {
+          g.mouseDown(2);
+          g.step();
+          g.mouseUp(2);
+          bombsFired++;
+          continue;
+        }
+        if (nearest && s % 4 === 0) {
+          g.mouseMove(nearest.x, nearest.y);
+          g.mouseDown(1);
+          g.step();
+          g.mouseUp(1);
+          shotsFired++;
+          continue;
         }
         g.step();
       }
       releaseAllKeys(g);
-      expect(fired).toBe(true);
-      expect(maxScore).toBeGreaterThan(0);
+      expect(maxLevel).toBeGreaterThanOrEqual(7);
+      expect(maxScore).toBeGreaterThanOrEqual(140);
+      expect(bombsFired).toBeGreaterThan(0);
+      expect(shotsFired).toBeGreaterThan(0);
+      expect(instancesOf(g, "player").length).toBe(1);
+      const scoreBeforeDeath = Number(gp.vars.my_score);
 
-      // Lose a life by colliding with an enemy naturally.
-      if (instancesOf(g, "player").length === 0) tapKey(g, 13, 2, 4);
+      // Game over: collide naturally with a snake -> player destroyed, title letters return.
       let died = false;
       for (let s = 0; s < 1500 && !g.ended; s++) {
         const p = instancesOf(g, "player")[0];
@@ -858,10 +1314,7 @@ describe("cactus-arcade-ii bundle-only children", () => {
           break;
         }
         releaseAllKeys(g);
-        const enemy =
-          instancesOf(g, "bug")[0] ??
-          instancesOf(g, "flyer")[0] ??
-          instancesOf(g, "snake")[0];
+        const enemy = instancesOf(g, "snake")[0];
         if (enemy) {
           if (p.x < enemy.x) g.keyDown(68);
           else g.keyDown(65);
@@ -871,9 +1324,24 @@ describe("cactus-arcade-ii bundle-only children", () => {
         g.step();
       }
       releaseAllKeys(g);
+      stepN(g, 10);
       expect(died).toBe(true);
+      expect(instancesOf(g, "player").length).toBe(0);
+      expect(instancesOf(g, "letter").length).toBe(5);
 
-      // With no player alive, Escape saves highscore and calls game_end().
+      // Pressing Enter saves score to "r4data", updates global.highscore, resets level/score, and restarts.
+      const finalScore = Number(gp.vars.my_score);
+      expect(finalScore).toBeGreaterThanOrEqual(scoreBeforeDeath);
+      tapKey(g, 13, 2, 4);
+      expect(Number(g.globals.highscore)).toBe(finalScore);
+      expect(readStoredFile(child.storage, "r4data")?.trim().replace(/\r\n/g, "\n")).toBe(`CAT\n${finalScore}`);
+      expect(Number(gp.vars.my_score)).toBe(0);
+      expect(Number(gp.vars.level)).toBe(0);
+      expect(instancesOf(g, "player").length).toBe(1);
+
+      // Escape once destroys player -> title; Escape again fades and calls game_end().
+      tapKey(g, 27, 2, 4);
+      expect(instancesOf(g, "player").length).toBe(0);
       tapKey(g, 27, 2, 6);
       assertReturnedToLauncher(launcher, host, "retro4");
     });
@@ -948,10 +1416,15 @@ describe("cactus-arcade-ii bundle-only children", () => {
   });
 
   // =========================================================================
-  // 5. SILENTCHAIN (2 rooms: room1 profile, room0 gameplay; reads spectrum)
+  // 5. SILENTCHAIN (2 rooms: room1 profile, room0 endless swarm arena; reads spectrum)
+  //    GML verified: no final wave, boss, or win state (only 1 enemy type; level
+  //    rises +0.02/kill unbounded). Verifies scripted spectrum reaction on bass,
+  //    background_color brightness, and bubble outline radii; grows player_piece
+  //    swarm, gathers with X, fires shots with Z, chains kills, dies back to
+  //    title (alpha -> 1), saves highscore file on Enter, and quits cleanly.
   // =========================================================================
   describe("silentchain", () => {
-    test("launched from arcade, creates profile, moves/chains kills/scores, loses a life, reads spectrum, quits", () => {
+    test("launched from arcade, reacts to scripted spectrum, grows player_piece swarm & shoots/scores, dies to title saving highscore, and quits cleanly", () => {
       const { launcher, host } = startLauncher(1);
       const child = launchChild(launcher, host, "silentchain");
       const g = child.game;
@@ -963,6 +1436,45 @@ describe("cactus-arcade-ii bundle-only children", () => {
       expect(roomName(g)).toBe("room0");
       expect(child.music.loaded).toEqual(["SUICIDE_loop.XM"]);
       expect(child.music.failedLoads).toEqual([]);
+
+      const gp = instancesOf(g, "gameplay")[0]!;
+      expect(gp).toBeDefined();
+
+      // Scripted spectrum verification: compare silent vs loud bands 0..63 on gameplay.bass
+      // (sum * 0.4), background_color HSV value (55 + bass * 20), and bubble outline circle radius
+      // (size + bass * 2, drawn as 24 chord lines of length 2 * R * sin(pi / 24)).
+      const maxChannel = (bgr: number) => Math.max(bgr & 0xff, (bgr >> 8) & 0xff, (bgr >> 16) & 0xff);
+      const expectedChord = (r: number) => 2 * r * Math.sin(Math.PI / 24);
+      const countChordsNear = (lens: number[], target: number) =>
+        lens.filter((l) => Math.abs(l - target) < 0.05).length;
+
+      child.music.spectrumProvider = () => 0;
+      for (let i = 0; i < 120 && instancesOf(g, "bubble").length === 0; i++) g.step();
+      stepN(g, 2);
+      expect(child.music.spectrumCalls).toBeGreaterThan(0);
+      const bubble = instancesOf(g, "bubble")[0]!;
+      expect(bubble).toBeDefined();
+      const bubbleSize = Number(bubble.vars.size);
+      expect(Number(gp.vars.bass)).toBe(0);
+      expect(maxChannel(child.gfx.lastClearColor)).toBe(55);
+      expect(countChordsNear(child.gfx.lineLengths, expectedChord(bubbleSize))).toBeGreaterThanOrEqual(24);
+
+      // Drive loud spectrum: 0.15 across bands 0..63 -> bass = 64 * 0.15 * 0.4 = 3.84 -> V = 55 + 76.8 = 132.
+      child.music.spectrumProvider = (band) => (band >= 0 && band < 64 ? 0.15 : 0);
+      stepN(g, 2);
+      const loudBass = Number(gp.vars.bass);
+      expect(loudBass).toBeCloseTo(3.84, 3);
+      expect(maxChannel(child.gfx.lastClearColor)).toBeGreaterThanOrEqual(130);
+      expect(countChordsNear(child.gfx.lineLengths, expectedChord(bubbleSize + loudBass * 2))).toBeGreaterThanOrEqual(
+        24,
+      );
+      expect(countChordsNear(child.gfx.lineLengths, expectedChord(bubbleSize))).toBe(0);
+
+      // Return spectrum to silence: bass and background brightness drop back to baseline.
+      child.music.spectrumProvider = () => 0;
+      stepN(g, 2);
+      expect(Number(gp.vars.bass)).toBe(0);
+      expect(maxChannel(child.gfx.lastClearColor)).toBe(55);
 
       // Enter spawns player at (320, 380).
       tapKey(g, 13, 2, 4);
@@ -976,37 +1488,94 @@ describe("cactus-arcade-ii bundle-only children", () => {
       g.keyUp(39);
       expect(p0.x).toBeGreaterThan(startX + 5);
 
-      // Headless SilentMusic returns 0 for spectrum bands, so we assert spectrum query execution.
-      expect(child.music.spectrumCalls).toBeGreaterThan(0);
-
-      // Steer player into enemy to drain its energie and trigger chain kill (gameplay.kills > 0)
-      // and player death / conversion into player_piece.
+      // Play through all swarm mechanics: convert enemy into player_piece swarm (>= 3 pieces),
+      // gather with X, fire shots with Z, and chain kills to raise gameplay.kills and gameplay.level.
+      let maxPieces = 0;
       let maxKills = 0;
-      let playerDied = false;
-      for (let s = 0; s < 2500 && !g.ended; s++) {
-        const gp = instancesOf(g, "gameplay")[0]!;
-        maxKills = Math.max(maxKills, Number(gp.vars.kills ?? 0));
+      let maxLevel = 0;
+      let firedShots = 0;
+      let usedGather = false;
+      for (let s = 0; s < 3500 && !g.ended; s++) {
+        const pieces = instancesOf(g, "player_piece");
         const p = instancesOf(g, "player")[0];
-        if (!p) {
-          playerDied = true;
-          if (maxKills > 0) break;
-          if (instancesOf(g, "player_piece").length === 0) tapKey(g, 13, 2, 4);
-          else g.step();
+        maxPieces = Math.max(maxPieces, pieces.length);
+        const curKills = Number(gp.vars.kills ?? 0);
+        maxKills = Math.max(maxKills, curKills);
+        maxLevel = Math.max(maxLevel, Number(gp.vars.level ?? 0));
+        if (!p && pieces.length === 0) {
+          if (maxKills >= 10 && maxPieces >= 3 && firedShots > 0 && usedGather) break;
+          tapKey(g, 13, 2, 4);
           continue;
         }
+        if (curKills >= 10 && maxPieces >= 3 && firedShots > 0 && usedGather) break;
+
         releaseAllKeys(g);
-        const enemy = instancesOf(g, "enemy").find((e) => e.y > 0 && e.y < 460) ?? instancesOf(g, "enemy")[0];
-        if (enemy) {
-          if (p.x < enemy.x - 2) g.keyDown(39);
-          else if (p.x > enemy.x + 2) g.keyDown(37);
-          if (p.y < enemy.y - 2) g.keyDown(40);
-          else if (p.y > enemy.y + 2) g.keyDown(38);
+        const enemies = instancesOf(g, "enemy").filter((e) => e.y > 0 && e.y < 460);
+        const spikes = instancesOf(g, "enemy_spike").filter((sp) => sp.speed > 0);
+        const lead = p ?? pieces[0]!;
+        if (!p) {
+          if (s % 20 < 8) {
+            g.keyDown(88); // X gathers player_pieces toward centroid
+            usedGather = true;
+          }
+          if (maxPieces >= 3) g.keyDown(90); // Z fires shots once swarm >= 3
+        }
+        const nearSpike = spikes.find((sp) => Math.hypot(sp.x - lead.x, sp.y - lead.y) < 40);
+        if (nearSpike && !p) {
+          if (lead.x < nearSpike.x) g.keyDown(37);
+          else g.keyDown(39);
+          if (lead.y < nearSpike.y) g.keyDown(38);
+          else g.keyDown(40);
+        } else if (enemies[0]) {
+          const e = enemies.sort((a, b) => Math.hypot(a.x - lead.x, a.y - lead.y) - Math.hypot(b.x - lead.x, b.y - lead.y))[0]!;
+          if (lead.x < e.x - 2) g.keyDown(39);
+          else if (lead.x > e.x + 2) g.keyDown(37);
+          if (lead.y < e.y - 2) g.keyDown(40);
+          else if (lead.y > e.y + 2) g.keyDown(38);
+        }
+        g.step();
+        if (instancesOf(g, "shot").length > 0) firedShots++;
+      }
+      releaseAllKeys(g);
+      expect(maxPieces).toBeGreaterThanOrEqual(3);
+      expect(maxKills).toBeGreaterThanOrEqual(10);
+      expect(maxLevel).toBeGreaterThan(0);
+      expect(firedShots).toBeGreaterThan(0);
+      expect(usedGather).toBe(true);
+
+      // Game over: drain/collide all remaining player & player_piece instances until none remain.
+      for (
+        let s = 0;
+        s < 3000 && (instancesOf(g, "player").length > 0 || instancesOf(g, "player_piece").length > 0);
+        s++
+      ) {
+        releaseAllKeys(g);
+        g.keyDown(90); // Z shrinks player_piece size each shot until destroyed
+        g.keyDown(88); // X gathers pieces
+        const lead = instancesOf(g, "player")[0] ?? instancesOf(g, "player_piece")[0]!;
+        const target = instancesOf(g, "enemy_spike")[0] ?? instancesOf(g, "enemy")[0];
+        if (target) {
+          if (lead.x < target.x) g.keyDown(39);
+          else g.keyDown(37);
+          if (lead.y < target.y) g.keyDown(40);
+          else g.keyDown(38);
         }
         g.step();
       }
       releaseAllKeys(g);
-      expect(maxKills).toBeGreaterThan(0);
-      expect(playerDied).toBe(true);
+      expect(instancesOf(g, "player").length).toBe(0);
+      expect(instancesOf(g, "player_piece").length).toBe(0);
+
+      // Wait for title ("SILENT CHAIN") alpha to fade back up -> Enter saves highscore file and restarts.
+      stepN(g, 80);
+      expect(Number(gp.vars.alpha)).toBeGreaterThan(0.5);
+      const killsAtGameOver = Number(gp.vars.kills);
+      tapKey(g, 13, 2, 4);
+      expect(Number(g.globals.highscore)).toBeGreaterThanOrEqual(Math.max(maxKills, killsAtGameOver));
+      expect(readStoredFile(child.storage, "highscore")).toBe(String(g.globals.highscore));
+      expect(Number(gp.vars.kills)).toBe(0);
+      expect(Number(gp.vars.level)).toBe(0);
+      expect(instancesOf(g, "player").length).toBe(1);
 
       // Escape closes spectrum/music and calls game_end().
       tapKey(g, 27, 2, 6);

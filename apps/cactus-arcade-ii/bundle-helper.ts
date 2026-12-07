@@ -62,10 +62,69 @@ export class SpyAudio implements AudioPort {
   setVolume(): void {}
 }
 
+export class SpyGfx extends NullGfx {
+  maxLineLength = 0;
+  maxTriEdge = 0;
+  lastClearColor = 0;
+  readonly lineLengths: number[] = [];
+
+  override frameBegin(): void {
+    super.frameBegin();
+    this.maxLineLength = 0;
+    this.maxTriEdge = 0;
+    this.lineLengths.length = 0;
+  }
+
+  override clear(color: number): void {
+    super.clear(color);
+    this.lastClearColor = color & 0xffffff;
+  }
+
+  override line(
+    x0 = 0,
+    y0 = 0,
+    _c0 = 0,
+    _a0 = 0,
+    x1 = 0,
+    y1 = 0,
+    _c1 = 0,
+    _a1 = 0,
+  ): void {
+    super.line();
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    this.lineLengths.push(len);
+    if (len > this.maxLineLength) this.maxLineLength = len;
+  }
+
+  override triangle(
+    x0 = 0,
+    y0 = 0,
+    _c0 = 0,
+    _a0 = 0,
+    x1 = 0,
+    y1 = 0,
+    _c1 = 0,
+    _a1 = 0,
+    x2 = 0,
+    y2 = 0,
+    _c2 = 0,
+    _a2 = 0,
+  ): void {
+    super.triangle();
+    const edge = Math.max(
+      Math.hypot(x1 - x0, y1 - y0),
+      Math.hypot(x2 - x0, y2 - y0),
+      Math.hypot(x2 - x1, y2 - y1),
+    );
+    if (edge > this.maxTriEdge) this.maxTriEdge = edge;
+  }
+}
+
 export class SpyMusic extends SilentMusic {
   readonly loaded: string[] = [];
   readonly failedLoads: string[] = [];
   spectrumCalls = 0;
+  spectrumProvider: (band: number) => number = () => 0;
 
   override load(filename: string): number {
     const h = super.load(filename);
@@ -76,7 +135,7 @@ export class SpyMusic extends SilentMusic {
 
   override getSpectrum(band: number): number {
     this.spectrumCalls++;
-    return super.getSpectrum(band);
+    return this.spectrumProvider(band);
   }
 }
 
@@ -84,7 +143,7 @@ export interface LaunchedChild {
   id: string;
   prog: string;
   game: Game;
-  gfx: NullGfx;
+  gfx: SpyGfx;
   audio: SpyAudio;
   music: SpyMusic;
   storage: MemoryStorage;
@@ -100,7 +159,7 @@ export class BundleHost extends NullHost {
     const key = normalizeProgramPath(prog);
     const entry = childPacks.get(key);
     if (!entry) return false;
-    const gfx = new NullGfx();
+    const gfx = new SpyGfx();
     const audio = new SpyAudio();
     const music = new SpyMusic(entry.pack.music);
     const storage = new MemoryStorage();
@@ -235,6 +294,16 @@ export function assertReturnedToLauncher(launcher: Game, host: BundleHost, id: (
   expect(launcher.ended).toBe(false);
 }
 
+/** Reads a stored file by basename (case-insensitive) from a child's MemoryStorage. */
+export function readStoredFile(storage: MemoryStorage, name: string): string | null {
+  const lower = name.toLowerCase();
+  const key = storage.keys().find((k) => {
+    const norm = k.replace(/\\/g, "/").toLowerCase();
+    return norm === lower || norm.endsWith(`/${lower}`);
+  });
+  return key !== undefined ? storage.get(key) : null;
+}
+
 /** Releases all commonly used keys so no key leaks between phases. */
 export function releaseAllKeys(game: Game): void {
   for (const vk of [13, 16, 17, 27, 32, 37, 38, 39, 40, 65, 67, 68, 82, 83, 87, 88, 90]) {
@@ -247,7 +316,7 @@ export function releaseAllKeys(game: Game): void {
 /** Launches a standalone child pack directly (used for seeded room sweeps). */
 export function makeDirectChild(id: string, seed = 1) {
   const entry = [...childPacks.values()].find((c) => c.id === id)!;
-  const gfx = new NullGfx();
+  const gfx = new SpyGfx();
   const audio = new SpyAudio();
   const music = new SpyMusic(entry.pack.music);
   const storage = new MemoryStorage();

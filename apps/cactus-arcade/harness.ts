@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { buildPack } from "@cactusquid/pack";
 import {
   Game,
+  MemoryStorage,
   normalizeProgramPath,
   NullGfx,
   NullHost,
@@ -67,12 +68,35 @@ export class CountingGfx extends NullGfx {
   }
 }
 
+export class SpyMusic extends SilentMusic {
+  readonly loaded: string[] = [];
+  readonly failedLoads: string[] = [];
+
+  override load(filename: string): number {
+    const h = super.load(filename);
+    if (h > 0) this.loaded.push(filename);
+    else this.failedLoads.push(filename);
+    return h;
+  }
+}
+
+export function readStoredFile(storage: MemoryStorage, name: string): string | null {
+  const needle = name.toLowerCase();
+  for (const k of storage.keys()) {
+    const base = k.split(/[\\/]/).pop()?.toLowerCase() ?? "";
+    if (k.toLowerCase() === needle || base === needle) return storage.get(k) ?? null;
+  }
+  return null;
+}
+
 export interface LaunchedChild {
   id: string;
   prog: string;
   pack: GamePack;
   game: Game;
   gfx: CountingGfx;
+  music: SpyMusic;
+  storage: MemoryStorage;
   ended: boolean;
   room: () => string;
   names: () => string[];
@@ -94,10 +118,13 @@ export class BundleHost extends NullHost {
     const entry = childPacks.get(key);
     if (!entry) return false;
     const gfx = new CountingGfx();
+    const music = new SpyMusic(entry.pack.music);
+    const storage = new MemoryStorage();
     let ended = false;
     const child = new Game(entry.pack, {
       gfx,
-      music: new SilentMusic(entry.pack.music),
+      music,
+      storage,
       seed: this.nextChildSeed,
       onEnd: () => {
         ended = true;
@@ -113,6 +140,8 @@ export class BundleHost extends NullHost {
       pack,
       game: child,
       gfx,
+      music,
+      storage,
       ended,
       room: () => pack.rooms[child.room.index]!.name,
       names: () => child.room.all.map((i) => pack.objects[i.object]!.name),
