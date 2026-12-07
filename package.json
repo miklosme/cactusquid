@@ -12,6 +12,8 @@
     "build": "bun scripts/build.ts",
     "build:app": "bun scripts/build.ts --app",
     "audit": "bun scripts/audit.ts",
+    "status": "bun scripts/status.ts",
+    "shots": "bun scripts/shots.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
