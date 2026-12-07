@@ -2,16 +2,20 @@ import { Game, type GamePack } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
 import { WebGLGfx } from "./gl.ts";
 import { listenKeyboard } from "./input.ts";
+import { BrowserStorage, storageKeyFor } from "./storage.ts";
 
 export { WebAudio } from "./audio.ts";
 export { WebGLGfx } from "./gl.ts";
 export { listenKeyboard, virtualKey } from "./input.ts";
+export { BrowserStorage } from "./storage.ts";
 
 export interface BootOptions {
   /** The canvas to draw on. Its CSS size is the host's business; its pixel size is managed here. */
   canvas: HTMLCanvasElement;
   /** URL of the folder that holds the pack: `game.json`, the atlas pages and `sounds/`. */
   packUrl: string;
+  /** Key prefix for persistent per-game browser storage; defaults to the resolved `packUrl` path. */
+  storageKey?: string;
   /** Called when the game ends itself. */
   onEnd?: () => void;
   /** Called when the game stops on an error. Without it the error is shown over the canvas. */
@@ -65,9 +69,11 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     if (options.onError) options.onError(error);
     else showError(canvas, error);
   };
+  const storage = new BrowserStorage(options.storageKey ?? storageKeyFor(base));
   const game = new Game(pack, {
     gfx,
     audio,
+    storage,
     onEnd: () => {
       if (gfx.isWaiting()) pendingEnd = true;
       else finishEnd();

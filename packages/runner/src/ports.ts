@@ -467,3 +467,28 @@ export class SilentMusic implements MusicPort {
     this.masterVolume = 1;
   }
 }
+
+/** Persistent storage for files a game writes. Keys are normalized paths; values are latin1 byte strings. */
+export interface StoragePort {
+  get(key: string): string | null;
+  set(key: string, value: string): void;
+  delete(key: string): void;
+  keys(): string[];
+}
+
+/** In-memory storage for headless runs and tests. */
+export class MemoryStorage implements StoragePort {
+  private readonly data = new Map<string, string>();
+  get(key: string): string | null {
+    return this.data.get(key) ?? null;
+  }
+  set(key: string, value: string): void {
+    this.data.set(key, value);
+  }
+  delete(key: string): void {
+    this.data.delete(key);
+  }
+  keys(): string[] {
+    return [...this.data.keys()];
+  }
+}

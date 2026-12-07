@@ -3,10 +3,11 @@ import { collide, collideEllipse, collideLine, collidePoint, collideRectangle, M
 import { Draw } from "./draw.ts";
 import { DsStore } from "./ds.ts";
 import { ExternalState } from "./external.ts";
+import { FileSystem } from "./files.ts";
 import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite } from "./pack.ts";
-import { silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort } from "./ports.ts";
+import { MemoryStorage, silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort, type StoragePort } from "./ports.ts";
 import { Surfaces } from "./surfaces.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
 import { Timing } from "./timing.ts";
@@ -16,6 +17,7 @@ export interface GameOptions {
   gfx: Gfx;
   audio?: AudioPort;
   music?: MusicPort;
+  storage?: StoragePort;
   /** Seed for the random number generator; omitted, it comes from the clock as in the original. */
   seed?: number;
   /** Called when the game ends itself (`game_end`). */
@@ -75,6 +77,7 @@ export class Game {
   readonly surfaces: Surfaces;
   readonly rooms: Rooms;
   readonly timing = new Timing();
+  readonly files: FileSystem;
   readonly functions: Record<string, Builtin> = functions;
   readonly instVars: Record<string, InstVar> = instVars;
   readonly globalVars: Record<string, GlobalVar> = globalVars;
@@ -132,6 +135,7 @@ export class Game {
     this.draw = new Draw(this);
     this.surfaces = new Surfaces(this);
     this.rooms = new Rooms(this);
+    this.files = new FileSystem(options.storage ?? new MemoryStorage(), pack.includedFiles ?? []);
     this.interp = new Interp(this);
 
     // Resource names are constants holding the resource's index.

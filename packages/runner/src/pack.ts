@@ -20,8 +20,21 @@ export interface GamePack {
   rooms: (PackRoom | null)[];
   /** Music files carried in the pack's `music/` folder (from `dump/included/` and loose game audio). */
   music?: { name: string; file: string }[];
+  /** Included files exported by the game on startup. */
+  includedFiles?: PackIncludedFile[];
   /** Resource kinds present in the dump that the pack does not carry yet (paths, timelines). */
   unsupported: string[];
+}
+
+export interface PackIncludedFile {
+  name: string;
+  /** 0 don't export, 1 temp folder, 2 working/game folder, 3 custom folder. */
+  exportKind: number;
+  exportFolder: string;
+  overwrite: boolean;
+  removeAtEnd: boolean;
+  /** Contents of non-DLL, non-music included files (latin1 byte string); omitted for DLLs and music. */
+  content?: string;
 }
 
 export interface PackSettings {
