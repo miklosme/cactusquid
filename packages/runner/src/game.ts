@@ -28,6 +28,7 @@ import {
 import { Surfaces } from "./surfaces.ts";
 import { Sprites } from "./sprites.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
+import { loadGame } from "./savegame.ts";
 import { TimelineStore } from "./timelines.ts";
 import { Timing } from "./timing.ts";
 import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
@@ -47,7 +48,7 @@ export interface GameOptions {
 }
 
 /** The live state of a room. A persistent room is parked in `Game.stored` while another is active. */
-interface RoomState {
+export interface RoomState {
   index: number;
   width: number;
   height: number;
@@ -70,7 +71,12 @@ interface RoomState {
   byId: Map<number, Instance>;
 }
 
-type SceneChange = { kind: "room"; room: number } | { kind: "restart" } | { kind: "end" } | null;
+type SceneChange =
+  | { kind: "room"; room: number }
+  | { kind: "restart" }
+  | { kind: "end" }
+  | { kind: "load"; filename: string }
+  | null;
 
 export type CompiledAction = { a: PackAction; code: Code | null };
 
@@ -467,6 +473,9 @@ export class Game {
       const change = this.sceneChange;
       if (change.kind === "room") {
         this.loadRoom(change.room);
+      } else if (change.kind === "load") {
+        this.sceneChange = null;
+        loadGame(this, change.filename);
       } else if (change.kind === "restart") {
         this.runGameEndEvents();
         // A restart drops every instance, persistent ones included, and every parked room.
@@ -505,6 +514,31 @@ export class Game {
   }
   requestEnd(): void {
     this.sceneChange = { kind: "end" };
+  }
+  requestLoad(filename: string): void {
+    this.sceneChange = { kind: "load", filename };
+  }
+
+  getStoredRooms(): RoomState[] {
+    return this.stored;
+  }
+  setStoredRooms(rooms: RoomState[]): void {
+    this.stored = rooms;
+  }
+  getNextId(): number {
+    return this.nextId;
+  }
+  setNextId(id: number): void {
+    this.nextId = id;
+  }
+  getGameStart(): boolean {
+    return this.gameStart;
+  }
+  setGameStart(v: boolean): void {
+    this.gameStart = v;
+  }
+  setAnyDeleted(v: boolean): void {
+    this.anyDeleted = v;
   }
 
   // ---- rooms ---------------------------------------------------------------------------------

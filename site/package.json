@@ -5,6 +5,7 @@
   "dependencies": {
     "@cactusquid/runner": "workspace:*",
     "@cactusquid/web": "workspace:*",
+    "@cactusquid/norrland": "workspace:*",
     "@cactusquid/ad-nauseam-2": "workspace:*",
     "@cactusquid/stench-mechanics": "workspace:*",
     "@cactusquid/protoganda-2": "workspace:*",
