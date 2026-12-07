@@ -114,7 +114,7 @@ export const functions: Record<string, Builtin> = {
     const hor = kind !== 1;
     const vert = kind !== 0;
     const inst = f.self;
-    const spr = g.pack.sprites[inst.sprite_index];
+    const spr = g.sprites.get(inst.sprite_index);
     const w = spr ? spr.width * inst.image_xscale : 0;
     const h = spr ? spr.height * inst.image_yscale : 0;
     let moved = false;

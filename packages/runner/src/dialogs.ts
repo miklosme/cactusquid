@@ -203,7 +203,7 @@ export class Dialogs {
     const textFont = this.resolveDialogFont(this.textFont, "text");
     const btnFont = this.resolveDialogFont(this.buttonFont, "button");
     const bg = this.background >= 0 ? this.g.pack.backgrounds[this.background] : null;
-    const btnSpr = this.buttonSprite >= 0 ? this.g.pack.sprites[this.buttonSprite] : null;
+    const btnSpr = this.buttonSprite >= 0 ? this.g.sprites.get(this.buttonSprite) : null;
     const hasCustomBg = !!(bg && bg.image);
     const titleH = !hasCustomBg && this.showCaption ? 22 : 0;
     const btnW = btnSpr && btnSpr.frames.length > 0 ? Math.max(16, btnSpr.width) : 75;
@@ -292,7 +292,7 @@ export class Dialogs {
     draw.drawTextWithFont(textFont, Math.floor(bx + boxW / 2), textCenterY, dialog.text, -1, wrapW);
 
     // OK button.
-    const btnSpr = this.buttonSprite >= 0 ? this.g.pack.sprites[this.buttonSprite] : null;
+    const btnSpr = this.buttonSprite >= 0 ? this.g.sprites.get(this.buttonSprite) : null;
     if (btnSpr && btnSpr.frames.length > 0) {
       let sub = 0;
       if (this.buttonPressed && btnSpr.frames.length > 2) sub = 2;

@@ -325,7 +325,9 @@ describe("modal dialogs (show_message, show_error, message_*)", () => {
     expect(game.dialogs.buttonRect.h).toBe(32);
     // Both background and button sprite quads were drawn.
     expect(gfx.quadList.some((q) => q.img === bg.image)).toBe(true);
-    expect(gfx.quadList.some((q) => q.img === spr.frames[0])).toBe(true);
+    // Sprites are read through the game's own table (a copy of the pack's), so compare the rectangle, not the object.
+    const frame = spr.frames[0]!;
+    expect(gfx.quadList.some((q) => q.img && q.img.page === frame.page && q.img.x === frame.x && q.img.y === frame.y && q.img.w === frame.w && q.img.h === frame.h)).toBe(true);
   });
 
   test("show_error with abort=true holds until dismissed, then ends the game", () => {

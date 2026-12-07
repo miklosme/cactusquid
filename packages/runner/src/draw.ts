@@ -36,7 +36,7 @@ export class Draw {
   constructor(private readonly g: Game) {}
 
   private spriteFrame(index: number, subimg: number): { s: PackSprite; frame: AtlasRect } | null {
-    const s = this.g.pack.sprites[index];
+    const s = this.g.sprites.get(index);
     if (!s || s.frames.length === 0) return null;
     const n = s.frames.length;
     const frame = s.frames[((Math.floor(subimg) % n) + n) % n]!;

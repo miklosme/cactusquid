@@ -1,5 +1,5 @@
 import type { Builtin } from "../interp.ts";
-import { NotImplemented, toInt, toNumber, type Value } from "../values.ts";
+import { toInt, toNumber, type Value } from "../values.ts";
 
 const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
 const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
@@ -110,7 +110,10 @@ export const functions: Record<string, Builtin> = {
     return 0;
   },
   draw_getpixel: (g, _f, a) => {
-    if (g.surfaces.target !== null) return g.surfaces.getPixel(g.surfaces.target, int(a, 0), int(a, 1));
-    throw new NotImplemented("draw_getpixel on screen (no screen backbuffer yet)");
+    const x = int(a, 0);
+    const y = int(a, 1);
+    if (g.surfaces.target !== null) return g.surfaces.getPixel(g.surfaces.target, x, y);
+    const rgba = g.gfx.screenRead(x, y, 1, 1);
+    return (rgba[0]! | (rgba[1]! << 8) | (rgba[2]! << 16)) >>> 0;
   },
 };

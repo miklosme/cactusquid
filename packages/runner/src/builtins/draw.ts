@@ -127,16 +127,16 @@ export const functions: Record<string, Builtin> = {
   },
 
   // ---- sprite getters --------------------------------------------------------------------------
-  sprite_get_name: (g, _f, a) => g.pack.sprites[int(a, 0)]?.name ?? "<undefined>",
-  sprite_get_number: (g, _f, a) => g.pack.sprites[int(a, 0)]?.frames.length ?? -1,
-  sprite_get_width: (g, _f, a) => g.pack.sprites[int(a, 0)]?.width ?? -1,
-  sprite_get_height: (g, _f, a) => g.pack.sprites[int(a, 0)]?.height ?? -1,
-  sprite_get_xoffset: (g, _f, a) => g.pack.sprites[int(a, 0)]?.originX ?? -1,
-  sprite_get_yoffset: (g, _f, a) => g.pack.sprites[int(a, 0)]?.originY ?? -1,
-  sprite_get_bbox_left: (g, _f, a) => g.pack.sprites[int(a, 0)]?.bbox.left ?? -1,
-  sprite_get_bbox_right: (g, _f, a) => g.pack.sprites[int(a, 0)]?.bbox.right ?? -1,
-  sprite_get_bbox_top: (g, _f, a) => g.pack.sprites[int(a, 0)]?.bbox.top ?? -1,
-  sprite_get_bbox_bottom: (g, _f, a) => g.pack.sprites[int(a, 0)]?.bbox.bottom ?? -1,
+  sprite_get_name: (g, _f, a) => g.sprites.get(int(a, 0))?.name ?? "<undefined>",
+  sprite_get_number: (g, _f, a) => g.sprites.get(int(a, 0))?.frames.length ?? -1,
+  sprite_get_width: (g, _f, a) => g.sprites.get(int(a, 0))?.width ?? -1,
+  sprite_get_height: (g, _f, a) => g.sprites.get(int(a, 0))?.height ?? -1,
+  sprite_get_xoffset: (g, _f, a) => g.sprites.get(int(a, 0))?.originX ?? -1,
+  sprite_get_yoffset: (g, _f, a) => g.sprites.get(int(a, 0))?.originY ?? -1,
+  sprite_get_bbox_left: (g, _f, a) => g.sprites.get(int(a, 0))?.bbox.left ?? -1,
+  sprite_get_bbox_right: (g, _f, a) => g.sprites.get(int(a, 0))?.bbox.right ?? -1,
+  sprite_get_bbox_top: (g, _f, a) => g.sprites.get(int(a, 0))?.bbox.top ?? -1,
+  sprite_get_bbox_bottom: (g, _f, a) => g.sprites.get(int(a, 0))?.bbox.bottom ?? -1,
 
   // ---- text colour and metrics -----------------------------------------------------------------
   draw_text_color: (g, _f, a) =>

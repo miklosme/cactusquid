@@ -179,7 +179,7 @@ export class NullGfx implements Gfx {
     return new Uint8Array(Math.max(0, w) * Math.max(0, h) * 4);
   }
   imageCreate(id: number, width: number, height: number, rgba: Uint8Array): void {
-    (this.images ??= new Map()).set(id, { width, height, rgba });
+    (this.images ??= new Map()).set(id, { width, height, rgba: new Uint8Array(rgba) });
   }
   imageFree(id: number): void {
     this.images?.delete(id);

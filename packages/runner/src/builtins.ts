@@ -220,7 +220,7 @@ const bbox = (name: "bboxLeft" | "bboxRight" | "bboxTop" | "bboxBottom"): InstVa
     return i[name];
   },
 });
-const spriteOf = (i: Instance, g: Game) => g.pack.sprites[i.sprite_index];
+const spriteOf = (i: Instance, g: Game) => g.sprites.get(i.sprite_index);
 
 export const instVars: Record<string, InstVar> = {
   x: field("x", true),
@@ -406,3 +406,6 @@ registerBuiltins(functions, fonts.functions, "function");
 // ---- dialogs ----
 import * as dialogs from "./builtins/dialogs.ts";
 registerBuiltins(functions, dialogs.functions, "function");
+// ---- sprites ----
+import * as sprites from "./builtins/sprites.ts";
+registerBuiltins(functions, sprites.functions, "function");

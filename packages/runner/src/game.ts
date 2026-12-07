@@ -25,6 +25,7 @@ import {
   type StoragePort,
 } from "./ports.ts";
 import { Surfaces } from "./surfaces.ts";
+import { Sprites } from "./sprites.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
 import { TimelineStore } from "./timelines.ts";
 import { Timing } from "./timing.ts";
@@ -99,6 +100,7 @@ export class Game {
   readonly dialogs: Dialogs;
   readonly ds = new DsStore();
   readonly surfaces: Surfaces;
+  readonly sprites: Sprites;
   readonly rooms: Rooms;
   readonly paths: PathStore;
   readonly timelines: TimelineStore;
@@ -154,7 +156,6 @@ export class Game {
   private accumulator = 0;
   private anyDeleted = false;
   private readonly onEnd: (() => void) | undefined;
-  private readonly masks: (Mask | null)[];
   private readonly scripts: (Code | null)[] = [];
   /** For each object, itself and all its descendants. */
   private readonly family: number[][];
@@ -182,6 +183,7 @@ export class Game {
     this.fonts = new Fonts(this);
     this.dialogs = new Dialogs(this);
     this.surfaces = new Surfaces(this);
+    this.sprites = new Sprites(this);
     this.rooms = new Rooms(this);
     this.paths = new PathStore(pack.paths ?? []);
     this.timelines = new TimelineStore(this, pack.timelines ?? []);
@@ -213,7 +215,6 @@ export class Game {
     pack.scripts.forEach((s, i) => {
       if (s && !this.scriptIndex.has(s.name)) this.scriptIndex.set(s.name, i);
     });
-    this.masks = pack.sprites.map((s) => (s ? new Mask(s) : null));
 
     this.family = pack.objects.map(() => []);
     pack.objects.forEach((o, i) => {
@@ -431,7 +432,7 @@ export class Game {
     for (const i of [...room.all]) {
       if (!i.isActive()) continue;
       i.image_index += i.image_speed;
-      const frames = this.pack.sprites[i.sprite_index]?.frames.length ?? 0;
+      const frames = this.sprites.get(i.sprite_index)?.frames.length ?? 0;
       if (i.image_index >= frames) {
         i.image_index -= frames;
         this.runEvent(i, EV.OTHER, EV_OTHER.ANIMATION_END);
@@ -470,6 +471,7 @@ export class Game {
         this.prune(this.room, () => false);
         this.stored = [];
         for (const k of Object.keys(this.globals)) delete this.globals[k];
+        this.sprites.reset();
         this.gameStart = true;
         this.window.cursorSpriteFrame = 0;
         this.loadRoom(this.pack.roomOrder[0]!);
@@ -842,7 +844,7 @@ export class Game {
     const s = this.maskSprite(inst);
     if (!s) return false;
     updateBbox(inst, s);
-    const mask = this.masks[inst.mask_index < 0 ? inst.sprite_index : inst.mask_index] ?? null;
+    const mask = this.sprites.getMask(inst.mask_index < 0 ? inst.sprite_index : inst.mask_index);
     return pointInInstance(inst, mask, px, py);
   }
 
@@ -929,7 +931,7 @@ export class Game {
   }
 
   private maskSprite(inst: Instance): PackSprite | null {
-    return this.pack.sprites[inst.mask_index < 0 ? inst.sprite_index : inst.mask_index] ?? null;
+    return this.sprites.get(inst.mask_index < 0 ? inst.sprite_index : inst.mask_index);
   }
 
   /** Whether the instance currently has a collision mask sprite. */
@@ -1005,7 +1007,7 @@ export class Game {
   private maskOf(inst: Instance): Mask | null {
     const s = this.maskSprite(inst);
     updateBbox(inst, s);
-    return s ? this.masks[inst.mask_index < 0 ? inst.sprite_index : inst.mask_index]! : null;
+    return s ? this.sprites.getMask(inst.mask_index < 0 ? inst.sprite_index : inst.mask_index) : null;
   }
 
   /** Whether two instances overlap right now. */
@@ -1324,7 +1326,7 @@ export class Game {
       }
     }
     this.rooms.drawRoomBackgrounds(true, x, y, w, h, angle);
-    if (this.window.cursorSprite >= 0 && this.pack.sprites[this.window.cursorSprite]) {
+    if (this.window.cursorSprite >= 0 && this.sprites.get(this.window.cursorSprite)) {
       const [mx, my] = this.mouseRoomPos();
       this.draw.sprite(this.window.cursorSprite, this.window.cursorSpriteFrame, mx, my, 1, 1, 0, 0xffffff, 1);
     }
@@ -1464,7 +1466,7 @@ export class Game {
     inst.visible = def.visible;
     inst.persistent = def.persistent;
     inst.bboxStale = true;
-    const frames = this.pack.sprites[inst.sprite_index]?.frames.length ?? 0;
+    const frames = this.sprites.get(inst.sprite_index)?.frames.length ?? 0;
     if (frames <= Math.floor(inst.image_index)) inst.image_index = 0;
     push(this.room.byObject, object, inst);
     for (let o = object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) push(this.room.byFamily, o, inst);
