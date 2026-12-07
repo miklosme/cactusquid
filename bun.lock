@@ -121,6 +121,16 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/norrland": {
+      "name": "@cactusquid/norrland",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/protoganda-2": {
       "name": "@cactusquid/protoganda-2",
       "dependencies": {
@@ -260,6 +270,7 @@
         "@cactusquid/minubeat": "workspace:*",
         "@cactusquid/msoids": "workspace:*",
         "@cactusquid/nordic-game-jam-the-game": "workspace:*",
+        "@cactusquid/norrland": "workspace:*",
         "@cactusquid/protoganda-2": "workspace:*",
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/saru-ga-daisuki": "workspace:*",
@@ -301,6 +312,8 @@
     "@cactusquid/msoids": ["@cactusquid/msoids@workspace:apps/msoids"],
 
     "@cactusquid/nordic-game-jam-the-game": ["@cactusquid/nordic-game-jam-the-game@workspace:apps/nordic-game-jam-the-game"],
+
+    "@cactusquid/norrland": ["@cactusquid/norrland@workspace:apps/norrland"],
 
     "@cactusquid/pack": ["@cactusquid/pack@workspace:packages/pack"],
 

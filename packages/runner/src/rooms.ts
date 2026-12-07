@@ -79,6 +79,14 @@ export class Rooms {
     this.nextTileId = maxTileId + 1;
   }
 
+  getNextTileId(): number {
+    return this.nextTileId;
+  }
+
+  setNextTileId(id: number): void {
+    this.nextTileId = id;
+  }
+
   initBackgrounds(r: PackRoom): RoomBackground[] {
     const out: RoomBackground[] = [];
     for (let i = 0; i < LAYER_COUNT; i++) {
