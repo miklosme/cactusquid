@@ -144,7 +144,8 @@ export class Dialogs {
     this.hoveredButtonIndex = -1;
     this.pressedButtonIndex = -1;
     if (chooseAbort ?? closed.abort) {
-      this.g.requestEnd();
+      this.queue.length = 0;
+      this.g.requestAbort();
     }
     if (this.queue.length > 0) {
       this.needsDraw = true;
