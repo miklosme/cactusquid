@@ -234,6 +234,122 @@ export class PlaybackQueue<Ops, Snap> {
   }
 }
 
+/** Maximum elapsed time (ms) caught up in game steps on a single tick, matching `Game.advance`. */
+const MAX_CATCH_UP_MS = 250;
+/** Fraction of a room step within which a frame delta snaps to one step, matching `Game.advance`. */
+const STEP_SNAP = 0.05;
+/** Rounding guard (ms) so floating-point frame deltas landing on a step boundary stay at the end of the finished step. */
+const STEP_EPS_MS = 1e-6;
+
+export interface FrameLoopHooks {
+  /** Current room speed in steps per second. */
+  roomSpeed(): number;
+  /** Whether the host has stopped (e.g. `game_end()` finished and disposed GPU state). */
+  isStopped(): boolean;
+  /** Whether the game cannot advance further (`ended || waitingForProgram`). */
+  isBlocked(): boolean;
+  /** Runs one game step (`game.step()`). */
+  step(): void;
+  /** Whether the playback queue is currently waiting on a `sleep` or un-slept refresh burst. */
+  isPlaybackWaiting(): boolean;
+  /** Advances recorded playback by up to `dtMs` milliseconds. */
+  advancePlayback(dtMs: number): PlaybackAdvanceResult;
+  /** Called whenever explicit `sleep` wait time is consumed. */
+  onSleepConsumed?(ms: number): void;
+  /** Called when playback is idle; return `true` if the host stopped or handed off (e.g. end or child launch). */
+  onPlaybackIdle?(): boolean;
+  /** Called once per tick before stepping (e.g. pointer-lock heartbeat). */
+  onBeforeStep?(): void;
+}
+
+/**
+ * Chronological step and playback scheduler for the browser frame loop.
+ *
+ * Within each display interval `[0, dtMs]`, recorded `sleep` waits and un-slept `screen_refresh`
+ * bursts advance first and count against the current step's `1000 / room_speed` budget (clamped
+ * at 0 so waits longer than a step never build catch-up debt). When the current step's budget
+ * completes, the next step runs and immediately advances its playback across the remainder of
+ * the display interval, so the canvas shows the frame the original's screen would be showing at
+ * that moment of the step (with the last frame of a burst held for the rest of the step).
+ */
+export class FrameLoop {
+  /** Milliseconds remaining in the current step before the next step begins. */
+  stepCountdownMs = 0;
+
+  /** Resets accumulated step countdown (e.g. after returning from a child program). */
+  reset(): void {
+    this.stepCountdownMs = 0;
+  }
+
+  /** Advances playback and game steps across one display frame of `dtMs` milliseconds. */
+  tick(dtMs: number, hooks: FrameLoopHooks): void {
+    if (dtMs <= 0) return;
+
+    const nominalAtStart = 1000 / Math.max(1, hooks.roomSpeed());
+    const rateMatches = Math.abs(dtMs - nominalAtStart) < nominalAtStart * STEP_SNAP;
+    let rem = dtMs;
+    if (!hooks.isPlaybackWaiting()) {
+      if (rateMatches) {
+        rem = nominalAtStart;
+        // Align leftover mid-frame phase (e.g. from a prior room speed or sleep) to the 1:1 display beat
+        // so a room running at the display's own refresh rate shows each completed step cleanly.
+        this.stepCountdownMs = 0;
+      }
+      if (rem > MAX_CATCH_UP_MS) rem = MAX_CATCH_UP_MS;
+    }
+
+    let beforeStepCalled = false;
+    while (rem > 0) {
+      if (hooks.isPlaybackWaiting()) {
+        const res = hooks.advancePlayback(rem);
+        if (res.sleepConsumedMs > 0) hooks.onSleepConsumed?.(res.sleepConsumedMs);
+        this.stepCountdownMs = Math.max(0, this.stepCountdownMs - res.consumedMs);
+        rem -= res.consumedMs;
+        if (res.waiting) return;
+        if (hooks.onPlaybackIdle?.()) return;
+        // If a wait finished partway through a 1:1 display frame (e.g. after a sleep or room-speed
+        // change), wait until the next display frame boundary so the next step starts on-phase.
+        const nominalNow = 1000 / Math.max(1, hooks.roomSpeed());
+        if (Math.abs(dtMs - nominalNow) < nominalNow * STEP_SNAP && rem < nominalNow - STEP_EPS_MS) {
+          this.stepCountdownMs = 0;
+          return;
+        }
+        if (rem > MAX_CATCH_UP_MS) rem = MAX_CATCH_UP_MS;
+        continue;
+      }
+
+      if (hooks.isBlocked()) {
+        this.stepCountdownMs = 0;
+        return;
+      }
+
+      if (rem <= this.stepCountdownMs + STEP_EPS_MS) {
+        this.stepCountdownMs = Math.max(0, this.stepCountdownMs - rem);
+        return;
+      }
+
+      rem -= this.stepCountdownMs;
+      this.stepCountdownMs = 0;
+
+      if (!beforeStepCalled) {
+        beforeStepCalled = true;
+        hooks.onBeforeStep?.();
+      }
+      hooks.step();
+      if (hooks.isStopped()) return;
+      this.stepCountdownMs = 1000 / Math.max(1, hooks.roomSpeed());
+
+      // Advance the newly stepped frame's playback across the remaining time in this display frame.
+      const res = hooks.advancePlayback(rem);
+      if (res.sleepConsumedMs > 0) hooks.onSleepConsumed?.(res.sleepConsumedMs);
+      this.stepCountdownMs = Math.max(0, this.stepCountdownMs - res.consumedMs);
+      rem -= res.consumedMs;
+      if (res.waiting) return;
+      if (hooks.onPlaybackIdle?.()) return;
+    }
+  }
+}
+
 interface View {
   x: number;
   y: number;

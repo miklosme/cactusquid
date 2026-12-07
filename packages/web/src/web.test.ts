@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Game, NotImplemented, NullGfx, NullHost, type GamePack } from "@cactusquid/runner";
-import { GM_ERROR_DIALOG_PREFIX, gmCursorToCss, listenKeyboard, listenPointer, PlaybackQueue, PointerLockTracker, showError, UNSLEPT_REFRESH_MS } from "./index.ts";
+import { FrameLoop, GM_ERROR_DIALOG_PREFIX, gmCursorToCss, listenKeyboard, listenPointer, PlaybackQueue, PointerLockTracker, showError, UNSLEPT_REFRESH_MS } from "./index.ts";
 
 class MiniTarget {
   private readonly listeners = new Map<string, Set<(e: any) => void>>();
@@ -431,5 +431,294 @@ describe("PlaybackQueue time-based screen_refresh pacing", () => {
     expect(r.consumedMs).toBeCloseTo(5 * UNSLEPT_REFRESH_MS, 5);
     expect(r.sleepConsumedMs).toBe(0);
     expect(waited).toEqual([]);
+  });
+});
+
+describe("FrameLoop chronological step and burst presentation (fake clock)", () => {
+  function runBurstSim(roomSpeed: number, displayFps: number, seconds: number, refreshesPerStep = 5) {
+    const q = new PlaybackQueue<number, number>();
+    const loop = new FrameLoop();
+    let steps = 0;
+    let shown = 0;
+    const hist: Record<number, number> = {};
+    const dt = 1000 / displayFps;
+    const totalFrames = Math.round(seconds * displayFps);
+
+    const hooks = {
+      roomSpeed: () => roomSpeed,
+      isStopped: () => false,
+      isBlocked: () => false,
+      step: () => {
+        steps++;
+        for (let i = 1; i <= refreshesPerStep; i++) {
+          q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+        }
+      },
+      isPlaybackWaiting: () => q.isWaiting(),
+      advancePlayback: (ms: number) =>
+        q.advance(ms, {
+          onOps: (d, present) => {
+            if (present) shown = d;
+          },
+          onSnapshot: (d) => {
+            shown = d;
+          },
+        }),
+    };
+
+    for (let f = 0; f < totalFrames; f++) {
+      loop.tick(dt, hooks);
+      hist[shown] = (hist[shown] ?? 0) + 1;
+    }
+    return { steps, totalFrames, hist, share5: (hist[5] ?? 0) / totalFrames, share1: (hist[1] ?? 0) / totalFrames };
+  }
+
+  test("5-refresh burst holds frame 5 for the rest of the step at 40 Hz and 60 Hz rooms across 60 Hz and 144 Hz displays", () => {
+    // 40 Hz room @ 60 Hz: 25 ms step, 16.67 ms display (3-frame beat -> 2/3 frame 5, 1/3 frame 4, 0% frame 1).
+    const r40_60 = runBurstSim(40, 60, 4);
+    expect(r40_60.steps).toBe(160);
+    expect(r40_60.share5).toBeCloseTo(2 / 3, 5);
+    expect(r40_60.share1).toBe(0);
+
+    // Averaged across 100 uniform starting phases (0..24.75 ms) in a 40 Hz room at 60 Hz, frame 5's
+    // share converges to the exact continuous-time share (25 - 4 * 2.5) / 25 = 0.60.
+    let phaseSum5 = 0;
+    for (let i = 0; i < 100; i++) {
+      const offset = i * 0.25;
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let shown = 0;
+      const hooks = {
+        roomSpeed: () => 40,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          for (let j = 1; j <= 5; j++) q.items.push({ kind: "ops", data: j, present: true, refresh: true });
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) =>
+          q.advance(ms, {
+            onOps: (d, p) => {
+              if (p) shown = d;
+            },
+            onSnapshot: (d) => {
+              shown = d;
+            },
+          }),
+      };
+      if (offset > 0) loop.tick(offset, hooks);
+      let f5 = 0;
+      for (let f = 0; f < 60; f++) {
+        loop.tick(1000 / 60, hooks);
+        if (shown === 5) f5++;
+      }
+      phaseSum5 += f5 / 60;
+    }
+    expect(phaseSum5 / 100).toBeCloseTo(0.6, 2);
+
+    // 40 Hz room @ 144 Hz: 18 evenly spaced phase samples -> 11/18 = 61.1% frame 5 (theory 60%, idle floor 50%).
+    const r40_144 = runBurstSim(40, 144, 4);
+    expect(r40_144.steps).toBe(160);
+    expect(r40_144.share5).toBeCloseTo(11 / 18, 5);
+    expect(r40_144.hist[1]).toBeGreaterThan(0);
+    expect(r40_144.hist[2]).toBeGreaterThan(0);
+    expect(r40_144.hist[3]).toBeGreaterThan(0);
+    expect(r40_144.hist[4]).toBeGreaterThan(0);
+
+    // 60 Hz room @ 60 Hz: 1:1 lockstep completes each step's burst inside its display frame -> 100% frame 5, 0% frame 1.
+    const r60_60 = runBurstSim(60, 60, 4);
+    expect(r60_60.steps).toBe(240);
+    expect(r60_60.share5).toBe(1);
+    expect(r60_60.share1).toBe(0);
+
+    // 60 Hz room @ 144 Hz: 12 evenly spaced phase samples -> 5/12 = 41.7% frame 5 (theory 40%, idle floor 25%).
+    const r60_144 = runBurstSim(60, 144, 4);
+    expect(r60_144.steps).toBe(240);
+    expect(r60_144.share5).toBeCloseTo(5 / 12, 5);
+    expect(r60_144.hist[1]).toBeGreaterThan(0);
+    expect(r60_144.hist[4]).toBeGreaterThan(0);
+  });
+
+  test("switching from a 40 Hz room or arbitrary mid-burst phase to a 60 Hz room on a 60 Hz display aligns to 100% frame 5", () => {
+    for (const initialOffsetMs of [0, 1.5, 4, 7, 11, 14]) {
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let shown = 0;
+      const dt = 1000 / 60;
+      const hooks = {
+        roomSpeed: () => 60,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          for (let i = 1; i <= 5; i++) q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) =>
+          q.advance(ms, {
+            onOps: (d, present) => {
+              if (present) shown = d;
+            },
+            onSnapshot: (d) => {
+              shown = d;
+            },
+          }),
+      };
+
+      if (initialOffsetMs > 0) loop.tick(initialOffsetMs, hooks);
+      // Settle 2 frames at 60 Hz, then every frame must show frame 5 (never locked to an earlier burst frame).
+      loop.tick(dt, hooks);
+      loop.tick(dt, hooks);
+      let f5 = 0;
+      for (let f = 0; f < 60; f++) {
+        loop.tick(dt, hooks);
+        if (shown === 5) f5++;
+      }
+      expect(f5).toBe(60);
+    }
+  });
+
+  test("100-refresh fade with deferred child launch takes 100 * UNSLEPT_REFRESH_MS at both 60 Hz and 144 Hz", () => {
+    const runFade = (fps: number) => {
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let blocked = false;
+      let launchedAtMs = -1;
+      let steps = 0;
+      const dt = 1000 / fps;
+      let clockMs = 0;
+
+      const hooks = {
+        roomSpeed: () => 60,
+        isStopped: () => false,
+        isBlocked: () => blocked,
+        step: () => {
+          steps++;
+          if (steps === 1) {
+            for (let i = 1; i <= 100; i++) q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+            blocked = true;
+          }
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) => q.advance(ms, { onOps: () => {}, onSnapshot: () => {} }),
+        onPlaybackIdle: () => {
+          if (blocked && launchedAtMs < 0) {
+            launchedAtMs = clockMs;
+            return true;
+          }
+          return false;
+        },
+      };
+
+      for (let f = 0; f < fps && launchedAtMs < 0; f++) {
+        clockMs += dt;
+        loop.tick(dt, hooks);
+      }
+      return { steps, launchedAtMs };
+    };
+
+    const at60 = runFade(60);
+    const at144 = runFade(144);
+    expect(at60.steps).toBe(1);
+    expect(at144.steps).toBe(1);
+    expect(at60.launchedAtMs).toBeGreaterThanOrEqual(100 * UNSLEPT_REFRESH_MS - 1e-6);
+    expect(at60.launchedAtMs).toBeLessThanOrEqual(100 * UNSLEPT_REFRESH_MS + 1000 / 60 + 1e-6);
+    expect(at144.launchedAtMs).toBeGreaterThanOrEqual(100 * UNSLEPT_REFRESH_MS - 1e-6);
+    expect(at144.launchedAtMs).toBeLessThanOrEqual(100 * UNSLEPT_REFRESH_MS + 1000 / 144 + 1e-6);
+  });
+
+  test("single un-slept refresh per step costs nothing and sleep-paired refreshes consume exact sleep ms without catch-up debt", () => {
+    const single60 = runBurstSim(60, 60, 2, 1);
+    const single144 = runBurstSim(60, 144, 2, 1);
+    expect(single60.steps).toBe(120);
+    expect(single144.steps).toBe(120);
+    expect(single60.share1).toBe(1);
+    expect(single144.share1).toBe(1);
+
+    // Sleep-paired loop: 10 refreshes x 25 ms sleep = 250 ms; must not cause catch-up steps afterward.
+    const q = new PlaybackQueue<number, number>();
+    const loop = new FrameLoop();
+    let steps = 0;
+    let sleepConsumed = 0;
+    const hooks = {
+      roomSpeed: () => 60,
+      isStopped: () => false,
+      isBlocked: () => false,
+      step: () => {
+        steps++;
+        if (steps === 1) {
+          for (let i = 1; i <= 10; i++) {
+            q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+            q.items.push({ kind: "wait", ms: 25 });
+          }
+        } else {
+          q.items.push({ kind: "ops", data: steps, present: true, refresh: false });
+        }
+      },
+      isPlaybackWaiting: () => q.isWaiting(),
+      advancePlayback: (ms: number) => q.advance(ms, { onOps: () => {}, onSnapshot: () => {} }),
+      onSleepConsumed: (ms: number) => {
+        sleepConsumed += ms;
+      },
+    };
+    // 15 frames at 60 Hz = 250 ms exactly: step 1's sleep finishes cleanly, no catch-up steps.
+    for (let f = 0; f < 15; f++) loop.tick(1000 / 60, hooks);
+    expect(sleepConsumed).toBeCloseTo(250, 5);
+    expect(steps).toBe(1);
+    // Next 60 frames (1 s) run at 60 steps/s.
+    for (let f = 0; f < 60; f++) loop.tick(1000 / 60, hooks);
+    expect(steps).toBe(61);
+  });
+
+  test("jittered 60 Hz display (±3%) stays 1:1 on a 60 Hz 5-refresh room and synchronous stop skips post-step advance", () => {
+    const q = new PlaybackQueue<number, number>();
+    const loop = new FrameLoop();
+    let steps = 0;
+    let shown = 0;
+    const hooks = {
+      roomSpeed: () => 60,
+      isStopped: () => false,
+      isBlocked: () => false,
+      step: () => {
+        steps++;
+        for (let i = 1; i <= 5; i++) q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+      },
+      isPlaybackWaiting: () => q.isWaiting(),
+      advancePlayback: (ms: number) =>
+        q.advance(ms, {
+          onOps: (d, p) => {
+            if (p) shown = d;
+          },
+          onSnapshot: (d) => {
+            shown = d;
+          },
+        }),
+    };
+    const deltas = [16.3, 17.0, 16.5, 16.9, 16.4, 16.8];
+    let f5 = 0;
+    for (let i = 0; i < 60; i++) {
+      loop.tick(deltas[i % deltas.length]!, hooks);
+      if (shown === 5) f5++;
+    }
+    expect(steps).toBe(60);
+    expect(f5).toBe(60);
+
+    // Synchronous game_end() inside step() sets isStopped() -> advancePlayback must not be called afterward.
+    const loop2 = new FrameLoop();
+    let stopped = false;
+    let advanceCalls = 0;
+    loop2.tick(1000 / 60, {
+      roomSpeed: () => 60,
+      isStopped: () => stopped,
+      isBlocked: () => stopped,
+      step: () => {
+        stopped = true;
+      },
+      isPlaybackWaiting: () => false,
+      advancePlayback: () => {
+        advanceCalls++;
+        return { waiting: false, consumedMs: 0, sleepConsumedMs: 0 };
+      },
+    });
+    expect(advanceCalls).toBe(0);
   });
 });
