@@ -76,6 +76,70 @@ function steerCameraTo(t: ReturnType<typeof play>, tx: number, ty: number, expec
   }
 }
 
+function planMazeWaypoints(t: ReturnType<typeof play>, sx: number, sy: number, gx: number, gy: number): [number, number][] {
+  // 16px cell maze where cell (cx, cy) has center (cx*16 + 8, cy*16 + 8).
+  const W = 50;
+  const H = 23;
+  const walls: { x1: number; y1: number; x2: number; y2: number }[] = [];
+  for (const inst of t.game.room.all) {
+    const name = pack.objects[inst.object]!.name;
+    if (name === "objHorWall") {
+      walls.push({ x1: inst.x, y1: inst.y, x2: inst.x + 15, y2: inst.y });
+    } else if (name === "objVertWall") {
+      walls.push({ x1: inst.x, y1: inst.y, x2: inst.x, y2: inst.y + 15 });
+    }
+  }
+  const segBlocked = (ax: number, ay: number, bx: number, by: number) => {
+    const x1 = Math.min(ax, bx) - 4;
+    const x2 = Math.max(ax, bx) + 4;
+    const y1 = Math.min(ay, by) - 4;
+    const y2 = Math.max(ay, by) + 4;
+    for (const w of walls) {
+      if (x2 >= w.x1 && x1 <= w.x2 && y2 >= w.y1 && y1 <= w.y2) return true;
+    }
+    return false;
+  };
+  const scx = Math.floor(sx / 16);
+  const scy = Math.floor(sy / 16);
+  const gcx = Math.floor(gx / 16);
+  const gcy = Math.floor(gy / 16);
+  const visited = new Uint8Array(W * H);
+  const parent = new Int32Array(W * H).fill(-1);
+  const q: number[] = [scy * W + scx];
+  visited[scy * W + scx] = 1;
+  let head = 0;
+  const goal = gcy * W + gcx;
+  while (head < q.length) {
+    const cur = q[head++]!;
+    if (cur === goal) break;
+    const cx = cur % W;
+    const cy = (cur - cx) / W;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      const nidx = ny * W + nx;
+      if (visited[nidx]) continue;
+      if (segBlocked(cx * 16 + 8, cy * 16 + 8, nx * 16 + 8, ny * 16 + 8)) continue;
+      visited[nidx] = 1;
+      parent[nidx] = cur;
+      q.push(nidx);
+    }
+  }
+  const pts: [number, number][] = [];
+  let cur = goal;
+  if (parent[cur] === -1 && cur !== scy * W + scx) return pts;
+  while (cur !== -1 && cur !== scy * W + scx) {
+    const cx = cur % W;
+    const cy = (cur - cx) / W;
+    pts.push([cx * 16 + 8, cy * 16 + 8]);
+    cur = parent[cur]!;
+  }
+  pts.reverse();
+  pts.push([gx, gy]);
+  return pts;
+}
+
 describe("This is Infinity", () => {
   test("the pack carries the whole game", () => {
     expect(pack.unsupported).toEqual([]);
@@ -111,28 +175,26 @@ describe("This is Infinity", () => {
     expect(Math.hypot(cam.x - x0, cam.y - y0)).toBeGreaterThan(5);
   });
 
-  test("natural progression: entering portals from rmForest, completing rmLevel1 and rmLevel4, and entering rmLevel2", () => {
+  test("natural progression: clears all four levels and climbs the rmForest ladder to the ending", () => {
     const t = play(1);
     expect(t.room()).toBe("rmForest");
     expect(Number(t.game.globals.level)).toBe(0);
 
-    // Walk east into objPortal1 (720, 192) -> rmLevel1.
+    // 1. Walk east into objPortal1 (720, 192) -> rmLevel1.
     steerCameraTo(t, 720, 192, "rmForest", 600);
     let guard = 0;
     while (t.room() === "rmForest" && guard++ < 100) t.game.step();
     expect(t.room()).toBe("rmLevel1");
 
-    // Collect all objPickUp instances in rmLevel1.
     for (const p of t.all("objPickUp")) {
       steerCameraTo(t, p.x, p.y, "rmLevel1", 1200);
     }
-    // Wait for wait=150 countdown + fade out back to rmForest.
     guard = 0;
     while (t.room() === "rmLevel1" && guard++ < 300) t.game.step();
     expect(t.room()).toBe("rmForest");
     expect(Number(t.game.globals.level)).toBe(1);
 
-    // Walk south-west into objPortal4 (336, 392) -> rmLevel4 and collect all objCones -> returns to rmForest with global.level=2.
+    // 2. Walk south-west into objPortal4 (336, 392) -> rmLevel4 and collect all objCones.
     steerCameraTo(t, 336, 392, "rmForest", 1200);
     guard = 0;
     while (t.room() === "rmForest" && guard++ < 100) t.game.step();
@@ -145,14 +207,86 @@ describe("This is Infinity", () => {
     expect(t.room()).toBe("rmForest");
     expect(Number(t.game.globals.level)).toBe(2);
 
-    // Walk west into objPortal2 (80, 192) -> rmLevel2.
+    // 3. Walk west into objPortal2 (80, 192) -> rmLevel2, advance toward objGoal only when objStopper is inactive.
     steerCameraTo(t, 80, 192, "rmForest", 1200);
     guard = 0;
     while (t.room() === "rmForest" && guard++ < 100) t.game.step();
     expect(t.room()).toBe("rmLevel2");
     expect(t.all("objGoal").length).toBe(1);
+    const goal = t.all("objGoal")[0]!;
+    for (let s = 0; s < 6000 && t.room() === "rmLevel2"; s++) {
+      const cam = t.all("objCamera")[0];
+      if (!cam) break;
+      const desired = ((Math.atan2(cam.y - goal.y, goal.x - cam.x) * 180) / Math.PI + 360) % 360;
+      const cur = ((Number(cam.vars.dir) % 360) + 360) % 360;
+      let diff = desired - cur;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      const dx = Math.max(-100, Math.min(100, -diff * 20));
+      t.game.mouseMoveDelta(dx, 0);
+      const safeToMove = t.all("objStopper").every((c) => Number(c.vars.on) === 0 && (c.alarm[0] ?? 0) > 1);
+      if (safeToMove) t.game.keyDown(VK_W);
+      else t.game.keyUp(VK_W);
+      t.game.step();
+    }
+    t.game.keyUp(VK_W);
+    expect(t.room()).toBe("rmForest");
+    expect(Number(t.game.globals.level)).toBe(3);
 
+    // 4. Walk north into objPortal3 -> rmLevel3, follow BFS maze path to objSpiral.
+    const portal3 = t.all("objPortal3")[0]!;
+    steerCameraTo(t, portal3.x, portal3.y, "rmForest", 1600);
+    guard = 0;
+    while (t.room() === "rmForest" && guard++ < 150) t.game.step();
+    expect(t.room()).toBe("rmLevel3");
+    const cam3 = t.all("objCamera")[0]!;
+    const spiral = t.all("objSpiral")[0]!;
+    const waypoints = planMazeWaypoints(t, cam3.x, cam3.y, spiral.x, spiral.y);
+    expect(waypoints.length).toBeGreaterThan(5);
+    for (const [wx, wy] of waypoints) {
+      if (t.room() !== "rmLevel3") break;
+      for (let i = 0; i < 300 && t.room() === "rmLevel3"; i++) {
+        const cam = t.all("objCamera")[0];
+        if (!cam || Math.hypot(wx - cam.x, wy - cam.y) < 1.5) break;
+        const desired = ((Math.atan2(cam.y - wy, wx - cam.x) * 180) / Math.PI + 360) % 360;
+        const cur = ((Number(cam.vars.dir) % 360) + 360) % 360;
+        let diff = desired - cur;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        t.game.mouseMoveDelta(Math.max(-100, Math.min(100, -diff * 20)), 0);
+        if (Math.abs(diff) < 3) t.game.keyDown(VK_W);
+        else t.game.keyUp(VK_W);
+        t.game.step();
+      }
+      t.game.keyUp(VK_W);
+    }
+    guard = 0;
+    while (t.room() === "rmLevel3" && guard++ < 150) t.game.step();
+    expect(t.room()).toBe("rmForest");
+    expect(Number(t.game.globals.level)).toBe(4);
+
+    // 5. Back in rmForest at level 4 (persistent room, near objPortal3), walk to west of objLadder, face east (dir=0), and climb to z > 1530 -> over = 1.
+    const ladder = t.all("objLadder")[0]!;
+    steerCameraTo(t, ladder.x - 16, ladder.y + 4, "rmForest", 800);
+    for (let s = 0; s < 1700; s++) {
+      const cam = t.all("objCamera")[0]!;
+      if (Number(cam.vars.over) === 1) break;
+      const cur = ((Number(cam.vars.dir) % 360) + 360) % 360;
+      let diff = 0 - cur;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      t.game.mouseMoveDelta(Math.max(-100, Math.min(100, -diff * 20)), 0);
+      if (Math.abs(diff) < 0.05) t.game.keyDown(VK_W);
+      else t.game.keyUp(VK_W);
+      t.game.step();
+    }
+    t.game.keyUp(VK_W);
+
+    const finalCam = t.all("objCamera")[0]!;
+    expect(Number(finalCam.vars.z)).toBeGreaterThan(1530);
+    expect(Number(finalCam.vars.over)).toBe(1);
     expect(t.gfx.totalD3dDraws).toBeGreaterThan(5000);
+    expect(t.game.ignoredErrorCount).toBe(0);
   }, { timeout: 60000 });
 
   test("room sweep: every room plays 600 steps without error", () => {

@@ -191,12 +191,12 @@ describe("Akuchizoku", () => {
     }
   }, { timeout: 60000 });
 
-  test("long session: 16000 steps of scripted combat defeats giant and beeboss mid-bosses", () => {
+  test("scripted combat in room0 kills enemies and defeats giant and beeboss mid-bosses", () => {
     const t = play(1);
     startStoryIntoRoom0(t);
 
     // Akuchizoku has no score variable (//global.score+=100 is commented out in the original GML);
-    // track real combat progression: bullets fired, enemies destroyed, and bosses defeated.
+    // count actual kills (enemies whose energie drops to <= 0, excluding off-screen cleanup) and bosses defeated.
     const enemyParent = pack.objects.findIndex((o) => o?.name === "enemy");
     const ebulletParent = pack.objects.findIndex((o) => o?.name === "enemy_bullet");
     const bossParent = pack.objects.findIndex((o) => o?.name === "boss");
@@ -210,20 +210,19 @@ describe("Akuchizoku", () => {
     };
 
     let bulletsSpawned = 0;
-    let enemiesKilled = 0;
+    const killedEnemyIds = new Set<number>();
     const bossesDefeated = new Set<string>();
-    let prevEnemyIds = new Set<number>();
 
     for (let s = 0; s < 16000 && !t.ended(); s++) {
       const curEnemies = t.game.room.all.filter(
         (i) => isChildOf(i.object, enemyParent) || isChildOf(i.object, bossParent),
       );
-      const curIds = new Set(curEnemies.map((i) => i.id));
-      for (const id of prevEnemyIds) if (!curIds.has(id)) enemiesKilled++;
-      prevEnemyIds = curIds;
-      for (const b of curEnemies) {
-        if (isChildOf(b.object, bossParent) && Number(b.vars.energie) <= 0) {
-          bossesDefeated.add(pack.objects[b.object]!.name);
+      for (const e of curEnemies) {
+        if (e.vars.energie !== undefined && Number(e.vars.energie) <= 0) {
+          killedEnemyIds.add(e.id);
+          if (isChildOf(e.object, bossParent)) {
+            bossesDefeated.add(pack.objects[e.object]!.name);
+          }
         }
       }
 
@@ -276,7 +275,7 @@ describe("Akuchizoku", () => {
       } else {
         t.game.step();
       }
-      if (bossesDefeated.has("giant") && bossesDefeated.has("beeboss") && enemiesKilled >= 60) break;
+      if (bossesDefeated.has("giant") && bossesDefeated.has("beeboss") && killedEnemyIds.size >= 40) break;
     }
     t.game.keyUp(VK_LEFT);
     t.game.keyUp(VK_RIGHT);
@@ -286,8 +285,9 @@ describe("Akuchizoku", () => {
 
     expect(t.ended()).toBe(false);
     expect(bulletsSpawned).toBeGreaterThan(50);
-    expect(enemiesKilled).toBeGreaterThanOrEqual(50);
+    expect(killedEnemyIds.size).toBeGreaterThanOrEqual(40);
     expect(bossesDefeated.has("giant")).toBe(true);
     expect(bossesDefeated.has("beeboss")).toBe(true);
+    expect(t.game.ignoredErrorCount).toBe(0);
   }, { timeout: 60000 });
 });
