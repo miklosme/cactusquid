@@ -162,7 +162,7 @@ describe("Akuchizoku", () => {
     }
   });
 
-  test("room sweep: every room plays 600 steps without error", () => {
+  test("room sweep (seeded state): every room plays 600 steps without error", () => {
     for (const roomIdx of pack.roomOrder) {
       const roomName = pack.rooms[roomIdx]!.name;
       const t = play(1);
@@ -191,91 +191,370 @@ describe("Akuchizoku", () => {
     }
   }, { timeout: 60000 });
 
-  test("scripted combat in room0 kills enemies and defeats giant and beeboss mid-bosses", () => {
+  test("full Normal-mode story playthrough by input: clears room0, level2_room, and room4 (all 21 bosses) into room9 (END OF DEMO)", () => {
     const t = play(1);
-    startStoryIntoRoom0(t);
+    const objIdx = (name: string) => pack.objects.findIndex((o) => o?.name === name);
+    const enemyParent = objIdx("enemy");
+    const bossParent = objIdx("boss");
+    const eshotParent = objIdx("enemy_shot");
+    const skelParent = objIdx("skeleton");
+    const bturretParent = objIdx("bturret");
 
-    // Akuchizoku has no score variable (//global.score+=100 is commented out in the original GML);
-    // count actual kills (enemies whose energie drops to <= 0, excluding off-screen cleanup) and bosses defeated.
-    const enemyParent = pack.objects.findIndex((o) => o?.name === "enemy");
-    const ebulletParent = pack.objects.findIndex((o) => o?.name === "enemy_bullet");
-    const bossParent = pack.objects.findIndex((o) => o?.name === "boss");
-    const isChildOf = (objIdx: number, parentIdx: number) => {
-      let cur = objIdx;
-      while (cur >= 0) {
-        if (cur === parentIdx) return true;
-        cur = pack.objects[cur]?.parent ?? -100;
+    const parentCache = new Map<number, Set<number>>();
+    const isChild = (o: number, p: number) => {
+      if (p < 0) return false;
+      let set = parentCache.get(o);
+      if (!set) {
+        set = new Set<number>();
+        let cur = o;
+        while (cur >= 0) {
+          set.add(cur);
+          cur = pack.objects[cur]?.parent ?? -100;
+        }
+        parentCache.set(o, set);
       }
-      return false;
+      return set.has(p);
     };
 
-    let bulletsSpawned = 0;
-    const killedEnemyIds = new Set<number>();
-    const bossesDefeated = new Set<string>();
+    const getWorldBBox = (inst: {
+      object: number;
+      mask_index: number;
+      sprite_index: number;
+      x: number;
+      y: number;
+      image_xscale: number;
+      image_yscale: number;
+    }): [number, number, number, number] => {
+      const o = pack.objects[inst.object]!;
+      const sIdx =
+        inst.mask_index >= 0
+          ? inst.mask_index
+          : inst.sprite_index >= 0
+            ? inst.sprite_index
+            : o.mask >= 0
+              ? o.mask
+              : o.sprite;
+      const sp = pack.sprites[sIdx];
+      if (!sp) return [inst.x - 8, inst.y - 8, inst.x + 8, inst.y + 8];
+      const sx = inst.image_xscale || 1;
+      const sy = inst.image_yscale || 1;
+      const x1 = inst.x + (sp.bbox.left - sp.originX) * sx;
+      const x2 = inst.x + (sp.bbox.right + 1 - sp.originX) * sx;
+      const y1 = inst.y + (sp.bbox.top - sp.originY) * sy;
+      const y2 = inst.y + (sp.bbox.bottom + 1 - sp.originY) * sy;
+      return [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)];
+    };
 
-    for (let s = 0; s < 16000 && !t.ended(); s++) {
-      const curEnemies = t.game.room.all.filter(
-        (i) => isChildOf(i.object, enemyParent) || isChildOf(i.object, bossParent),
-      );
-      for (const e of curEnemies) {
-        if (e.vars.energie !== undefined && Number(e.vars.energie) <= 0) {
-          killedEnemyIds.add(e.id);
-          if (isChildOf(e.object, bossParent)) {
-            bossesDefeated.add(pack.objects[e.object]!.name);
+    const moves9 = [[-4, -4], [-4, 0], [-4, 4], [0, -4], [0, 0], [0, 4], [4, -4], [4, 0], [4, 4]] as const;
+    const moves5 = [[0, 0], [-4, 0], [4, 0], [0, -4], [0, 4]] as const;
+    const cutscenes = new Set([
+      "institute_intro",
+      "meeting_grant",
+      "the_hangar1",
+      "hospital1",
+      "the_hangar2",
+      "hospital2",
+      "the_hangar3",
+    ]);
+
+    // Start Normal-mode story from room1 (Space is only ever tapped inside cutscenes, never in combat rooms).
+    expect(t.room()).toBe("room1");
+    t.tap(VK_ENTER);
+    t.steps(2);
+    t.tap(VK_ENTER);
+
+    let lastRoom = t.room();
+    const prevPos = new Map<number, [number, number]>();
+    const roomsVisited = new Set<string>([lastRoom]);
+    const bossesSeen = new Set<string>();
+    let bulletsSpawned = 0;
+
+    for (let s = 0; s < 60000 && !t.ended(); s++) {
+      const r = t.room();
+      roomsVisited.add(r);
+      if (r !== lastRoom) {
+        lastRoom = r;
+        prevPos.clear();
+        t.game.keyUp(VK_LEFT);
+        t.game.keyUp(VK_RIGHT);
+        t.game.keyUp(VK_UP);
+        t.game.keyUp(VK_DOWN);
+        t.game.keyUp(VK_Z);
+      }
+      if (r === "room9") break;
+      if (r === "room1") {
+        t.game.step();
+        continue;
+      }
+      if (cutscenes.has(r)) {
+        if (s % 15 === 0) t.tap(VK_SPACE);
+        else t.game.step();
+        continue;
+      }
+
+      const curVel = new Map<number, [number, number]>();
+      for (const inst of t.game.room.all) {
+        const pp = prevPos.get(inst.id);
+        curVel.set(inst.id, [inst.hspeed || (pp ? inst.x - pp[0] : 0), inst.vspeed || (pp ? inst.y - pp[1] : 0)]);
+        prevPos.set(inst.id, [inst.x, inst.y]);
+      }
+      if (s % 250 === 0) {
+        const ids = new Set(t.game.room.all.map((i) => i.id));
+        for (const k of prevPos.keys()) if (!ids.has(k)) prevPos.delete(k);
+      }
+
+      const p = t.all("player")[0];
+      if (!p || p.speed > 0) {
+        t.game.keyUp(VK_LEFT);
+        t.game.keyUp(VK_RIGHT);
+        t.game.keyUp(VK_UP);
+        t.game.keyUp(VK_DOWN);
+        t.game.keyUp(VK_Z);
+        t.game.step();
+        continue;
+      }
+
+      const rawHazards: {
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        vx: number;
+        vy: number;
+        gx: number;
+        gy: number;
+        dist: number;
+        big: boolean;
+      }[] = [];
+      const targets: {
+        inst: (typeof t.game.room.all)[number];
+        name: string;
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        prio: number;
+      }[] = [];
+      let bearCharging = false;
+      let bearTopY = 400;
+
+      for (const inst of t.game.room.all) {
+        const o = inst.object;
+        const name = pack.objects[o]!.name;
+        const isShot = isChild(o, eshotParent);
+        const isSkel = isChild(o, skelParent);
+        const isEnemy = isChild(o, enemyParent);
+        const isBoss = isChild(o, bossParent);
+        const isTurret = isChild(o, bturretParent);
+        const isLvl2Boss = name.startsWith("lvl2_");
+        if (isBoss) bossesSeen.add(name);
+        if (isShot || isSkel || (isEnemy && Number(inst.vars.energie ?? 1) > 0)) {
+          const [x1, y1, x2, y2] = getWorldBBox(inst);
+          const [vx, vy] = curVel.get(inst.id) ?? [0, 0];
+          const gr = inst.gravity || 0;
+          const gRad = ((inst.gravity_direction || 270) * Math.PI) / 180;
+          const dist = Math.hypot(
+            Math.max(0, Math.max(p.x - x2, x1 - (p.x + 32))),
+            Math.max(0, Math.max(p.y - y2, y1 - p.y)),
+          );
+          const big = x2 - x1 > 48 || y2 - y1 > 48;
+          if (dist < 280 || big) {
+            rawHazards.push({ x1, y1, x2, y2, vx, vy, gx: gr * Math.cos(gRad), gy: -gr * Math.sin(gRad), dist, big });
+          }
+          if (name === "twobears" && Number(inst.vars.phase) === 1) {
+            bearCharging = true;
+            bearTopY = y1;
+          }
+        }
+        if ((isLvl2Boss || ((isEnemy || isBoss) && Number(inst.vars.energie ?? 0) > 0)) && inst.x > 30 && inst.x < 680) {
+          const [x1, y1, x2, y2] = getWorldBBox(inst);
+          if (x2 > p.x + 20) {
+            targets.push({ inst, name, x1, y1, x2, y2, prio: isTurret ? 3 : isBoss || isLvl2Boss ? 2 : 1 });
           }
         }
       }
 
-      const p = t.all("player")[0];
+      rawHazards.sort((a, b) => (b.big ? 1 : 0) - (a.big ? 1 : 0) || a.dist - b.dist);
+      const hazards = rawHazards.slice(0, 22);
+      const H = hazards.length;
+      const hSteps = 14;
+      const hBoxes = new Float32Array(H * hSteps * 4);
+      for (let i = 0; i < H; i++) {
+        const h = hazards[i]!;
+        let x1 = h.x1;
+        let y1 = h.y1;
+        let x2 = h.x2;
+        let y2 = h.y2;
+        let vx = h.vx;
+        let vy = h.vy;
+        for (let k = 0; k < hSteps; k++) {
+          vx += h.gx;
+          vy += h.gy;
+          x1 += vx;
+          x2 += vx;
+          y1 += vy;
+          y2 += vy;
+          const base = (i * hSteps + k) * 4;
+          hBoxes[base] = x1;
+          hBoxes[base + 1] = y1;
+          hBoxes[base + 2] = x2;
+          hBoxes[base + 3] = y2;
+        }
+      }
+
+      targets.sort((a, b) => b.prio - a.prio || a.x1 - b.x1);
+      const tgt = targets[0];
+      const minX = 24;
+      const maxX = 560;
+      const minY = 20;
+      const maxY = r === "room0" ? 392 : 444;
+      const enigma = t.all("eggboss_enigma")[0];
+      const rocket = t.all("pickuprocket").find((rk) => rk.x > 40 && rk.x < 460 && rk.y > 32 && rk.y < maxY - 16);
+
+      let desiredX = 110;
+      let desiredY = 200;
+      if (enigma) {
+        desiredX = enigma.x;
+        desiredY = enigma.y;
+      } else if (bearCharging) {
+        desiredX = 96;
+        desiredY = Math.max(minY + 16, bearTopY - 45);
+      } else if (
+        rocket &&
+        Number(p.vars.missiles ?? 0) < 6 &&
+        (!tgt || tgt.prio < 2 || (tgt.name === "eggboss_center" && Number(tgt.inst.vars.open) === 0))
+      ) {
+        desiredX = rocket.x;
+        desiredY = rocket.y;
+      } else if (tgt) {
+        desiredY = Math.max(minY + 8, Math.min(maxY - 8, (tgt.y1 + tgt.y2) / 2));
+        desiredX = Math.max(70, Math.min(160, tgt.x1 - 140));
+      }
+
+      const topBorder = Math.min(minY + 36, desiredY - 8);
+      const botBorder = Math.max(maxY - 36, desiredY + 8);
+      const inv = Number(p.vars.invincible ?? 0);
+      let bestDx = 0;
+      let bestDy = 0;
+      let bestScore = Infinity;
+
+      for (const [dx1, dy1] of moves9) {
+        const x1 = p.x + dx1;
+        const y1 = p.y + dy1;
+        if (x1 < minX || x1 > maxX || y1 < minY || y1 > maxY) continue;
+        let stage1Cost = 0;
+        let cx1 = p.x;
+        let cy1 = p.y;
+        if (inv <= 10) {
+          for (let k = 0; k < 5; k++) {
+            cx1 = Math.max(minX, Math.min(maxX, cx1 + dx1));
+            cy1 = Math.max(minY, Math.min(maxY, cy1 + dy1));
+            const px1 = cx1 + 5;
+            const px2 = cx1 + 35;
+            const py1 = cy1 - 7;
+            const py2 = cy1 + 7;
+            for (let i = 0; i < H; i++) {
+              const b = (i * hSteps + k) * 4;
+              const ox = Math.max(0, Math.max(px1 - hBoxes[b + 2]!, hBoxes[b]! - px2));
+              const oy = Math.max(0, Math.max(py1 - hBoxes[b + 3]!, hBoxes[b + 1]! - py2));
+              if (ox === 0 && oy === 0) stage1Cost += k <= 1 ? 1e9 : 2e7 / (k + 1);
+              else {
+                const d2 = ox * ox + oy * oy;
+                if (d2 < 600) stage1Cost += 400 / (d2 + 8) / (k * 0.4 + 1);
+              }
+            }
+          }
+        } else {
+          cx1 = Math.max(minX, Math.min(maxX, p.x + dx1 * 5));
+          cy1 = Math.max(minY, Math.min(maxY, p.y + dy1 * 5));
+        }
+
+        let bestCont = Infinity;
+        for (const [dx2, dy2] of moves5) {
+          let cx = cx1;
+          let cy = cy1;
+          let cont = 0;
+          if (inv <= 10) {
+            for (let k = 5; k < hSteps; k++) {
+              cx = Math.max(minX, Math.min(maxX, cx + dx2));
+              cy = Math.max(minY, Math.min(maxY, cy + dy2));
+              const px1 = cx + 5;
+              const px2 = cx + 35;
+              const py1 = cy - 7;
+              const py2 = cy + 7;
+              for (let i = 0; i < H; i++) {
+                const b = (i * hSteps + k) * 4;
+                const ox = Math.max(0, Math.max(px1 - hBoxes[b + 2]!, hBoxes[b]! - px2));
+                const oy = Math.max(0, Math.max(py1 - hBoxes[b + 3]!, hBoxes[b + 1]! - py2));
+                if (ox === 0 && oy === 0) cont += 5e6 / (k + 1);
+                else {
+                  const d2 = ox * ox + oy * oy;
+                  if (d2 < 500) cont += 180 / (d2 + 8) / (k * 0.4 + 1);
+                }
+              }
+            }
+          } else {
+            cx = Math.max(minX, Math.min(maxX, cx1 + dx2 * 9));
+            cy = Math.max(minY, Math.min(maxY, cy1 + dy2 * 9));
+          }
+          if (cy < topBorder) cont += (topBorder - cy) * 4;
+          if (cy > botBorder) cont += (cy - botBorder) * 4;
+          if (cx < minX + 36) cont += (minX + 36 - cx) * 4;
+          if (!enigma && cx > 420) cont += (cx - 420) * 3;
+          if (cont < bestCont) bestCont = cont;
+        }
+
+        const total = stage1Cost + bestCont + Math.hypot((x1 - desiredX) * 0.45, y1 - desiredY) * 1.0;
+        if (total < bestScore) {
+          bestScore = total;
+          bestDx = dx1;
+          bestDy = dy1;
+        }
+      }
+
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
       t.game.keyUp(VK_UP);
       t.game.keyUp(VK_DOWN);
-      if (p) {
-        const hazards = t.game.room.all.filter(
-          (i) => isChildOf(i.object, ebulletParent) || isChildOf(i.object, enemyParent),
-        );
-        const close = hazards.filter((h) => Math.hypot(h.x - p.x, h.y - p.y) < 105);
-        if (close.length > 0) {
-          let upDanger = 0;
-          let downDanger = 0;
-          for (const h of close) {
-            const dy = h.y - p.y;
-            const w = 1 / Math.max(8, Math.hypot(h.x - p.x, dy));
-            if (dy < 0) upDanger += w;
-            else downDanger += w;
-          }
-          if (upDanger > downDanger && p.y < 320) t.game.keyDown(VK_DOWN);
-          else if (p.y > 40) t.game.keyDown(VK_UP);
-          else t.game.keyDown(VK_DOWN);
-          if (p.x > 40) t.game.keyDown(VK_LEFT);
-        } else {
-          if (p.x > 55) t.game.keyDown(VK_LEFT);
-          else if (p.x < 30) t.game.keyDown(VK_RIGHT);
-          const boss = curEnemies.find((e) => isChildOf(e.object, bossParent) && Number(e.vars.energie) > 0);
-          const tgt = boss ?? curEnemies.find((e) => e.x > p.x) ?? curEnemies[0];
-          if (tgt) {
-            const bn = pack.objects[tgt.object]!.name;
-            const aimY =
-              bn === "beakboss"
-                ? 240
-                : isChildOf(tgt.object, bossParent)
-                  ? Math.min(310, tgt.y + 80)
-                  : tgt.y;
-            if (p.y < aimY - 6 && p.y < 320) t.game.keyDown(VK_DOWN);
-            else if (p.y > aimY + 6 && p.y > 40) t.game.keyDown(VK_UP);
-          }
-        }
-        t.game.keyDown(VK_Z);
-        const beforeB = t.all("bullet").length;
-        if (s % 16 === 0 && Number(p.vars.missiles) > 0) t.tap(VK_X);
-        else if (close.length >= 4 && Number(p.vars.bombs) > 0 && Number(p.vars.rage) === 0) t.tap(VK_C);
-        else t.game.step();
-        if (t.all("bullet").length > beforeB) bulletsSpawned++;
+      if (bestDx < 0) t.game.keyDown(VK_LEFT);
+      else if (bestDx > 0) t.game.keyDown(VK_RIGHT);
+      if (bestDy < 0) t.game.keyDown(VK_UP);
+      else if (bestDy > 0) t.game.keyDown(VK_DOWN);
+
+      const aligned = !!tgt && p.y >= tgt.y1 - 8 && p.y <= tgt.y2 + 8;
+      const isBossFight = !!tgt && tgt.prio >= 2;
+      const bossVulnerable = !tgt || tgt.name !== "eggboss_center" || Number(tgt.inst.vars.open) === 1;
+      const lvl2ArmorVulnerable =
+        !tgt || !tgt.name.startsWith("lvl2_") || Number(tgt.inst.vars.reload ?? 0) > Number(tgt.inst.vars.limit ?? 0);
+
+      const beforeB = t.all("bullet").length;
+      if (
+        aligned &&
+        isBossFight &&
+        bossVulnerable &&
+        lvl2ArmorVulnerable &&
+        Number(p.vars.bombs) > 0 &&
+        Number(p.vars.rage) === 0 &&
+        (tgt.name.startsWith("lvl2_") || Number(tgt.inst.vars.energie) >= 80)
+      ) {
+        t.game.keyUp(VK_Z);
+        t.tap(VK_C);
+      } else if (
+        aligned &&
+        isBossFight &&
+        bossVulnerable &&
+        lvl2ArmorVulnerable &&
+        Number(p.vars.missiles) > 0 &&
+        Number(p.vars.reload) === 0 &&
+        Number(p.vars.rage) === 0
+      ) {
+        t.game.keyUp(VK_Z);
+        t.tap(VK_X);
       } else {
+        t.game.keyDown(VK_Z);
         t.game.step();
       }
-      if (bossesDefeated.has("giant") && bossesDefeated.has("beeboss") && killedEnemyIds.size >= 40) break;
+      if (t.all("bullet").length > beforeB) bulletsSpawned++;
     }
     t.game.keyUp(VK_LEFT);
     t.game.keyUp(VK_RIGHT);
@@ -284,10 +563,50 @@ describe("Akuchizoku", () => {
     t.game.keyUp(VK_Z);
 
     expect(t.ended()).toBe(false);
-    expect(bulletsSpawned).toBeGreaterThan(50);
-    expect(killedEnemyIds.size).toBeGreaterThanOrEqual(40);
-    expect(bossesDefeated.has("giant")).toBe(true);
-    expect(bossesDefeated.has("beeboss")).toBe(true);
+    expect(bulletsSpawned).toBeGreaterThan(200);
+    for (const rm of [
+      "room1",
+      "institute_intro",
+      "meeting_grant",
+      "the_hangar1",
+      "room0",
+      "hospital1",
+      "the_hangar2",
+      "level2_room",
+      "hospital2",
+      "the_hangar3",
+      "room4",
+      "room9",
+    ]) {
+      expect(roomsVisited.has(rm)).toBe(true);
+    }
+    for (const boss of [
+      "giant",
+      "beeboss",
+      "beakboss",
+      "twobears",
+      "neckboss",
+      "hoverhead",
+      "eggboss_center",
+      "lvl2_enemy1",
+      "lvl2_crab",
+      "lvl2_barracuda",
+      "lvl2_enemy3",
+      "lvl2_plane",
+      "lvl2_enemy2",
+      "lvl2_squid",
+      "circlelv1",
+      "squarelv1",
+      "boss1_lvl3",
+      "boss2_lvl3",
+      "boss3_lvl3",
+      "boss4_lvl3",
+      "boss5_lvl3",
+    ]) {
+      expect(bossesSeen.has(boss)).toBe(true);
+    }
+    expect(t.room()).toBe("room9");
+    expect(t.all("endofdemo").length).toBe(1);
     expect(t.game.ignoredErrorCount).toBe(0);
   }, { timeout: 60000 });
 });
