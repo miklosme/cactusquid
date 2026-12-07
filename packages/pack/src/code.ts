@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { resolveResourceStems } from "./names.ts";
 
 /** All the code of a dump, for tools that check it without building a pack. */
 export interface DumpCode {
@@ -27,10 +28,12 @@ export function readCode(dump: string): DumpCode {
   const files = (kind: string, extension: string) => {
     const dir = join(dump, kind);
     if (!existsSync(dir)) return [];
-    return readdirSync(dir)
-      .filter((f) => f.endsWith(extension))
-      .sort()
-      .map((f) => ({ name: f.slice(0, -extension.length), text: readFileSync(join(dir, f), "latin1") }));
+    const out: { name: string; text: string }[] = [];
+    for (const entry of resolveResourceStems(game.resources?.[kind] ?? [])) {
+      const path = join(dir, `${entry.stem}${extension}`);
+      if (existsSync(path)) out.push({ name: entry.name, text: readFileSync(path, "latin1") });
+    }
+    return out;
   };
   const actions = new Set<string>();
 

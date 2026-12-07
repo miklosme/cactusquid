@@ -135,3 +135,335 @@ export class NullGfx implements Gfx {
     if (ms > 0) this.waitedMs += ms;
   }
 }
+
+/**
+ * What the runner needs from a tracker / stream music player (for DLL music libraries such as
+ * BASS/BGM, FMOD/jbfmod, SuperSound and SXMS). Handles are positive integers returned by `load`;
+ * volume is normalized to `[0, 1]`, pan to `[-1, 1]`, and time / duration / position are in
+ * seconds unless stated otherwise.
+ */
+export interface MusicPort {
+  /** Loads a music file by filename. Returns a handle >= 1, or 0 on failure. */
+  load(filename: string): number;
+  /** Unloads a previously loaded track handle. */
+  unload(handle: number): void;
+  /** True if `handle` refers to a currently loaded track. */
+  isLoaded(handle: number): boolean;
+  /** Starts playing `handle` from the beginning (or restarts if already playing). */
+  play(handle: number, loop: boolean): void;
+  /** Stops `handle` and resets its playback position to the start. */
+  stop(handle: number): void;
+  /** Pauses `handle` without resetting its position. */
+  pause(handle: number): void;
+  /** Resumes a paused `handle` (or starts it if stopped). */
+  resume(handle: number): void;
+  /** True if `handle` is actively playing (not stopped and not paused). */
+  isPlaying(handle: number): boolean;
+  /** True if `handle` is currently paused. */
+  isPaused(handle: number): boolean;
+  /** True if `handle` is configured to loop. */
+  isLooping(handle: number): boolean;
+  /** Updates whether `handle` loops when it reaches the end. */
+  setLooping(handle: number, loop: boolean): void;
+  /** Sets the track's volume in `[0, 1]`. */
+  setVolume(handle: number, volume: number): void;
+  /** Returns the track's current volume in `[0, 1]`. */
+  getVolume(handle: number): number;
+  /** Fades the track's volume to `targetVolume` (`[0, 1]`) over `durationMs` milliseconds. */
+  fadeVolume(handle: number, targetVolume: number, durationMs: number): void;
+  /** True if a volume fade is currently in progress on `handle`. */
+  isFading(handle: number): boolean;
+  /** Sets stereo pan in `[-1, 1]` (0 = center). */
+  setPan(handle: number, pan: number): void;
+  /** Returns stereo pan in `[-1, 1]`. */
+  getPan(handle: number): number;
+  /** Sets playback frequency / sample rate in Hz. */
+  setFrequency(handle: number, hz: number): void;
+  /** Returns playback frequency / sample rate in Hz. */
+  getFrequency(handle: number): number;
+  /** Sets master volume in `[0, 1]` across all tracks. */
+  setMasterVolume(volume: number): void;
+  /** Returns master volume in `[0, 1]`. */
+  getMasterVolume(): number;
+  /** Returns track duration in seconds, or 0 if unknown. */
+  getDuration(handle: number): number;
+  /** Returns current playback position in seconds. */
+  getPosition(handle: number): number;
+  /** Seeks to `seconds` from the start of the track. */
+  setPosition(handle: number, seconds: number): void;
+  /** Returns current tracker order (song position), or 0. */
+  getOrder(handle: number): number;
+  /** Seeks to tracker `order`. */
+  setOrder(handle: number, order: number): void;
+  /** Returns current tracker pattern index, or 0. */
+  getPattern(handle: number): number;
+  /** Returns current tracker row within the pattern, or 0. */
+  getRow(handle: number): number;
+  /** Returns current tracker BPM, or 125. */
+  getBpm(handle: number): number;
+  /** Returns current tracker speed (ticks per row), or 6. */
+  getSpeed(handle: number): number;
+  /** Returns the number of orders in the module, or 0. */
+  getNumOrders(handle: number): number;
+  /** Returns the number of patterns in the module, or 0. */
+  getNumPatterns(handle: number): number;
+  /** Returns the number of channels in the module, or 0. */
+  getNumChannels(handle: number): number;
+  /** Returns the FFT spectrum magnitude at bin `band` (`0..511`) in `[0, 1]`. */
+  getSpectrum(band: number): number;
+  /** Advances any time-based state (such as volume fades) by `dtSeconds`. */
+  tick(dtSeconds: number): void;
+  /** Stops and unloads all tracks, resetting player state. */
+  close(): void;
+}
+
+interface SilentTrack {
+  filename: string;
+  playing: boolean;
+  paused: boolean;
+  loop: boolean;
+  volume: number;
+  fadeStart: number;
+  fadeTarget: number;
+  fadeDuration: number;
+  fadeElapsed: number;
+  fading: boolean;
+  pan: number;
+  frequency: number;
+  position: number;
+  order: number;
+  row: number;
+}
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+/**
+ * Silent default `MusicPort` for headless runs and before a browser module player is wired in.
+ * Keeps all playback, volume, fade and seek state that games read back.
+ */
+export class SilentMusic implements MusicPort {
+  private nextHandle = 1;
+  private readonly tracks = new Map<number, SilentTrack>();
+  private masterVolume = 1;
+
+  load(filename: string): number {
+    if (!filename) return 0;
+    const handle = this.nextHandle++;
+    this.tracks.set(handle, {
+      filename,
+      playing: false,
+      paused: false,
+      loop: false,
+      volume: 1,
+      fadeStart: 1,
+      fadeTarget: 1,
+      fadeDuration: 0,
+      fadeElapsed: 0,
+      fading: false,
+      pan: 0,
+      frequency: 44100,
+      position: 0,
+      order: 0,
+      row: 0,
+    });
+    return handle;
+  }
+
+  unload(handle: number): void {
+    this.tracks.delete(handle);
+  }
+
+  isLoaded(handle: number): boolean {
+    return this.tracks.has(handle);
+  }
+
+  play(handle: number, loop: boolean): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    t.playing = true;
+    t.paused = false;
+    t.loop = loop;
+    t.position = 0;
+    t.order = 0;
+    t.row = 0;
+  }
+
+  stop(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    t.playing = false;
+    t.paused = false;
+    t.position = 0;
+    t.order = 0;
+    t.row = 0;
+  }
+
+  pause(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (!t || !t.playing) return;
+    t.paused = true;
+  }
+
+  resume(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    if (t.paused) {
+      t.paused = false;
+    } else if (!t.playing) {
+      t.playing = true;
+      t.paused = false;
+    }
+  }
+
+  isPlaying(handle: number): boolean {
+    const t = this.tracks.get(handle);
+    return !!t && t.playing && !t.paused;
+  }
+
+  isPaused(handle: number): boolean {
+    const t = this.tracks.get(handle);
+    return !!t && t.playing && t.paused;
+  }
+
+  isLooping(handle: number): boolean {
+    return this.tracks.get(handle)?.loop ?? false;
+  }
+
+  setLooping(handle: number, loop: boolean): void {
+    const t = this.tracks.get(handle);
+    if (t) t.loop = loop;
+  }
+
+  setVolume(handle: number, volume: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    t.volume = clamp01(volume);
+    t.fading = false;
+  }
+
+  getVolume(handle: number): number {
+    return this.tracks.get(handle)?.volume ?? 0;
+  }
+
+  fadeVolume(handle: number, targetVolume: number, durationMs: number): void {
+    const t = this.tracks.get(handle);
+    if (!t) return;
+    const target = clamp01(targetVolume);
+    if (durationMs <= 0) {
+      t.volume = target;
+      t.fading = false;
+      return;
+    }
+    t.fadeStart = t.volume;
+    t.fadeTarget = target;
+    t.fadeDuration = durationMs / 1000;
+    t.fadeElapsed = 0;
+    t.fading = true;
+  }
+
+  isFading(handle: number): boolean {
+    return this.tracks.get(handle)?.fading ?? false;
+  }
+
+  setPan(handle: number, pan: number): void {
+    const t = this.tracks.get(handle);
+    if (t) t.pan = Math.max(-1, Math.min(1, pan));
+  }
+
+  getPan(handle: number): number {
+    return this.tracks.get(handle)?.pan ?? 0;
+  }
+
+  setFrequency(handle: number, hz: number): void {
+    const t = this.tracks.get(handle);
+    if (t) t.frequency = hz;
+  }
+
+  getFrequency(handle: number): number {
+    return this.tracks.get(handle)?.frequency ?? 44100;
+  }
+
+  setMasterVolume(volume: number): void {
+    this.masterVolume = clamp01(volume);
+  }
+
+  getMasterVolume(): number {
+    return this.masterVolume;
+  }
+
+  getDuration(_handle: number): number {
+    return 0;
+  }
+
+  getPosition(handle: number): number {
+    return this.tracks.get(handle)?.position ?? 0;
+  }
+
+  setPosition(handle: number, seconds: number): void {
+    const t = this.tracks.get(handle);
+    if (t) t.position = Math.max(0, seconds);
+  }
+
+  getOrder(handle: number): number {
+    return this.tracks.get(handle)?.order ?? 0;
+  }
+
+  setOrder(handle: number, order: number): void {
+    const t = this.tracks.get(handle);
+    if (t) t.order = Math.max(0, Math.trunc(order));
+  }
+
+  getPattern(_handle: number): number {
+    return 0;
+  }
+
+  getRow(handle: number): number {
+    return this.tracks.get(handle)?.row ?? 0;
+  }
+
+  getBpm(_handle: number): number {
+    return 125;
+  }
+
+  getSpeed(_handle: number): number {
+    return 6;
+  }
+
+  getNumOrders(_handle: number): number {
+    return 0;
+  }
+
+  getNumPatterns(_handle: number): number {
+    return 0;
+  }
+
+  getNumChannels(_handle: number): number {
+    return 0;
+  }
+
+  getSpectrum(_band: number): number {
+    return 0;
+  }
+
+  tick(dtSeconds: number): void {
+    if (dtSeconds <= 0) return;
+    for (const t of this.tracks.values()) {
+      if (t.playing && !t.paused) t.position += dtSeconds;
+      if (t.fading) {
+        t.fadeElapsed += dtSeconds;
+        if (t.fadeElapsed >= t.fadeDuration) {
+          t.volume = t.fadeTarget;
+          t.fading = false;
+        } else {
+          const frac = t.fadeElapsed / t.fadeDuration;
+          t.volume = t.fadeStart + (t.fadeTarget - t.fadeStart) * frac;
+        }
+      }
+    }
+  }
+
+  close(): void {
+    this.tracks.clear();
+    this.masterVolume = 1;
+  }
+}

@@ -18,6 +18,8 @@ export interface GamePack {
   scripts: (PackScript | null)[];
   objects: (PackObject | null)[];
   rooms: (PackRoom | null)[];
+  /** Music files carried in the pack's `music/` folder (from `dump/included/` and loose game audio). */
+  music?: { name: string; file: string }[];
   /** Resource kinds present in the dump that the pack does not carry yet (paths, timelines). */
   unsupported: string[];
 }
