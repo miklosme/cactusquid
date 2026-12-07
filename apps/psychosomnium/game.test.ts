@@ -68,7 +68,7 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
   for (let s = 0; s < maxSteps && !t.ended(); s++) {
     const r = t.room();
     roomsVisited.add(r);
-    const dying = t.all("death").length > 0;
+    const dying = t.all("death").some((d) => Number(d.vars.on) !== 0);
     if (dying && !wasDying) deaths++;
     wasDying = dying;
     if (dying) {
@@ -104,13 +104,12 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
     const blocks = t.game.room.all.filter((i) => isChildOf(i.object, blockParent));
     const dangers = t.game.room.all.filter((i) => isChildOf(i.object, dangerParent));
     const hasBlockAt = (cx: number, cy: number) =>
-      blocks.some(
-        (b) =>
-          cx >= b.x &&
-          cx <= b.x + 17 * Math.abs(b.image_xscale) &&
-          cy >= b.y &&
-          cy <= b.y + 17 * Math.abs(b.image_yscale),
-      );
+      blocks.some((b) => {
+        const spr = pack.sprites[b.sprite_index];
+        const w = (spr?.width ?? 32) * Math.abs(b.image_xscale);
+        const h = (spr?.height ?? 32) * Math.abs(b.image_yscale);
+        return cx >= b.x && cx <= b.x + w && cy >= b.y && cy <= b.y + h;
+      });
     const hasDangerNear = (cx: number, cy: number) =>
       dangers.some(
         (d) => cx >= d.x - 10 && cx <= d.x + 42 && cy >= d.y - 10 && cy <= d.y + 42,
@@ -125,7 +124,14 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
     const dangerAhead =
       !sacrifice && (hasDangerNear(p.x + 22 * dir, p.y) || hasDangerNear(p.x + 22 * dir, p.y + 12));
     const dangerAbove =
-      hasDangerNear(p.x, p.y - 56) || hasDangerNear(p.x + 16, p.y - 56) || hasDangerNear(p.x, p.y - 80);
+      hasDangerNear(p.x, p.y - 32) ||
+      hasDangerNear(p.x + 16, p.y - 32) ||
+      hasDangerNear(p.x, p.y - 56) ||
+      hasDangerNear(p.x + 16, p.y - 56) ||
+      hasDangerNear(p.x, p.y - 84) ||
+      hasDangerNear(p.x + 16, p.y - 84) ||
+      hasDangerNear(p.x, p.y - 112) ||
+      hasDangerNear(p.x + 16, p.y - 112);
     const onGround =
       hasBlockAt(p.x, p.y + 18) || hasBlockAt(p.x - 10, p.y + 18) || hasBlockAt(p.x + 10, p.y + 18);
 
@@ -148,13 +154,27 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
     const dropHere =
       !goLeft && !onGround && blockBelow && safeHereBelow && (dangerRightBelow || (p.vspeed > 0 && islandEndBelow));
 
+    const fallingSpike = dangers.some(
+      (d) => d.vspeed > 0 && d.y < p.y + 12 && d.x > p.x - 10 && d.x < p.x + 34,
+    );
+
     t.game.keyUp(VK_LEFT);
     t.game.keyUp(VK_RIGHT);
-    if (goLeft) t.game.keyDown(VK_LEFT);
+    if (goLeft || fallingSpike) t.game.keyDown(VK_LEFT);
     else if (!dropHere) t.game.keyDown(VK_RIGHT);
 
+    const anyCeilingSpike = dangers.some((d) => d.y < p.y - 16 && Math.abs(d.x - p.x) < 64);
+    const safeDropAhead =
+      anyCeilingSpike &&
+      !floorAhead &&
+      (hasBlockAt(p.x + 12 * dir, p.y + 52) || hasBlockAt(p.x + 12 * dir, p.y + 84)) &&
+      !hasDangerNear(p.x + 12 * dir, p.y + 36);
     const wantUp =
-      !goLeft && !sacrifice && !dropHere && ((onGround && (wallAhead || !floorAhead || dangerAhead)) || (p.vspeed < 0 && !dangerAbove));
+      !goLeft &&
+      !fallingSpike &&
+      !sacrifice &&
+      !dropHere &&
+      ((onGround && (wallAhead || (!floorAhead && !safeDropAhead) || dangerAhead)) || (p.vspeed < 0 && !dangerAbove));
     if (wantUp && !holdingUp) {
       t.game.keyDown(VK_UP);
       holdingUp = true;
@@ -163,7 +183,6 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
       holdingUp = false;
     }
     t.game.step();
-    if (roomsVisited.has("room7") && deaths > 0 && maxSteps <= 6000) break;
   }
   t.game.keyUp(VK_LEFT);
   t.game.keyUp(VK_RIGHT);

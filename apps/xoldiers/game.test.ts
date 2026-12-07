@@ -131,7 +131,7 @@ describe("xOLDIERS", () => {
     expect(t.music.played).toContainEqual({ room: "rmBriefing1", file: "flies_in_my_eyes.mod", loop: true });
   });
 
-  test("Quit ends the game, and Start Game clears rmLevel1 and rmLevel2 into heavytraffic by play", () => {
+  test("Quit ends the game, and Start Game clears rmLevel1, rmLevel2, and heavytraffic into multiplechoice by play", () => {
     const tQuit = play();
     toMenu(tQuit);
     tQuit.tap(VK_DOWN);
@@ -156,18 +156,24 @@ describe("xOLDIERS", () => {
     expect(p0.x).toBeGreaterThan(x0);
     expect(t.names()).toContain("bullet");
 
-    // Throw a grenade with C and take cover with X.
+    // In original player.gml:47-55, keyboard C begins with `exit`, so C spawns no grenade;
+    // holding X lays the soldier prone (sprPlayerLay) and releasing restores sprPlayer.
     t.tap(VK_C);
+    expect(t.all("grenade").length).toBe(0);
     t.game.keyDown(VK_X);
-    t.steps(5);
+    t.steps(3);
+    expect(p0.sprite_index).toBe(Number(t.game.constants.get("sprPlayerLay")));
     t.game.keyUp(VK_X);
+    t.steps(1);
+    expect(p0.sprite_index).toBe(Number(t.game.constants.get("sprPlayer")));
 
-    // Clear rmLevel1 (all castles destroyed) -> rmBriefing2 -> rmLevel2 -> BriefingTraffic -> heavytraffic.
+    // Clear rmLevel1 -> rmBriefing2 -> rmLevel2 -> BriefingTraffic -> heavytraffic -> BriefingChoice -> multiplechoice.
     let maxScore = 0;
     let level1Cleared = false;
     let level2Cleared = false;
+    let heavyTrafficCleared = false;
     const roomsVisited = new Set<string>([t.room()]);
-    for (let s = 0; s < 12000 && !t.ended(); s++) {
+    for (let s = 0; s < 16000 && !t.ended(); s++) {
       const r = t.room();
       roomsVisited.add(r);
       if (r === "rmMenu" || r.toLowerCase().includes("briefing")) {
@@ -179,6 +185,7 @@ describe("xOLDIERS", () => {
       if (castles.length === 0 && players.length > 0) {
         if (r === "rmLevel1") level1Cleared = true;
         if (r === "rmLevel2") level2Cleared = true;
+        if (r === "heavytraffic") heavyTrafficCleared = true;
         t.tap(VK_ENTER);
         continue;
       }
@@ -191,26 +198,32 @@ describe("xOLDIERS", () => {
       if (sc > maxScore) maxScore = sc;
 
       const pl = players[0]!;
-      const target = t.all("enemy")[0] ?? castles[0]!;
+      const target = castles[0]!;
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
       t.game.keyUp(VK_UP);
       t.game.keyUp(VK_DOWN);
-      const dist = Math.hypot(pl.x - target.x, pl.y - target.y);
-      if (dist > 110) {
-        if (pl.x < target.x - 20) t.game.keyDown(VK_RIGHT);
-        else if (pl.x > target.x + 20) t.game.keyDown(VK_LEFT);
-      } else if (dist < 60) {
-        if (pl.x < target.x) t.game.keyDown(VK_LEFT);
-        else t.game.keyDown(VK_RIGHT);
+      if (r === "heavytraffic") {
+        // Flank north of the tank wall (y=84) to x=384, slip through y=132 past carfactory (x=432), then shoot castle centers (y+8).
+        const destX = pl.x < 384 && pl.y > 100 ? pl.x : target.x - 90;
+        const destY = pl.x < 384 ? 84 : target.y + 8;
+        if (pl.x < destX - 6) t.game.keyDown(VK_RIGHT);
+        else if (pl.x > destX + 6) t.game.keyDown(VK_LEFT);
+        if (pl.y < destY - 3) t.game.keyDown(VK_DOWN);
+        else if (pl.y > destY + 3) t.game.keyDown(VK_UP);
+      } else {
+        const closeEnemy = t.all("enemy").find((e) => Math.hypot(e.x - pl.x, e.y - pl.y) < 120 && e.x > pl.x - 10);
+        const tgt = closeEnemy ?? target;
+        const desiredX = tgt.x - 75;
+        if (pl.x < desiredX - 10) t.game.keyDown(VK_RIGHT);
+        else if (pl.x > desiredX + 10) t.game.keyDown(VK_LEFT);
+        if (pl.y < tgt.y - 6) t.game.keyDown(VK_DOWN);
+        else if (pl.y > tgt.y + 6) t.game.keyDown(VK_UP);
       }
-      if (pl.y < target.y - 6) t.game.keyDown(VK_DOWN);
-      else if (pl.y > target.y + 6) t.game.keyDown(VK_UP);
       if (s % 6 < 3) t.game.keyDown(VK_Z);
       else t.game.keyUp(VK_Z);
-      if (s % 45 === 0) t.tap(VK_C);
-      else t.game.step();
-      if (roomsVisited.has("heavytraffic") && maxScore > 5000) break;
+      t.game.step();
+      if (roomsVisited.has("multiplechoice")) break;
     }
     t.game.keyUp(VK_LEFT);
     t.game.keyUp(VK_RIGHT);
@@ -220,10 +233,13 @@ describe("xOLDIERS", () => {
 
     expect(level1Cleared).toBe(true);
     expect(level2Cleared).toBe(true);
+    expect(heavyTrafficCleared).toBe(true);
     expect(roomsVisited.has("rmBriefing2")).toBe(true);
     expect(roomsVisited.has("rmLevel2")).toBe(true);
     expect(roomsVisited.has("BriefingTraffic")).toBe(true);
     expect(roomsVisited.has("heavytraffic")).toBe(true);
+    expect(roomsVisited.has("BriefingChoice")).toBe(true);
+    expect(roomsVisited.has("multiplechoice")).toBe(true);
     expect(Number(t.game.globals.gamescore)).toBeGreaterThan(0);
     expect(maxScore).toBeGreaterThan(5000);
     expect(t.music.played).toContainEqual({ room: "rmLevel1", file: "curt_cool_-_violence.mod", loop: true });

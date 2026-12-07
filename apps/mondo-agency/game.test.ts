@@ -244,7 +244,109 @@ function playToShieldsLevel(t: ReturnType<typeof play>) {
   steerTo(t, 212, 184, "getgun_level");
   waitForRoom(t, "shields_level", visited);
 
-  return { visited, shortDistanceDoorOn, gotGun, bulletsSeen, hitEffects: hitIds.size, activatorsCleared, gunDoorOn };
+  // 5. shields_level: walk around the central pillar/deaddroids to nativeinvasion (288, 120),
+  // shoot the initial angry_native + all 12 wave natives, then enter door -> tower_level.
+  const sprNativeDie = t.game.constants.get("native_die");
+  const approachWaypoints: [number, number][] = [[16, 64], [288, 64], [288, 104]];
+  let wpIdx = 0;
+  let shootCd = 0;
+  let aiming = false;
+  for (let s = 0; s < 4000 && t.room() === "shields_level"; s++) {
+    const door = t.all("door")[0];
+    if (door && Number(door.vars.on) === 1 && Number(t.all("atmosphere")[0]?.vars.dead ?? 0) === 0) break;
+    const p = t.all("player")[0];
+    const curNi = t.all("nativeinvasion")[0];
+    if (!p || !curNi) { t.game.step(); continue; }
+    if (shootCd > 0) shootCd--;
+    const natives = t.all("angry_native").filter((n) => n.sprite_index !== sprNativeDie);
+    const nearest = natives.length > 0
+      ? natives.reduce((a, b) => (Math.hypot(a.x - p.x, a.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y) ? a : b))
+      : null;
+    const nearestDist = nearest ? Math.hypot(nearest.x - p.x, nearest.y - p.y) : 1e9;
+
+    if (nearest && (nearestDist < 160 || Number(curNi.vars.start) === 1)) {
+      if (!aiming) {
+        t.game.mouseDown(MB_RIGHT);
+        aiming = true;
+      }
+      const desired = ((Math.atan2(p.y - nearest.y, nearest.x - p.x) * 180) / Math.PI + 360) % 360;
+      const cur = ((p.direction % 360) + 360) % 360;
+      let diff = desired - cur;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      const zdiff = 0 - Number(p.vars.zdir ?? 0);
+      t.game.mouseMoveDelta(
+        Math.max(-20, Math.min(20, -diff * 2)),
+        Math.max(-20, Math.min(20, -zdiff * 2)),
+      );
+      if (Math.abs(diff) < 3 && Math.abs(zdiff) < 3 && nearestDist < 220 && shootCd === 0) {
+        t.game.mouseDown(MB_LEFT);
+        t.game.step();
+        t.game.mouseUp(MB_LEFT);
+        shootCd = 8;
+        continue;
+      }
+      if (nearestDist < 35 && Math.abs(diff) < 30) {
+        t.game.keyDown(VK_S);
+        t.game.step();
+        t.game.keyUp(VK_S);
+        continue;
+      }
+      t.game.step();
+    } else if (Number(curNi.vars.start) === 0) {
+      if (aiming) {
+        t.game.mouseUp(MB_RIGHT);
+        aiming = false;
+      }
+      while (wpIdx < approachWaypoints.length && Math.hypot(approachWaypoints[wpIdx]![0] - p.x, approachWaypoints[wpIdx]![1] - p.y) < 8) {
+        wpIdx++;
+      }
+      const [tx, ty] = wpIdx < approachWaypoints.length ? approachWaypoints[wpIdx]! : [curNi.x, curNi.y];
+      const err = faceTarget(t, tx, ty);
+      if (err < 5) t.game.keyDown(VK_W);
+      t.game.step();
+      t.game.keyUp(VK_W);
+    } else {
+      t.game.step();
+    }
+  }
+  if (aiming) {
+    t.game.mouseUp(MB_RIGHT);
+    t.steps(20);
+  }
+  const shieldsDoorOn = Number(t.all("door")[0]?.vars.on) === 1;
+  const shieldsDoor = t.all("door")[0];
+  if (shieldsDoorOn && shieldsDoor) {
+    for (const [tx, ty] of [[288, 64], [16, 64], [16, 120], [shieldsDoor.x, shieldsDoor.y]] as const) {
+      steerTo(t, tx, ty, "shields_level", 1200);
+    }
+    // Walk right onto door center and stand there while dist counts down to 0 -> room_goto_next().
+    for (let i = 0; i < 60 && t.room() === "shields_level"; i++) {
+      const p = t.all("player")[0];
+      if (!p) break;
+      const d = Math.hypot(shieldsDoor.x - p.x, shieldsDoor.y - p.y);
+      if (d > 1.5) {
+        const err = faceTarget(t, shieldsDoor.x, shieldsDoor.y);
+        if (err < 5) t.game.keyDown(VK_W);
+        t.game.step();
+        t.game.keyUp(VK_W);
+      } else {
+        t.game.step();
+      }
+    }
+    waitForRoom(t, "tower_level", visited);
+  }
+
+  return {
+    visited,
+    shortDistanceDoorOn,
+    gotGun,
+    bulletsSeen,
+    hitEffects: hitIds.size,
+    activatorsCleared,
+    gunDoorOn,
+    shieldsDoorOn,
+  };
 }
 
 describe("Mondo Agency", () => {
@@ -296,7 +398,7 @@ describe("Mondo Agency", () => {
     expect(Number(t.game.globals.gun ?? 0)).toBe(0);
   });
 
-  test("natural progression: play through startroom, toptobottom, shortdistance, earn gun and shoot activators in getgun_level into shields_level", () => {
+  test("natural progression: play through startroom, toptobottom, shortdistance, getgun_level, and shields_level native invasion into tower_level", () => {
     const t = play(1);
     const res = playToShieldsLevel(t);
 
@@ -306,6 +408,8 @@ describe("Mondo Agency", () => {
     expect(res.hitEffects).toBeGreaterThanOrEqual(1);
     expect(res.activatorsCleared).toBe(4);
     expect(res.gunDoorOn).toBe(true);
+    expect(res.shieldsDoorOn).toBe(true);
+    expect(t.room()).toBe("tower_level");
     for (const r of [
       "menuroom",
       "startroom",
@@ -321,11 +425,15 @@ describe("Mondo Agency", () => {
       "shields_talk",
       "shields_title",
       "shields_level",
+      "tower_talk",
+      "tower_title",
+      "tower_level",
     ]) {
       expect(res.visited.has(r)).toBe(true);
     }
-    expect(t.room()).toBe("shields_level");
+    expect(t.room()).toBe("tower_level");
     expect(t.gfx.totalD3dDraws).toBeGreaterThan(5000);
+    expect(t.game.ignoredErrorCount).toBe(0);
   }, { timeout: 30000 });
 
   test("room sweep: every room plays 600 steps without error", () => {

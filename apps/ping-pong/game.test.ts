@@ -78,7 +78,7 @@ describe("Ping Pong", () => {
     expect(t.ended()).toBe(true);
   });
 
-  test("single player: navigate options into gameplay, serve, rally, win a match, and lose a match", () => {
+  test("single player: beat all four opponents to the DINO WINS ending and return to intro", () => {
     const t = play(1);
     goFromIntroToOptions(t);
 
@@ -98,21 +98,22 @@ describe("Ping Pong", () => {
     t.tap(VK_Z);
     expect(t.all("objBall").length).toBe(1);
 
-    // Play actively to win at least one point and eventually beat Bunk (objEnemy1 -> objEnemy2).
-    let reachedEnemy2 = false;
-    let maxScore1 = 0;
-    for (let s = 0; s < 12000; s++) {
+    const opponentsSeen = new Set<number>();
+    let finalScore1 = 0;
+    let finalScore2 = 0;
+    for (let s = 0; s < 50000; s++) {
+      if (t.room() === "intro") break;
       const p = t.all("objLeftPlayer")[0];
       const ball = t.all("objBall")[0];
       const gp = t.all("objGameplay")[0];
       if (!p || !gp) break;
-      const s1 = Number(gp.vars.score1 ?? 0);
-      if (s1 > maxScore1) maxScore1 = s1;
-      if (t.all("objEnemy2").length > 0) {
-        reachedEnemy2 = true;
-        break;
+      for (let i = 1; i <= 4; i++) {
+        if (t.all(`objEnemy${i}`).length > 0) opponentsSeen.add(i);
       }
-      // Serve when ready, or swing when ball approaches left player.
+      if (t.all("objEnemy4").length > 0) {
+        finalScore1 = Number(gp.vars.score1 ?? 0);
+        finalScore2 = Number(gp.vars.score2 ?? 0);
+      }
       const sprServe = t.game.constants.get("sprLeftPlayerServe");
       if (p.sprite_index === sprServe) {
         t.tap(VK_Z);
@@ -124,21 +125,39 @@ describe("Ping Pong", () => {
         t.game.step();
       }
     }
-    expect(maxScore1).toBeGreaterThan(0);
-    expect(reachedEnemy2).toBe(true);
+    expect([...opponentsSeen].sort()).toEqual([1, 2, 3, 4]);
+    expect(Number(t.game.globals.matches)).toBe(4);
+    expect(finalScore1).toBe(11);
+    expect(finalScore2).toBeLessThan(11);
+    expect(t.room()).toBe("intro");
+    expect(t.game.ignoredErrorCount).toBe(0);
+  });
 
-    // Now stop hitting the ball so the enemy scores to 11 and triggers GAME OVER -> intro.
+  test("single player: losing a match triggers GAME OVER and returns to intro", () => {
+    const t = play(1);
+    goFromIntroToOptions(t);
+    t.tap(VK_ENTER);
+    t.steps(2);
+    t.tap(VK_ENTER);
+    t.steps(2);
+    t.tap(VK_ENTER);
+    t.steps(2);
+    expect(t.room()).toBe("gameplay");
+
+    let maxScore2 = 0;
     for (let s = 0; s < 12000; s++) {
       if (t.room() === "intro") break;
       const p = t.all("objLeftPlayer")[0];
+      const gp = t.all("objGameplay")[0];
+      if (gp) maxScore2 = Math.max(maxScore2, Number(gp.vars.score2 ?? 0));
       const sprServe = t.game.constants.get("sprLeftPlayerServe");
       if (p && p.sprite_index === sprServe) {
-        // Serve straight out or let enemy win
         t.tap(VK_Z);
       } else {
         t.game.step();
       }
     }
+    expect(maxScore2).toBe(11);
     expect(t.room()).toBe("intro");
   });
 
