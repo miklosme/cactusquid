@@ -180,7 +180,7 @@ describe("surfaces", () => {
     expect(global(g, "p_in")).toBe(0x00ff00);
     expect(global(g, "p_surf")).toBe(0x00ff00);
     expect(global(g, "p_oob")).toBe(0);
-    expect(global(g, "p_neg")).toBe(0);
+    expect(global(g, "p_neg")).toBe(0x00ff00);
     expect(global(g, "p_miss")).toBe(0);
     expect(global(g, "p_blue")).toBe(0xff0000);
 

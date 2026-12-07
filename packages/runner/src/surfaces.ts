@@ -66,8 +66,11 @@ export class Surfaces {
 
   getPixel(id: number, x: number, y: number): number {
     const s = this.map.get(id);
-    if (!s || x < 0 || y < 0 || x >= s.width || y >= s.height) return 0;
-    return this.g.gfx.surfaceGetPixel(id, x, y);
+    if (!s) return 0;
+    const cx = Math.max(0, x);
+    const cy = Math.max(0, y);
+    if (cx >= s.width || cy >= s.height) return 0;
+    return this.g.gfx.surfaceGetPixel(id, cx, cy);
   }
 
   /** Draws a sub-rectangle `(left, top, width, height)` of a surface at `(x, y)` with scale, rotation and per-corner colours. */

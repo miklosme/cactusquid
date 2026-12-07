@@ -43,7 +43,7 @@ export class Fonts {
       rangeEnd: 127,
       page: -1 - imageId,
     });
-    this.g.gfx.imageCreate?.(imageId, raster.width, raster.height, raster.rgba);
+    this.g.gfx.imageCreate(imageId, raster.width, raster.height, raster.rgba);
     this.defaultFont = { font: raster.font, imageId };
     return raster.font;
   }
@@ -88,13 +88,13 @@ export class Fonts {
       rangeEnd: last,
       page: -1 - imageId,
     });
-    this.g.gfx.imageCreate?.(imageId, raster.width, raster.height, raster.rgba);
+    this.g.gfx.imageCreate(imageId, raster.width, raster.height, raster.rgba);
     return { font: raster.font, imageId };
   }
 
   freeEntry(entry: FontEntry | null): void {
     if (entry && entry.imageId !== null) {
-      this.g.gfx.imageFree?.(entry.imageId);
+      this.g.gfx.imageFree(entry.imageId);
       entry.imageId = null;
     }
   }

@@ -177,14 +177,12 @@ export class Dialogs {
   }
 
   private resolveDialogFont(spec: FontSpec, slot: "text" | "button"): PackFont {
-    // Before a renderer implements `imageCreate`, fall back to the baked default font on a regular atlas page.
-    if (!this.g.gfx.imageCreate) return this.g.fonts.getDefault();
     const bold = (spec.style & 1) !== 0;
     const italic = (spec.style & 2) !== 0;
     const key = `${spec.name}|${spec.size}|${bold ? 1 : 0}|${italic ? 1 : 0}`;
     const existing = slot === "text" ? this.cachedTextFont : this.cachedButtonFont;
     if (existing && existing.key === key) return existing.font;
-    if (existing && existing.imageId !== null) this.g.gfx.imageFree?.(existing.imageId);
+    if (existing && existing.imageId !== null) this.g.gfx.imageFree(existing.imageId);
     const entry = this.g.fonts.createDynamic(`__msg_${slot}`, spec.name, spec.size, bold, italic, 32, 255);
     const cached: CachedDialogFont = { key, font: entry.font, imageId: entry.imageId };
     if (slot === "text") this.cachedTextFont = cached;

@@ -27,15 +27,12 @@ void main() {
 
 /** Bytes per vertex: x, y, u, v as floats, then RGBA as four bytes. */
 const VERTEX_SIZE = 20;
-const WHITE_PAGE = -1;
-const SURFACE_PAGE_BASE = -2;
 
-interface Surface {
-  width: number;
-  height: number;
-  tex: WebGLTexture;
-  fbo: WebGLFramebuffer;
-}
+const TEX_WHITE = 0;
+const TEX_ATLAS = 1;
+const TEX_IMAGE = 2;
+const TEX_SURFACE = 3;
+
 const PRIM_TRIANGLES = 0;
 const PRIM_LINES = 1;
 const PRIM_POINTS = 2;
@@ -52,19 +49,46 @@ interface View {
   angle: number;
 }
 
+interface GpuSurface {
+  width: number;
+  height: number;
+  tex: WebGLTexture | null;
+  fbo: WebGLFramebuffer | null;
+}
+
+interface GpuImage {
+  width: number;
+  height: number;
+  rgba: Uint8Array;
+  tex: WebGLTexture | null;
+}
+
 type Op =
-  | { kind: "draw"; view: View; page: number; prim: number; blend: number; linear: boolean; first: number; count: number }
-  | { kind: "clear"; view: View; color: number; alpha: number };
+  | { kind: "frameBegin"; windowW: number; windowH: number }
+  | { kind: "view"; view: View }
+  | { kind: "clear"; color: number; alpha: number }
+  | { kind: "blend"; mode: number }
+  | { kind: "interp"; linear: boolean }
+  | { kind: "draw"; texKind: number; texId: number; prim: number; first: number; count: number }
+  | { kind: "surfaceCreate"; id: number; width: number; height: number }
+  | { kind: "surfaceFree"; id: number }
+  | { kind: "surfaceSetTarget"; id: number }
+  | { kind: "surfaceResetTarget" }
+  | { kind: "surfaceCopy"; dstId: number; dx: number; dy: number; srcId: number; sx: number; sy: number; w: number; h: number }
+  | { kind: "imageCreate"; id: number; width: number; height: number; rgba: Uint8Array }
+  | { kind: "imageFree"; id: number }
+  | { kind: "windowColor"; color: number };
 
 type QueueItem =
-  | { kind: "present"; windowW: number; windowH: number; ops: Op[]; vertices: Uint8Array | null }
+  | { kind: "ops"; ops: Op[]; vertices: Uint8Array | null; present: boolean }
   | { kind: "wait"; ms: number }
   | { kind: "action"; fn: () => void };
 
 /**
- * Draws the runner's quads with WebGL2. A frame is recorded as a list of batches and executed at
- * `frameEnd`, so it can be drawn again after the canvas is resized without re-running game code.
- * The game window is letterboxed into the canvas and rasterised at the canvas's own resolution.
+ * Draws the runner's commands with WebGL2 through one ordered command stream.
+ * Every drawing, state, surface, image and timing call is recorded in order and executed in order
+ * at playback (or flushed on demand for `surfaceGetPixel` / `screenRead`), so surfaces drawn to
+ * the screen and later mutated or freed always show the contents they had when drawn.
  */
 export class WebGLGfx implements Gfx {
   private gl!: WebGL2RenderingContext;
@@ -80,7 +104,11 @@ export class WebGLGfx implements Gfx {
   private backTex!: WebGLTexture;
   private backW = 0;
   private backH = 0;
+  private selfCopyTex: WebGLTexture | null = null;
+  private selfCopyW = 0;
+  private selfCopyH = 0;
 
+  // Record-side staging buffer and metadata (used to compute UVs before playback).
   private buffer = new ArrayBuffer(VERTEX_SIZE * 6 * 1024);
   private floats = new Float32Array(this.buffer);
   private words = new Uint32Array(this.buffer);
@@ -88,20 +116,22 @@ export class WebGLGfx implements Gfx {
   private ops: Op[] = [];
   private current: Extract<Op, { kind: "draw" }> | null = null;
   private queue: QueueItem[] = [];
-  private view: View = { x: 0, y: 0, w: 1, h: 1, portX: 0, portY: 0, portW: 1, portH: 1, angle: 0 };
-  private blend: number = BM.NORMAL;
-  private linear = false;
-  private windowW = 1;
-  private windowH = 1;
+  private recBlend: number = BM.NORMAL;
+  private recLinear = false;
+  private recSurfaces = new Map<number, { width: number; height: number }>();
+  private recImages = new Map<number, { width: number; height: number }>();
+
+  // Playback-side GPU state (persists across segments and survives context loss).
+  private gpuWindowW = 1;
+  private gpuWindowH = 1;
+  private gpuView: View = { x: 0, y: 0, w: 1, h: 1, portX: 0, portY: 0, portW: 1, portH: 1, angle: 0 };
+  private gpuBlend: number = BM.NORMAL;
+  private gpuLinear = false;
+  private gpuWindowColor = 0;
+  private gpuTargetId: number | null = null;
+  private gpuSurfaces = new Map<number, GpuSurface>();
+  private gpuImages = new Map<number, GpuImage>();
   private dirty = false;
-  private surfaces = new Map<number, Surface>();
-  private activeSurface: Surface | null = null;
-  private surfVao!: WebGLVertexArrayObject;
-  private surfVbo!: WebGLBuffer;
-  private readonly surfBuffer = new ArrayBuffer(VERTEX_SIZE * 6);
-  private readonly surfFloats = new Float32Array(this.surfBuffer);
-  private readonly surfWords = new Uint32Array(this.surfBuffer);
-  private readonly surfBytes = new Uint8Array(this.surfBuffer);
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -169,63 +199,74 @@ export class WebGLGfx implements Gfx {
     };
     this.nearest = sampler(gl.NEAREST);
     this.linearSampler = sampler(gl.LINEAR);
-    this.surfaces.clear();
-    this.activeSurface = null;
-    this.surfVao = gl.createVertexArray()!;
-    this.surfVbo = gl.createBuffer()!;
-    gl.bindVertexArray(this.surfVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.surfVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, VERTEX_SIZE * 6, gl.STREAM_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.enableVertexAttribArray(1);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, VERTEX_SIZE, 0);
-    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, VERTEX_SIZE, 8);
-    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, VERTEX_SIZE, 16);
-    gl.bindVertexArray(null);
+
     this.backFbo = gl.createFramebuffer()!;
     this.backTex = gl.createTexture()!;
     this.backW = 0;
     this.backH = 0;
+    this.selfCopyTex = null;
+    this.selfCopyW = 0;
+    this.selfCopyH = 0;
+
+    // On context restore, re-allocate every live surface FBO (cleared to transparent black, matching
+    // GM's volatile VRAM surfaces while keeping ids valid for games that omit surface_exists checks)
+    // and re-upload every live run-time image from its retained RGBA bytes (GM managed sprites).
+    for (const s of this.gpuSurfaces.values()) {
+      const allocated = this.allocSurfaceGpu(s.width, s.height);
+      s.tex = allocated.tex;
+      s.fbo = allocated.fbo;
+    }
+    for (const img of this.gpuImages.values()) {
+      const tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, img.width, img.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, img.rgba);
+      img.tex = tex;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
   }
 
+  private allocSurfaceGpu(width: number, height: number): { tex: WebGLTexture; fbo: WebGLFramebuffer } {
+    const gl = this.gl;
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fbo = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    return { tex, fbo };
+  }
+
+  // ---- Gfx recording methods -------------------------------------------------------------------
+
   frameBegin(windowWidth: number, windowHeight: number): void {
-    this.windowW = windowWidth;
-    this.windowH = windowHeight;
+    this.pushOp({ kind: "frameBegin", windowW: windowWidth, windowH: windowHeight });
   }
 
   setView(x: number, y: number, w: number, h: number, portX: number, portY: number, portW: number, portH: number, angle: number): void {
-    this.view = { x, y, w, h, portX, portY, portW, portH, angle };
-    this.current = null;
+    this.pushOp({ kind: "view", view: { x, y, w, h, portX, portY, portW, portH, angle } });
   }
 
   clear(color: number, alpha: number): void {
-    if (this.activeSurface) {
-      const gl = this.gl;
-      if (gl.isContextLost()) return;
-      const s = this.activeSurface;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
-      gl.disable(gl.SCISSOR_TEST);
-      gl.viewport(0, 0, s.width, s.height);
-      gl.clearColor((color & 255) / 255, ((color >> 8) & 255) / 255, ((color >> 16) & 255) / 255, alpha);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      return;
-    }
-    this.ops.push({ kind: "clear", view: this.view, color, alpha });
-    this.current = null;
+    this.pushOp({ kind: "clear", color, alpha });
   }
 
   setBlendMode(mode: number): void {
-    if (mode === this.blend) return;
-    this.blend = mode;
-    this.current = null;
+    if (mode === this.recBlend) return;
+    this.recBlend = mode;
+    this.pushOp({ kind: "blend", mode });
   }
 
   setInterpolation(on: boolean): void {
-    if (on === this.linear) return;
-    this.linear = on;
-    this.current = null;
+    if (on === this.recLinear) return;
+    this.recLinear = on;
+    this.pushOp({ kind: "interp", linear: on });
   }
 
   quad(
@@ -234,20 +275,32 @@ export class WebGLGfx implements Gfx {
     c0: number, c1: number, c2: number, c3: number,
     alpha: number,
   ): void {
+    let texKind = TEX_WHITE;
+    let texId = 0;
     let u0 = 0, v0 = 0, u1 = 0, v1 = 0;
     if (img) {
-      const p = this.pages[img.page]!;
-      u0 = img.x / p.width;
-      v0 = img.y / p.height;
-      u1 = (img.x + img.w) / p.width;
-      v1 = (img.y + img.h) / p.height;
+      if (img.page >= 0) {
+        const p = this.pages[img.page];
+        if (!p) return;
+        texKind = TEX_ATLAS;
+        texId = img.page;
+        u0 = img.x / p.width;
+        v0 = img.y / p.height;
+        u1 = (img.x + img.w) / p.width;
+        v1 = (img.y + img.h) / p.height;
+      } else {
+        const id = -1 - img.page;
+        const dim = this.recImages.get(id);
+        if (!dim) return;
+        texKind = TEX_IMAGE;
+        texId = id;
+        u0 = img.x / dim.width;
+        v0 = img.y / dim.height;
+        u1 = (img.x + img.w) / dim.width;
+        v1 = (img.y + img.h) / dim.height;
+      }
     }
-    if (this.activeSurface) {
-      const tex = img ? this.textures[img.page]! : this.white;
-      this.drawToActiveSurface(tex, u0, v0, u1, v1, x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2, c3, alpha);
-      return;
-    }
-    const op = this.batch(img ? img.page : WHITE_PAGE, PRIM_TRIANGLES, 6);
+    const op = this.batch(texKind, texId, PRIM_TRIANGLES, 6);
     const k0 = this.packColor(c0, alpha);
     const k1 = this.packColor(c1, alpha);
     const k2 = this.packColor(c2, alpha);
@@ -266,7 +319,7 @@ export class WebGLGfx implements Gfx {
     x1: number, y1: number, c1: number, a1: number,
     x2: number, y2: number, c2: number, a2: number,
   ): void {
-    const op = this.batch(WHITE_PAGE, PRIM_TRIANGLES, 3);
+    const op = this.batch(TEX_WHITE, 0, PRIM_TRIANGLES, 3);
     this.vertex(x0, y0, 0, 0, this.packColor(c0, a0));
     this.vertex(x1, y1, 0, 0, this.packColor(c1, a1));
     this.vertex(x2, y2, 0, 0, this.packColor(c2, a2));
@@ -277,22 +330,172 @@ export class WebGLGfx implements Gfx {
     x0: number, y0: number, c0: number, a0: number,
     x1: number, y1: number, c1: number, a1: number,
   ): void {
-    const op = this.batch(WHITE_PAGE, PRIM_LINES, 2);
+    const op = this.batch(TEX_WHITE, 0, PRIM_LINES, 2);
     this.vertex(x0 + 0.5, y0 + 0.5, 0, 0, this.packColor(c0, a0));
     this.vertex(x1 + 0.5, y1 + 0.5, 0, 0, this.packColor(c1, a1));
     op.count += 2;
   }
 
   point(x: number, y: number, c: number, a: number): void {
-    const op = this.batch(WHITE_PAGE, PRIM_POINTS, 1);
+    const op = this.batch(TEX_WHITE, 0, PRIM_POINTS, 1);
     this.vertex(x + 0.5, y + 0.5, 0, 0, this.packColor(c, a));
     op.count += 1;
   }
 
-  private batch(page: number, prim: number, verts: number): Extract<Op, { kind: "draw" }> {
+  surfaceCreate(id: number, width: number, height: number): void {
+    this.recSurfaces.set(id, { width, height });
+    this.pushOp({ kind: "surfaceCreate", id, width, height });
+  }
+
+  surfaceFree(id: number): void {
+    this.recSurfaces.delete(id);
+    this.pushOp({ kind: "surfaceFree", id });
+  }
+
+  surfaceSetTarget(id: number): void {
+    if (!this.recSurfaces.has(id)) return;
+    this.pushOp({ kind: "surfaceSetTarget", id });
+  }
+
+  surfaceResetTarget(): void {
+    this.pushOp({ kind: "surfaceResetTarget" });
+  }
+
+  surfaceQuad(
+    id: number,
+    sx: number, sy: number, sw: number, sh: number,
+    x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
+    c0: number, c1: number, c2: number, c3: number,
+    alpha: number,
+  ): void {
+    const src = this.recSurfaces.get(id);
+    if (!src) return;
+    const u0 = sx / src.width;
+    const v0 = sy / src.height;
+    const u1 = (sx + sw) / src.width;
+    const v1 = (sy + sh) / src.height;
+    const op = this.batch(TEX_SURFACE, id, PRIM_TRIANGLES, 6);
+    const k0 = this.packColor(c0, alpha);
+    const k1 = this.packColor(c1, alpha);
+    const k2 = this.packColor(c2, alpha);
+    const k3 = this.packColor(c3, alpha);
+    this.vertex(x0, y0, u0, v0, k0);
+    this.vertex(x1, y1, u1, v0, k1);
+    this.vertex(x2, y2, u1, v1, k2);
+    this.vertex(x0, y0, u0, v0, k0);
+    this.vertex(x2, y2, u1, v1, k2);
+    this.vertex(x3, y3, u0, v1, k3);
+    op.count += 6;
+  }
+
+  surfaceCopy(dstId: number, dx: number, dy: number, srcId: number, sx: number, sy: number, w: number, h: number): void {
+    if (!this.recSurfaces.has(dstId) || !this.recSurfaces.has(srcId)) return;
+    this.pushOp({ kind: "surfaceCopy", dstId, dx, dy, srcId, sx, sy, w, h });
+  }
+
+  surfaceGetPixel(id: number, x: number, y: number): number {
+    this.flushForRead();
+    const s = this.gpuSurfaces.get(id);
+    if (!s || !s.fbo) return 0;
+    const cx = Math.max(0, Math.trunc(x));
+    const cy = Math.max(0, Math.trunc(y));
+    if (cx >= s.width || cy >= s.height) return 0;
+    const gl = this.gl;
+    if (gl.isContextLost()) return 0;
+    const px = new Uint8Array(4);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, s.fbo);
+    gl.readPixels(cx, cy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    return px[0]! | (px[1]! << 8) | (px[2]! << 16);
+  }
+
+  screenRead(x: number, y: number, w: number, h: number): Uint8Array {
+    const rw = Math.max(0, Math.trunc(w));
+    const rh = Math.max(0, Math.trunc(h));
+    const out = new Uint8Array(rw * rh * 4);
+    if (rw === 0 || rh === 0) return out;
+    this.flushForRead();
+    const gl = this.gl;
+    if (gl.isContextLost()) return out;
+    this.ensureBackbuffer(this.gpuWindowW, this.gpuWindowH);
+    const ix = Math.trunc(x);
+    const iy = Math.trunc(y);
+    const x0 = Math.max(0, ix);
+    const y0 = Math.max(0, iy);
+    const x1 = Math.min(this.backW, ix + rw);
+    const y1 = Math.min(this.backH, iy + rh);
+    const cw = x1 - x0;
+    const ch = y1 - y0;
+    if (cw <= 0 || ch <= 0) return out;
+    const tmp = new Uint8Array(cw * ch * 4);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.backFbo);
+    gl.readPixels(x0, this.backH - y1, cw, ch, gl.RGBA, gl.UNSIGNED_BYTE, tmp);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    // WebGL readPixels returns rows bottom-to-top; flip vertically to top-row-first.
+    const dstX = x0 - ix;
+    const dstY = y0 - iy;
+    const rowBytes = cw * 4;
+    for (let r = 0; r < ch; r++) {
+      const srcOff = (ch - 1 - r) * rowBytes;
+      const dstOff = ((dstY + r) * rw + dstX) * 4;
+      out.set(tmp.subarray(srcOff, srcOff + rowBytes), dstOff);
+    }
+    return out;
+  }
+
+  imageCreate(id: number, width: number, height: number, rgba: Uint8Array): void {
+    const copy = new Uint8Array(rgba);
+    this.recImages.set(id, { width, height });
+    this.pushOp({ kind: "imageCreate", id, width, height, rgba: copy });
+  }
+
+  imageFree(id: number): void {
+    this.recImages.delete(id);
+    this.pushOp({ kind: "imageFree", id });
+  }
+
+  setWindowColor(color: number): void {
+    this.pushOp({ kind: "windowColor", color: color & 0xffffff });
+  }
+
+  frameEnd(): void {
+    this.seal(true);
+  }
+
+  screenRefresh(): void {
+    this.seal(true);
+  }
+
+  wait(ms: number): void {
+    if (ms <= 0) return;
+    if (this.ops.length > 0) this.seal(false);
+    this.queue.push({ kind: "wait", ms });
+  }
+
+  /** Whether any `sleep` wait is still pending in the playback queue. */
+  isWaiting(): boolean {
+    return this.queue.some((item) => item.kind === "wait");
+  }
+
+  /** Schedules `fn` at the current point in playback if a `sleep` wait is ahead of it. */
+  enqueue(fn: () => void): boolean {
+    if (!this.isWaiting()) return false;
+    if (this.ops.length > 0) this.seal(false);
+    this.queue.push({ kind: "action", fn });
+    return true;
+  }
+
+  // ---- Staging helpers -------------------------------------------------------------------------
+
+  private pushOp(op: Op): void {
+    this.ops.push(op);
+    this.current = null;
+  }
+
+  private batch(texKind: number, texId: number, prim: number, verts: number): Extract<Op, { kind: "draw" }> {
     let op = this.current;
-    if (!op || op.page !== page || op.prim !== prim) {
-      op = this.current = { kind: "draw", view: this.view, page, prim, blend: this.blend, linear: this.linear, first: this.vertexCount, count: 0 };
+    if (!op || op.texKind !== texKind || op.texId !== texId || op.prim !== prim) {
+      op = this.current = { kind: "draw", texKind, texId, prim, first: this.vertexCount, count: 0 };
       this.ops.push(op);
     }
     while ((this.vertexCount + verts) * VERTEX_SIZE > this.buffer.byteLength) this.grow();
@@ -322,38 +525,32 @@ export class WebGLGfx implements Gfx {
     this.words = new Uint32Array(next);
   }
 
-  private sealPresent(): void {
+  private seal(present: boolean): void {
     const vertices = this.vertexCount > 0 ? new Uint8Array(this.buffer.slice(0, this.vertexCount * VERTEX_SIZE)) : null;
-    this.queue.push({ kind: "present", windowW: this.windowW, windowH: this.windowH, ops: this.ops, vertices });
+    this.queue.push({ kind: "ops", ops: this.ops, vertices, present });
     this.ops = [];
     this.vertexCount = 0;
     this.current = null;
-    this.dirty = true;
+    if (present) this.dirty = true;
   }
 
-  frameEnd(): void {
-    this.sealPresent();
+  /** Executes all recorded GPU ops up to now so synchronous pixel readbacks see them in order. */
+  private flushForRead(): void {
+    if (this.ops.length > 0) this.seal(false);
+    if (this.queue.length === 0) return;
+    const remaining: QueueItem[] = [];
+    for (const item of this.queue) {
+      if (item.kind === "ops") {
+        this.executeOps(item);
+        if (item.present) this.dirty = true;
+      } else {
+        remaining.push(item);
+      }
+    }
+    this.queue = remaining;
   }
 
-  screenRefresh(): void {
-    this.sealPresent();
-  }
-
-  wait(ms: number): void {
-    if (ms > 0) this.queue.push({ kind: "wait", ms });
-  }
-
-  /** Whether any `sleep` wait is still pending in the playback queue. */
-  isWaiting(): boolean {
-    return this.queue.some((item) => item.kind === "wait");
-  }
-
-  /** Schedules `fn` at the current point in playback if a `sleep` wait is ahead of it. */
-  enqueue(fn: () => void): boolean {
-    if (!this.isWaiting()) return false;
-    this.queue.push({ kind: "action", fn });
-    return true;
-  }
+  // ---- Playback & presentation -----------------------------------------------------------------
 
   /**
    * Advances recorded `screen_refresh` / `sleep` playback by `dtMs` milliseconds and blits the
@@ -361,27 +558,27 @@ export class WebGLGfx implements Gfx {
    */
   advancePlayback(dtMs: number): boolean {
     let remaining = Math.max(0, dtMs);
-    let drew = false;
+    let presented = false;
     while (this.queue.length > 0) {
       const head = this.queue[0]!;
-      if (head.kind === "present") {
+      if (head.kind === "ops") {
         this.queue.shift();
-        this.renderToBackbuffer(head);
-        drew = true;
+        this.executeOps(head);
+        if (head.present) presented = true;
       } else if (head.kind === "action") {
         this.queue.shift();
         head.fn();
       } else {
         if (remaining < head.ms) {
           head.ms -= remaining;
-          if (drew || this.dirty) this.redraw();
+          if (presented || this.dirty) this.redraw();
           return true;
         }
         remaining -= head.ms;
         this.queue.shift();
       }
     }
-    if (drew || this.dirty) this.redraw();
+    if (presented || this.dirty) this.redraw();
     return false;
   }
 
@@ -393,6 +590,7 @@ export class WebGLGfx implements Gfx {
   /** Frees the GPU resources. The canvas cannot be drawn to again. */
   dispose(): void {
     this.queue = [];
+    this.ops = [];
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
@@ -413,76 +611,274 @@ export class WebGLGfx implements Gfx {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.backTex, 0);
     gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, bw, bh);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(
+      (this.gpuWindowColor & 255) / 255,
+      ((this.gpuWindowColor >> 8) & 255) / 255,
+      ((this.gpuWindowColor >> 16) & 255) / 255,
+      1,
+    );
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  private renderToBackbuffer(seg: Extract<QueueItem, { kind: "present" }>): void {
+  private ensureSelfCopyTex(w: number, h: number): WebGLTexture {
     const gl = this.gl;
-    if (gl.isContextLost()) return;
-    this.ensureBackbuffer(seg.windowW, seg.windowH);
-    if (seg.ops.length === 0) return;
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.backFbo);
-    gl.useProgram(this.program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-    if (seg.vertices) {
-      gl.bufferData(gl.ARRAY_BUFFER, seg.vertices, gl.DYNAMIC_DRAW);
+    if (!this.selfCopyTex) this.selfCopyTex = gl.createTexture()!;
+    if (this.selfCopyW !== w || this.selfCopyH !== h) {
+      this.selfCopyW = w;
+      this.selfCopyH = h;
+      gl.bindTexture(gl.TEXTURE_2D, this.selfCopyTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     }
+    return this.selfCopyTex;
+  }
+
+  private bindTargetAndView(): boolean {
+    const gl = this.gl;
+    const v = this.gpuView;
+    const cos = Math.cos((v.angle * Math.PI) / 180);
+    const sin = Math.sin((v.angle * Math.PI) / 180);
+    const sx = 2 / v.w;
+    const cx = v.x + v.w / 2;
+    const cy = v.y + v.h / 2;
+
+    if (this.gpuTargetId !== null) {
+      const s = this.gpuSurfaces.get(this.gpuTargetId);
+      if (!s || !s.fbo) return false;
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, s.fbo);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0, 0, s.width, s.height);
+      // Surface FBO row 0 is v = 0 (top), so y increases upward in NDC (+2 / view.h).
+      const sy = 2 / v.h;
+      gl.uniformMatrix3fv(this.uProjection, false, [
+        cos * sx, sin * sy, 0,
+        -sin * sx, cos * sy, 0,
+        (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
+      ]);
+      gl.uniform1f(this.uPointSize, Math.max(1, s.width / v.w));
+      return true;
+    }
+
+    this.ensureBackbuffer(this.gpuWindowW, this.gpuWindowH);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.backFbo);
     gl.enable(gl.SCISSOR_TEST);
-    gl.enable(gl.BLEND);
-    gl.activeTexture(gl.TEXTURE0);
+    const px = Math.round(v.portX);
+    const py = Math.round(v.portY);
+    const pw = Math.round(v.portW);
+    const ph = Math.round(v.portH);
+    gl.viewport(px, this.backH - py - ph, pw, ph);
+    gl.scissor(px, this.backH - py - ph, pw, ph);
+    // Backbuffer blits bottom-up to the canvas, so y increases downward in NDC (-2 / view.h).
+    const sy = -2 / v.h;
+    gl.uniformMatrix3fv(this.uProjection, false, [
+      cos * sx, sin * sy, 0,
+      -sin * sx, cos * sy, 0,
+      (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
+    ]);
+    gl.uniform1f(this.uPointSize, Math.max(1, v.portW / v.w));
+    return true;
+  }
 
-    const bh = this.backH;
-    let view: View | null = null;
-    for (const op of seg.ops) {
-      if (op.view !== view) {
-        view = op.view;
-        const px = Math.round(view.portX);
-        const py = Math.round(view.portY);
-        const pw = Math.round(view.portW);
-        const ph = Math.round(view.portH);
-        gl.viewport(px, bh - py - ph, pw, ph);
-        gl.scissor(px, bh - py - ph, pw, ph);
-        // Room coordinates to clip space: centre on the view, turn it, then scale; y points down.
-        const cos = Math.cos((view.angle * Math.PI) / 180);
-        const sin = Math.sin((view.angle * Math.PI) / 180);
-        const sx = 2 / view.w;
-        const sy = -2 / view.h;
-        const cx = view.x + view.w / 2;
-        const cy = view.y + view.h / 2;
-        gl.uniformMatrix3fv(this.uProjection, false, [
-          cos * sx, sin * sy, 0,
-          -sin * sx, cos * sy, 0,
-          (-cx * cos + cy * sin) * sx, (-cx * sin - cy * cos) * sy, 1,
-        ]);
-        // The back buffer has the window's own resolution, so a point is one view pixel.
-        gl.uniform1f(this.uPointSize, Math.max(1, view.portW / view.w));
-      }
-      if (op.kind === "clear") {
-        gl.clearColor((op.color & 255) / 255, ((op.color >> 8) & 255) / 255, ((op.color >> 16) & 255) / 255, op.alpha);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        continue;
-      }
-      // Game Maker blends straight (not premultiplied) alpha with these Direct3D factors.
-      if (op.blend === BM.ADD) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-      else if (op.blend === BM.MAX) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR);
-      else if (op.blend === BM.SUBTRACT) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
-      else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      const tex =
-        op.page === WHITE_PAGE
-          ? this.white
-          : op.page >= 0
-            ? this.textures[op.page]!
-            : this.surfaces.get(SURFACE_PAGE_BASE - op.page)?.tex;
-      if (!tex) continue;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.bindSampler(0, op.linear ? this.linearSampler : this.nearest);
-      const mode = op.prim === PRIM_LINES ? gl.LINES : op.prim === PRIM_POINTS ? gl.POINTS : gl.TRIANGLES;
-      gl.drawArrays(mode, op.first, op.count);
+  private executeOps(seg: Extract<QueueItem, { kind: "ops" }>): void {
+    if (seg.ops.length === 0) return;
+    const gl = this.gl;
+    const lost = gl.isContextLost();
+
+    if (!lost) {
+      gl.useProgram(this.program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+      if (seg.vertices) gl.bufferData(gl.ARRAY_BUFFER, seg.vertices, gl.DYNAMIC_DRAW);
+      gl.enable(gl.BLEND);
+      gl.activeTexture(gl.TEXTURE0);
     }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let stateDirty = true;
+    for (const op of seg.ops) {
+      switch (op.kind) {
+        case "frameBegin":
+          this.gpuWindowW = op.windowW;
+          this.gpuWindowH = op.windowH;
+          if (!lost && this.gpuTargetId === null) {
+            this.ensureBackbuffer(op.windowW, op.windowH);
+            stateDirty = true;
+          }
+          break;
+
+        case "view":
+          this.gpuView = op.view;
+          stateDirty = true;
+          break;
+
+        case "blend":
+          this.gpuBlend = op.mode;
+          break;
+
+        case "interp":
+          this.gpuLinear = op.linear;
+          break;
+
+        case "windowColor":
+          this.gpuWindowColor = op.color;
+          this.dirty = true;
+          break;
+
+        case "surfaceCreate": {
+          const prev = this.gpuSurfaces.get(op.id);
+          if (prev && !lost) {
+            if (prev.fbo) gl.deleteFramebuffer(prev.fbo);
+            if (prev.tex) gl.deleteTexture(prev.tex);
+          }
+          if (lost) {
+            this.gpuSurfaces.set(op.id, { width: op.width, height: op.height, tex: null, fbo: null });
+          } else {
+            const { tex, fbo } = this.allocSurfaceGpu(op.width, op.height);
+            this.gpuSurfaces.set(op.id, { width: op.width, height: op.height, tex, fbo });
+            stateDirty = true;
+          }
+          break;
+        }
+
+        case "surfaceFree": {
+          const s = this.gpuSurfaces.get(op.id);
+          if (s) {
+            this.gpuSurfaces.delete(op.id);
+            if (!lost) {
+              if (s.fbo) gl.deleteFramebuffer(s.fbo);
+              if (s.tex) gl.deleteTexture(s.tex);
+            }
+          }
+          if (this.gpuTargetId === op.id) {
+            this.gpuTargetId = null;
+            stateDirty = true;
+          }
+          break;
+        }
+
+        case "surfaceSetTarget": {
+          const s = this.gpuSurfaces.get(op.id);
+          if (s) {
+            this.gpuTargetId = op.id;
+            this.gpuView = { x: 0, y: 0, w: s.width, h: s.height, portX: 0, portY: 0, portW: s.width, portH: s.height, angle: 0 };
+            stateDirty = true;
+          }
+          break;
+        }
+
+        case "surfaceResetTarget":
+          this.gpuTargetId = null;
+          this.gpuView = {
+            x: 0, y: 0, w: this.gpuWindowW, h: this.gpuWindowH,
+            portX: 0, portY: 0, portW: this.gpuWindowW, portH: this.gpuWindowH, angle: 0,
+          };
+          stateDirty = true;
+          break;
+
+        case "surfaceCopy": {
+          if (lost) break;
+          const src = this.gpuSurfaces.get(op.srcId);
+          const dst = this.gpuSurfaces.get(op.dstId);
+          if (!src || !dst || !src.fbo || !dst.tex) break;
+          let { dx, dy, sx, sy, w, h } = op;
+          if (sx < 0) { dx -= sx; w += sx; sx = 0; }
+          if (sy < 0) { dy -= sy; h += sy; sy = 0; }
+          if (sx + w > src.width) w = src.width - sx;
+          if (sy + h > src.height) h = src.height - sy;
+          if (dx < 0) { sx -= dx; w += dx; dx = 0; }
+          if (dy < 0) { sy -= dy; h += dy; dy = 0; }
+          if (dx + w > dst.width) w = dst.width - dx;
+          if (dy + h > dst.height) h = dst.height - dy;
+          if (w <= 0 || h <= 0) break;
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, src.fbo);
+          gl.bindTexture(gl.TEXTURE_2D, dst.tex);
+          if (src === dst) {
+            const pixels = new Uint8Array(w * h * 4);
+            gl.readPixels(sx, sy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, dx, dy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          } else {
+            gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, dx, dy, sx, sy, w, h);
+          }
+          gl.bindTexture(gl.TEXTURE_2D, null);
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+          break;
+        }
+
+        case "imageCreate": {
+          const existing = this.gpuImages.get(op.id);
+          if (lost) {
+            this.gpuImages.set(op.id, { width: op.width, height: op.height, rgba: op.rgba, tex: null });
+          } else {
+            const tex = existing?.tex ?? gl.createTexture()!;
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, op.width, op.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, op.rgba);
+            gl.bindTexture(gl.TEXTURE_2D, null);
+            this.gpuImages.set(op.id, { width: op.width, height: op.height, rgba: op.rgba, tex });
+          }
+          break;
+        }
+
+        case "imageFree": {
+          const img = this.gpuImages.get(op.id);
+          if (img) {
+            this.gpuImages.delete(op.id);
+            if (!lost && img.tex) gl.deleteTexture(img.tex);
+          }
+          break;
+        }
+
+        case "clear": {
+          if (lost) break;
+          if (stateDirty) {
+            if (!this.bindTargetAndView()) break;
+            stateDirty = false;
+          }
+          gl.clearColor((op.color & 255) / 255, ((op.color >> 8) & 255) / 255, ((op.color >> 16) & 255) / 255, op.alpha);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          break;
+        }
+
+        case "draw": {
+          if (lost) break;
+          if (stateDirty) {
+            if (!this.bindTargetAndView()) break;
+            stateDirty = false;
+          }
+          let tex: WebGLTexture | null | undefined;
+          if (op.texKind === TEX_WHITE) {
+            tex = this.white;
+          } else if (op.texKind === TEX_ATLAS) {
+            tex = this.textures[op.texId];
+          } else if (op.texKind === TEX_IMAGE) {
+            tex = this.gpuImages.get(op.texId)?.tex;
+          } else if (op.texKind === TEX_SURFACE) {
+            const s = this.gpuSurfaces.get(op.texId);
+            if (!s || !s.tex) break;
+            if (this.gpuTargetId === op.texId && s.fbo) {
+              // Drawing a surface into itself: snapshot to a scratch texture to avoid a WebGL feedback loop.
+              const copy = this.ensureSelfCopyTex(s.width, s.height);
+              gl.bindFramebuffer(gl.READ_FRAMEBUFFER, s.fbo);
+              gl.bindTexture(gl.TEXTURE_2D, copy);
+              gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, s.width, s.height);
+              gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+              tex = copy;
+            } else {
+              tex = s.tex;
+            }
+          }
+          if (!tex) break;
+          // Game Maker blends straight (not premultiplied) alpha with these Direct3D factors.
+          if (this.gpuBlend === BM.ADD) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          else if (this.gpuBlend === BM.MAX) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR);
+          else if (this.gpuBlend === BM.SUBTRACT) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
+          else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.bindSampler(0, this.gpuLinear ? this.linearSampler : this.nearest);
+          const mode = op.prim === PRIM_LINES ? gl.LINES : op.prim === PRIM_POINTS ? gl.POINTS : gl.TRIANGLES;
+          gl.drawArrays(mode, op.first, op.count);
+          break;
+        }
+      }
+    }
+    if (!lost) gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
   }
 
   /** Blits the persistent backbuffer to the canvas, letterboxed with nearest-neighbour scaling. */
@@ -495,7 +891,12 @@ export class WebGLGfx implements Gfx {
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, cw, ch);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(
+      (this.gpuWindowColor & 255) / 255,
+      ((this.gpuWindowColor >> 8) & 255) / 255,
+      ((this.gpuWindowColor >> 16) & 255) / 255,
+      1,
+    );
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     const scale = Math.min(cw / this.backW, ch / this.backH);
@@ -507,169 +908,5 @@ export class WebGLGfx implements Gfx {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.backFbo);
     gl.blitFramebuffer(0, 0, this.backW, this.backH, dstX, dstY, dstX + dstW, dstY + dstH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
-  }
-
-  // ---- surfaces --------------------------------------------------------------------------------
-
-  surfaceCreate(id: number, width: number, height: number): void {
-    const gl = this.gl;
-    if (gl.isContextLost()) return;
-    const tex = gl.createTexture()!;
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    const fbo = gl.createFramebuffer()!;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.bindTexture(gl.TEXTURE_2D, null);
-    this.surfaces.set(id, { width, height, tex, fbo });
-  }
-
-  surfaceFree(id: number): void {
-    const s = this.surfaces.get(id);
-    if (!s) return;
-    if (this.activeSurface === s) this.activeSurface = null;
-    this.surfaces.delete(id);
-    const gl = this.gl;
-    if (gl.isContextLost()) return;
-    gl.deleteFramebuffer(s.fbo);
-    gl.deleteTexture(s.tex);
-  }
-
-  surfaceSetTarget(id: number): void {
-    const s = this.surfaces.get(id);
-    if (s) this.activeSurface = s;
-  }
-
-  surfaceResetTarget(): void {
-    this.activeSurface = null;
-  }
-
-  surfaceQuad(
-    id: number,
-    sx: number, sy: number, sw: number, sh: number,
-    x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
-    c0: number, c1: number, c2: number, c3: number,
-    alpha: number,
-  ): void {
-    const src = this.surfaces.get(id);
-    if (!src) return;
-    const u0 = sx / src.width;
-    const v0 = sy / src.height;
-    const u1 = (sx + sw) / src.width;
-    const v1 = (sy + sh) / src.height;
-    if (this.activeSurface) {
-      this.drawToActiveSurface(src.tex, u0, v0, u1, v1, x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2, c3, alpha);
-      return;
-    }
-    const op = this.batch(SURFACE_PAGE_BASE - id, PRIM_TRIANGLES, 6);
-    const k0 = this.packColor(c0, alpha);
-    const k1 = this.packColor(c1, alpha);
-    const k2 = this.packColor(c2, alpha);
-    const k3 = this.packColor(c3, alpha);
-    this.vertex(x0, y0, u0, v0, k0);
-    this.vertex(x1, y1, u1, v0, k1);
-    this.vertex(x2, y2, u1, v1, k2);
-    this.vertex(x0, y0, u0, v0, k0);
-    this.vertex(x2, y2, u1, v1, k2);
-    this.vertex(x3, y3, u0, v1, k3);
-    op.count += 6;
-  }
-
-  surfaceCopy(dstId: number, dx: number, dy: number, srcId: number, sx: number, sy: number, w: number, h: number): void {
-    const src = this.surfaces.get(srcId);
-    const dst = this.surfaces.get(dstId);
-    if (!src || !dst) return;
-    const gl = this.gl;
-    if (gl.isContextLost()) return;
-    if (sx < 0) { dx -= sx; w += sx; sx = 0; }
-    if (sy < 0) { dy -= sy; h += sy; sy = 0; }
-    if (sx + w > src.width) w = src.width - sx;
-    if (sy + h > src.height) h = src.height - sy;
-    if (dx < 0) { sx -= dx; w += dx; dx = 0; }
-    if (dy < 0) { sy -= dy; h += dy; dy = 0; }
-    if (dx + w > dst.width) w = dst.width - dx;
-    if (dy + h > dst.height) h = dst.height - dy;
-    if (w <= 0 || h <= 0) return;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, src.fbo);
-    gl.bindTexture(gl.TEXTURE_2D, dst.tex);
-    if (src === dst) {
-      const pixels = new Uint8Array(w * h * 4);
-      gl.readPixels(sx, sy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, dx, dy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-    } else {
-      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, dx, dy, sx, sy, w, h);
-    }
-    gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
-  }
-
-  surfaceGetPixel(id: number, x: number, y: number): number {
-    const s = this.surfaces.get(id);
-    if (!s || x < 0 || y < 0 || x >= s.width || y >= s.height) return 0;
-    const gl = this.gl;
-    if (gl.isContextLost()) return 0;
-    const px = new Uint8Array(4);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, s.fbo);
-    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
-    return px[0]! | (px[1]! << 8) | (px[2]! << 16);
-  }
-
-  /** Renders one quad directly into the currently targeted surface FBO (top-left origin, y down). */
-  private drawToActiveSurface(
-    tex: WebGLTexture,
-    u0: number, v0: number, u1: number, v1: number,
-    x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
-    c0: number, c1: number, c2: number, c3: number,
-    alpha: number,
-  ): void {
-    const gl = this.gl;
-    const s = this.activeSurface;
-    if (!s || gl.isContextLost()) return;
-    const a = Math.max(0, Math.min(255, Math.round(alpha * 255))) << 24;
-    const k0 = ((c0 & 0xffffff) | a) >>> 0;
-    const k1 = ((c1 & 0xffffff) | a) >>> 0;
-    const k2 = ((c2 & 0xffffff) | a) >>> 0;
-    const k3 = ((c3 & 0xffffff) | a) >>> 0;
-    const put = (idx: number, x: number, y: number, u: number, v: number, color: number) => {
-      const i = idx * 5;
-      this.surfFloats[i] = x;
-      this.surfFloats[i + 1] = y;
-      this.surfFloats[i + 2] = u;
-      this.surfFloats[i + 3] = v;
-      this.surfWords[i + 4] = color;
-    };
-    put(0, x0, y0, u0, v0, k0);
-    put(1, x1, y1, u1, v0, k1);
-    put(2, x2, y2, u1, v1, k2);
-    put(3, x0, y0, u0, v0, k0);
-    put(4, x2, y2, u1, v1, k2);
-    put(5, x3, y3, u0, v1, k3);
-
-    gl.useProgram(this.program);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
-    gl.disable(gl.SCISSOR_TEST);
-    gl.viewport(0, 0, s.width, s.height);
-    // Map surface (0, 0) to FBO row 0 (v = 0) so surface textures match atlas texture orientation.
-    gl.uniformMatrix3fv(this.uProjection, false, [
-      2 / s.width, 0, 0,
-      0, 2 / s.height, 0,
-      -1, -1, 1,
-    ]);
-    gl.enable(gl.BLEND);
-    if (this.blend === BM.ADD) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    else if (this.blend === BM.MAX) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR);
-    else if (this.blend === BM.SUBTRACT) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR);
-    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.bindSampler(0, this.linear ? this.linearSampler : this.nearest);
-    gl.bindVertexArray(this.surfVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.surfVbo);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.surfBytes);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    gl.bindVertexArray(null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 }

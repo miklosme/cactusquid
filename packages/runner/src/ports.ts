@@ -67,12 +67,14 @@ export interface Gfx {
   ): void;
   /** Draws a single pixel at `(x, y)` with BGR colour and alpha. */
   point(x: number, y: number, c: number, a: number): void;
-  /** Sets the colour (Game Maker BGR) of the window area outside the views' ports (`window_set_color`). */
-  setWindowColor?(color: number): void;
+  /** Reads the window pixels `(x, y, w, h)` as drawn so far, in drawing order, as RGBA bytes, top row first. */
+  screenRead(x: number, y: number, w: number, h: number): Uint8Array;
   /** Creates or replaces run-time image `id` from RGBA bytes. An `AtlasRect` with `page: -1 - id` refers to it in `quad`. */
-  imageCreate?(id: number, width: number, height: number, rgba: Uint8Array): void;
+  imageCreate(id: number, width: number, height: number, rgba: Uint8Array): void;
   /** Frees run-time image `id`. */
-  imageFree?(id: number): void;
+  imageFree(id: number): void;
+  /** Sets the colour (Game Maker BGR) of the window area outside the views' ports (`window_set_color`). */
+  setWindowColor(color: number): void;
 }
 
 /** What the runner needs from a sound device. Sounds are named by resource index. */
@@ -104,8 +106,8 @@ export class NullGfx implements Gfx {
   surfaceQuads = 0;
   refreshes = 0;
   waitedMs = 0;
-  windowColor = 0;
   images = new Map<number, { width: number; height: number; rgba: Uint8Array }>();
+  windowColor = 0;
   frameBegin(): void {
     this.quads = 0;
     this.surfaceQuads = 0;
@@ -152,7 +154,10 @@ export class NullGfx implements Gfx {
   }
   surfaceGetPixel(id: number, x: number, y: number): number {
     const s = this.surfaces.get(id);
-    if (!s || x < 0 || y < 0 || x >= s.width || y >= s.height) return 0;
+    if (!s) return 0;
+    const cx = Math.max(0, x);
+    const cy = Math.max(0, y);
+    if (cx >= s.width || cy >= s.height) return 0;
     return s.clearColor;
   }
   screenRefresh(): void {
@@ -170,14 +175,17 @@ export class NullGfx implements Gfx {
   point(): void {
     this.points++;
   }
-  setWindowColor(color: number): void {
-    this.windowColor = color;
+  screenRead(_x: number, _y: number, w: number, h: number): Uint8Array {
+    return new Uint8Array(Math.max(0, w) * Math.max(0, h) * 4);
   }
   imageCreate(id: number, width: number, height: number, rgba: Uint8Array): void {
     (this.images ??= new Map()).set(id, { width, height, rgba });
   }
   imageFree(id: number): void {
     this.images?.delete(id);
+  }
+  setWindowColor(color: number): void {
+    this.windowColor = color & 0xffffff;
   }
 }
 
