@@ -26,6 +26,7 @@ export interface PackSettings {
   startFullscreen: boolean;
   interpolate: boolean;
   showCursor: boolean;
+  zeroUninitializedVars?: boolean;
   /** Raw settings integers from the executable, for fields not decoded yet. */
   raw: number[];
 }

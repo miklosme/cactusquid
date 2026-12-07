@@ -343,3 +343,9 @@ export const builtinConstants: [string, Value][] = [
   ["vk_lshift", 160], ["vk_rshift", 161], ["vk_lcontrol", 162], ["vk_rcontrol", 163], ["vk_lalt", 164], ["vk_ralt", 165],
   ["mb_any", -1], ["mb_none", 0], ["mb_left", 1], ["mb_right", 2], ["mb_middle", 3],
 ];
+
+// ---- language ----
+import * as language from "./builtins/language.ts";
+Object.assign(functions, language.functions);
+Object.assign(globalVars, language.globalVars);
+builtinConstants.push(...language.constants);
