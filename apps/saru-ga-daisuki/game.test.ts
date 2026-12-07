@@ -8,6 +8,7 @@ const VK_ENTER = 13;
 const VK_LEFT = 37;
 const VK_UP = 38;
 const VK_RIGHT = 39;
+const VK_DOWN = 40;
 const VK_X = 88;
 const VK_Z = 90;
 
@@ -22,7 +23,7 @@ function play(seed = 1) {
   const game = new Game(pack, { gfx, seed, onEnd: () => (ended = true) });
   game.start();
   const names = () => game.room.all.map((i) => pack.objects[i.object]!.name);
-  const all = (name: string) => game.room.all.filter((i) => pack.objects[i.object]!.name === name);
+  const all = (name: string) => game.room.all.filter((i) => i.isActive() && pack.objects[i.object]!.name === name);
   const one = (name: string): Instance | undefined => all(name)[0];
   const room = () => pack.rooms[game.room.index]!.name;
   const tap = (vk: number) => {
@@ -33,7 +34,30 @@ function play(seed = 1) {
   const steps = (n: number) => {
     for (let i = 0; i < n; i++) game.step();
   };
-  return { game, gfx, names, all, one, room, tap, steps, ended: () => ended };
+  const hold = (vk: number, n: number) => {
+    game.keyDown(vk);
+    steps(n);
+    game.keyUp(vk);
+  };
+  const shoot = (dirVk: number) => {
+    game.keyDown(VK_Z);
+    game.keyDown(dirVk);
+    steps(2);
+    game.keyUp(dirVk);
+    game.keyUp(VK_Z);
+    steps(60);
+  };
+  const walkX = (tx: number, max = 400) => {
+    for (let i = 0; i < max; i++) {
+      const p = one("player");
+      if (!p || Math.abs(p.x - tx) <= 2) break;
+      const vk = p.x < tx ? VK_RIGHT : VK_LEFT;
+      game.keyDown(vk);
+      game.step();
+      game.keyUp(vk);
+    }
+  };
+  return { game, gfx, names, all, one, room, tap, steps, hold, shoot, walkX, ended: () => ended };
 }
 
 function enterGame(t: ReturnType<typeof play>) {
@@ -58,63 +82,87 @@ describe("Saru ga Daisuki", () => {
     expect(t.game.windowSize()).toEqual([640, 480]);
   });
 
-  test("Enter starts play, movement, jump (X), throwing star (Z), and room transition work", () => {
-    const t = play();
+  test("clears the_start by input (breaks blocks, climbs ceiling, activates door button, crosses spikes) into second_room", () => {
+    const t = play(1);
     enterGame(t);
-    const p = t.one("player")!;
-    expect(p).toBeDefined();
-
-    // Let player settle on ground.
+    const p = () => t.one("player");
+    expect(p()).toBeDefined();
     t.steps(20);
-    const x0 = p.x;
-    t.game.keyDown(VK_RIGHT);
-    t.steps(10);
-    t.game.keyUp(VK_RIGHT);
-    expect(p.x).toBeGreaterThan(x0);
 
-    // Jump with X (player grabs the ceiling), then drop off with Down.
-    t.tap(VK_X);
-    expect(p.vspeed).toBeLessThan(0);
-    t.steps(40);
-    t.game.keyDown(40); // VK_DOWN detaches from roof
-    t.steps(5);
-    t.game.keyUp(40);
-    t.steps(25);
-
-    // Throw stars UP (Z + Up) to break both ceiling blocks (object6 at x=48 and x=64).
+    // Break both ceiling blocks in the_start (x=64 and x=48, y=208).
     const breakablesBefore = t.all("object6").length;
-    t.game.keyDown(VK_Z);
-    t.game.keyDown(VK_UP);
-    t.steps(2);
-    t.game.keyUp(VK_UP);
-    t.game.keyUp(VK_Z);
-    expect(t.all("throwing_star").length).toBeGreaterThan(0);
-    t.steps(60); // destroys object6 at (64,208)
+    t.walkX(68);
+    t.shoot(VK_UP);
     expect(t.all("object6").length).toBeLessThan(breakablesBefore);
+    t.walkX(52);
+    t.shoot(VK_UP);
 
-    // Move left under (48,208) and break it too.
-    t.game.keyDown(VK_LEFT);
-    t.steps(10);
-    t.game.keyUp(VK_LEFT);
-    t.game.keyDown(VK_Z);
-    t.game.keyDown(VK_UP);
-    t.steps(2);
-    t.game.keyUp(VK_UP);
-    t.game.keyUp(VK_Z);
-    t.steps(60); // destroys object6 at (48,208)
-
-    // Center under the 32px opening (x=64), jump into the gap, grab the right lip, climb onto the roof, and walk right onto spikes.
-    t.game.keyDown(VK_RIGHT);
-    t.steps(6);
-    t.game.keyUp(VK_RIGHT);
+    // Jump up into gap, grab right lip, climb onto top of box, jump left to left wall and climb to ceiling.
+    t.walkX(64);
     t.tap(VK_X);
     t.steps(14);
-    t.game.keyDown(VK_RIGHT);
-    t.steps(10);
-    t.game.keyUp(VK_RIGHT);
-    t.game.keyDown(VK_UP);
+    t.hold(VK_RIGHT, 10);
+    t.hold(VK_UP, 60);
+    t.hold(VK_RIGHT, 10);
+    t.game.keyDown(VK_LEFT);
+    t.tap(VK_X);
+    t.steps(30);
+    t.game.keyUp(VK_LEFT);
+    t.hold(VK_UP, 170);
+
+    // Walk right along ceiling to col 17 wall, climb down past it, land on upper platform, climb right wall and hit button.
+    t.hold(VK_RIGHT, 120);
+    for (let i = 0; i < 60; i++) {
+      t.hold(VK_DOWN, 2);
+      t.hold(VK_RIGHT, 1);
+      if (p()!.x > 266) break;
+    }
+    t.hold(VK_RIGHT, 40);
+    t.steps(30);
+    t.hold(VK_RIGHT, 180);
+    t.hold(VK_UP, 260);
+    t.shoot(VK_LEFT);
+    expect(t.one("button")?.image_index).toBe(1);
+
+    // Climb down right wall to row 18, break through the 2-layer BBB barrier, drop down, then cross spikes along the y=304 ceiling.
+    t.hold(VK_DOWN, 240);
+    t.walkX(344);
+    t.shoot(VK_DOWN);
+    t.shoot(VK_DOWN);
+    t.walkX(328);
+    t.shoot(VK_DOWN);
+    t.shoot(VK_DOWN);
+    t.walkX(336);
     t.steps(50);
-    t.game.keyUp(VK_UP);
+
+    t.walkX(344);
+    t.tap(VK_X);
+    t.steps(10);
+    t.hold(VK_RIGHT, 30);
+    t.hold(VK_UP, 60);
+    t.hold(VK_RIGHT, 60);
+    t.hold(VK_DOWN, 50);
+    t.hold(VK_RIGHT, 100);
+
+    expect(t.room()).toBe("second_room");
+    expect(p()).toBeDefined();
+    expect(t.game.ignoredErrorCount).toBe(0);
+  });
+
+  test("touching spikes spawns die and restarts back to menu", () => {
+    const t = play(1);
+    enterGame(t);
+    t.steps(20);
+    t.walkX(68);
+    t.shoot(VK_UP);
+    t.walkX(52);
+    t.shoot(VK_UP);
+    t.walkX(64);
+    t.tap(VK_X);
+    t.steps(14);
+    t.hold(VK_RIGHT, 10);
+    t.hold(VK_UP, 60);
+
     t.game.keyDown(VK_RIGHT);
     let guard = 0;
     while (t.one("player") && guard++ < 400) t.game.step();
@@ -125,20 +173,7 @@ describe("Saru ga Daisuki", () => {
     expect(t.room()).toBe("menu");
   });
 
-  test("outro runs and restarts back to menu", () => {
-    const t = play();
-    enterGame(t);
-    t.game.globals.flowers = 1;
-    t.game.globals.bug = 0;
-    const outroIdx = pack.rooms.findIndex((r) => r?.name === "outro");
-    t.game.requestRoom(outroIdx);
-    t.game.step();
-    expect(t.room()).toBe("outro");
-    t.steps(500); // alarm[1]=480 calls game_restart() -> load_music -> menu
-    expect(t.room()).toBe("menu");
-  });
-
-  test("room sweep covers all 12 rooms for 600 steps", () => {
+  test("room sweep (seeded state): covers all 12 rooms for 600 steps", () => {
     // Rooms after the_start expect persistent `player` and `get_kill`;
     // `end_room` (which transitions to `outro`) and `outro` expect `global.flowers` and `global.bug`.
     for (const i of pack.roomOrder) {
