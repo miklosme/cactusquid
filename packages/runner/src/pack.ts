@@ -116,6 +116,11 @@ export interface PackFont {
   rangeEnd: number;
   /** Indexed by character code: `[x, y, w, h, advance, offset]` within `image`, or null. */
   glyphs: ([number, number, number, number, number, number] | null)[];
+  /**
+   * Optional runtime-only per-glyph source rectangles (used when a dynamic font combines baked
+   * pack glyphs—possibly integer-scaled—with a runtime fallback atlas for uncovered codes).
+   */
+  glyphRects?: (AtlasRect | null)[];
 }
 
 export interface PackScript {
