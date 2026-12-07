@@ -365,7 +365,16 @@ export function buildPack(dump: string): BuiltPack {
       displayErrors: raw3.length > 0 ? !!raw3[0] : true,
       abortOnError: !!raw3[2],
       zeroUninitializedVars: !!raw3[3],
+      // In both GM 6.x (settings version 600, length 21) and GM 7.0 (version 702, length 23),
+      // F4/F1/Esc/F5-F6 sit at raw[15..18] (GM 8 inserted disable_screensaver before F4).
+      // GM 7.0 added F9 screenshot at raw[19] and treat-close-as-Esc at raw[20]; in GM 6.x those
+      // two slots hold process priority and freeze-on-lose-focus instead.
+      f4FullscreenToggle: !!raw[15],
+      f1HelpMenu: !!raw[16],
       escCloseGame: !!raw[17],
+      f5SaveF6Load: !!raw[18],
+      f9Screenshot: (raw[0] ?? 0) >= 702 ? !!raw[19] : false,
+      gameId: typeof game.game_id === "number" ? game.game_id : 0,
       raw,
     },
     constants: game.settings?.constants ?? [],

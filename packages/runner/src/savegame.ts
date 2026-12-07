@@ -5,82 +5,160 @@ import type { RoomBackground, RoomTile, RoomView } from "./rooms.ts";
 import { GmlError, type Slot, type Value } from "./values.ts";
 
 const SAVE_MAGIC = "GMSV";
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
+
+/** Lossless JSON representation of any IEEE-754 number, including `Infinity`, `-Infinity`, and `NaN`. */
+type SavedNumber = number | { $n: "Inf" | "-Inf" | "NaN" };
+type SavedValue = SavedNumber | string;
 
 /**
  * Serialized sparse array slot. GML 2D arrays use `row * 32000 + col` flat indices, so storing
  * only populated entries plus the array length keeps save files compact and preserves sparsity.
  */
 interface SavedArraySlot {
-  $a: [number, Value][];
+  $a: [number, SavedValue][];
   l: number;
 }
 
-type SavedSlot = Value | SavedArraySlot;
+type SavedSlot = SavedValue | SavedArraySlot;
+
+/**
+ * Variable tables are stored as `[name, slot]` entry lists rather than JSON objects so names like
+ * `"__proto__"` round-trip without triggering JavaScript prototype mutation during `JSON.parse`.
+ */
+type SavedVarEntry = [string, SavedSlot];
+
+interface SavedView {
+  visible: boolean;
+  x: SavedNumber;
+  y: SavedNumber;
+  w: SavedNumber;
+  h: SavedNumber;
+  portX: SavedNumber;
+  portY: SavedNumber;
+  portW: SavedNumber;
+  portH: SavedNumber;
+  angle: SavedNumber;
+  hborder: SavedNumber;
+  vborder: SavedNumber;
+  hspeed: SavedNumber;
+  vspeed: SavedNumber;
+  follow: SavedNumber;
+}
+
+interface SavedBackground {
+  visible: boolean;
+  foreground: boolean;
+  background: SavedNumber;
+  x: SavedNumber;
+  y: SavedNumber;
+  tileH: boolean;
+  tileV: boolean;
+  hspeed: SavedNumber;
+  vspeed: SavedNumber;
+  xscale: SavedNumber;
+  yscale: SavedNumber;
+  blend: SavedNumber;
+  alpha: SavedNumber;
+}
+
+interface SavedTile {
+  id: SavedNumber;
+  background: SavedNumber;
+  tileX: SavedNumber;
+  tileY: SavedNumber;
+  width: SavedNumber;
+  height: SavedNumber;
+  x: SavedNumber;
+  y: SavedNumber;
+  depth: SavedNumber;
+  visible: boolean;
+  xscale: SavedNumber;
+  yscale: SavedNumber;
+  blend: SavedNumber;
+  alpha: SavedNumber;
+}
 
 interface SavedInstance {
   id: number;
   object: number;
-  x: number;
-  y: number;
-  xprevious: number;
-  yprevious: number;
-  xstart: number;
-  ystart: number;
-  hspeed: number;
-  vspeed: number;
-  speed: number;
-  direction: number;
-  friction: number;
-  gravity: number;
-  gravity_direction: number;
+  x: SavedNumber;
+  y: SavedNumber;
+  xprevious: SavedNumber;
+  yprevious: SavedNumber;
+  xstart: SavedNumber;
+  ystart: SavedNumber;
+  hspeed: SavedNumber;
+  vspeed: SavedNumber;
+  speed: SavedNumber;
+  direction: SavedNumber;
+  friction: SavedNumber;
+  gravity: SavedNumber;
+  gravity_direction: SavedNumber;
   sprite_index: number;
   mask_index: number;
-  image_index: number;
-  image_speed: number;
-  image_xscale: number;
-  image_yscale: number;
-  image_angle: number;
-  image_alpha: number;
+  image_index: SavedNumber;
+  image_speed: SavedNumber;
+  image_xscale: SavedNumber;
+  image_yscale: SavedNumber;
+  image_angle: SavedNumber;
+  image_alpha: SavedNumber;
   image_blend: number;
-  depth: number;
+  depth: SavedNumber;
   solid: boolean;
   visible: boolean;
   persistent: boolean;
-  alarm: number[];
+  alarm: [number, number][];
   path_index: number;
-  path_position: number;
-  path_positionprevious: number;
-  path_speed: number;
-  path_scale: number;
-  path_orientation: number;
+  path_position: SavedNumber;
+  path_positionprevious: SavedNumber;
+  path_speed: SavedNumber;
+  path_scale: SavedNumber;
+  path_orientation: SavedNumber;
   path_endaction: number;
-  path_xstart: number;
-  path_ystart: number;
+  path_xstart: SavedNumber;
+  path_ystart: SavedNumber;
   timeline_index: number;
-  timeline_position: number;
-  timeline_speed: number;
+  timeline_position: SavedNumber;
+  timeline_speed: SavedNumber;
   exists: boolean;
   active: boolean;
-  vars: Record<string, SavedSlot>;
+  vars: SavedVarEntry[];
 }
 
 interface SavedRoomState {
   index: number;
-  width: number;
-  height: number;
-  speed: number;
+  width: SavedNumber;
+  height: SavedNumber;
+  speed: SavedNumber;
   persistent: boolean;
   bgColor: number;
   showColor: boolean;
   caption: string;
   viewsEnabled: boolean;
-  views: RoomView[];
-  backgrounds: RoomBackground[];
-  tiles: RoomTile[];
+  views: SavedView[];
+  backgrounds: SavedBackground[];
+  tiles: SavedTile[];
   instances: SavedInstance[];
   byObjectOrder: [number, number[]][];
   byFamilyOrder: [number, number[]][];
+}
+
+interface SavedDrawState {
+  color: number;
+  alpha: SavedNumber;
+  font: number;
+  halign: number;
+  valign: number;
+  circlePrecision: number;
+}
+
+interface SavedWindowState {
+  caption: string;
+  cursor: number;
+  cursorSprite: number;
+  cursorSpriteFrame: number;
+  color: number;
 }
 
 interface SavedGameData {
@@ -89,11 +167,11 @@ interface SavedGameData {
   fingerprint: string;
   room: SavedRoomState;
   stored: SavedRoomState[];
-  globals: Record<string, SavedSlot>;
+  globals: SavedVarEntry[];
   globalNames: string[];
-  score: number;
-  lives: number;
-  health: number;
+  score: SavedNumber;
+  lives: SavedNumber;
+  health: SavedNumber;
   steps: number;
   nextId: number;
   nextTileId: number;
@@ -101,21 +179,8 @@ interface SavedGameData {
   rngSeed: number;
   viewCurrent: number;
   autoDraw: boolean;
-  draw: {
-    color: number;
-    alpha: number;
-    font: number;
-    halign: number;
-    valign: number;
-    circlePrecision: number;
-  };
-  window: {
-    caption: string;
-    cursor: number;
-    cursorSprite: number;
-    cursorSpriteFrame: number;
-    color: number;
-  };
+  draw: SavedDrawState;
+  window: SavedWindowState;
 }
 
 function packFingerprint(pack: GamePack): string {
@@ -123,141 +188,360 @@ function packFingerprint(pack: GamePack): string {
   return `${pack.roomOrder.join(",")}|${pack.objects.length}|${rooms}`;
 }
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function encodeNumber(n: number): SavedNumber {
+  if (Number.isFinite(n)) return n;
+  if (Number.isNaN(n)) return { $n: "NaN" };
+  return { $n: n > 0 ? "Inf" : "-Inf" };
+}
+
+function decodeNumber(v: unknown, label: string): number {
+  if (typeof v === "number") return v;
+  if (isRecord(v) && "$n" in v && Object.keys(v).length === 1) {
+    if (v.$n === "Inf") return Infinity;
+    if (v.$n === "-Inf") return -Infinity;
+    if (v.$n === "NaN") return Number.NaN;
+  }
+  throw new GmlError(`Invalid save file: expected number for ${label}`);
+}
+
+function decodeInt(v: unknown, label: string): number {
+  if (typeof v !== "number" || !Number.isInteger(v)) {
+    throw new GmlError(`Invalid save file: expected integer for ${label}`);
+  }
+  return v;
+}
+
+function decodeBool(v: unknown, label: string): boolean {
+  if (typeof v !== "boolean") {
+    throw new GmlError(`Invalid save file: expected boolean for ${label}`);
+  }
+  return v;
+}
+
+function decodeStr(v: unknown, label: string): string {
+  if (typeof v !== "string") {
+    throw new GmlError(`Invalid save file: expected string for ${label}`);
+  }
+  return v;
+}
+
+function encodeValue(v: Value): SavedValue {
+  return typeof v === "number" ? encodeNumber(v) : v;
+}
+
+function decodeValue(v: unknown, label: string): Value {
+  if (typeof v === "string") return v;
+  return decodeNumber(v, label);
+}
+
 function serializeSlot(slot: Slot): SavedSlot {
-  if (!Array.isArray(slot)) return slot;
-  const entries: [number, Value][] = [];
+  if (!Array.isArray(slot)) return encodeValue(slot);
+  const entries: [number, SavedValue][] = [];
   for (const key of Object.keys(slot)) {
     const idx = Number(key);
     const v = slot[idx];
     if (Number.isInteger(idx) && idx >= 0 && v !== undefined) {
-      entries.push([idx, v]);
+      entries.push([idx, encodeValue(v)]);
     }
   }
   return { $a: entries, l: slot.length };
 }
 
-function deserializeSlot(saved: SavedSlot): Slot {
-  if (typeof saved === "number" || typeof saved === "string") return saved;
-  const arr: Value[] = new Array<Value>(saved.l);
-  for (const [idx, val] of saved.$a) {
-    arr[idx] = val;
+function deserializeSlot(raw: unknown, label: string): Slot {
+  if (typeof raw === "string" || typeof raw === "number") return raw;
+  if (isRecord(raw) && "$n" in raw) return decodeNumber(raw, label);
+  if (isRecord(raw) && "$a" in raw) {
+    if (!Array.isArray(raw.$a)) {
+      throw new GmlError(`Invalid save file: malformed array entries for ${label}`);
+    }
+    const len = decodeInt(raw.l, `${label}.length`);
+    if (len < 0) throw new GmlError(`Invalid save file: negative array length for ${label}`);
+    const arr: Value[] = new Array<Value>(len);
+    for (const entry of raw.$a) {
+      if (!Array.isArray(entry) || entry.length !== 2) {
+        throw new GmlError(`Invalid save file: malformed array element for ${label}`);
+      }
+      const idx = decodeInt(entry[0], `${label} index`);
+      if (idx < 0) throw new GmlError(`Invalid save file: negative array index for ${label}`);
+      arr[idx] = decodeValue(entry[1], `${label}[${idx}]`);
+    }
+    return arr;
   }
-  return arr;
+  throw new GmlError(`Invalid save file: invalid slot value for ${label}`);
 }
 
-function serializeVars(vars: Record<string, Slot>): Record<string, SavedSlot> {
-  const out: Record<string, SavedSlot> = {};
+function serializeVars(vars: Record<string, Slot>): SavedVarEntry[] {
+  const out: SavedVarEntry[] = [];
   for (const k of Object.keys(vars)) {
     const v = vars[k];
-    if (v !== undefined) out[k] = serializeSlot(v);
+    if (v !== undefined) out.push([k, serializeSlot(v)]);
   }
   return out;
 }
 
-function deserializeVars(saved: Record<string, SavedSlot>): Record<string, Slot> {
-  const out: Record<string, Slot> = Object.create(null);
-  for (const k of Object.keys(saved)) {
-    const v = saved[k];
-    if (v !== undefined) out[k] = deserializeSlot(v);
+function deserializeVarEntries(raw: unknown, label: string): [string, Slot][] {
+  if (!Array.isArray(raw)) {
+    throw new GmlError(`Invalid save file: expected variable list for ${label}`);
+  }
+  const out: [string, Slot][] = [];
+  for (const entry of raw) {
+    if (!Array.isArray(entry) || entry.length !== 2) {
+      throw new GmlError(`Invalid save file: malformed variable entry in ${label}`);
+    }
+    const key = decodeStr(entry[0], `${label} key`);
+    const slot = deserializeSlot(entry[1], `${label}.${key}`);
+    out.push([key, slot]);
   }
   return out;
+}
+
+function entriesToNullProto(entries: [string, Slot][]): Record<string, Slot> {
+  const out: Record<string, Slot> = Object.create(null);
+  for (const [k, v] of entries) out[k] = v;
+  return out;
+}
+
+function serializeView(v: RoomView): SavedView {
+  return {
+    visible: v.visible,
+    x: encodeNumber(v.x),
+    y: encodeNumber(v.y),
+    w: encodeNumber(v.w),
+    h: encodeNumber(v.h),
+    portX: encodeNumber(v.portX),
+    portY: encodeNumber(v.portY),
+    portW: encodeNumber(v.portW),
+    portH: encodeNumber(v.portH),
+    angle: encodeNumber(v.angle),
+    hborder: encodeNumber(v.hborder),
+    vborder: encodeNumber(v.vborder),
+    hspeed: encodeNumber(v.hspeed),
+    vspeed: encodeNumber(v.vspeed),
+    follow: encodeNumber(v.follow),
+  };
+}
+
+function deserializeView(raw: unknown): RoomView {
+  if (!isRecord(raw)) throw new GmlError("Invalid save file: malformed view");
+  return {
+    visible: decodeBool(raw.visible, "view.visible"),
+    x: decodeNumber(raw.x, "view.x"),
+    y: decodeNumber(raw.y, "view.y"),
+    w: decodeNumber(raw.w, "view.w"),
+    h: decodeNumber(raw.h, "view.h"),
+    portX: decodeNumber(raw.portX, "view.portX"),
+    portY: decodeNumber(raw.portY, "view.portY"),
+    portW: decodeNumber(raw.portW, "view.portW"),
+    portH: decodeNumber(raw.portH, "view.portH"),
+    angle: decodeNumber(raw.angle, "view.angle"),
+    hborder: decodeNumber(raw.hborder, "view.hborder"),
+    vborder: decodeNumber(raw.vborder, "view.vborder"),
+    hspeed: decodeNumber(raw.hspeed, "view.hspeed"),
+    vspeed: decodeNumber(raw.vspeed, "view.vspeed"),
+    follow: decodeNumber(raw.follow, "view.follow"),
+  };
+}
+
+function serializeBackground(b: RoomBackground): SavedBackground {
+  return {
+    visible: b.visible,
+    foreground: b.foreground,
+    background: encodeNumber(b.background),
+    x: encodeNumber(b.x),
+    y: encodeNumber(b.y),
+    tileH: b.tileH,
+    tileV: b.tileV,
+    hspeed: encodeNumber(b.hspeed),
+    vspeed: encodeNumber(b.vspeed),
+    xscale: encodeNumber(b.xscale),
+    yscale: encodeNumber(b.yscale),
+    blend: encodeNumber(b.blend),
+    alpha: encodeNumber(b.alpha),
+  };
+}
+
+function deserializeBackground(raw: unknown): RoomBackground {
+  if (!isRecord(raw)) throw new GmlError("Invalid save file: malformed background");
+  return {
+    visible: decodeBool(raw.visible, "background.visible"),
+    foreground: decodeBool(raw.foreground, "background.foreground"),
+    background: decodeNumber(raw.background, "background.background"),
+    x: decodeNumber(raw.x, "background.x"),
+    y: decodeNumber(raw.y, "background.y"),
+    tileH: decodeBool(raw.tileH, "background.tileH"),
+    tileV: decodeBool(raw.tileV, "background.tileV"),
+    hspeed: decodeNumber(raw.hspeed, "background.hspeed"),
+    vspeed: decodeNumber(raw.vspeed, "background.vspeed"),
+    xscale: decodeNumber(raw.xscale, "background.xscale"),
+    yscale: decodeNumber(raw.yscale, "background.yscale"),
+    blend: decodeNumber(raw.blend, "background.blend"),
+    alpha: decodeNumber(raw.alpha, "background.alpha"),
+  };
+}
+
+function serializeTile(t: RoomTile): SavedTile {
+  return {
+    id: encodeNumber(t.id),
+    background: encodeNumber(t.background),
+    tileX: encodeNumber(t.tileX),
+    tileY: encodeNumber(t.tileY),
+    width: encodeNumber(t.width),
+    height: encodeNumber(t.height),
+    x: encodeNumber(t.x),
+    y: encodeNumber(t.y),
+    depth: encodeNumber(t.depth),
+    visible: t.visible,
+    xscale: encodeNumber(t.xscale),
+    yscale: encodeNumber(t.yscale),
+    blend: encodeNumber(t.blend),
+    alpha: encodeNumber(t.alpha),
+  };
+}
+
+function deserializeTile(raw: unknown): RoomTile {
+  if (!isRecord(raw)) throw new GmlError("Invalid save file: malformed tile");
+  return {
+    id: decodeNumber(raw.id, "tile.id"),
+    background: decodeNumber(raw.background, "tile.background"),
+    tileX: decodeNumber(raw.tileX, "tile.tileX"),
+    tileY: decodeNumber(raw.tileY, "tile.tileY"),
+    width: decodeNumber(raw.width, "tile.width"),
+    height: decodeNumber(raw.height, "tile.height"),
+    x: decodeNumber(raw.x, "tile.x"),
+    y: decodeNumber(raw.y, "tile.y"),
+    depth: decodeNumber(raw.depth, "tile.depth"),
+    visible: decodeBool(raw.visible, "tile.visible"),
+    xscale: decodeNumber(raw.xscale, "tile.xscale"),
+    yscale: decodeNumber(raw.yscale, "tile.yscale"),
+    blend: decodeNumber(raw.blend, "tile.blend"),
+    alpha: decodeNumber(raw.alpha, "tile.alpha"),
+  };
 }
 
 function serializeInstance(i: Instance): SavedInstance {
+  const alarm: [number, number][] = [];
+  for (const key of Object.keys(i.alarm)) {
+    const idx = Number(key);
+    const val = i.alarm[idx];
+    if (Number.isInteger(idx) && idx >= 0 && val !== undefined && (idx < 12 || val !== -1)) {
+      alarm.push([idx, val]);
+    }
+  }
   return {
     id: i.id,
     object: i.object,
-    x: i.x,
-    y: i.y,
-    xprevious: i.xprevious,
-    yprevious: i.yprevious,
-    xstart: i.xstart,
-    ystart: i.ystart,
-    hspeed: i.hspeed,
-    vspeed: i.vspeed,
-    speed: i.speed,
-    direction: i.direction,
-    friction: i.friction,
-    gravity: i.gravity,
-    gravity_direction: i.gravity_direction,
+    x: encodeNumber(i.x),
+    y: encodeNumber(i.y),
+    xprevious: encodeNumber(i.xprevious),
+    yprevious: encodeNumber(i.yprevious),
+    xstart: encodeNumber(i.xstart),
+    ystart: encodeNumber(i.ystart),
+    hspeed: encodeNumber(i.hspeed),
+    vspeed: encodeNumber(i.vspeed),
+    speed: encodeNumber(i.speed),
+    direction: encodeNumber(i.direction),
+    friction: encodeNumber(i.friction),
+    gravity: encodeNumber(i.gravity),
+    gravity_direction: encodeNumber(i.gravity_direction),
     sprite_index: i.sprite_index,
     mask_index: i.mask_index,
-    image_index: i.image_index,
-    image_speed: i.image_speed,
-    image_xscale: i.image_xscale,
-    image_yscale: i.image_yscale,
-    image_angle: i.image_angle,
-    image_alpha: i.image_alpha,
+    image_index: encodeNumber(i.image_index),
+    image_speed: encodeNumber(i.image_speed),
+    image_xscale: encodeNumber(i.image_xscale),
+    image_yscale: encodeNumber(i.image_yscale),
+    image_angle: encodeNumber(i.image_angle),
+    image_alpha: encodeNumber(i.image_alpha),
     image_blend: i.image_blend,
-    depth: i.depth,
+    depth: encodeNumber(i.depth),
     solid: i.solid,
     visible: i.visible,
     persistent: i.persistent,
-    alarm: i.alarm.slice(),
+    alarm,
     path_index: i.path_index,
-    path_position: i.path_position,
-    path_positionprevious: i.path_positionprevious,
-    path_speed: i.path_speed,
-    path_scale: i.path_scale,
-    path_orientation: i.path_orientation,
+    path_position: encodeNumber(i.path_position),
+    path_positionprevious: encodeNumber(i.path_positionprevious),
+    path_speed: encodeNumber(i.path_speed),
+    path_scale: encodeNumber(i.path_scale),
+    path_orientation: encodeNumber(i.path_orientation),
     path_endaction: i.path_endaction,
-    path_xstart: i.path_xstart,
-    path_ystart: i.path_ystart,
+    path_xstart: encodeNumber(i.path_xstart),
+    path_ystart: encodeNumber(i.path_ystart),
     timeline_index: i.timeline_index,
-    timeline_position: i.timeline_position,
-    timeline_speed: i.timeline_speed,
+    timeline_position: encodeNumber(i.timeline_position),
+    timeline_speed: encodeNumber(i.timeline_speed),
     exists: i.exists,
     active: i.active,
     vars: serializeVars(i.vars),
   };
 }
 
-function deserializeInstance(s: SavedInstance, pack: GamePack): Instance {
-  const def = pack.objects[s.object];
-  if (!def) throw new GmlError(`Save file references missing object ${s.object}`);
-  const i = new Instance(s.id, s.object, def, s.x, s.y);
-  i.xprevious = s.xprevious;
-  i.yprevious = s.yprevious;
-  i.xstart = s.xstart;
-  i.ystart = s.ystart;
-  i.hspeed = s.hspeed;
-  i.vspeed = s.vspeed;
-  i.speed = s.speed;
-  i.direction = s.direction;
-  i.friction = s.friction;
-  i.gravity = s.gravity;
-  i.gravity_direction = s.gravity_direction;
-  i.sprite_index = s.sprite_index;
-  i.mask_index = s.mask_index;
-  i.image_index = s.image_index;
-  i.image_speed = s.image_speed;
-  i.image_xscale = s.image_xscale;
-  i.image_yscale = s.image_yscale;
-  i.image_angle = s.image_angle;
-  i.image_alpha = s.image_alpha;
-  i.image_blend = s.image_blend;
-  i.depth = s.depth;
-  i.solid = s.solid;
-  i.visible = s.visible;
-  i.persistent = s.persistent;
-  i.alarm = s.alarm.slice(0, 12);
-  while (i.alarm.length < 12) i.alarm.push(-1);
-  i.path_index = s.path_index;
-  i.path_position = s.path_position;
-  i.path_positionprevious = s.path_positionprevious;
-  i.path_speed = s.path_speed;
-  i.path_scale = s.path_scale;
-  i.path_orientation = s.path_orientation;
-  i.path_endaction = s.path_endaction;
-  i.path_xstart = s.path_xstart;
-  i.path_ystart = s.path_ystart;
-  i.timeline_index = s.timeline_index;
-  i.timeline_position = s.timeline_position;
-  i.timeline_speed = s.timeline_speed;
-  i.exists = s.exists;
-  i.active = s.active;
+function deserializeInstance(raw: unknown, g: Game): Instance {
+  if (!isRecord(raw)) throw new GmlError("Invalid save file: malformed instance");
+  const id = decodeInt(raw.id, "instance.id");
+  const object = decodeInt(raw.object, "instance.object");
+  // Look up against the live game's object table so instances of `object_add` objects
+  // round-trip within the same session (while resource changes themselves remain unsaved,
+  // matching the GM 6/7 manual).
+  const def = g.objects[object];
+  if (!def) throw new GmlError(`Save file references missing object ${object}`);
+  const x = decodeNumber(raw.x, "instance.x");
+  const y = decodeNumber(raw.y, "instance.y");
+  const i = new Instance(id, object, def, x, y);
+  i.xprevious = decodeNumber(raw.xprevious, "instance.xprevious");
+  i.yprevious = decodeNumber(raw.yprevious, "instance.yprevious");
+  i.xstart = decodeNumber(raw.xstart, "instance.xstart");
+  i.ystart = decodeNumber(raw.ystart, "instance.ystart");
+  i.hspeed = decodeNumber(raw.hspeed, "instance.hspeed");
+  i.vspeed = decodeNumber(raw.vspeed, "instance.vspeed");
+  i.speed = decodeNumber(raw.speed, "instance.speed");
+  i.direction = decodeNumber(raw.direction, "instance.direction");
+  i.friction = decodeNumber(raw.friction, "instance.friction");
+  i.gravity = decodeNumber(raw.gravity, "instance.gravity");
+  i.gravity_direction = decodeNumber(raw.gravity_direction, "instance.gravity_direction");
+  i.sprite_index = decodeInt(raw.sprite_index, "instance.sprite_index");
+  i.mask_index = decodeInt(raw.mask_index, "instance.mask_index");
+  i.image_index = decodeNumber(raw.image_index, "instance.image_index");
+  i.image_speed = decodeNumber(raw.image_speed, "instance.image_speed");
+  i.image_xscale = decodeNumber(raw.image_xscale, "instance.image_xscale");
+  i.image_yscale = decodeNumber(raw.image_yscale, "instance.image_yscale");
+  i.image_angle = decodeNumber(raw.image_angle, "instance.image_angle");
+  i.image_alpha = decodeNumber(raw.image_alpha, "instance.image_alpha");
+  i.image_blend = decodeInt(raw.image_blend, "instance.image_blend");
+  i.depth = decodeNumber(raw.depth, "instance.depth");
+  i.solid = decodeBool(raw.solid, "instance.solid");
+  i.visible = decodeBool(raw.visible, "instance.visible");
+  i.persistent = decodeBool(raw.persistent, "instance.persistent");
+  if (!Array.isArray(raw.alarm)) throw new GmlError("Invalid save file: expected alarm array");
+  i.alarm = new Array(12).fill(-1);
+  for (const entry of raw.alarm) {
+    if (!Array.isArray(entry) || entry.length !== 2) {
+      throw new GmlError("Invalid save file: malformed alarm entry");
+    }
+    const idx = decodeInt(entry[0], "alarm index");
+    const val = decodeInt(entry[1], "alarm value");
+    if (idx < 0) throw new GmlError("Invalid save file: negative alarm index");
+    i.alarm[idx] = val;
+  }
+  i.path_index = decodeInt(raw.path_index, "instance.path_index");
+  i.path_position = decodeNumber(raw.path_position, "instance.path_position");
+  i.path_positionprevious = decodeNumber(raw.path_positionprevious, "instance.path_positionprevious");
+  i.path_speed = decodeNumber(raw.path_speed, "instance.path_speed");
+  i.path_scale = decodeNumber(raw.path_scale, "instance.path_scale");
+  i.path_orientation = decodeNumber(raw.path_orientation, "instance.path_orientation");
+  i.path_endaction = decodeInt(raw.path_endaction, "instance.path_endaction");
+  i.path_xstart = decodeNumber(raw.path_xstart, "instance.path_xstart");
+  i.path_ystart = decodeNumber(raw.path_ystart, "instance.path_ystart");
+  i.timeline_index = decodeInt(raw.timeline_index, "instance.timeline_index");
+  i.timeline_position = decodeNumber(raw.timeline_position, "instance.timeline_position");
+  i.timeline_speed = decodeNumber(raw.timeline_speed, "instance.timeline_speed");
+  i.exists = decodeBool(raw.exists, "instance.exists");
+  i.active = decodeBool(raw.active, "instance.active");
   i.bboxStale = true;
-  i.vars = deserializeVars(s.vars);
+  i.vars = entriesToNullProto(deserializeVarEntries(raw.vars, `instance(${id}).vars`));
   return i;
 }
 
@@ -272,65 +556,89 @@ function serializeRoom(room: RoomState): SavedRoomState {
   }
   return {
     index: room.index,
-    width: room.width,
-    height: room.height,
-    speed: room.speed,
+    width: encodeNumber(room.width),
+    height: encodeNumber(room.height),
+    speed: encodeNumber(room.speed),
     persistent: room.persistent,
     bgColor: room.bgColor,
     showColor: room.showColor,
     caption: room.caption,
     viewsEnabled: room.viewsEnabled,
-    views: room.views.map((v) => ({ ...v })),
-    backgrounds: room.backgrounds.map((b) => ({ ...b })),
-    tiles: room.tiles.map((t) => ({ ...t })),
+    views: room.views.map(serializeView),
+    backgrounds: room.backgrounds.map(serializeBackground),
+    tiles: room.tiles.map(serializeTile),
     instances: room.all.map(serializeInstance),
     byObjectOrder,
     byFamilyOrder,
   };
 }
 
-function deserializeRoom(s: SavedRoomState, pack: GamePack): RoomState {
-  if (!pack.rooms[s.index]) throw new GmlError(`Save file references missing room ${s.index}`);
-  const all = s.instances.map((inst) => deserializeInstance(inst, pack));
+function deserializeOrderMap(
+  raw: unknown,
+  byId: Map<number, Instance>,
+  label: string,
+): Map<number, Instance[]> {
+  if (!Array.isArray(raw)) throw new GmlError(`Invalid save file: expected ${label} array`);
+  const out = new Map<number, Instance[]>();
+  for (const entry of raw) {
+    if (!Array.isArray(entry) || entry.length !== 2 || !Array.isArray(entry[1])) {
+      throw new GmlError(`Invalid save file: malformed ${label} entry`);
+    }
+    const obj = decodeInt(entry[0], `${label} key`);
+    const list: Instance[] = [];
+    for (const rawId of entry[1]) {
+      const id = decodeInt(rawId, `${label} instance id`);
+      const inst = byId.get(id);
+      if (inst) list.push(inst);
+    }
+    if (list.length > 0) out.set(obj, list);
+  }
+  return out;
+}
+
+function deserializeRoom(raw: unknown, g: Game): RoomState {
+  if (!isRecord(raw)) throw new GmlError("Invalid save file: malformed room");
+  const index = decodeInt(raw.index, "room.index");
+  if (!g.rooms.get(index)) throw new GmlError(`Save file references missing room ${index}`);
+  if (!Array.isArray(raw.instances)) throw new GmlError("Invalid save file: expected room.instances");
+  if (!Array.isArray(raw.views)) throw new GmlError("Invalid save file: expected room.views");
+  if (!Array.isArray(raw.backgrounds)) throw new GmlError("Invalid save file: expected room.backgrounds");
+  if (!Array.isArray(raw.tiles)) throw new GmlError("Invalid save file: expected room.tiles");
+
+  const width = decodeNumber(raw.width, "room.width");
+  const height = decodeNumber(raw.height, "room.height");
+  const speed = decodeNumber(raw.speed, "room.speed");
+  const persistent = decodeBool(raw.persistent, "room.persistent");
+  const bgColor = decodeInt(raw.bgColor, "room.bgColor");
+  const showColor = decodeBool(raw.showColor, "room.showColor");
+  const caption = decodeStr(raw.caption, "room.caption");
+  const viewsEnabled = decodeBool(raw.viewsEnabled, "room.viewsEnabled");
+  const views = raw.views.map(deserializeView);
+  const backgrounds = raw.backgrounds.map(deserializeBackground);
+  const tiles = raw.tiles.map(deserializeTile);
+
+  const all = raw.instances.map((inst) => deserializeInstance(inst, g));
   const byId = new Map<number, Instance>();
   for (const inst of all) byId.set(inst.id, inst);
 
-  const byObject = new Map<number, Instance[]>();
-  for (const [obj, ids] of s.byObjectOrder) {
-    const list: Instance[] = [];
-    for (const id of ids) {
-      const inst = byId.get(id);
-      if (inst) list.push(inst);
-    }
-    if (list.length > 0) byObject.set(obj, list);
-  }
+  const byObject = deserializeOrderMap(raw.byObjectOrder, byId, "byObjectOrder");
+  const byFamily = deserializeOrderMap(raw.byFamilyOrder, byId, "byFamilyOrder");
 
-  const byFamily = new Map<number, Instance[]>();
-  for (const [obj, ids] of s.byFamilyOrder) {
-    const list: Instance[] = [];
-    for (const id of ids) {
-      const inst = byId.get(id);
-      if (inst) list.push(inst);
-    }
-    if (list.length > 0) byFamily.set(obj, list);
-  }
-
-  const tiles = s.tiles.map((t) => ({ ...t }));
   const tilesById = new Map<number, RoomTile>();
   for (const t of tiles) tilesById.set(t.id, t);
 
   return {
-    index: s.index,
-    width: s.width,
-    height: s.height,
-    speed: s.speed,
-    persistent: s.persistent,
-    bgColor: s.bgColor,
-    showColor: s.showColor,
-    caption: s.caption,
-    viewsEnabled: s.viewsEnabled,
-    views: s.views.map((v) => ({ ...v })),
-    backgrounds: s.backgrounds.map((b) => ({ ...b })),
+    index,
+    width,
+    height,
+    speed,
+    persistent,
+    bgColor,
+    showColor,
+    caption,
+    viewsEnabled,
+    views,
+    backgrounds,
     tiles,
     tilesById,
     all,
@@ -353,7 +661,7 @@ const decoder = new TextDecoder();
  * As in Game Maker 6/7, the following are NOT saved or restored:
  * - Surfaces (`surface_*`)
  * - Data structures (`ds_*`)
- * - Runtime-created or modified resources (sprites, backgrounds, fonts, paths, timelines, rooms)
+ * - Runtime-created or modified resources (sprites, backgrounds, fonts, paths, timelines, objects, rooms)
  * - Open file / INI handles
  * - External DLL / tracker music state and active sound playback
  * - Input state (cleared on `game_load`)
@@ -367,9 +675,9 @@ export function saveGame(g: Game, filename: string): void {
     stored: g.getStoredRooms().map(serializeRoom),
     globals: serializeVars(g.globals),
     globalNames: [...g.globalNames],
-    score: g.score,
-    lives: g.lives,
-    health: g.health,
+    score: encodeNumber(g.score),
+    lives: encodeNumber(g.lives),
+    health: encodeNumber(g.health),
     steps: g.steps,
     nextId: g.getNextId(),
     nextTileId: g.rooms.getNextTileId(),
@@ -379,7 +687,7 @@ export function saveGame(g: Game, filename: string): void {
     autoDraw: g.timing.autoDraw,
     draw: {
       color: g.draw.color,
-      alpha: g.draw.alpha,
+      alpha: encodeNumber(g.draw.alpha),
       font: g.draw.font,
       halign: g.draw.halign,
       valign: g.draw.valign,
@@ -400,6 +708,9 @@ export function saveGame(g: Game, filename: string): void {
  * Loads a previously saved game state from `filename` (`game_load`).
  * Called by `Game.settleScene()` at the end of the step (not inside the calling event),
  * matching Game Maker 6/7 and OpenGMK (`SceneChange::Load`).
+ *
+ * Validates and deserializes the entire payload before mutating any state on `g`, so a corrupt or
+ * incompatible save file throws `GmlError` without leaving the game half-restored.
  */
 export function loadGame(g: Game, filename: string): void {
   const bytes = g.files.readBytes(filename);
@@ -411,60 +722,92 @@ export function loadGame(g: Game, filename: string): void {
   } catch {
     throw new GmlError(`Invalid save file ${filename}`);
   }
-  const data = parsed as Partial<SavedGameData>;
-  if (!data || data.magic !== SAVE_MAGIC || data.version !== SAVE_VERSION) {
+  if (!isRecord(parsed) || parsed.magic !== SAVE_MAGIC || parsed.version !== SAVE_VERSION) {
     throw new GmlError(`Invalid or unsupported save file ${filename}`);
   }
-  if (data.fingerprint !== packFingerprint(g.pack)) {
+  if (parsed.fingerprint !== packFingerprint(g.pack)) {
     throw new GmlError(`Save file ${filename} is for a different game`);
   }
 
-  const nextRoom = deserializeRoom(data.room!, g.pack);
-  const nextStored = (data.stored ?? []).map((r) => deserializeRoom(r, g.pack));
+  // ---- Deserialize and validate everything before mutating `g` ---------------------------------
+  const nextRoom = deserializeRoom(parsed.room, g);
+  if (!Array.isArray(parsed.stored)) throw new GmlError("Invalid save file: expected stored rooms array");
+  const nextStored = parsed.stored.map((r) => deserializeRoom(r, g));
+  const nextGlobals = deserializeVarEntries(parsed.globals, "globals");
+  if (!Array.isArray(parsed.globalNames)) throw new GmlError("Invalid save file: expected globalNames");
+  const nextGlobalNames = parsed.globalNames.map((n) => decodeStr(n, "globalNames"));
 
-  // Clear pending input so keys held when triggering game_load do not fire immediately after load.
-  g.input.clearInput();
+  const nextScore = decodeNumber(parsed.score, "score");
+  const nextLives = decodeNumber(parsed.lives, "lives");
+  const nextHealth = decodeNumber(parsed.health, "health");
+  const nextSteps = decodeInt(parsed.steps, "steps");
+  const nextId = decodeInt(parsed.nextId, "nextId");
+  const nextTileId = decodeInt(parsed.nextTileId, "nextTileId");
+  const nextGameStart = decodeBool(parsed.gameStart, "gameStart");
+  const nextRngSeed = decodeInt(parsed.rngSeed, "rngSeed");
+  const nextViewCurrent = decodeInt(parsed.viewCurrent, "viewCurrent");
+  const nextAutoDraw = decodeBool(parsed.autoDraw, "autoDraw");
+
+  if (!isRecord(parsed.draw)) throw new GmlError("Invalid save file: expected draw state");
+  const nextDraw = {
+    color: decodeInt(parsed.draw.color, "draw.color"),
+    alpha: decodeNumber(parsed.draw.alpha, "draw.alpha"),
+    font: decodeInt(parsed.draw.font, "draw.font"),
+    halign: decodeInt(parsed.draw.halign, "draw.halign"),
+    valign: decodeInt(parsed.draw.valign, "draw.valign"),
+    circlePrecision: decodeInt(parsed.draw.circlePrecision, "draw.circlePrecision"),
+  };
+
+  if (!isRecord(parsed.window)) throw new GmlError("Invalid save file: expected window state");
+  const nextWindow = {
+    caption: decodeStr(parsed.window.caption, "window.caption"),
+    cursor: decodeInt(parsed.window.cursor, "window.cursor"),
+    cursorSprite: decodeInt(parsed.window.cursorSprite, "window.cursorSprite"),
+    cursorSpriteFrame: decodeInt(parsed.window.cursorSpriteFrame, "window.cursorSpriteFrame"),
+    color: decodeInt(parsed.window.color, "window.color"),
+  };
+
+  // ---- Commit atomically -----------------------------------------------------------------------
+  // Clear all pending input (matching OpenGMK `game.rs:1856-1857` `io_clear`) so held or pressed
+  // keys (such as F6 itself) do not fire immediately after the load.
+  g.input.clearAll();
 
   g.room = nextRoom;
   g.setStoredRooms(nextStored);
   g.setAnyDeleted(nextRoom.all.some((i) => !i.exists));
 
   for (const k of Object.keys(g.globals)) delete g.globals[k];
-  Object.assign(g.globals, deserializeVars(data.globals ?? {}));
+  for (const [k, v] of nextGlobals) g.globals[k] = v;
 
   g.globalNames.clear();
-  for (const n of data.globalNames ?? []) g.globalNames.add(n);
+  for (const n of nextGlobalNames) g.globalNames.add(n);
 
-  g.score = data.score ?? 0;
-  g.lives = data.lives ?? -1;
-  g.health = data.health ?? 100;
-  g.steps = data.steps ?? 0;
-  g.setNextId(data.nextId ?? g.getNextId());
-  if (typeof data.nextTileId === "number") g.rooms.setNextTileId(data.nextTileId);
-  g.setGameStart(data.gameStart ?? false);
-  if (typeof data.rngSeed === "number") g.rng.seed(data.rngSeed);
+  g.score = nextScore;
+  g.lives = nextLives;
+  g.health = nextHealth;
+  g.steps = nextSteps;
+  g.setNextId(nextId);
+  g.rooms.setNextTileId(nextTileId);
+  g.setGameStart(nextGameStart);
+  g.rng.seed(nextRngSeed);
 
-  g.rooms.viewCurrent = data.viewCurrent ?? 0;
-  g.timing.autoDraw = data.autoDraw ?? true;
+  g.rooms.viewCurrent = nextViewCurrent;
+  g.timing.autoDraw = nextAutoDraw;
 
-  if (data.draw) {
-    g.draw.color = data.draw.color;
-    g.draw.alpha = data.draw.alpha;
-    g.draw.font = data.draw.font;
-    g.draw.halign = data.draw.halign;
-    g.draw.valign = data.draw.valign;
-    g.draw.circlePrecision = data.draw.circlePrecision;
-  }
+  g.draw.color = nextDraw.color;
+  g.draw.alpha = nextDraw.alpha;
+  g.draw.font = nextDraw.font;
+  g.draw.halign = nextDraw.halign;
+  g.draw.valign = nextDraw.valign;
+  g.draw.circlePrecision = nextDraw.circlePrecision;
 
-  if (data.window) {
-    g.window.caption = data.window.caption;
-    g.window.cursor = data.window.cursor;
-    g.window.cursorSprite = data.window.cursorSprite;
-    g.window.cursorSpriteFrame = data.window.cursorSpriteFrame;
-    g.window.color = data.window.color;
-    g.host.setCursor(g.window.cursor);
-    g.gfx.setWindowColor(g.window.color);
-  }
+  g.window.caption = nextWindow.caption;
+  g.window.cursor = nextWindow.cursor;
+  g.window.cursorSprite = nextWindow.cursorSprite;
+  g.window.cursorSpriteFrame = nextWindow.cursorSpriteFrame;
+  g.window.color = nextWindow.color;
+  g.host.setCursor(g.window.cursor);
+  g.gfx.setWindowColor(g.window.color);
 
   const [w, h] = g.windowSize();
   g.window.syncRoom(w, h, g.room.caption);

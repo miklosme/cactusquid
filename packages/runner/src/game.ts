@@ -28,7 +28,7 @@ import {
 import { Surfaces } from "./surfaces.ts";
 import { Sprites } from "./sprites.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
-import { loadGame } from "./savegame.ts";
+import { loadGame, saveGame } from "./savegame.ts";
 import { TimelineStore } from "./timelines.ts";
 import { Timing } from "./timing.ts";
 import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
@@ -438,18 +438,37 @@ export class Game {
   }
 
   private frame(): void {
-    if (this.pack.settings.escCloseGame && this.keysPressed.has(27)) {
+    // Game Maker global hotkeys, checked at the top of the frame before step events
+    // (GM 7.0 runner order: F1 -> Esc -> F4 -> F5 -> F6 -> F9).
+    // F1 game information (`f1HelpMenu`, raw[16]) is disabled in all 72 dumps, so it is left unwired.
+    const settings = this.pack.settings;
+    const f4Enabled = settings.f4FullscreenToggle ?? Boolean(settings.raw[15]);
+    const f5F6Enabled = settings.f5SaveF6Load ?? Boolean(settings.raw[18]);
+    const f9Enabled = settings.f9Screenshot ?? ((settings.raw[0] ?? 0) >= 702 && Boolean(settings.raw[19]));
+    if (settings.escCloseGame && this.keysPressed.has(27)) {
+      if (this.input.keyboardLastKey === 27) this.input.keyboardLastKey = 0;
       this.sceneChange = { kind: "end" };
       return;
-    }
-    if (
-      (this.pack.settings.f4FullscreenToggle ?? Boolean(this.pack.settings.raw[15])) &&
-      this.keysPressed.has(115) &&
-      !this.input.keyboardCheck(18)
-    ) {
+    } else if (f4Enabled && this.keysPressed.has(115) && !this.input.keyboardCheck(18)) {
+      if (this.input.keyboardLastKey === 115) this.input.keyboardLastKey = 0;
       const next = !this.window.fullscreen;
       this.window.fullscreen = next;
       this.host.setFullscreen(next);
+    } else if (f5F6Enabled && this.keysPressed.has(116)) {
+      if (this.input.keyboardLastKey === 116) this.input.keyboardLastKey = 0;
+      saveGame(this, `_save${settings.gameId ?? 0}.sav`);
+    } else if (f5F6Enabled && this.keysPressed.has(117)) {
+      if (this.input.keyboardLastKey === 117) this.input.keyboardLastKey = 0;
+      const fname = `_save${settings.gameId ?? 0}.sav`;
+      if (this.files.fileExists(fname)) {
+        this.sceneChange = { kind: "load", filename: fname };
+        return;
+      }
+    } else if (f9Enabled && this.keysPressed.has(120)) {
+      if (this.input.keyboardLastKey === 120) this.input.keyboardLastKey = 0;
+      let n = 100;
+      while (this.files.fileExists(`screenshot${n}.bmp`)) n++;
+      this.sprites.screenSave(`screenshot${n}.bmp`);
     }
     const room = this.room;
     const stopFrame = () => {

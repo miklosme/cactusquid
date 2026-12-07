@@ -83,10 +83,18 @@ export interface PackSettings {
   displayErrors?: boolean;
   abortOnError?: boolean;
   zeroUninitializedVars?: boolean;
-  /** Game Maker's "Let <Esc> end the game" global game setting. */
-  escCloseGame?: boolean;
   /** Game Maker's "Let <F4> switch between screen modes" global game setting (raw[15]). */
   f4FullscreenToggle?: boolean;
+  /** Game Maker's "Let <F1> show the game information" global game setting (raw[16]). */
+  f1HelpMenu?: boolean;
+  /** Game Maker's "Let <Esc> end the game" global game setting (raw[17]). */
+  escCloseGame?: boolean;
+  /** Game Maker's "Let <F5> save the game and <F6> load a game" global game setting (raw[18]). */
+  f5SaveF6Load?: boolean;
+  /** Game Maker's "Let <F9> take a screenshot of the game" global game setting (GM 7.0 raw[19]). */
+  f9Screenshot?: boolean;
+  /** Executable's numeric `game_id` (used for the F5/F6 quicksave filename `_save<game_id>.sav`). */
+  gameId?: number;
   /** Raw settings integers from the executable, for fields not decoded yet. */
   raw: number[];
 }
