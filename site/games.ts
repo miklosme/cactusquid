@@ -2,6 +2,7 @@ import type { GameDefinition } from "@cactusquid/runner";
 import cactusArcade from "@cactusquid/cactus-arcade";
 import cactusArcadeIi from "@cactusquid/cactus-arcade-ii";
 import norrland from "@cactusquid/norrland";
+import keyboardDrumsetFuckingWerewolf from "@cactusquid/keyboard-drumset-fucking-werewolf";
 import mondoMedicals from "@cactusquid/mondo-medicals";
 import mondoAgency from "@cactusquid/mondo-agency";
 import cleanAsia from "@cactusquid/clean-asia";
@@ -43,6 +44,7 @@ export const ported: SiteGame[] = [
   cactusArcade,
   cactusArcadeIi,
   norrland,
+  keyboardDrumsetFuckingWerewolf,
   mondoMedicals,
   mondoAgency,
   cleanAsia,

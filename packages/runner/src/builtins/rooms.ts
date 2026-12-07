@@ -1,6 +1,7 @@
 import type { Game } from "../game.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
 import type { RoomBackground, RoomView } from "../rooms.ts";
+import { setterBool, setterInt, setterReal } from "../setters.ts";
 import { GmlError, toInt, toNumber, truthy, type Value } from "../values.ts";
 
 const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
@@ -12,27 +13,29 @@ const viewAt = (g: Game, idx: number): RoomView => g.room.views[idx] ?? g.room.v
 
 const bgNum = (key: "x" | "y" | "xscale" | "yscale" | "hspeed" | "vspeed" | "alpha"): GlobalVar => ({
   get: (g, _f, idx) => bgLayer(g, idx)[key],
-  set: (g, v, _f, idx) => void (bgLayer(g, idx)[key] = toNumber(v)),
+  set: (g, v, _f, idx) => void (bgLayer(g, idx)[key] = setterReal(v)),
 });
 
 const bgInt = (key: "background" | "blend"): GlobalVar => ({
   get: (g, _f, idx) => bgLayer(g, idx)[key],
-  set: (g, v, _f, idx) => void (bgLayer(g, idx)[key] = toInt(v)),
+  set: (g, v, _f, idx) => void (bgLayer(g, idx)[key] = setterInt(v)),
 });
 
 const bgBool = (key: "visible" | "foreground" | "tileH" | "tileV"): GlobalVar => ({
   get: (g, _f, idx) => bool(bgLayer(g, idx)[key]),
-  set: (g, v, _f, idx) => void (bgLayer(g, idx)[key] = truthy(v)),
+  set: (g, v, _f, idx) => void (bgLayer(g, idx)[key] = setterBool(v)),
 });
 
-const viewNum = (key: "x" | "y" | "w" | "h" | "portX" | "portY" | "portW" | "portH" | "angle"): GlobalVar => ({
+const viewNum = (key: "angle"): GlobalVar => ({
   get: (g, _f, idx) => viewAt(g, idx)[key],
-  set: (g, v, _f, idx) => void (viewAt(g, idx)[key] = toNumber(v)),
+  set: (g, v, _f, idx) => void (viewAt(g, idx)[key] = setterReal(v)),
 });
 
-const viewInt = (key: "hborder" | "vborder" | "hspeed" | "vspeed" | "follow"): GlobalVar => ({
+const viewInt = (
+  key: "x" | "y" | "w" | "h" | "portX" | "portY" | "portW" | "portH" | "hborder" | "vborder" | "hspeed" | "vspeed" | "follow",
+): GlobalVar => ({
   get: (g, _f, idx) => viewAt(g, idx)[key],
-  set: (g, v, _f, idx) => void (viewAt(g, idx)[key] = toInt(v)),
+  set: (g, v, _f, idx) => void (viewAt(g, idx)[key] = setterInt(v)),
 });
 
 export const globalVars: Record<string, GlobalVar> = {
@@ -56,21 +59,21 @@ export const globalVars: Record<string, GlobalVar> = {
   // ---- views -----------------------------------------------------------------------------------
   view_enabled: {
     get: (g) => bool(g.room.viewsEnabled),
-    set: (g, v) => void (g.room.viewsEnabled = truthy(v)),
+    set: (g, v) => void (g.room.viewsEnabled = setterBool(v)),
   },
   view_current: { get: (g) => g.rooms.viewCurrent },
   view_visible: {
     get: (g, _f, idx) => bool(viewAt(g, idx).visible),
-    set: (g, v, _f, idx) => void (viewAt(g, idx).visible = truthy(v)),
+    set: (g, v, _f, idx) => void (viewAt(g, idx).visible = setterBool(v)),
   },
-  view_xview: viewNum("x"),
-  view_yview: viewNum("y"),
-  view_wview: viewNum("w"),
-  view_hview: viewNum("h"),
-  view_xport: viewNum("portX"),
-  view_yport: viewNum("portY"),
-  view_wport: viewNum("portW"),
-  view_hport: viewNum("portH"),
+  view_xview: viewInt("x"),
+  view_yview: viewInt("y"),
+  view_wview: viewInt("w"),
+  view_hview: viewInt("h"),
+  view_xport: viewInt("portX"),
+  view_yport: viewInt("portY"),
+  view_wport: viewInt("portW"),
+  view_hport: viewInt("portH"),
   view_angle: viewNum("angle"),
   view_hborder: viewInt("hborder"),
   view_vborder: viewInt("vborder"),

@@ -161,6 +161,16 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/keyboard-drumset-fucking-werewolf": {
+      "name": "@cactusquid/keyboard-drumset-fucking-werewolf",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/minubeat": {
       "name": "@cactusquid/minubeat",
       "dependencies": {
@@ -414,6 +424,7 @@
         "@cactusquid/god-came-to-the-cave": "workspace:*",
         "@cactusquid/hot-throttle": "workspace:*",
         "@cactusquid/illegal-communication": "workspace:*",
+        "@cactusquid/keyboard-drumset-fucking-werewolf": "workspace:*",
         "@cactusquid/minubeat": "workspace:*",
         "@cactusquid/mondo-agency": "workspace:*",
         "@cactusquid/mondo-medicals": "workspace:*",
@@ -474,6 +485,8 @@
     "@cactusquid/hot-throttle": ["@cactusquid/hot-throttle@workspace:apps/hot-throttle"],
 
     "@cactusquid/illegal-communication": ["@cactusquid/illegal-communication@workspace:apps/illegal-communication"],
+
+    "@cactusquid/keyboard-drumset-fucking-werewolf": ["@cactusquid/keyboard-drumset-fucking-werewolf@workspace:apps/keyboard-drumset-fucking-werewolf"],
 
     "@cactusquid/minubeat": ["@cactusquid/minubeat@workspace:apps/minubeat"],
 
