@@ -110,11 +110,14 @@ function blendPixel(
   dst[off + 3] = clampByte(outA * 255);
 }
 
+const IS_LITTLE_ENDIAN = new Uint8Array(new Uint32Array([0x01020304]).buffer)[0] === 4;
+
 export class BitmapData {
   readonly width: number;
   readonly height: number;
   readonly transparent: boolean;
   readonly rgba: Uint8ClampedArray;
+  readonly rgba32: Uint32Array;
   readonly rect: Rectangle;
 
   constructor(width: number, height: number, transparent = true, fillColor = 0xffffffff) {
@@ -122,6 +125,7 @@ export class BitmapData {
     this.height = Math.max(1, height | 0);
     this.transparent = Boolean(transparent);
     this.rgba = new Uint8ClampedArray(this.width * this.height * 4);
+    this.rgba32 = new Uint32Array(this.rgba.buffer, this.rgba.byteOffset, this.width * this.height);
     this.rect = new Rectangle(0, 0, this.width, this.height);
     if (fillColor !== 0 || !this.transparent) {
       this.fillRect(this.rect, fillColor >>> 0);
@@ -156,6 +160,21 @@ export class BitmapData {
     const y0 = Math.max(0, Math.floor(rect.y));
     const x1 = Math.min(this.width, Math.floor(rect.x + rect.width));
     const y1 = Math.min(this.height, Math.floor(rect.y + rect.height));
+    if (x0 >= x1 || y0 >= y1) return;
+    if (IS_LITTLE_ENDIAN) {
+      const packed = (r | (g << 8) | (b << 16) | (a << 24)) >>> 0;
+      const dst32 = this.rgba32;
+      const w = this.width;
+      if (x0 === 0 && x1 === w) {
+        dst32.fill(packed, y0 * w, y1 * w);
+      } else {
+        for (let y = y0; y < y1; y++) {
+          const rowStart = y * w + x0;
+          dst32.fill(packed, rowStart, rowStart + (x1 - x0));
+        }
+      }
+      return;
+    }
     const dst = this.rgba;
     for (let y = y0; y < y1; y++) {
       let off = (y * this.width + x0) * 4;
@@ -256,12 +275,53 @@ export class BitmapData {
 
     const src = source.rgba;
     const dst = this.rgba;
+    const srcW = source.width;
+    const dstW = this.width;
+
+    if (!alphaBitmapData && IS_LITTLE_ENDIAN) {
+      const src32 = source.rgba32;
+      const dst32 = this.rgba32;
+      if (!mergeAlpha) {
+        if (this.transparent) {
+          for (let row = 0; row < sh; row++) {
+            const sRow = (sy + row) * srcW + sx;
+            const dRow = (dy + row) * dstW + dx;
+            dst32.set(src32.subarray(sRow, sRow + sw), dRow);
+          }
+        } else {
+          for (let row = 0; row < sh; row++) {
+            const sRow = (sy + row) * srcW + sx;
+            const dRow = (dy + row) * dstW + dx;
+            for (let col = 0; col < sw; col++) {
+              dst32[dRow + col] = (src32[sRow + col]! | 0xff000000) >>> 0;
+            }
+          }
+        }
+        return;
+      }
+      for (let row = 0; row < sh; row++) {
+        let sIdx = (sy + row) * srcW + sx;
+        let dIdx = (dy + row) * dstW + dx;
+        for (let col = 0; col < sw; col++, sIdx++, dIdx++) {
+          const px = src32[sIdx]!;
+          const sa = px >>> 24;
+          if (sa === 0) continue;
+          if (sa === 255) {
+            dst32[dIdx] = px;
+          } else {
+            blendPixel(dst, dIdx << 2, px & 0xff, (px >>> 8) & 0xff, (px >>> 16) & 0xff, sa, null);
+          }
+        }
+      }
+      return;
+    }
+
     const ax0 = alphaPoint ? Math.floor(alphaPoint.x) : 0;
     const ay0 = alphaPoint ? Math.floor(alphaPoint.y) : 0;
 
     for (let row = 0; row < sh; row++) {
-      const sRow = (sy + row) * source.width + sx;
-      const dRow = (dy + row) * this.width + dx;
+      const sRow = (sy + row) * srcW + sx;
+      const dRow = (dy + row) * dstW + dx;
       for (let col = 0; col < sw; col++) {
         const sOff = (sRow + col) * 4;
         const dOff = (dRow + col) * 4;

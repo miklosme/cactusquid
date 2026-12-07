@@ -2,10 +2,12 @@
 //
 //   bun run build                  the site: one page, one script, a pack per game
 //   bun run build:app <folder>     apps/<folder> on its own
-import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { writePack } from "@cactusquid/pack";
 import { normalizeProgramPath, type GameDefinition } from "@cactusquid/runner";
+import { mp3DurationMs } from "../packages/flixel/src/mp3.ts";
 import type { FlixelPackManifest } from "../packages/flixel/src/web.ts";
 
 export type AppDefinition = GameDefinition | { readonly folder: string; readonly engine: "flixel"; readonly decompiled: string };
@@ -45,6 +47,7 @@ async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, ou
     images: {},
     binaries: {},
     sounds: {},
+    soundDurations: {},
     fonts: [
       { name: "system", path: "fonts/44_org.flixel.FlxGame_junk_system.ttf", isDefault: true },
       { name: "Chicago_18pt_st", path: "fonts/72_Chicago_18pt_st.ttf", isDefault: false },
@@ -55,6 +58,7 @@ async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, ou
   };
 
   const copied = new Set<string>();
+  const soundPathByHash = new Map<string, string>();
   const copyAsset = (relPath: string) => {
     if (!relPath || copied.has(relPath)) return;
     const src = join(decompiledDir, relPath);
@@ -74,8 +78,19 @@ async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, ou
       manifest.binaries[meta.className] = meta.path;
       copyAsset(meta.path);
     } else if (meta.kind === "sound") {
-      manifest.sounds[meta.className] = meta.path;
-      copyAsset(meta.path);
+      const src = join(decompiledDir, meta.path);
+      if (!existsSync(src)) continue;
+      const bytes = readFileSync(src);
+      const hash = createHash("sha256").update(bytes).digest("hex");
+      let canonicalPath = soundPathByHash.get(hash);
+      if (!canonicalPath) {
+        canonicalPath = meta.path;
+        soundPathByHash.set(hash, canonicalPath);
+        copyAsset(canonicalPath);
+        const ms = mp3DurationMs(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+        if (ms > 0) manifest.soundDurations![canonicalPath] = Math.round(ms * 100) / 100;
+      }
+      manifest.sounds[meta.className] = canonicalPath;
     }
   }
   for (const f of manifest.fonts) copyAsset(f.path);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FlxHost, MemoryStorage, type AudioChannelHandle, type AudioPort } from "@cactusquid/flixel";
+import { FlxHost, getTimer, MemoryStorage, type AudioChannelHandle, type AudioPort } from "@cactusquid/flixel";
 import { encodePng } from "@cactusquid/flixel/node";
 import { loadHotThrottleAssets } from "./src/assets.ts";
 import { BurningEnthusiasm, FlxG, GameData, MenuState, Preloader, registerAllClasses } from "./src/generated/index.ts";
@@ -435,6 +435,64 @@ describe("Hot Throttle", () => {
       host.keyUp(40);
       host.keyUp(88);
       expect(runner.y).toBeGreaterThan(yBeforeDown);
+
+      // Slow foreground frame (250 ms): getTimer() sees real 250 ms elapsed, FlxGame clamps FlxG.elapsed to MAX_ELAPSED (0.0333s).
+      const timerBeforeSlow = getTimer();
+      host.step(0.25);
+      expect(getTimer() - timerBeforeSlow).toBe(250);
+      expect((host.game as any)._elapsed).toBeCloseTo(0.25, 3);
+      expect(FlxG.elapsed).toBeCloseTo(0.0333, 4);
+
+      // Deactivate mid-race (window blur / hidden tab): FlxGame pauses gameplay and music, drops stage.frameRate to 10.
+      const activeMusic = [...played].reverse().find((p) => p.assetId.includes("LevelOneMusic") && !p.stopped);
+      expect(activeMusic).toBeDefined();
+      const xBeforeDeactivate = runner.x;
+      const yBeforeDeactivate = runner.y;
+      const totalTimeBeforeDeactivate = runner.totalTime;
+      expect(totalTimeBeforeDeactivate).toBeGreaterThan(0);
+      const frameBeforeDeactivate = new Uint8Array(host.getFrame().rgba);
+
+      host.deactivate();
+      expect(FlxG.pause).toBe(true);
+      expect(host.stage.frameRate).toBe(10);
+      expect(activeMusic!.stopped).toBe(true);
+
+      // Even across several slow hidden-tab steps (500 ms each), nothing in PlayState advances and pause screen renders.
+      host.step(0.5);
+      host.step(0.5);
+      host.step(0.5);
+      expect(runner.x).toBe(xBeforeDeactivate);
+      expect(runner.y).toBe(yBeforeDeactivate);
+      expect(runner.totalTime).toBe(totalTimeBeforeDeactivate);
+      const frameWhileDeactivated = host.getFrame().rgba;
+      let pauseDiff = 0;
+      for (let i = 0; i < frameBeforeDeactivate.length; i += 4) {
+        if (
+          frameBeforeDeactivate[i] !== frameWhileDeactivated[i] ||
+          frameBeforeDeactivate[i + 1] !== frameWhileDeactivated[i + 1] ||
+          frameBeforeDeactivate[i + 2] !== frameWhileDeactivated[i + 2]
+        ) {
+          pauseDiff++;
+        }
+      }
+      expect(pauseDiff).toBeGreaterThan(500);
+
+      // Activate (focus / tab visible): FlxGame unpauses, restores 60 fps, resumes music, clamps recovery elapsed.
+      const countBeforeActivate = played.length;
+      host.activate();
+      expect(FlxG.pause).toBe(false);
+      expect(host.stage.frameRate).toBe(60);
+      const resumedAfterActivate = played.slice(countBeforeActivate).find((p) => p.assetId === activeMusic!.assetId);
+      expect(resumedAfterActivate).toBeDefined();
+      host.step(0.5);
+      expect(FlxG.elapsed).toBeCloseTo(0.0333, 4);
+
+      // Driving RIGHT after resume advances the runner again.
+      const xAfterActivate = runner.x;
+      host.keyDown(39);
+      host.stepFrames(30);
+      host.keyUp(39);
+      expect(runner.x).toBeGreaterThan(xAfterActivate + 20);
     });
   }, { timeout: 30_000 });
 
@@ -564,7 +622,7 @@ describe("Hot Throttle", () => {
       // Wait at the start line on Tracks 1, 2, and 3 so opponents pull ahead, then drive all 4 laps by input alone.
       for (let lvl = 1; lvl <= 3; lvl++) {
         expect(stateName()).toBe("PlayState");
-        const race = driveRaceByInput(host, { startDelayFrames: 2400, maxFrames: 14000, minReach: 85 });
+        const race = driveRaceByInput(host, { startDelayFrames: 1200, maxFrames: 14000, minReach: 85 });
         expect(race.lapsSeen).toEqual([1, 2, 3, 4, 5]);
         expect(race.position).toBe(9);
         expect(race.nextState).toBe("PodiumState");
