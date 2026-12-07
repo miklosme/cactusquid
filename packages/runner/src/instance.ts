@@ -41,11 +41,17 @@ export class Instance {
 
   /** False once destroyed. A destroyed instance stays readable until the end of the step. */
   exists = true;
+  /** False while deactivated (`instance_deactivate_*`). Inactive instances skip events and queries. */
+  active = true;
   bboxStale = true;
   bboxLeft = BBOX_NONE;
   bboxRight = BBOX_NONE;
   bboxTop = BBOX_NONE;
   bboxBottom = BBOX_NONE;
+
+  isActive(): boolean {
+    return this.exists && this.active;
+  }
 
   constructor(
     readonly id: number,
