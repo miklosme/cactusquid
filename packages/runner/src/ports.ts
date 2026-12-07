@@ -243,6 +243,16 @@ export interface MusicPort {
   tick(dtSeconds: number): void;
   /** Stops and unloads all tracks, resetting player state. */
   close(): void;
+  /** Returns the number of rows in the current pattern, or 0. */
+  getPatternLength(handle: number): number;
+  /** Returns the number of instruments in the module, or 0. */
+  getNumInstruments(handle: number): number;
+  /** Returns the number of samples in the module, or 0. */
+  getNumSamples(handle: number): number;
+  /** Sets stereo pan separation in `[0, 1]` (0 = mono, 1 = full stereo). */
+  setPanSeparation(handle: number, separation: number): void;
+  /** Returns the FMOD module type constant (0=none, 1=MOD, 2=S3M, 3=XM, 4=IT, 5=MIDI). */
+  getType(handle: number): number;
 }
 
 interface SilentTrack {
@@ -265,17 +275,39 @@ interface SilentTrack {
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+/** Extracts a lowercased basename from a Game Maker path for case-insensitive music lookup. */
+export function musicBaseKey(path: string): string {
+  const norm = path.replace(/\\/g, "/");
+  const slash = norm.lastIndexOf("/");
+  return (slash >= 0 ? norm.slice(slash + 1) : norm).toLowerCase();
+}
+
 /**
- * Silent default `MusicPort` for headless runs and before a browser module player is wired in.
- * Keeps all playback, volume, fade and seek state that games read back.
+ * Silent default `MusicPort` for headless runs and tests.
+ * Keeps all playback, volume, fade and seek state that games read back. When constructed with a
+ * pack's music list, `load` fails (returns 0) for files absent from the pack, matching the original.
  */
 export class SilentMusic implements MusicPort {
   private nextHandle = 1;
   private readonly tracks = new Map<number, SilentTrack>();
+  private readonly available: Set<string> | null;
   private masterVolume = 1;
+
+  constructor(available?: readonly { name: string; file: string }[]) {
+    if (available) {
+      this.available = new Set();
+      for (const entry of available) {
+        this.available.add(musicBaseKey(entry.name));
+        this.available.add(musicBaseKey(entry.file));
+      }
+    } else {
+      this.available = null;
+    }
+  }
 
   load(filename: string): number {
     if (!filename) return 0;
+    if (this.available && !this.available.has(musicBaseKey(filename))) return 0;
     const handle = this.nextHandle++;
     this.tracks.set(handle, {
       filename,
@@ -493,6 +525,24 @@ export class SilentMusic implements MusicPort {
   close(): void {
     this.tracks.clear();
     this.masterVolume = 1;
+  }
+
+  getPatternLength(_handle: number): number {
+    return 0;
+  }
+
+  getNumInstruments(_handle: number): number {
+    return 0;
+  }
+
+  getNumSamples(_handle: number): number {
+    return 0;
+  }
+
+  setPanSeparation(_handle: number, _separation: number): void {}
+
+  getType(_handle: number): number {
+    return 0;
   }
 }
 

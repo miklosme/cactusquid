@@ -2,7 +2,7 @@
 //
 //   bun run build                  the site: one page, one script, a pack per game
 //   bun run build:app <folder>     apps/<folder> on its own
-import { existsSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { writePack } from "@cactusquid/pack";
 import type { GameDefinition } from "@cactusquid/runner";
@@ -32,10 +32,15 @@ function pack(game: GameDefinition, outdir: string): void {
   if (built.unsupported.length) console.warn(`  ${game.folder}: the pack leaves out ${built.unsupported.join(", ")}`);
 }
 
-/** Builds the site: `index.html`, its script, and `games/<folder>/` for every app. */
+function copyLibOpenMpt(outdir: string): void {
+  cpSync(join(ROOT, "packages/web/vendor/libopenmpt"), join(outdir, "libopenmpt"), { recursive: true });
+}
+
+/** Builds the site: `index.html`, its script, `libopenmpt/` and `games/<folder>/` for every app. */
 export async function buildSite(outdir = join(ROOT, "dist"), minify = true): Promise<void> {
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "site/index.html"), outdir, minify);
+  copyLibOpenMpt(outdir);
   for (const game of await apps()) pack(game, join(outdir, "games", game.folder));
   // GitHub Pages serves the folder as it is, without running Jekyll over it.
   writeFileSync(join(outdir, ".nojekyll"), "");
@@ -48,6 +53,7 @@ export async function buildApp(folder: string, minify = true): Promise<string> {
   const outdir = join(ROOT, "out", folder);
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "apps", folder, "index.html"), outdir, minify);
+  copyLibOpenMpt(outdir);
   pack(game, join(outdir, "pack"));
   return outdir;
 }

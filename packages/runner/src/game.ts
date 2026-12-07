@@ -148,7 +148,7 @@ export class Game {
   ) {
     this.gfx = options.gfx;
     this.audio = options.audio ?? silentAudio;
-    this.music = options.music ?? new SilentMusic();
+    this.music = options.music ?? new SilentMusic(pack.music);
     this.externals = new ExternalState(this.music);
     this.rng = new Rng(options.seed);
     this.onEnd = options.onEnd;
