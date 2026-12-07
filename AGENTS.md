@@ -10,6 +10,40 @@ Preserving the games of Jonatan "cactus" Söderström by porting them to the web
 
 Before porting a game, read `decompiled/REPORT.md`: per-game engine, status, music library and engine features (3D calls, surfaces, `execute_string`). For Hot Throttle, read `decompiled/hot-throttle/NOTES.md`.
 
+## Architecture
+
+The games run from their original GML. One shared runtime reimplements the Game Maker 6/7 runner in TypeScript and interprets each game's code and resources as dumped in `decompiled/`. Porting a game means extending the runtime until that game runs; game code stays the original, and every built-in added serves the other games that call it.
+
+- `packages/gml`: GML lexer and parser.
+- `packages/runner`: the runner (interpreter, instances, events, collisions, rooms, drawing). It is headless: it reaches the outside only through the `Gfx` and `AudioPort` interfaces in `ports.ts`, so whole games run under `bun test`.
+- `packages/pack`: build time only. Turns a dump into a pack (`game.json`, texture atlas pages, sounds), the one form in which a game reaches the browser.
+- `packages/web`: the browser host: WebGL2 renderer, Web Audio, keyboard, frame loop.
+- `apps/<folder>/`: one app per game, named by its `folder` in `games.json`. `game.ts` names the dump to run; `index.html` and `main.ts` are the game's standalone page.
+- `site/`: the GitHub Pages site. All games share one script and are played at `#/<folder>`; `site/games.ts` lists the apps.
+
+`bun run build` writes the site to `dist/`; `bun run build:app <folder>` writes one game as a standalone page to `out/<folder>/`.
+
+Decisions, with their reasons:
+
+- **Interpret, don't rewrite.** Fidelity lives in runner semantics (event order, collision pairing, rounding), and the games share them. Per-game rewrites would re-derive them 40 times.
+- **Raw WebGL2, no engine or UI framework.** The games draw textured quads with Direct3D blend modes; a few need surfaces and simple 3D. The renderer is one file behind `Gfx`.
+- **Bun for everything** (workspaces, bundler, test runner) and no runtime dependencies. The site is static files.
+- **Fixed steps at the room's speed**, independent of the display's refresh rate. Draw events run once per step, because game code in them has side effects.
+- **Missing engine features throw `NotImplemented`.** A game that runs is a game whose every call is implemented; keep it that way instead of stubbing.
+- **OpenGMK is the reference for runner behaviour**: `.tools/OpenGMK/gm8emulator/src` (fetched by `scripts/setup-tools.sh`). It reimplements the GM8 runner, the nearest documented relative of 6/7. Read it before implementing a built-in or changing event order.
+
+## Porting a game
+
+1. `bun run audit <folder>` lists the functions and built-in variables the game uses that the runner lacks; `bun run audit` ranks all games by that count.
+2. Add what is missing to `packages/runner` (most built-ins go in `builtins.ts`), with tests in `runner.test.ts` built from GML snippets via `fixture.ts`.
+3. Copy `apps/ted-s-wet-adventure/` to `apps/<folder>/`, point `game.ts` at the dump, and add the app to `site/games.ts` and `site/package.json`.
+4. Write `apps/<folder>/game.test.ts`: play the game headlessly with a fixed seed, including a long session, as the Ted test does.
+5. Play it in a browser with `bun run dev`. Compare with the game's thumbnail in `games.zip`.
+
+Done means `bun test`, `bun run typecheck` and `bun run build` pass and the game plays in the browser.
+
+Not built yet, in rough order of how many games wait on each: DLL music (`external_call` wrappers around BASS/FMOD/SuperSound), draw primitives, blocking loops (`sleep` + `screen_refresh` inside one event), file I/O, the mouse, surfaces, room backgrounds and tiles, views that follow an object, the default font, MIDI sounds, DirectSound effects, 3D.
+
 ## Git
 
 Commit directly to `master`; this repo doesn't use feature branches.
@@ -21,3 +55,5 @@ Commit directly to `master`; this repo doesn't use feature branches.
 - Most Game Maker games play tracker music (`.xm`/`.mod`/`.it`) through DLLs (BASS, FMOD, SuperSound); on the web, use a module player such as libopenmpt.
 - Game Maker stores colours in BGR order.
 - Dungeon is a Clickteam Fusion game and isn't decompiled.
+- Some dumps are GM 6.x and some 7.0, and OpenGMK models 8.x: where a game misbehaves, suspect a version difference in the runner before the game's code.
+- The random number generator is seeded but does not reproduce the original runner's sequence.

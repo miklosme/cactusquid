@@ -1,0 +1,200 @@
+/**
+ * The game pack: everything the runner needs from one decompiled game, as written by
+ * `@cactusquid/pack` into `game.json`. Resource arrays are indexed by the original resource index,
+ * so a deleted resource leaves a `null` gap. Colours are Game Maker BGR integers.
+ */
+export interface GamePack {
+  format: 1;
+  gmVersion: string;
+  settings: PackSettings;
+  /** User-defined constants: name and GML expression. */
+  constants: [name: string, expression: string][];
+  roomOrder: number[];
+  atlas: { file: string; width: number; height: number }[];
+  sprites: (PackSprite | null)[];
+  backgrounds: (PackBackground | null)[];
+  sounds: (PackSound | null)[];
+  fonts: (PackFont | null)[];
+  scripts: (PackScript | null)[];
+  objects: (PackObject | null)[];
+  rooms: (PackRoom | null)[];
+  /** Resource kinds present in the dump that the pack does not carry yet (paths, timelines). */
+  unsupported: string[];
+}
+
+export interface PackSettings {
+  startFullscreen: boolean;
+  interpolate: boolean;
+  showCursor: boolean;
+  /** Raw settings integers from the executable, for fields not decoded yet. */
+  raw: number[];
+}
+
+/** A rectangle of pixels on an atlas page. */
+export interface AtlasRect {
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface PackSprite {
+  name: string;
+  width: number;
+  height: number;
+  originX: number;
+  originY: number;
+  bbox: { left: number; right: number; top: number; bottom: number };
+  precise: boolean;
+  frames: AtlasRect[];
+  /**
+   * Collision masks, one per frame, as base64 of `width * height` bits in row order (bit 0 of
+   * byte 0 is the top-left pixel). A set bit is a solid pixel. For a sprite without precise
+   * collision the stored bounding box is the mask and this is empty.
+   */
+  masks: string[];
+}
+
+export interface PackBackground {
+  name: string;
+  width: number;
+  height: number;
+  image: AtlasRect | null;
+}
+
+export interface PackSound {
+  name: string;
+  /** 0 normal, 1 background music, 2 3D, 3 media player. */
+  kind: number;
+  /** File inside the pack's `sounds/` folder, or null when the dump has no data. */
+  file: string | null;
+  volume: number;
+  pan: number;
+  /** DirectSound effect flags: 1 chorus, 2 echo, 4 flanger, 8 gargle, 16 reverb. */
+  effects: number;
+}
+
+export interface PackFont {
+  name: string;
+  image: AtlasRect;
+  rangeStart: number;
+  rangeEnd: number;
+  /** Indexed by character code: `[x, y, w, h, advance, offset]` within `image`, or null. */
+  glyphs: ([number, number, number, number, number, number] | null)[];
+}
+
+export interface PackScript {
+  name: string;
+  code: string;
+}
+
+export interface PackObject {
+  name: string;
+  sprite: number;
+  mask: number;
+  parent: number;
+  depth: number;
+  solid: boolean;
+  visible: boolean;
+  persistent: boolean;
+  events: PackEvent[];
+}
+
+export interface PackEvent {
+  type: number;
+  subtype: number;
+  actions: PackAction[];
+}
+
+/** One action of an event, as stored by Game Maker. A code action has `kind` 7 and its GML in `args[0]`. */
+export interface PackAction {
+  libId: number;
+  id: number;
+  /** 0 normal, 1 begin group, 2 end group, 3 else, 4 exit, 5 repeat, 6 variable, 7 code. */
+  kind: number;
+  /** 0 nothing, 1 function, 2 code. */
+  execType: number;
+  question: boolean;
+  not: boolean;
+  relative: boolean;
+  /** -1 self, -2 other, otherwise an object index. */
+  appliesTo: number;
+  function: string;
+  code: string;
+  args: string[];
+  argKinds: number[];
+}
+
+export interface PackRoom {
+  name: string;
+  caption: string;
+  width: number;
+  height: number;
+  speed: number;
+  persistent: boolean;
+  bgColor: number;
+  drawBgColor: boolean;
+  creationCode: string;
+  enableViews: boolean;
+  views: PackView[];
+  backgrounds: PackRoomBackground[];
+  instances: { id: number; x: number; y: number; object: number; creationCode: string }[];
+  tileCount: number;
+}
+
+export interface PackView {
+  visible: boolean;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  portX: number;
+  portY: number;
+  portW: number;
+  portH: number;
+  hborder: number;
+  vborder: number;
+  hspeed: number;
+  vspeed: number;
+  follow: number;
+}
+
+export interface PackRoomBackground {
+  visible: boolean;
+  foreground: boolean;
+  background: number;
+  x: number;
+  y: number;
+  tileH: boolean;
+  tileV: boolean;
+  hspeed: number;
+  vspeed: number;
+  stretch: boolean;
+}
+
+/** Event type numbers. */
+export const EV = {
+  CREATE: 0,
+  DESTROY: 1,
+  ALARM: 2,
+  STEP: 3,
+  COLLISION: 4,
+  KEYBOARD: 5,
+  MOUSE: 6,
+  OTHER: 7,
+  DRAW: 8,
+  KEYPRESS: 9,
+  KEYRELEASE: 10,
+} as const;
+
+/** Subtypes of the Other event. */
+export const EV_OTHER = {
+  OUTSIDE_ROOM: 0,
+  BOUNDARY: 1,
+  GAME_START: 2,
+  GAME_END: 3,
+  ROOM_START: 4,
+  ROOM_END: 5,
+  ANIMATION_END: 7,
+} as const;

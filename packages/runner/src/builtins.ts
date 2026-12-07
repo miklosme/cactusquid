@@ -1,0 +1,345 @@
+import type { Game } from "./game.ts";
+import type { Instance } from "./instance.ts";
+import { ALL, GLOBAL, LOCAL, NOONE, OTHER, SELF, type Builtin, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
+import { EV } from "./pack.ts";
+import { GmlError, gmRound, gmString, toInt, toNumber, type Value } from "./values.ts";
+
+/**
+ * The built-in functions, variables and constants of Game Maker 6/7 that the runner has so far.
+ * A name missing here fails loudly when a game reaches it; `bun run audit` lists what each game
+ * still needs.
+ */
+
+const DEG = Math.PI / 180;
+const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
+const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
+const str = (a: Value[], i: number): string => {
+  const v = a[i] ?? "";
+  if (typeof v !== "string") throw new GmlError(`Expected a string, got ${v}`);
+  return v;
+};
+const bool = (b: boolean): number => (b ? 1 : 0);
+const wrap360 = (d: number) => ((d % 360) + 360) % 360;
+
+/** Game Maker colours are BGR integers. */
+const rgb = (r: number, g: number, b: number): number => (r & 255) | ((g & 255) << 8) | ((b & 255) << 16);
+
+function hsv(h: number, s: number, v: number): number {
+  const hh = ((h & 255) / 255) * 6;
+  const ss = (s & 255) / 255;
+  const vv = (v & 255) / 255;
+  const i = Math.floor(hh) % 6;
+  const f = hh - Math.floor(hh);
+  const p = vv * (1 - ss);
+  const q = vv * (1 - f * ss);
+  const t = vv * (1 - (1 - f) * ss);
+  const [r, g, b] = [[vv, t, p], [q, vv, p], [p, vv, t], [p, q, vv], [t, p, vv], [vv, p, q]][i]!;
+  return rgb(Math.round(r! * 255), Math.round(g! * 255), Math.round(b! * 255));
+}
+
+function existsTarget(g: Game, f: Frame, t: number): boolean {
+  return g.target(t, f) !== undefined;
+}
+
+export const functions: Record<string, Builtin> = {
+  // ---- maths -----------------------------------------------------------------------------------
+  abs: (_g, _f, a) => Math.abs(num(a, 0)),
+  sign: (_g, _f, a) => Math.sign(num(a, 0)),
+  round: (_g, _f, a) => gmRound(num(a, 0)),
+  floor: (_g, _f, a) => Math.floor(num(a, 0)),
+  ceil: (_g, _f, a) => Math.ceil(num(a, 0)),
+  frac: (_g, _f, a) => num(a, 0) - Math.trunc(num(a, 0)),
+  sqrt: (_g, _f, a) => Math.sqrt(num(a, 0)),
+  sqr: (_g, _f, a) => num(a, 0) * num(a, 0),
+  power: (_g, _f, a) => Math.pow(num(a, 0), num(a, 1)),
+  exp: (_g, _f, a) => Math.exp(num(a, 0)),
+  ln: (_g, _f, a) => Math.log(num(a, 0)),
+  log2: (_g, _f, a) => Math.log2(num(a, 0)),
+  log10: (_g, _f, a) => Math.log10(num(a, 0)),
+  sin: (_g, _f, a) => Math.sin(num(a, 0)),
+  cos: (_g, _f, a) => Math.cos(num(a, 0)),
+  tan: (_g, _f, a) => Math.tan(num(a, 0)),
+  arcsin: (_g, _f, a) => Math.asin(num(a, 0)),
+  arccos: (_g, _f, a) => Math.acos(num(a, 0)),
+  arctan: (_g, _f, a) => Math.atan(num(a, 0)),
+  arctan2: (_g, _f, a) => Math.atan2(num(a, 0), num(a, 1)),
+  degtorad: (_g, _f, a) => num(a, 0) * DEG,
+  radtodeg: (_g, _f, a) => num(a, 0) / DEG,
+  min: (_g, _f, a) => Math.min(...a.map((v) => toNumber(v))),
+  max: (_g, _f, a) => Math.max(...a.map((v) => toNumber(v))),
+  mean: (_g, _f, a) => a.reduce<number>((s, v) => s + toNumber(v), 0) / Math.max(1, a.length),
+  random: (g, _f, a) => g.rng.next() * num(a, 0),
+  choose: (g, _f, a) => a[Math.floor(g.rng.next() * a.length)] ?? 0,
+  is_real: (_g, _f, a) => bool(typeof a[0] === "number"),
+  is_string: (_g, _f, a) => bool(typeof a[0] === "string"),
+  point_distance: (_g, _f, a) => Math.hypot(num(a, 2) - num(a, 0), num(a, 3) - num(a, 1)),
+  point_direction: (_g, _f, a) => wrap360(Math.atan2(num(a, 1) - num(a, 3), num(a, 2) - num(a, 0)) / DEG),
+  lengthdir_x: (_g, _f, a) => num(a, 0) * Math.cos(num(a, 1) * DEG),
+  lengthdir_y: (_g, _f, a) => -num(a, 0) * Math.sin(num(a, 1) * DEG),
+
+  // ---- strings (positions count from 1) --------------------------------------------------------
+  string: (_g, _f, a) => gmString(a[0] ?? 0),
+  real: (_g, _f, a) => (typeof a[0] === "number" ? a[0] : Number.parseFloat(str(a, 0)) || 0),
+  chr: (_g, _f, a) => String.fromCharCode(int(a, 0)),
+  ord: (_g, _f, a) => str(a, 0).charCodeAt(0) || 0,
+  string_length: (_g, _f, a) => str(a, 0).length,
+  string_pos: (_g, _f, a) => str(a, 1).indexOf(str(a, 0)) + 1,
+  string_copy: (_g, _f, a) => str(a, 0).substr(Math.max(0, int(a, 1) - 1), Math.max(0, int(a, 2))),
+  string_char_at: (_g, _f, a) => str(a, 0).charAt(Math.max(0, int(a, 1) - 1)),
+  string_delete: (_g, _f, a) => {
+    const s = str(a, 0);
+    const at = Math.max(0, int(a, 1) - 1);
+    return s.slice(0, at) + s.slice(at + Math.max(0, int(a, 2)));
+  },
+  string_insert: (_g, _f, a) => {
+    const s = str(a, 1);
+    const at = Math.max(0, int(a, 2) - 1);
+    return s.slice(0, at) + str(a, 0) + s.slice(at);
+  },
+  string_replace: (_g, _f, a) => str(a, 0).replace(str(a, 1), () => str(a, 2)),
+  string_replace_all: (_g, _f, a) => (str(a, 1) === "" ? str(a, 0) : str(a, 0).split(str(a, 1)).join(str(a, 2))),
+  string_count: (_g, _f, a) => (str(a, 0) === "" ? 0 : str(a, 1).split(str(a, 0)).length - 1),
+  string_lower: (_g, _f, a) => str(a, 0).toLowerCase(),
+  string_upper: (_g, _f, a) => str(a, 0).toUpperCase(),
+  string_repeat: (_g, _f, a) => str(a, 0).repeat(Math.max(0, int(a, 1))),
+  string_letters: (_g, _f, a) => str(a, 0).replace(/[^A-Za-z]/g, ""),
+  string_digits: (_g, _f, a) => str(a, 0).replace(/[^0-9]/g, ""),
+  string_lettersdigits: (_g, _f, a) => str(a, 0).replace(/[^A-Za-z0-9]/g, ""),
+
+  // ---- colours ---------------------------------------------------------------------------------
+  make_color_rgb: (_g, _f, a) => rgb(int(a, 0), int(a, 1), int(a, 2)),
+  make_color_hsv: (_g, _f, a) => hsv(int(a, 0), int(a, 1), int(a, 2)),
+  color_get_red: (_g, _f, a) => int(a, 0) & 255,
+  color_get_green: (_g, _f, a) => (int(a, 0) >> 8) & 255,
+  color_get_blue: (_g, _f, a) => (int(a, 0) >> 16) & 255,
+  merge_color: (_g, _f, a) => {
+    const c1 = int(a, 0);
+    const c2 = int(a, 1);
+    const t = num(a, 2);
+    const mix = (shift: number) => Math.trunc(((c1 >> shift) & 255) * (1 - t) + ((c2 >> shift) & 255) * t) & 255;
+    return mix(0) | (mix(8) << 8) | (mix(16) << 16);
+  },
+
+  // ---- instances -------------------------------------------------------------------------------
+  instance_create: (g, _f, a) => g.createInstance(num(a, 0), num(a, 1), int(a, 2)).id,
+  instance_destroy: (g, f) => g.destroyInstance(f.self),
+  instance_exists: (g, f, a) => bool(existsTarget(g, f, int(a, 0))),
+  instance_number: (g, f, a) => g.targets(int(a, 0), f).length,
+  instance_find: (g, f, a) => g.targets(int(a, 0), f)[int(a, 1)]?.id ?? NOONE,
+  event_inherited: (g, f) => g.runInherited(f.self, f.other),
+  event_perform: (g, f, a) => g.runEvent(f.self, int(a, 0), int(a, 1), f.other),
+  event_user: (g, f, a) => g.runEvent(f.self, EV.OTHER, 10 + int(a, 0), f.other),
+  motion_set: (_g, f, a) => {
+    f.self.direction = num(a, 0);
+    f.self.setSpeed(num(a, 1));
+  },
+  motion_add: (_g, f, a) => {
+    const d = num(a, 0) * DEG;
+    f.self.setHV(f.self.hspeed + num(a, 1) * Math.cos(d), f.self.vspeed - num(a, 1) * Math.sin(d));
+  },
+  action_kill_object: (g, f) => g.destroyInstance(f.self),
+
+  // ---- rooms and game --------------------------------------------------------------------------
+  room_goto: (g, _f, a) => g.requestRoom(int(a, 0)),
+  room_goto_next: (g) => g.requestRoom(roomAfter(g, g.room.index, 1)),
+  room_goto_previous: (g) => g.requestRoom(roomAfter(g, g.room.index, -1)),
+  room_restart: (g) => g.requestRoom(g.room.index),
+  room_next: (g, _f, a) => neighbour(g, int(a, 0), 1),
+  room_previous: (g, _f, a) => neighbour(g, int(a, 0), -1),
+  game_end: (g) => g.requestEnd(),
+  game_restart: (g) => g.requestRestart(),
+
+  // ---- sound -----------------------------------------------------------------------------------
+  sound_play: (g, _f, a) => g.audio.play(sound(g, a), false),
+  sound_loop: (g, _f, a) => g.audio.play(sound(g, a), true),
+  sound_stop: (g, _f, a) => g.audio.stop(int(a, 0)),
+  sound_stop_all: (g) => g.audio.stopAll(),
+  sound_isplaying: (g, _f, a) => bool(g.audio.isPlaying(int(a, 0))),
+  sound_volume: (g, _f, a) => g.audio.setVolume(int(a, 0), num(a, 1)),
+
+  // ---- keyboard --------------------------------------------------------------------------------
+  keyboard_check: (g, _f, a) => bool(keyIn(g.keysDown, int(a, 0))),
+  keyboard_check_pressed: (g, _f, a) => bool(keyIn(g.keysPressed, int(a, 0))),
+  keyboard_check_released: (g, _f, a) => bool(keyIn(g.keysReleased, int(a, 0))),
+
+  // ---- drawing ---------------------------------------------------------------------------------
+  draw_set_color: (g, _f, a) => void (g.draw.color = int(a, 0)),
+  draw_get_color: (g) => g.draw.color,
+  draw_set_alpha: (g, _f, a) => void (g.draw.alpha = num(a, 0)),
+  draw_get_alpha: (g) => g.draw.alpha,
+  draw_set_font: (g, _f, a) => void (g.draw.font = int(a, 0)),
+  draw_set_halign: (g, _f, a) => void (g.draw.halign = int(a, 0)),
+  draw_set_valign: (g, _f, a) => void (g.draw.valign = int(a, 0)),
+  draw_set_blend_mode: (g, _f, a) => g.gfx.setBlendMode(int(a, 0)),
+  draw_sprite: (g, f, a) => {
+    const sub = num(a, 1);
+    g.draw.sprite(int(a, 0), sub < 0 ? f.self.image_index : sub, num(a, 2), num(a, 3), 1, 1, 0, 0xffffff, 1);
+  },
+  draw_sprite_ext: (g, f, a) => {
+    const sub = num(a, 1);
+    g.draw.sprite(int(a, 0), sub < 0 ? f.self.image_index : sub, num(a, 2), num(a, 3), num(a, 4), num(a, 5), num(a, 6), int(a, 7), num(a, 8));
+  },
+  draw_text: (g, _f, a) => g.draw.text(num(a, 0), num(a, 1), gmString(a[2] ?? ""), -1, -1, 1, 1, 0),
+  draw_text_ext: (g, _f, a) => g.draw.text(num(a, 0), num(a, 1), gmString(a[2] ?? ""), num(a, 3), num(a, 4), 1, 1, 0),
+  draw_text_transformed: (g, _f, a) => g.draw.text(num(a, 0), num(a, 1), gmString(a[2] ?? ""), -1, -1, num(a, 3), num(a, 4), num(a, 5)),
+  draw_text_ext_transformed: (g, _f, a) =>
+    g.draw.text(num(a, 0), num(a, 1), gmString(a[2] ?? ""), num(a, 3), num(a, 4), num(a, 5), num(a, 6), num(a, 7)),
+};
+
+function sound(g: Game, a: Value[]): number {
+  const index = int(a, 0);
+  if (!g.pack.sounds[index]) throw new GmlError(`Sound ${index} does not exist`);
+  return index;
+}
+
+/** `vk_anykey` (1) and `vk_nokey` (0) ask about the whole keyboard. */
+function keyIn(keys: Set<number>, vk: number): boolean {
+  if (vk === 1) return keys.size > 0;
+  if (vk === 0) return keys.size === 0;
+  return keys.has(vk);
+}
+
+function neighbour(g: Game, room: number, step: number): number {
+  const at = g.pack.roomOrder.indexOf(room);
+  return at < 0 ? -1 : (g.pack.roomOrder[at + step] ?? -1);
+}
+
+function roomAfter(g: Game, room: number, step: number): number {
+  const next = neighbour(g, room, step);
+  if (next < 0) throw new GmlError(step > 0 ? "Moving to next room after the last room" : "Moving to previous room before the first room");
+  return next;
+}
+
+// ---- built-in variables ------------------------------------------------------------------------
+
+type Field = Exclude<{ [K in keyof Instance]: Instance[K] extends number ? K : never }[keyof Instance], "id">;
+
+/** A plain numeric field; `stale` marks fields whose change moves the collision mask. */
+const field = (name: Field, stale = false): InstVar => ({
+  get: (i) => i[name],
+  set: (i, v) => {
+    i[name] = toNumber(v);
+    if (stale) i.bboxStale = true;
+  },
+});
+const flag = (name: "solid" | "visible" | "persistent"): InstVar => ({
+  get: (i) => bool(i[name]),
+  set: (i, v) => void (i[name] = toNumber(v) >= 0.5),
+});
+const bbox = (name: "bboxLeft" | "bboxRight" | "bboxTop" | "bboxBottom"): InstVar => ({
+  get: (i, g) => {
+    g.refreshBbox(i);
+    return i[name];
+  },
+});
+const spriteOf = (i: Instance, g: Game) => g.pack.sprites[i.sprite_index];
+
+export const instVars: Record<string, InstVar> = {
+  x: field("x", true),
+  y: field("y", true),
+  xprevious: field("xprevious"),
+  yprevious: field("yprevious"),
+  xstart: field("xstart"),
+  ystart: field("ystart"),
+  hspeed: { get: (i) => i.hspeed, set: (i, v) => i.setHspeed(toNumber(v)) },
+  vspeed: { get: (i) => i.vspeed, set: (i, v) => i.setVspeed(toNumber(v)) },
+  speed: { get: (i) => i.speed, set: (i, v) => i.setSpeed(toNumber(v)) },
+  direction: { get: (i) => i.direction, set: (i, v) => i.setDirection(toNumber(v)) },
+  friction: field("friction"),
+  gravity: field("gravity"),
+  gravity_direction: field("gravity_direction"),
+  object_index: { get: (i) => i.object },
+  id: { get: (i) => i.id },
+  alarm: {
+    get: (i, _g, idx) => i.alarm[Math.max(0, idx)] ?? -1,
+    set: (i, v, _g, idx) => {
+      const n = Math.max(0, idx);
+      if (n > 11) throw new GmlError(`alarm[${n}] does not exist`);
+      i.alarm[n] = toInt(v);
+    },
+  },
+  solid: flag("solid"),
+  visible: flag("visible"),
+  persistent: flag("persistent"),
+  depth: field("depth"),
+  bbox_left: bbox("bboxLeft"),
+  bbox_right: bbox("bboxRight"),
+  bbox_top: bbox("bboxTop"),
+  bbox_bottom: bbox("bboxBottom"),
+  sprite_index: field("sprite_index", true),
+  mask_index: field("mask_index", true),
+  image_index: field("image_index"),
+  image_speed: field("image_speed"),
+  image_xscale: field("image_xscale", true),
+  image_yscale: field("image_yscale", true),
+  image_angle: field("image_angle", true),
+  image_alpha: field("image_alpha"),
+  image_blend: field("image_blend"),
+  image_number: { get: (i, g) => spriteOf(i, g)?.frames.length ?? 0 },
+  sprite_width: { get: (i, g) => (spriteOf(i, g)?.width ?? 0) * i.image_xscale },
+  sprite_height: { get: (i, g) => (spriteOf(i, g)?.height ?? 0) * i.image_yscale },
+  sprite_xoffset: { get: (i, g) => (spriteOf(i, g)?.originX ?? 0) * i.image_xscale },
+  sprite_yoffset: { get: (i, g) => (spriteOf(i, g)?.originY ?? 0) * i.image_yscale },
+};
+
+const argument = (n: number): GlobalVar => ({
+  get: (_g, f) => f.ctx.args[n] ?? 0,
+  set: (_g, v, f) => void (f.ctx.args[n] = v),
+});
+
+export const globalVars: Record<string, GlobalVar> = {
+  room: { get: (g) => g.room.index, set: (g, v) => g.requestRoom(toInt(v)) },
+  room_first: { get: (g) => g.pack.roomOrder[0] ?? -1 },
+  room_last: { get: (g) => g.pack.roomOrder[g.pack.roomOrder.length - 1] ?? -1 },
+  room_width: { get: (g) => g.room.width },
+  room_height: { get: (g) => g.room.height },
+  room_speed: { get: (g) => g.room.speed, set: (g, v) => void (g.room.speed = toNumber(v)) },
+  room_persistent: { get: (g) => bool(g.room.persistent), set: (g, v) => void (g.room.persistent = toNumber(v) >= 0.5) },
+  room_caption: { get: (g) => g.room.caption, set: (g, v) => void (g.room.caption = gmString(v)) },
+  background_color: { get: (g) => g.room.bgColor, set: (g, v) => void (g.room.bgColor = toInt(v)) },
+  background_showcolor: { get: (g) => bool(g.room.showColor), set: (g, v) => void (g.room.showColor = toNumber(v) >= 0.5) },
+  score: { get: (g) => g.score, set: (g, v) => void (g.score = toNumber(v)) },
+  lives: { get: (g) => g.lives, set: (g, v) => void (g.lives = toNumber(v)) },
+  health: { get: (g) => g.health, set: (g, v) => void (g.health = toNumber(v)) },
+  fps: { get: (g) => g.room.speed },
+  instance_count: { get: (g) => g.room.all.length },
+  keyboard_key: { get: (g) => g.keyboardKey, set: (g, v) => void (g.keyboardKey = toInt(v)) },
+  keyboard_lastkey: { get: (g) => g.keyboardLastKey, set: (g, v) => void (g.keyboardLastKey = toInt(v)) },
+  argument: {
+    get: (_g, f, idx) => f.ctx.args[Math.max(0, idx)] ?? 0,
+    set: (_g, v, f, idx) => void (f.ctx.args[Math.max(0, idx)] = v),
+  },
+  argument_count: { get: (_g, f) => f.ctx.args.length },
+  argument_relative: { get: (g) => bool(g.actionRelative) },
+  gamemaker_registered: { get: () => 1 },
+  gamemaker_pro: { get: () => 1 },
+};
+for (let n = 0; n < 16; n++) globalVars[`argument${n}`] = argument(n);
+
+// ---- constants ---------------------------------------------------------------------------------
+
+export const builtinConstants: [string, Value][] = [
+  ["self", SELF], ["other", OTHER], ["all", ALL], ["noone", NOONE], ["global", GLOBAL], ["local", LOCAL],
+  ["true", 1], ["false", 0], ["pi", Math.PI],
+  ["c_aqua", 0xffff00], ["c_black", 0], ["c_blue", 0xff0000], ["c_dkgray", 0x404040], ["c_fuchsia", 0xff00ff],
+  ["c_gray", 0x808080], ["c_green", 0x008000], ["c_lime", 0x00ff00], ["c_ltgray", 0xc0c0c0], ["c_maroon", 0x000080],
+  ["c_navy", 0x800000], ["c_olive", 0x008080], ["c_orange", 0x40a0ff], ["c_purple", 0x800080], ["c_red", 0x0000ff],
+  ["c_silver", 0xc0c0c0], ["c_teal", 0x808000], ["c_white", 0xffffff], ["c_yellow", 0x00ffff],
+  ["fa_left", 0], ["fa_center", 1], ["fa_right", 2], ["fa_top", 0], ["fa_middle", 1], ["fa_bottom", 2],
+  ["bm_normal", 0], ["bm_add", 1], ["bm_max", 2], ["bm_subtract", 3],
+  ["ev_create", 0], ["ev_destroy", 1], ["ev_alarm", 2], ["ev_step", 3], ["ev_collision", 4], ["ev_keyboard", 5],
+  ["ev_mouse", 6], ["ev_other", 7], ["ev_draw", 8], ["ev_keypress", 9], ["ev_keyrelease", 10],
+  ["ev_step_normal", 0], ["ev_step_begin", 1], ["ev_step_end", 2],
+  ["ev_outside", 0], ["ev_boundary", 1], ["ev_game_start", 2], ["ev_game_end", 3], ["ev_room_start", 4],
+  ["ev_room_end", 5], ["ev_no_more_lives", 6], ["ev_animation_end", 7], ["ev_end_of_path", 8], ["ev_no_more_health", 9],
+  ...Array.from({ length: 16 }, (_, n): [string, Value] => [`ev_user${n}`, 10 + n]),
+  ["vk_nokey", 0], ["vk_anykey", 1], ["vk_backspace", 8], ["vk_tab", 9], ["vk_enter", 13], ["vk_return", 13],
+  ["vk_shift", 16], ["vk_control", 17], ["vk_alt", 18], ["vk_pause", 19], ["vk_escape", 27], ["vk_space", 32],
+  ["vk_pageup", 33], ["vk_pagedown", 34], ["vk_end", 35], ["vk_home", 36], ["vk_left", 37], ["vk_up", 38],
+  ["vk_right", 39], ["vk_down", 40], ["vk_printscreen", 44], ["vk_insert", 45], ["vk_delete", 46],
+  ...Array.from({ length: 10 }, (_, n): [string, Value] => [`vk_numpad${n}`, 96 + n]),
+  ["vk_multiply", 106], ["vk_add", 107], ["vk_subtract", 109], ["vk_decimal", 110], ["vk_divide", 111],
+  ...Array.from({ length: 12 }, (_, n): [string, Value] => [`vk_f${n + 1}`, 112 + n]),
+  ["vk_lshift", 160], ["vk_rshift", 161], ["vk_lcontrol", 162], ["vk_rcontrol", 163], ["vk_lalt", 164], ["vk_ralt", 165],
+  ["mb_any", -1], ["mb_none", 0], ["mb_left", 1], ["mb_right", 2], ["mb_middle", 3],
+];

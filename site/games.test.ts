@@ -1,0 +1,19 @@
+import { expect, test } from "bun:test";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import catalogue from "../games.json";
+import { ported } from "./games.ts";
+
+const root = join(import.meta.dir, "..");
+
+test("the site lists every app in apps/", () => {
+  const apps = readdirSync(join(root, "apps")).filter((folder) => existsSync(join(root, "apps", folder, "game.ts")));
+  expect(ported.map((g) => g.folder).sort()).toEqual(apps.sort());
+});
+
+test("every app is a game from games.json with a dump to run", () => {
+  for (const game of ported) {
+    expect(catalogue.map((g) => g.folder)).toContain(game.folder);
+    expect(existsSync(join(root, "decompiled", game.dump, "game.json"))).toBe(true);
+  }
+});

@@ -1,12 +1,24 @@
 {
   "name": "cactusquid",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "site"
+  ],
   "scripts": {
-    "typecheck": "bun check"
+    "dev": "bun scripts/dev.ts",
+    "build": "bun scripts/build.ts",
+    "build:app": "bun scripts/build.ts --app",
+    "audit": "bun scripts/audit.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@cactusquid/gml": "workspace:*",
+    "@cactusquid/pack": "workspace:*",
+    "@cactusquid/runner": "workspace:*",
     "@types/bun": "latest"
   },
   "peerDependencies": {

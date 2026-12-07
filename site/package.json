@@ -1,0 +1,10 @@
+{
+  "name": "@cactusquid/site",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cactusquid/runner": "workspace:*",
+    "@cactusquid/web": "workspace:*",
+    "@cactusquid/ted-s-wet-adventure": "workspace:*"
+  }
+}

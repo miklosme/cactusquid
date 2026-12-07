@@ -1,0 +1,899 @@
+import { builtinConstants, functions, globalVars, instVars } from "./builtins.ts";
+import { collide, Mask, updateBbox } from "./collision.ts";
+import { Draw } from "./draw.ts";
+import { Instance } from "./instance.ts";
+import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
+import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite, type PackView } from "./pack.ts";
+import { silentAudio, type AudioPort, type Gfx } from "./ports.ts";
+import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value } from "./values.ts";
+
+export interface GameOptions {
+  gfx: Gfx;
+  audio?: AudioPort;
+  /** Seed for the random number generator; omitted, it comes from the clock as in the original. */
+  seed?: number;
+  /** Called when the game ends itself (`game_end`). */
+  onEnd?: () => void;
+}
+
+/** The live state of a room. A persistent room is parked in `Game.stored` while another is active. */
+interface RoomState {
+  index: number;
+  width: number;
+  height: number;
+  speed: number;
+  persistent: boolean;
+  bgColor: number;
+  showColor: boolean;
+  caption: string;
+  viewsEnabled: boolean;
+  views: PackView[];
+  /** Every instance, in draw order: sorted by depth at each draw, new ones appended. */
+  all: Instance[];
+  /** Instances by exact object, in creation order. */
+  byObject: Map<number, Instance[]>;
+  /** Instances by object including descendants, in creation order. */
+  byFamily: Map<number, Instance[]>;
+  byId: Map<number, Instance>;
+}
+
+type SceneChange = { kind: "room"; room: number } | { kind: "restart" } | { kind: "end" } | null;
+
+type CompiledAction = { a: PackAction; code: Code | null };
+
+const key = (type: number, sub: number) => type * 0x10000 + sub;
+/** A frame the display falls behind by more than this is dropped instead of being caught up. */
+const MAX_CATCH_UP = 0.25;
+/** How close a frame time must be to the step time, as a fraction of it, to count as one step. */
+const STEP_SNAP = 0.05;
+
+/**
+ * A running Game Maker 6/7 game. It owns no browser API: drawing and sound go through the ports in
+ * `GameOptions`, and input and time come in through `keyDown`, `keyUp` and `advance`.
+ *
+ * Event order, collision pairing and room persistence follow OpenGMK's reimplementation of the
+ * Game Maker 8 runner, the closest documented relative of the 6/7 runners.
+ */
+export class Game {
+  readonly interp: Interp;
+  readonly gfx: Gfx;
+  readonly audio: AudioPort;
+  readonly rng: Rng;
+  readonly draw: Draw;
+  readonly functions: Record<string, Builtin> = functions;
+  readonly instVars: Record<string, InstVar> = instVars;
+  readonly globalVars: Record<string, GlobalVar> = globalVars;
+  readonly constants = new Map<string, Value>(builtinConstants);
+  readonly scriptIndex = new Map<string, number>();
+  readonly globals: Record<string, Slot> = Object.create(null);
+  /** Names declared with `globalvar`. */
+  readonly globalNames = new Set<string>();
+
+  room!: RoomState;
+  ended = false;
+  score = 0;
+  lives = -1;
+  health = 100;
+  /** Steps run since the game started. */
+  steps = 0;
+  /** Set by drag-and-drop actions for the `action_*` functions. */
+  actionRelative = false;
+
+  readonly keysDown = new Set<number>();
+  readonly keysPressed = new Set<number>();
+  readonly keysReleased = new Set<number>();
+  keyboardKey = 0;
+  keyboardLastKey = 0;
+
+  private stored: RoomState[] = [];
+  private sceneChange: SceneChange = null;
+  private gameStart = true;
+  private nextId: number;
+  private accumulator = 0;
+  private anyDeleted = false;
+  private readonly onEnd: (() => void) | undefined;
+  private readonly masks: (Mask | null)[];
+  private readonly scripts: (Code | null)[] = [];
+  /** For each object, itself and all its descendants. */
+  private readonly family: number[][];
+  private readonly events: Map<number, PackEvent>[];
+  /** For each event type, the objects that handle each subtype (own or inherited), ascending. */
+  private readonly holders = new Map<number, Map<number, number[]>>();
+  /** Object pairs that can produce a collision event, each pair once, ascending. */
+  private collisionPairs: [object: number, targets: number[]][] = [];
+  private readonly compiled = new WeakMap<PackEvent, CompiledAction[]>();
+  private readonly eventStack: { type: number; sub: number; owner: number }[] = [];
+
+  constructor(
+    readonly pack: GamePack,
+    options: GameOptions,
+  ) {
+    this.gfx = options.gfx;
+    this.audio = options.audio ?? silentAudio;
+    this.rng = new Rng(options.seed);
+    this.onEnd = options.onEnd;
+    this.draw = new Draw(this);
+    this.interp = new Interp(this);
+
+    // Resource names are constants holding the resource's index.
+    for (const list of [pack.sprites, pack.backgrounds, pack.sounds, pack.fonts, pack.scripts, pack.objects, pack.rooms]) {
+      list.forEach((r, i) => r && this.constants.set(r.name, i));
+    }
+    pack.scripts.forEach((s, i) => s && this.scriptIndex.set(s.name, i));
+    this.masks = pack.sprites.map((s) => (s ? new Mask(s) : null));
+
+    this.family = pack.objects.map(() => []);
+    pack.objects.forEach((o, i) => {
+      for (let p = o ? i : -1; p >= 0; p = pack.objects[p]?.parent ?? -1) this.family[p]!.push(i);
+    });
+    this.events = pack.objects.map((o) => new Map((o?.events ?? []).map((e) => [key(e.type, e.subtype), e])));
+    this.buildHolders();
+
+    let maxId = 100000;
+    for (const r of pack.rooms) for (const i of r?.instances ?? []) if (i.id > maxId) maxId = i.id;
+    this.nextId = maxId + 1;
+  }
+
+  // ---- lifecycle -----------------------------------------------------------------------------
+
+  /** Starts the game in its first room and draws the first frame. */
+  start(): void {
+    const first = this.pack.roomOrder[0];
+    if (first === undefined) throw new GmlError("The game has no rooms");
+    this.interp.resetBudget();
+    for (const [name, expr] of this.pack.constants) {
+      this.constants.set(name, this.interp.eval(this.interp.compileExpr(expr), this.dummyFrame()));
+    }
+    this.gfx.setInterpolation(this.pack.settings.interpolate);
+    this.loadRoom(first);
+    this.settleScene();
+  }
+
+  /**
+   * Advances the game by wall-clock time, running as many steps as the room speed asks for.
+   * Returns how many steps ran.
+   */
+  advance(seconds: number): number {
+    if (this.ended) return 0;
+    // A display that refreshes at about the room speed gets exactly one step per refresh, so the
+    // small difference between the two rates never shows as a dropped or doubled step.
+    const nominal = 1 / Math.max(1, this.room.speed);
+    if (Math.abs(seconds - nominal) < nominal * STEP_SNAP) seconds = nominal;
+    this.accumulator += Math.min(seconds, MAX_CATCH_UP);
+    let ran = 0;
+    while (!this.ended) {
+      const stepTime = 1 / Math.max(1, this.room.speed);
+      // The tolerance keeps accumulated rounding from deferring a step that is due.
+      if (this.accumulator < stepTime - 1e-9) break;
+      this.accumulator -= stepTime;
+      this.step();
+      ran++;
+    }
+    return ran;
+  }
+
+  /** Runs one step: every event phase in the original order, then the draw. */
+  step(): void {
+    if (this.ended) return;
+    this.interp.resetBudget();
+    this.steps++;
+    this.frame();
+    this.settleScene();
+  }
+
+  keyDown(vk: number): void {
+    if (!this.keysDown.has(vk)) this.keysPressed.add(vk);
+    this.keysDown.add(vk);
+    this.keyboardKey = this.keyboardLastKey = vk;
+  }
+
+  keyUp(vk: number): void {
+    if (this.keysDown.delete(vk)) this.keysReleased.add(vk);
+    if (this.keyboardKey === vk) this.keyboardKey = 0;
+  }
+
+  /** Releases every key, for when the page loses focus. */
+  clearInput(): void {
+    for (const vk of [...this.keysDown]) this.keyUp(vk);
+  }
+
+  private frame(): void {
+    const room = this.room;
+    for (const i of room.all) {
+      i.xprevious = i.x;
+      i.yprevious = i.y;
+    }
+    this.runObjectEvent(EV.STEP, 1);
+    if (this.sceneChange) return;
+    this.runAlarms();
+    if (this.sceneChange) return;
+    this.runKeyEvents(EV.KEYBOARD, this.keysDown);
+    if (this.sceneChange) return;
+    this.runKeyEvents(EV.KEYPRESS, this.keysPressed);
+    if (this.sceneChange) return;
+    this.runKeyEvents(EV.KEYRELEASE, this.keysReleased);
+    if (this.sceneChange) return;
+    this.runObjectEvent(EV.STEP, 0);
+    if (this.sceneChange) return;
+
+    for (const i of room.all) {
+      if (i.friction !== 0) {
+        if (i.speed >= 0) i.setSpeed(i.friction > i.speed ? 0 : i.speed - i.friction);
+        else i.setSpeed(i.friction > -i.speed ? 0 : i.speed + i.friction);
+      }
+      if (i.gravity !== 0) {
+        const a = (i.gravity_direction * Math.PI) / 180;
+        i.setHV(i.hspeed + Math.cos(a) * i.gravity, i.vspeed - Math.sin(a) * i.gravity);
+      }
+    }
+    for (const i of room.all) this.applySpeeds(i);
+
+    this.runBoundEvents();
+    if (this.sceneChange) return;
+    this.runCollisions();
+    if (this.sceneChange) return;
+    this.runObjectEvent(EV.STEP, 2);
+    if (this.sceneChange) return;
+
+    this.removeDeleted();
+    this.drawFrame();
+
+    for (const i of [...room.all]) {
+      i.image_index += i.image_speed;
+      const frames = this.pack.sprites[i.sprite_index]?.frames.length ?? 0;
+      if (i.image_index >= frames) {
+        i.image_index -= frames;
+        this.runEvent(i, EV.OTHER, EV_OTHER.ANIMATION_END);
+      }
+    }
+    this.keysPressed.clear();
+    this.keysReleased.clear();
+  }
+
+  private applySpeeds(i: Instance): void {
+    if (i.hspeed !== 0 || i.vspeed !== 0) {
+      i.x += i.hspeed;
+      i.y += i.vspeed;
+      i.bboxStale = true;
+    }
+  }
+
+  /** Carries out a pending room change, restart or end; a room's own events may ask for another. */
+  private settleScene(): void {
+    for (let guard = 0; this.sceneChange && !this.ended; guard++) {
+      if (guard > 100) throw new GmlError("The game changed rooms 100 times without drawing a frame");
+      const change = this.sceneChange;
+      if (change.kind === "room") {
+        this.loadRoom(change.room);
+      } else if (change.kind === "restart") {
+        this.runGameEndEvents();
+        // A restart drops every instance, persistent ones included, and every parked room.
+        this.prune(this.room, () => false);
+        this.stored = [];
+        for (const k of Object.keys(this.globals)) delete this.globals[k];
+        this.gameStart = true;
+        this.loadRoom(this.pack.roomOrder[0]!);
+      } else {
+        this.runGameEndEvents();
+        this.audio.stopAll();
+        this.ended = true;
+        this.onEnd?.();
+      }
+    }
+  }
+
+  private runGameEndEvents(): void {
+    this.sceneChange = null;
+    this.runOtherEvent(EV_OTHER.ROOM_END);
+    this.runOtherEvent(EV_OTHER.GAME_END);
+    this.sceneChange = null;
+  }
+
+  requestRoom(index: number): void {
+    if (!this.pack.rooms[index]) throw new GmlError(`Room ${index} does not exist`);
+    this.sceneChange = { kind: "room", room: index };
+  }
+  requestRestart(): void {
+    this.sceneChange = { kind: "restart" };
+  }
+  requestEnd(): void {
+    this.sceneChange = { kind: "end" };
+  }
+
+  // ---- rooms ---------------------------------------------------------------------------------
+
+  private newRoomState(index: number): RoomState {
+    const r = this.pack.rooms[index];
+    if (!r) throw new GmlError(`Room ${index} does not exist`);
+    if (r.tileCount > 0) throw new NotImplemented(`room tiles (room ${r.name})`);
+    if (r.backgrounds.some((b) => b.visible && b.background >= 0)) throw new NotImplemented(`room backgrounds (room ${r.name})`);
+    return {
+      index,
+      width: r.width,
+      height: r.height,
+      speed: r.speed,
+      persistent: r.persistent,
+      bgColor: r.bgColor,
+      showColor: r.drawBgColor,
+      caption: r.caption,
+      viewsEnabled: r.enableViews,
+      views: r.views.map((v) => ({ ...v })),
+      all: [],
+      byObject: new Map(),
+      byFamily: new Map(),
+      byId: new Map(),
+    };
+  }
+
+  /**
+   * Enters a room. A persistent room that was left before comes back as it was; note that
+   * restarting a persistent room parks the current state and builds (or restores) another one.
+   */
+  private loadRoom(index: number): void {
+    const def = this.pack.rooms[index];
+    if (!def) throw new GmlError(`Room ${index} does not exist`);
+    const storedAt = this.stored.findIndex((s) => s.index === index);
+    const isStored = storedAt >= 0;
+    const next = isStored ? this.stored.splice(storedAt, 1)[0]! : this.newRoomState(index);
+
+    this.sceneChange = null;
+    const leaving: RoomState | undefined = this.room;
+    let persistent: Instance[] = [];
+    if (leaving) {
+      this.runOtherEvent(EV_OTHER.ROOM_END);
+      // A room change asked for during Room End is ignored.
+      this.sceneChange = null;
+      this.removeDeleted();
+      persistent = leaving.all.filter((i) => i.persistent);
+      if (persistent.length > 0) this.prune(leaving, (i) => !i.persistent);
+      if (leaving.persistent && !this.gameStart) this.stored.push(leaving);
+    }
+    this.room = next;
+    this.keysPressed.clear();
+    this.keysReleased.clear();
+
+    const created: { inst: Instance; code: string }[] = [];
+    if (!isStored) {
+      for (const d of def.instances) {
+        if (next.byId.has(d.id)) continue;
+        const obj = this.pack.objects[d.object];
+        if (!obj) throw new GmlError(`Room ${def.name} places an instance of missing object ${d.object}`);
+        const inst = new Instance(d.id, d.object, obj, d.x, d.y);
+        this.insert(inst);
+        created.push({ inst, code: d.creationCode });
+      }
+    }
+    for (const p of persistent) {
+      // A persistent instance replaces the room's own copy of it.
+      const twin = next.byId.get(p.id);
+      if (twin) {
+        twin.exists = false;
+        this.anyDeleted = true;
+        this.removeDeleted();
+      }
+      this.insert(p);
+    }
+    for (const { inst, code } of created) {
+      if (!inst.exists) continue;
+      // Game Maker 6/7 runs the Create event before the instance's creation code.
+      this.runEvent(inst, EV.CREATE, 0);
+      if (code.trim()) this.interp.run(this.interp.compile(code, `creation code of instance ${inst.id}`), inst, inst);
+    }
+    if (this.gameStart) {
+      this.runOtherEvent(EV_OTHER.GAME_START);
+      this.gameStart = false;
+    }
+    if (!isStored && def.creationCode.trim()) {
+      const dummy = new Instance(0, -1, DUMMY_OBJECT, 0, 0);
+      this.interp.run(this.interp.compile(def.creationCode, `creation code of room ${def.name}`), dummy, dummy);
+    }
+    this.runOtherEvent(EV_OTHER.ROOM_START);
+    if (!this.sceneChange) {
+      this.removeDeleted();
+      this.drawFrame();
+    }
+  }
+
+  // ---- instances -----------------------------------------------------------------------------
+
+  private insert(inst: Instance): void {
+    const room = this.room;
+    room.all.push(inst);
+    room.byId.set(inst.id, inst);
+    push(room.byObject, inst.object, inst);
+    for (let o = inst.object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) push(room.byFamily, o, inst);
+  }
+
+  /** Drops the instances that fail the test from every list of a room, keeping the lists' order. */
+  private prune(room: RoomState, keep: (i: Instance) => boolean): void {
+    for (const i of room.all) if (!keep(i)) room.byId.delete(i.id);
+    room.all = room.all.filter(keep);
+    for (const map of [room.byObject, room.byFamily]) {
+      for (const [object, list] of map) map.set(object, list.filter(keep));
+    }
+  }
+
+  private removeDeleted(): void {
+    if (!this.anyDeleted) return;
+    this.anyDeleted = false;
+    this.prune(this.room, (i) => i.exists);
+  }
+
+  /** `instance_create`: makes the instance and runs its Create event at once. */
+  createInstance(x: number, y: number, object: number): Instance {
+    const def = this.pack.objects[object];
+    if (!def) throw new GmlError(`Creating instance for non-existing object: ${object}`);
+    const inst = new Instance(this.nextId++, object, def, x, y);
+    this.insert(inst);
+    this.runEvent(inst, EV.CREATE, 0);
+    return inst;
+  }
+
+  /** `instance_destroy`: runs the Destroy event, then marks the instance gone. */
+  destroyInstance(inst: Instance): void {
+    if (!inst.exists) return;
+    this.runEvent(inst, EV.DESTROY, 0);
+    inst.exists = false;
+    this.anyDeleted = true;
+  }
+
+  /** The instances a value before a dot or in `with` stands for. */
+  targets(t: number, f: Frame): Instance[] {
+    if (t === SELF) return [f.self];
+    if (t === OTHER) return [f.other];
+    if (t === NOONE) return [];
+    if (t === ALL) return this.room.all.filter((i) => i.exists);
+    if (t >= 100000) {
+      const i = this.room.byId.get(t);
+      return i?.exists ? [i] : [];
+    }
+    return (this.room.byFamily.get(t) ?? []).filter((i) => i.exists);
+  }
+
+  /** The single instance a dot expression reads from: the first one that matches. */
+  target(t: number, f: Frame): Instance | undefined {
+    if (t === SELF) return f.self;
+    if (t === OTHER) return f.other;
+    if (t === NOONE) return undefined;
+    if (t >= 100000) {
+      const i = this.room.byId.get(t);
+      return i?.exists ? i : undefined;
+    }
+    const list = t === ALL ? this.room.all : this.room.byFamily.get(t);
+    if (list) for (const i of list) if (i.exists) return i;
+    return undefined;
+  }
+
+  describeTarget(t: number): string {
+    if (t >= 100000) return `instance ${t}`;
+    return this.pack.objects[t]?.name ?? `object ${t}`;
+  }
+
+  isFamily(object: number, ancestor: number): boolean {
+    for (let o = object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) if (o === ancestor) return true;
+    return false;
+  }
+
+  // ---- events --------------------------------------------------------------------------------
+
+  private buildHolders(): void {
+    const objects = this.pack.objects;
+    const add = (map: Map<number, number[]>, sub: number, ids: number[]) => {
+      let list = map.get(sub);
+      if (!list) map.set(sub, (list = []));
+      for (const id of ids) if (!list.includes(id)) list.push(id);
+      return list;
+    };
+    objects.forEach((o, i) => {
+      for (const e of o?.events ?? []) {
+        let map = this.holders.get(e.type);
+        if (!map) this.holders.set(e.type, (map = new Map()));
+        add(map, e.subtype, this.family[i]!);
+      }
+    });
+    // Collision events are keyed by target; mirror them so each pair of objects is listed once.
+    const col = this.holders.get(EV.COLLISION) ?? new Map<number, number[]>();
+    const keys = [...col.keys()];
+    for (let i = 0; i < keys.length; i++) {
+      const target = keys[i]!;
+      if (!objects[target]) continue;
+      const list = col.get(target)!;
+      for (let j = 0; j < list.length; j++) {
+        const collider = list[j]!;
+        if (!col.has(collider)) keys.push(collider);
+        add(col, collider, this.family[target]!);
+        for (const child of this.family[target]!) {
+          if (!col.has(child)) keys.push(child);
+          add(col, child, [collider]);
+        }
+      }
+    }
+    this.collisionPairs = [...col]
+      .map(([object, targets]): [number, number[]] => [object, targets.filter((t) => t >= object).sort((a, b) => a - b)])
+      .filter(([, targets]) => targets.length > 0)
+      .sort((a, b) => a[0] - b[0]);
+    for (const map of this.holders.values()) for (const list of map.values()) list.sort((a, b) => a - b);
+  }
+
+  /** Finds the event an object answers to, searching its parents. */
+  private findEvent(object: number, type: number, sub: number): { ev: PackEvent; owner: number } | null {
+    for (let s = sub; ; ) {
+      for (let o = object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) {
+        const ev = this.events[o]?.get(key(type, s));
+        if (ev) return { ev, owner: o };
+      }
+      // A collision event with an object also answers for that object's descendants.
+      if (type !== EV.COLLISION) return null;
+      s = this.pack.objects[s]?.parent ?? -1;
+      if (s < 0) return null;
+    }
+  }
+
+  /** Runs an event for one instance, if its object has it. Nothing runs while a room change is pending. */
+  runEvent(inst: Instance, type: number, sub: number, other: Instance = inst): void {
+    if (this.sceneChange) return;
+    const found = this.findEvent(inst.object, type, sub);
+    if (found) this.execEvent(found.ev, found.owner, inst, other);
+  }
+
+  /** `event_inherited`: runs the parent's version of the event being executed. */
+  runInherited(inst: Instance, other: Instance): void {
+    const cur = this.eventStack[this.eventStack.length - 1];
+    if (!cur) return;
+    const parent = this.pack.objects[cur.owner]?.parent ?? -1;
+    if (parent < 0) return;
+    const found = this.findEvent(parent, cur.type, cur.sub);
+    if (found) this.execEvent(found.ev, found.owner, inst, other);
+  }
+
+  private execEvent(ev: PackEvent, owner: number, inst: Instance, other: Instance): void {
+    this.eventStack.push({ type: ev.type, sub: ev.subtype, owner });
+    try {
+      this.runActions(this.compileActions(ev, owner), inst, other);
+    } finally {
+      this.eventStack.pop();
+    }
+  }
+
+  /** Runs an event for every instance whose object handles it, grouped by object in ascending order. */
+  private runObjectEvent(type: number, sub: number): void {
+    const objects = this.holders.get(type)?.get(sub);
+    if (!objects) return;
+    for (const o of objects) {
+      const list = this.room.byObject.get(o);
+      if (!list) continue;
+      for (let i = 0, n = list.length; i < n; i++) {
+        const inst = list[i]!;
+        if (inst.exists) this.runEvent(inst, type, sub);
+      }
+    }
+  }
+
+  /** Runs an Other event for every instance, in draw order. */
+  private runOtherEvent(sub: number): void {
+    for (const inst of [...this.room.all]) if (inst.exists) this.runEvent(inst, EV.OTHER, sub);
+  }
+
+  private runAlarms(): void {
+    const map = this.holders.get(EV.ALARM);
+    if (!map) return;
+    for (let alarm = 0; alarm < 12; alarm++) {
+      for (const o of map.get(alarm) ?? []) {
+        const list = this.room.byObject.get(o);
+        if (!list) continue;
+        for (let i = 0, n = list.length; i < n; i++) {
+          const inst = list[i]!;
+          if (!inst.exists || inst.alarm[alarm]! < 0) continue;
+          if (--inst.alarm[alarm]! === 0) this.runEvent(inst, EV.ALARM, alarm);
+        }
+      }
+    }
+  }
+
+  private runKeyEvents(type: number, keys: Set<number>): void {
+    const map = this.holders.get(type);
+    if (!map) return;
+    for (const sub of [...map.keys()].sort((a, b) => a - b)) {
+      if (sub > 1 && keys.has(sub)) this.runObjectEvent(type, sub);
+    }
+    // Subtype 1 is "any key", subtype 0 "no key".
+    this.runObjectEvent(type, keys.size > 0 ? 1 : 0);
+  }
+
+  private maskSprite(inst: Instance): PackSprite | null {
+    return this.pack.sprites[inst.mask_index < 0 ? inst.sprite_index : inst.mask_index] ?? null;
+  }
+
+  /** Brings an instance's `bbox_*` values up to date. */
+  refreshBbox(inst: Instance): void {
+    updateBbox(inst, this.maskSprite(inst));
+  }
+
+  private runBoundEvents(): void {
+    const map = this.holders.get(EV.OTHER);
+    if (!map) return;
+    const { width, height } = this.room;
+    for (const sub of [EV_OTHER.OUTSIDE_ROOM, EV_OTHER.BOUNDARY]) {
+      for (const o of map.get(sub) ?? []) {
+        const list = this.room.byObject.get(o);
+        if (!list) continue;
+        for (let i = 0, n = list.length; i < n; i++) {
+          const inst = list[i]!;
+          if (!inst.exists) continue;
+          let hit: boolean;
+          if (this.maskSprite(inst)) {
+            this.refreshBbox(inst);
+            hit =
+              sub === EV_OTHER.OUTSIDE_ROOM
+                ? inst.bboxRight < 0 || inst.bboxBottom < 0 || inst.bboxLeft > width || inst.bboxTop > height
+                : inst.bboxLeft < 0 || inst.bboxTop < 0 || inst.bboxRight > width || inst.bboxBottom > height;
+          } else {
+            hit = Math.floor(inst.x) < 0 || Math.floor(inst.y) < 0 || Math.ceil(inst.x) > width || Math.ceil(inst.y) > height;
+          }
+          if (hit) this.runEvent(inst, EV.OTHER, sub);
+        }
+      }
+    }
+    for (let sub = 40; sub < 56; sub++) {
+      if (map.has(sub)) throw new NotImplemented("outside-view and view-boundary events");
+    }
+  }
+
+  /** Whether two instances overlap right now. */
+  overlaps(a: Instance, b: Instance): boolean {
+    const sa = this.maskSprite(a);
+    const sb = this.maskSprite(b);
+    updateBbox(a, sa);
+    updateBbox(b, sb);
+    const ma = sa ? this.masks[a.mask_index < 0 ? a.sprite_index : a.mask_index]! : null;
+    const mb = sb ? this.masks[b.mask_index < 0 ? b.sprite_index : b.mask_index]! : null;
+    return collide(a, ma, b, mb);
+  }
+
+  private runCollisions(): void {
+    for (const [object, targets] of this.collisionPairs) {
+      const list = this.room.byObject.get(object);
+      if (!list) continue;
+      nextInstance: for (let i = 0, n = list.length; i < n; i++) {
+        const inst = list[i]!;
+        if (!inst.exists) continue;
+        for (const targetObject of targets) {
+          const others = this.room.byObject.get(targetObject);
+          if (!others) continue;
+          for (let j = 0, m = others.length; j < m; j++) {
+            const target = others[j]!;
+            if (!target.exists || !this.overlaps(inst, target)) continue;
+            const solid = inst.solid || target.solid;
+            if (solid) {
+              for (const k of [inst, target]) {
+                k.x = k.xprevious;
+                k.y = k.yprevious;
+                k.bboxStale = true;
+              }
+            }
+            this.runEvent(inst, EV.COLLISION, targetObject, target);
+            this.runEvent(target, EV.COLLISION, object, inst);
+            if (inst.solid || target.solid) {
+              this.applySpeeds(inst);
+              this.applySpeeds(target);
+              if (inst.exists && target.exists && this.overlaps(inst, target)) {
+                for (const k of [inst, target]) {
+                  k.x = k.xprevious;
+                  k.y = k.yprevious;
+                  k.bboxStale = true;
+                }
+              }
+            }
+            if (!inst.exists) continue nextInstance;
+          }
+        }
+      }
+    }
+  }
+
+  // ---- actions -------------------------------------------------------------------------------
+
+  private compileActions(ev: PackEvent, owner: number): CompiledAction[] {
+    let list = this.compiled.get(ev);
+    if (!list) {
+      const where = `${this.pack.objects[owner]?.name ?? owner}, ${eventName(ev, this.pack)} event`;
+      list = ev.actions.map((a) => {
+        const src = a.kind === 7 ? a.args[0]! : a.execType === 2 ? a.code : null;
+        return { a, code: src === null ? null : this.interp.compile(src, where) };
+      });
+      this.compiled.set(ev, list);
+    }
+    return list;
+  }
+
+  /**
+   * Runs an event's action list. Almost every action in these games is a single code action; the
+   * rest are drag-and-drop actions, whose questions, blocks, `else`, `repeat` and `exit` are handled here.
+   */
+  private runActions(list: CompiledAction[], self: Instance, other: Instance): void {
+    let i = 0;
+    const n = list.length;
+    const frame = (): Frame => ({ self, other, ctx: { locals: Object.create(null), args: [], ret: 0 } });
+    /** Skips one statement: an action with whatever it governs. */
+    const skip = (): void => {
+      const { a } = list[i++] ?? {};
+      if (!a) return;
+      if (a.kind === 1) {
+        for (let depth = 1; i < n && depth > 0; i++) {
+          if (list[i]!.a.kind === 1) depth++;
+          else if (list[i]!.a.kind === 2) depth--;
+        }
+      } else if (a.kind === 5) {
+        skip();
+      } else if (a.question) {
+        skip();
+        if (list[i]?.a.kind === 3) {
+          i++;
+          skip();
+        }
+      }
+    };
+    /** Runs one statement. Returns true if the event should stop (an Exit action). */
+    const runOne = (): boolean => {
+      const item = list[i++];
+      if (!item) return false;
+      const { a } = item;
+      switch (a.kind) {
+        case 1:
+          while (i < n && list[i]!.a.kind !== 2) if (runOne()) return true;
+          i++;
+          return false;
+        case 2:
+          return false;
+        case 3:
+          // An `else` reached after its question ran the first branch: skip the second.
+          skip();
+          return false;
+        case 4:
+          return true;
+        case 5: {
+          const count = gmRound(Number(this.interp.eval(this.interp.compileExpr(a.args[0] ?? "0"), frame())));
+          const start = i;
+          if (count <= 0) skip();
+          for (let k = 0; k < count; k++) {
+            i = start;
+            if (runOne()) return true;
+          }
+          return false;
+        }
+      }
+      const result = this.runAction(item, self, other);
+      if (!a.question) return false;
+      if (truthy(result) !== a.not) {
+        if (runOne()) return true;
+        if (list[i]?.a.kind === 3) {
+          i++;
+          skip();
+        }
+      } else {
+        skip();
+        if (list[i]?.a.kind === 3) {
+          i++;
+          if (runOne()) return true;
+        }
+      }
+      return false;
+    };
+    while (i < n) if (runOne()) return;
+  }
+
+  private runAction(item: CompiledAction, self: Instance, other: Instance): Value {
+    const { a, code } = item;
+    if (a.kind === 7) return this.interp.run(code!, self, other);
+    if (a.execType === 0) return 0;
+    // An action may apply to `other` or to every instance of an object instead of to self.
+    const appliesTo =
+      a.appliesTo === SELF ? [self] : a.appliesTo === OTHER ? [other] : (this.room.byFamily.get(a.appliesTo) ?? []).filter((i) => i.exists);
+    let result: Value = 0;
+    for (const inst of appliesTo) {
+      const o = a.appliesTo === SELF || a.appliesTo === OTHER ? other : self;
+      const f: Frame = { self: inst, other: o, ctx: { locals: Object.create(null), args: [], ret: 0 } };
+      const args = a.args.slice(0, a.argKinds.length).map((raw, k): Value => {
+        const kind = a.argKinds[k]!;
+        if (kind === 1 || (kind === 2 && !/^\s*['"]/.test(raw))) return raw;
+        if (kind === 0 || kind === 2) return this.interp.eval(this.interp.compileExpr(raw), f);
+        return Number(raw);
+      });
+      this.actionRelative = a.relative;
+      if (a.kind === 6) {
+        // The Set Variable action.
+        const src = `${a.args[0]} ${a.relative ? "+=" : "="} ${a.args[1]}`;
+        this.interp.run(this.interp.compile(src, "a Set Variable action"), inst, o);
+      } else if (a.execType === 2) {
+        result = this.interp.run(code!, inst, o, args);
+      } else {
+        const fn = this.functions[a.function];
+        if (!fn) throw new NotImplemented(`the drag-and-drop action ${a.function}`);
+        result = fn(this, f, args) ?? 0;
+      }
+      this.actionRelative = false;
+    }
+    return result;
+  }
+
+  /** Calls a script by index with the caller's `self` and `other`. */
+  callScript(index: number, f: Frame, args: Value[]): Value {
+    let code = this.scripts[index];
+    if (!code) {
+      const s = this.pack.scripts[index];
+      if (!s) throw new GmlError(`Script ${index} does not exist`);
+      code = this.scripts[index] = this.interp.compile(s.code, `script ${s.name}`);
+    }
+    return this.interp.run(code, f.self, f.other, args);
+  }
+
+  private dummyFrame(): Frame {
+    const dummy = new Instance(0, -1, DUMMY_OBJECT, 0, 0);
+    return { self: dummy, other: dummy, ctx: { locals: Object.create(null), args: [], ret: 0 } };
+  }
+
+  // ---- drawing -------------------------------------------------------------------------------
+
+  /** The size of the game window in game pixels: the room, or the extent of the visible view ports. */
+  windowSize(): [number, number] {
+    const r = this.room;
+    if (!r.viewsEnabled) return [r.width, r.height];
+    let w = 0;
+    let h = 0;
+    for (const v of r.views) {
+      if (!v.visible) continue;
+      w = Math.max(w, v.portX + v.portW);
+      h = Math.max(h, v.portY + v.portH);
+    }
+    return w > 0 && h > 0 ? [w, h] : [r.width, r.height];
+  }
+
+  /** Draws the room. Draw events run here, once per step, because game code in them has side effects. */
+  private drawFrame(): void {
+    const r = this.room;
+    const [w, h] = this.windowSize();
+    this.gfx.frameBegin(w, h);
+    // A stable sort keeps creation order among instances of equal depth.
+    r.all.sort((a, b) => b.depth - a.depth);
+    if (r.viewsEnabled) {
+      for (const v of r.views) {
+        if (!v.visible) continue;
+        if (v.follow >= 0) throw new NotImplemented("views that follow an object");
+        this.drawView(v.x, v.y, v.w, v.h, v.portX, v.portY, v.portW, v.portH);
+      }
+    } else {
+      this.drawView(0, 0, r.width, r.height, 0, 0, r.width, r.height);
+    }
+    this.gfx.frameEnd();
+  }
+
+  private drawView(x: number, y: number, w: number, h: number, px: number, py: number, pw: number, ph: number): void {
+    this.gfx.setView(x, y, w, h, px, py, pw, ph, 0);
+    if (this.room.showColor) this.gfx.clear(this.room.bgColor, 1);
+    const custom = this.holders.get(EV.DRAW)?.get(0);
+    for (const inst of [...this.room.all]) {
+      if (!inst.exists || !inst.visible) continue;
+      if (custom?.includes(inst.object)) {
+        this.runEvent(inst, EV.DRAW, 0);
+      } else {
+        this.draw.sprite(inst.sprite_index, inst.image_index, inst.x, inst.y, inst.image_xscale, inst.image_yscale, inst.image_angle, inst.image_blend, inst.image_alpha);
+      }
+    }
+  }
+}
+
+const DUMMY_OBJECT: PackObject = { name: "", sprite: -1, mask: -1, parent: -1, depth: 0, solid: false, visible: false, persistent: false, events: [] };
+
+function push<K, V>(map: Map<K, V[]>, k: K, v: V): void {
+  const list = map.get(k);
+  if (list) list.push(v);
+  else map.set(k, [v]);
+}
+
+const EVENT_NAMES = ["Create", "Destroy", "Alarm", "Step", "Collision", "Keyboard", "Mouse", "Other", "Draw", "Key Press", "Key Release"];
+
+function eventName(ev: PackEvent, pack: GamePack): string {
+  const base = EVENT_NAMES[ev.type] ?? `type ${ev.type}`;
+  if (ev.type === EV.COLLISION) return `${base} with ${pack.objects[ev.subtype]?.name ?? ev.subtype}`;
+  return ev.type === EV.CREATE || ev.type === EV.DESTROY || ev.type === EV.DRAW ? base : `${base} ${ev.subtype}`;
+}

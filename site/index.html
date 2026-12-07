@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>cactusquid</title>
+    <style>
+      :root {
+        --ink: #e9e4d4;
+        --dim: #7d786b;
+        --line: #2b2925;
+        --hot: #ff4b2b;
+        font: 16px/1.5 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+        color: var(--ink);
+        background: #0b0a09;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      a {
+        color: inherit;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--hot);
+        outline-offset: 3px;
+      }
+
+      #list {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 4rem 1.5rem 6rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+      }
+      #list > p {
+        margin: 0.75rem 0 0;
+        max-width: 34rem;
+        color: var(--dim);
+      }
+      #count {
+        color: var(--hot);
+      }
+      ol {
+        margin: 3rem 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: game;
+        border-top: 1px solid var(--line);
+      }
+      li {
+        counter-increment: game;
+        display: grid;
+        grid-template-columns: 2.5rem 1fr;
+        column-gap: 0.5rem;
+        padding: 0.55rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      li::before {
+        content: counter(game, decimal-leading-zero);
+        color: var(--dim);
+        grid-row: span 2;
+      }
+      li a {
+        text-decoration-color: var(--hot);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.2em;
+      }
+      li a:hover {
+        color: var(--hot);
+      }
+      li.pending span {
+        color: var(--dim);
+      }
+      li small {
+        grid-column: 2;
+        color: var(--dim);
+        font-size: 0.8rem;
+      }
+
+      #player {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        height: 100%;
+      }
+      #player header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.85rem;
+        border-bottom: 1px solid var(--line);
+      }
+      #title {
+        flex: 1;
+        color: var(--dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 1px solid var(--line);
+        padding: 0.15rem 0.6rem;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--hot);
+      }
+      #stage {
+        position: relative;
+        min-height: 0;
+        background: #000;
+      }
+      #stage canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .failure {
+        margin: 2rem;
+        color: var(--hot);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="list">
+      <h1>cactusquid</h1>
+      <p>
+        The games of Jonatan “cactus” Söderström, running in the browser from their original Game Maker code.
+        <span id="count"></span>.
+      </p>
+      <ol id="games"></ol>
+    </main>
+    <section id="player" hidden>
+      <header>
+        <a href="#">← all games</a>
+        <span id="title"></span>
+        <button id="fullscreen" type="button">fullscreen</button>
+      </header>
+      <div id="stage"></div>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
