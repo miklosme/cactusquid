@@ -2,6 +2,16 @@
 
 Preserving the games of Jonatan "cactus" Söderström by porting them to the web.
 
+## Goal: faithful ports
+
+Each port is the original game, running in a browser. It is not a remake, a demake or a reimagining.
+
+- **Full gameplay.** Every room, level, mode, boss, secret and ending the original has must be reachable and playable. A port that stops partway, or is cut down to a demo, is not done.
+- **No new UI.** Add no menus, HUDs, overlays, settings screens, tutorials, pause screens, touch controls or on-screen buttons the original lacks. The game's own title screen, menus and text are the only interface. The site around the games (the game list and the page that hosts a game) is the one place for our own UI, and it stays outside the game's canvas.
+- **Same feel.** Keep the original's rules, controls, difficulty, physics, timing, resolution, palette, sound and music. Scale the canvas to fit the window without smoothing; change nothing else about how it looks.
+- **Bugs included.** Quirks and bugs in the original code are part of the game. Don't fix, rebalance or "improve" them; fix only divergences our runtime introduces.
+- **Nothing added, nothing removed.** No new content, achievements, save systems, cheats, analytics or branding inside the game. Where the browser forces a difference (audio that waits for a first keypress, a DLL with no web equivalent), choose the closest behaviour to the original and keep it invisible to the player.
+
 ## Sources
 
 - `games.json`: the canonical game list. Its order is chronological, taken from cactusquid.rf.gd. Keep that order wherever games are listed or shown.
