@@ -1,9 +1,11 @@
 import { builtinConstants, functions, globalVars, instVars } from "./builtins.ts";
 import { collide, collideEllipse, collideLine, collidePoint, collideRectangle, Mask, updateBbox } from "./collision.ts";
+import { Dialogs } from "./dialogs.ts";
 import { Draw } from "./draw.ts";
 import { DsStore } from "./ds.ts";
 import { ExternalState } from "./external.ts";
 import { FileSystem } from "./files.ts";
+import { Fonts } from "./fonts.ts";
 import { InputState, pointInInstance, screenToRoom } from "./input.ts";
 import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
@@ -93,6 +95,8 @@ export class Game {
   readonly externals: ExternalState;
   readonly rng: Rng;
   readonly draw: Draw;
+  readonly fonts: Fonts;
+  readonly dialogs: Dialogs;
   readonly ds = new DsStore();
   readonly surfaces: Surfaces;
   readonly rooms: Rooms;
@@ -175,6 +179,8 @@ export class Game {
     this.rng = new Rng(options.seed);
     this.onEnd = options.onEnd;
     this.draw = new Draw(this);
+    this.fonts = new Fonts(this);
+    this.dialogs = new Dialogs(this);
     this.surfaces = new Surfaces(this);
     this.rooms = new Rooms(this);
     this.paths = new PathStore(pack.paths ?? []);
@@ -264,48 +270,96 @@ export class Game {
   /** Runs one step: every event phase in the original order, then the draw. */
   step(): void {
     if (this.ended) return;
+    if (this.dialogs.isOpen) {
+      if (this.dialogs.needsDraw) this.drawModalOverlay();
+      return;
+    }
     this.interp.resetBudget();
     this.steps++;
     const dt = 1 / Math.max(1, this.room.speed);
     this.clock.step(dt * 1000);
     this.music.tick(dt);
     this.frame();
+    if (this.dialogs.isOpen && this.dialogs.needsDraw) this.drawModalOverlay();
     this.settleScene();
   }
 
+  /** Draws only the active modal dialog on top of the frozen frame. */
+  private drawModalOverlay(): void {
+    const [w, h] = this.windowSize();
+    this.gfx.frameBegin(w, h);
+    this.dialogs.draw();
+    this.gfx.frameEnd();
+  }
+
+  /** Called by `Dialogs` when the last modal dialog is dismissed. */
+  onDialogClosed(): void {
+    if (this.ended) return;
+    if (this.sceneChange) {
+      this.settleScene();
+    } else if (this.timing.autoDraw && this.room) {
+      this.drawRoom();
+      this.gfx.frameEnd();
+    }
+  }
+
   keyDown(vk: number, char?: string): void {
+    if (this.dialogs.isOpen) {
+      this.dialogs.onKeyDown(vk);
+      return;
+    }
     this.input.keyDown(vk, char);
   }
 
   keyType(vk: number, char?: string): void {
+    if (this.dialogs.isOpen) return;
     this.input.keyType(vk, char);
   }
 
   keyUp(vk: number): void {
+    if (this.dialogs.isOpen) return;
     this.input.keyUp(vk);
   }
 
   mouseMove(x: number, y: number): void {
+    if (this.dialogs.isOpen) {
+      this.dialogs.onMouseMove(x, y);
+      return;
+    }
     this.input.mouseMove(x, y);
   }
 
   mouseMoveDelta(dx: number, dy: number): void {
+    if (this.dialogs.isOpen) {
+      this.dialogs.onMouseMove(this.dialogs.mouseX + dx, this.dialogs.mouseY + dy);
+      return;
+    }
     this.input.mouseMoveDelta(dx, dy);
   }
 
   mouseDown(button: number): void {
+    if (this.dialogs.isOpen) {
+      this.dialogs.onMouseDown(button);
+      return;
+    }
     this.input.mouseDown(button);
   }
 
   mouseUp(button: number): void {
+    if (this.dialogs.isOpen) {
+      this.dialogs.onMouseUp(button);
+      return;
+    }
     this.input.mouseUp(button);
   }
 
   mouseWheelUp(): void {
+    if (this.dialogs.isOpen) return;
     this.input.mouseWheelUp();
   }
 
   mouseWheelDown(): void {
+    if (this.dialogs.isOpen) return;
     this.input.mouseWheelDown();
   }
 
@@ -384,7 +438,12 @@ export class Game {
       }
     }
     this.window.cursorSpriteFrame++;
-    if (this.timing.autoDraw && !this.sceneChange) this.gfx.frameEnd();
+    if (this.timing.autoDraw && !this.sceneChange) {
+      if (this.dialogs.isOpen) this.dialogs.draw();
+      this.gfx.frameEnd();
+    } else if (this.dialogs.isOpen) {
+      this.drawModalOverlay();
+    }
     this.input.endStep();
   }
 
@@ -399,6 +458,7 @@ export class Game {
 
   /** Carries out a pending room change, restart or end; a room's own events may ask for another. */
   private settleScene(): void {
+    if (this.dialogs.isOpen) return;
     for (let guard = 0; this.sceneChange && !this.ended; guard++) {
       if (guard > 100) throw new GmlError("The game changed rooms 100 times without drawing a frame");
       const change = this.sceneChange;
@@ -546,11 +606,14 @@ export class Game {
       }
     }
     this.runOtherEvent(EV_OTHER.ROOM_START);
-    if (!this.sceneChange) {
+    if (!this.sceneChange || this.dialogs.isOpen) {
       this.removeDeleted();
       if (this.timing.autoDraw) {
         this.drawRoom();
+        if (this.dialogs.isOpen) this.dialogs.draw();
         this.gfx.frameEnd();
+      } else if (this.dialogs.isOpen) {
+        this.drawModalOverlay();
       }
     }
   }

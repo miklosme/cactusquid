@@ -15,6 +15,8 @@ export interface GamePack {
   backgrounds: (PackBackground | null)[];
   sounds: (PackSound | null)[];
   fonts: (PackFont | null)[];
+  /** Built-in default font (Arial 12pt via Liberation Sans), baked onto an atlas page at pack time. */
+  defaultFont?: PackFont;
   scripts: (PackScript | null)[];
   objects: (PackObject | null)[];
   rooms: (PackRoom | null)[];
@@ -99,6 +101,10 @@ export interface PackSound {
 
 export interface PackFont {
   name: string;
+  fontName?: string;
+  size?: number;
+  bold?: boolean;
+  italic?: boolean;
   image: AtlasRect;
   rangeStart: number;
   rangeEnd: number;
