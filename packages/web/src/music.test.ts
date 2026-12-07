@@ -4,7 +4,14 @@ import { resolve } from "node:path";
 import { Game, musicBaseKey, NotImplemented, NullGfx, SilentMusic, SPECTRUM_WINDOW } from "@cactusquid/runner";
 import { parseMusicMeta } from "@cactusquid/pack";
 import { fixturePack, global } from "../../runner/src/fixture.ts";
-import { initLibOpenMpt, LibOpenMpt, WebMusic, type PreloadedMusicAsset } from "./music.ts";
+import {
+  DEFAULT_MUSIC_MAX_RETRIES,
+  DEFAULT_MUSIC_STALL_TIMEOUT_MS,
+  initLibOpenMpt,
+  LibOpenMpt,
+  WebMusic,
+  type PreloadedMusicAsset,
+} from "./music.ts";
 
 const ROOT = resolve(import.meta.dir, "../../..");
 const VENDOR = resolve(import.meta.dir, "../vendor/libopenmpt");
@@ -330,6 +337,7 @@ function makeFakeAudioContext(options?: {
   fillLeft?: (out: Float32Array) => void;
   fillRight?: (out: Float32Array) => void;
   decodeDuration?: number;
+  state?: AudioContextState;
 }) {
   const gains: FakeGainNode[] = [];
   const panners: FakePanNode[] = [];
@@ -340,9 +348,16 @@ function makeFakeAudioContext(options?: {
   let analyserCount = 0;
   let decodeCalls = 0;
   let currentTime = 0;
+  let state: AudioContextState = options?.state ?? "running";
 
   const ctx = {
     sampleRate: 44100,
+    get state() {
+      return state;
+    },
+    set state(v: AudioContextState) {
+      state = v;
+    },
     get currentTime() {
       return currentTime;
     },
@@ -1128,6 +1143,696 @@ describe("WebMusic lazy loading", () => {
     expect(music.isWaiting()).toBe(false);
     expect(fake.sources).toHaveLength(2);
     expect(hSecond).toBeGreaterThan(0);
+
+    music.close();
+  });
+
+  test("stalled fetch aborts after stall limit, retries once, reports URL, and fails through DLL error paths", async () => {
+    expect(DEFAULT_MUSIC_STALL_TIMEOUT_MS).toBeGreaterThanOrEqual(3000);
+    expect(DEFAULT_MUSIC_MAX_RETRIES).toBe(1);
+
+    const fake = makeFakeAudioContext();
+    const attemptsByUrl = new Map<string, number>();
+    const abortedSignals: boolean[] = [];
+    const errors: { url: string; error: unknown }[] = [];
+
+    const fetchFn = ((url: string, init?: RequestInit) => {
+      const key = String(url);
+      attemptsByUrl.set(key, (attemptsByUrl.get(key) ?? 0) + 1);
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener(
+          "abort",
+          () => {
+            abortedSignals.push(true);
+            reject(init.signal?.reason ?? new Error("Aborted"));
+          },
+          { once: true },
+        );
+      });
+    }) as unknown as typeof fetch;
+
+    const music = await WebMusic.load(
+      [
+        { name: "Mother.mp3", file: "hash_mother.mp3", meta: { duration: 209.789 } },
+        { name: "stalled.xm", file: "stalled.xm" },
+      ],
+      "http://test/pack/",
+      {
+        context: fake.ctx,
+        fetchFn,
+        loadOpenMpt: async () => openmpt,
+        stallTimeoutMs: 40,
+        maxRetries: 1,
+        onLoadError: (url, error) => errors.push({ url, error }),
+      },
+    );
+
+    const pack = fixturePack({
+      objects: {
+        ctrl: {
+          events: {
+            create: `
+              f_sx_cs = external_define("SXMS-3.dll", "sxfmod_system_createSound", dll_cdecl, ty_real, 4, ty_string, ty_real, ty_real, ty_real);
+              f_sx_ps = external_define("SXMS-3.dll", "sxfmod_system_playSound", dll_cdecl, ty_real, 3, ty_real, ty_real, ty_real);
+              f_sx_ip = external_define("SXMS-3.dll", "sxfmod_channel_isPlaying", dll_cdecl, ty_real, 1, ty_real);
+              external_call(f_sx_cs, "Mother.mp3", 0, 0, 1);
+              sx_ch = external_call(f_sx_ps, 1, 0, 0);
+
+              f_bgm_init = external_define("bgm.dll", "bgm_Init", dll_cdecl, ty_real, 0);
+              f_bgm_load = external_define("bgm.dll", "bgm_LoadMod", dll_cdecl, ty_real, 2, ty_string, ty_real);
+              f_bgm_play = external_define("bgm.dll", "bgm_PlayById", dll_cdecl, ty_real, 2, ty_real, ty_real);
+              f_bgm_ispl = external_define("bgm.dll", "bgm_IsPlayingById", dll_cdecl, ty_real, 1, ty_real);
+              f_bgm_err  = external_define("bgm.dll", "bgm_Error", dll_cdecl, ty_string, 0);
+              external_call(f_bgm_init);
+              s_bgm = external_call(f_bgm_load, "stalled.xm", 0);
+              external_call(f_bgm_play, s_bgm, 1);
+            `,
+            step: `
+              global.sxPlaying = external_call(f_sx_ip, sx_ch);
+              global.bgmPlaying = external_call(f_bgm_ispl, s_bgm);
+              global.bgmErr = external_call(f_bgm_err);
+            `,
+          },
+        },
+      },
+      rooms: { r0: { speed: 30, instances: [["ctrl", 0, 0]] } },
+    });
+
+    const game = new Game(pack, { gfx: new NullGfx(), music });
+    game.start();
+    expect(music.isWaiting()).toBe(true);
+
+    // Wait past 2 x 40ms attempts + scheduling slack.
+    await new Promise((r) => setTimeout(r, 170));
+
+    expect(music.isWaiting()).toBe(false);
+    expect(attemptsByUrl.get("http://test/pack/music/hash_mother.mp3")).toBe(2);
+    expect(attemptsByUrl.get("http://test/pack/music/stalled.xm")).toBe(2);
+    expect(abortedSignals.length).toBe(4);
+    expect(errors.map((e) => e.url).sort()).toEqual([
+      "http://test/pack/music/hash_mother.mp3",
+      "http://test/pack/music/stalled.xm",
+    ]);
+
+    game.step();
+    expect(global(game, "sxPlaying")).toBe(0);
+    expect(global(game, "bgmPlaying")).toBe(-1);
+    expect(global(game, "bgmErr")).toBe("Failed to load stalled.xm");
+    music.close();
+  });
+
+  test("slow-but-moving stream keeps holding past stallTimeoutMs and succeeds; mid-stream stall retries and recovers or fails", async () => {
+    const fake = makeFakeAudioContext({ decodeDuration: 42 });
+
+    // 1. Slow-but-moving stream stays holding past stallTimeoutMs and finishes on attempt 1.
+    {
+      let slowAttempts = 0;
+      const music = await WebMusic.load(
+        [{ name: "slow.ogg", file: "slow.ogg", meta: { duration: 42 } }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          stallTimeoutMs: 65,
+          maxRetries: 1,
+          fetchFn: ((_url: string, init?: RequestInit) => {
+            slowAttempts++;
+            const stream = new ReadableStream<Uint8Array>({
+              async start(controller) {
+                for (let i = 0; i < 6; i++) {
+                  if (init?.signal?.aborted) return;
+                  controller.enqueue(new Uint8Array([i + 1, i + 2]));
+                  await new Promise((r) => setTimeout(r, 25));
+                }
+                controller.close();
+              },
+            });
+            return Promise.resolve(new Response(stream, { status: 200 }));
+          }) as unknown as typeof fetch,
+        },
+      );
+      const hSlow = music.load("slow.ogg");
+      music.play(hSlow, true);
+      expect(music.isWaiting()).toBe(true);
+      await new Promise((r) => setTimeout(r, 85));
+      // Still downloading past the 65ms stall timeout because chunks keep arriving.
+      expect(music.isWaiting()).toBe(true);
+      await new Promise((r) => setTimeout(r, 150));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isReady(hSlow)).toBe(true);
+      expect(slowAttempts).toBe(1);
+      music.close();
+    }
+
+    // 2. Mid-stream stall aborts attempt 1 and succeeds on retry attempt 2.
+    {
+      let midAttempts = 0;
+      const music = await WebMusic.load(
+        [{ name: "midstall.ogg", file: "midstall.ogg", meta: { duration: 42 } }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          stallTimeoutMs: 50,
+          maxRetries: 1,
+          fetchFn: (() => {
+            midAttempts++;
+            if (midAttempts === 1) {
+              const stream = new ReadableStream<Uint8Array>({
+                start(controller) {
+                  controller.enqueue(new Uint8Array([9, 9]));
+                },
+              });
+              return Promise.resolve(new Response(stream, { status: 200 }));
+            }
+            return Promise.resolve(new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 }));
+          }) as unknown as typeof fetch,
+        },
+      );
+      const hMid = music.load("midstall.ogg");
+      music.play(hMid, true);
+      expect(music.isWaiting()).toBe(true);
+      await new Promise((r) => setTimeout(r, 120));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isReady(hMid)).toBe(true);
+      expect(midAttempts).toBe(2);
+      music.close();
+    }
+
+    // 3. Mid-stream stall on both attempts aborts twice and fails cleanly.
+    {
+      let permMidAttempts = 0;
+      const errors: string[] = [];
+      const music = await WebMusic.load(
+        [{ name: "midfail.ogg", file: "midfail.ogg", meta: { duration: 42 } }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          stallTimeoutMs: 40,
+          maxRetries: 1,
+          onLoadError: (url) => errors.push(url),
+          fetchFn: (() => {
+            permMidAttempts++;
+            const stream = new ReadableStream<Uint8Array>({
+              start(controller) {
+                controller.enqueue(new Uint8Array([7, 7]));
+              },
+            });
+            return Promise.resolve(new Response(stream, { status: 200 }));
+          }) as unknown as typeof fetch,
+        },
+      );
+      const hFail = music.load("midfail.ogg");
+      music.play(hFail, true);
+      expect(music.isWaiting()).toBe(true);
+      await new Promise((r) => setTimeout(r, 150));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isLoaded(hFail)).toBe(false);
+      expect(permMidAttempts).toBe(2);
+      expect(errors).toEqual(["http://test/pack/music/midfail.ogg"]);
+      music.close();
+    }
+
+    // 4. Transient HTTP 503 retries once and succeeds; permanent HTTP 404 fails without retrying.
+    {
+      const attempts = new Map<string, number>();
+      const music = await WebMusic.load(
+        [
+          { name: "transient503.ogg", file: "transient503.ogg", meta: { duration: 42 } },
+          { name: "missing404.ogg", file: "missing404.ogg" },
+        ],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          stallTimeoutMs: 50,
+          maxRetries: 1,
+          fetchFn: ((url: string) => {
+            const key = String(url);
+            const n = (attempts.get(key) ?? 0) + 1;
+            attempts.set(key, n);
+            if (key.endsWith("/transient503.ogg")) {
+              if (n === 1) return Promise.resolve(new Response("Service Unavailable", { status: 503 }));
+              return Promise.resolve(new Response(new Uint8Array([5, 6, 7, 8]), { status: 200 }));
+            }
+            return Promise.resolve(new Response("Not Found", { status: 404 }));
+          }) as unknown as typeof fetch,
+        },
+      );
+      const h503 = music.load("transient503.ogg");
+      const h404 = music.load("missing404.ogg");
+      music.play(h503, true);
+      music.play(h404, true);
+      await new Promise((r) => setTimeout(r, 40));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isReady(h503)).toBe(true);
+      expect(music.isLoaded(h404)).toBe(false);
+      expect(attempts.get("http://test/pack/music/transient503.ogg")).toBe(2);
+      expect(attempts.get("http://test/pack/music/missing404.ogg")).toBe(1);
+      music.close();
+    }
+  });
+
+  test("stalled libopenmpt WASM fetch times out, reports error, and releases module hold", async () => {
+    const fake = makeFakeAudioContext();
+    const errors: string[] = [];
+    const modBytes = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/ultra-mission/music/a_minute.mod")));
+    const fetchFn = ((url: string, init?: RequestInit) => {
+      if (String(url).includes("libopenmpt")) {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(init.signal?.reason), { once: true });
+        });
+      }
+      return Promise.resolve(new Response(modBytes.slice().buffer, { status: 200 }));
+    }) as unknown as typeof fetch;
+
+    const music = await WebMusic.load(
+      [{ name: "a_minute.mod", file: "a_minute.mod" }],
+      "http://test/pack/",
+      {
+        context: fake.ctx,
+        libopenmptUrl: "http://test/libopenmpt/",
+        fetchFn,
+        stallTimeoutMs: 35,
+        maxRetries: 1,
+        onLoadError: (url) => errors.push(url),
+      },
+    );
+
+    const h = music.load("a_minute.mod");
+    music.play(h, true);
+    expect(music.isWaiting()).toBe(true);
+    await new Promise((r) => setTimeout(r, 140));
+    expect(music.isWaiting()).toBe(false);
+    expect(music.isLoaded(h)).toBe(false);
+    expect(errors).toContain("http://test/libopenmpt/");
+    music.close();
+  });
+
+  test("already-playing track fades and advances during a hold while held track waits to fade", async () => {
+    const fake = makeFakeAudioContext({ decodeDuration: 60 });
+    const resolvers = new Map<string, (bytes: Uint8Array) => void>();
+    const fetchFn = ((url: string) =>
+      new Promise<Response>((resolve) => {
+        resolvers.set(String(url), (bytes) => resolve(new Response(bytes.slice().buffer, { status: 200 })));
+      })) as unknown as typeof fetch;
+
+    const modA = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/ultra-mission/music/a_minute.mod")));
+    const music = await WebMusic.load(
+      [
+        { name: "a_minute.mod", file: "a_minute.mod" },
+        { name: "trackB.ogg", file: "trackB.ogg", meta: { duration: 60 } },
+      ],
+      "http://test/pack/",
+      { context: fake.ctx, fetchFn, loadOpenMpt: async () => openmpt },
+    );
+
+    const hA = music.load("a_minute.mod");
+    music.play(hA, true);
+    resolvers.get("http://test/pack/music/a_minute.mod")!(modA);
+    await new Promise((r) => setTimeout(r, 15));
+    expect(music.isWaiting()).toBe(false);
+    expect(music.isReady(hA)).toBe(true);
+
+    // Start fading Track A down over 200ms while playing an unready Track B (which triggers a hold).
+    music.fadeVolume(hA, 0, 200);
+    const hB = music.load("trackB.ogg");
+    music.play(hB, true);
+    music.fadeVolume(hB, 0.2, 200);
+    expect(music.isWaiting()).toBe(true);
+
+    // Simulate host ticking music during the hold (as index.ts does in the music.isWaiting() branch).
+    // gains[0] = master, gains[1] = hA, gains[2] = hB.
+    music.tick(0.1);
+    expect(music.getVolume(hA)).toBeCloseTo(0.5, 2);
+    expect(fake.gains[1]!.gain.value).toBeCloseTo(0.5, 2);
+    expect(music.isFading(hA)).toBe(true);
+    // Held Track B has not started playing yet, so its fade waits until arrival.
+    expect(music.getVolume(hB)).toBeCloseTo(1.0, 2);
+    expect(music.isFading(hB)).toBe(true);
+
+    music.tick(0.1);
+    expect(music.getVolume(hA)).toBeCloseTo(0, 2);
+    expect(fake.gains[1]!.gain.value).toBeCloseTo(0, 2);
+    expect(music.isFading(hA)).toBe(false);
+
+    // Once Track B arrives, its fade advances normally.
+    resolvers.get("http://test/pack/music/trackB.ogg")!(new Uint8Array([1, 2, 3]));
+    await new Promise((r) => setTimeout(r, 15));
+    expect(music.isWaiting()).toBe(false);
+    music.tick(0.1);
+    expect(music.getVolume(hB)).toBeCloseTo(0.6, 2);
+    music.tick(0.1);
+    expect(music.getVolume(hB)).toBeCloseTo(0.2, 2);
+    expect(music.isFading(hB)).toBe(false);
+
+    music.close();
+  });
+
+  test("queries on the step that starts a hold return new track's initial values and metadata, never stale values from a previous track", async () => {
+    const N = 1024;
+    // Inject a loud sine into AnalyserNode to simulate leftover ring-buffer samples from Track A.
+    const fake = makeFakeAudioContext({
+      decodeDuration: 209.789,
+      fillLeft: (arr) => {
+        for (let n = 0; n < N; n++) arr[n] = Math.sin((2 * Math.PI * 16 * n) / N);
+      },
+      fillRight: (arr) => {
+        for (let n = 0; n < N; n++) arr[n] = Math.sin((2 * Math.PI * 16 * n) / N);
+      },
+    });
+    const resolvers = new Map<string, (bytes: Uint8Array) => void>();
+    const fetchFn = ((url: string) =>
+      new Promise<Response>((resolve) => {
+        resolvers.set(String(url), (bytes) => resolve(new Response(bytes.slice().buffer, { status: 200 })));
+      })) as unknown as typeof fetch;
+
+    const modA = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/ultra-mission/music/a_minute.mod")));
+    const modB = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/stallions-in-america/music/algar_-_five.xm")));
+    const metaA = parseMusicMeta("a_minute.mod", modA)!;
+    const metaB = parseMusicMeta("algar_-_five.xm", modB)!;
+
+    const music = await WebMusic.load(
+      [
+        { name: "a_minute.mod", file: "a_minute.mod", meta: metaA },
+        { name: "algar_-_five.xm", file: "algar_-_five.xm", meta: metaB },
+        { name: "old.ogg", file: "old.ogg", meta: { duration: 30 } },
+        { name: "Mother.mp3", file: "Mother.mp3", meta: { duration: 209.789 } },
+      ],
+      "http://test/pack/",
+      { context: fake.ctx, fetchFn, loadOpenMpt: async () => openmpt },
+    );
+
+    const pack = fixturePack({
+      objects: {
+        ctrl: {
+          events: {
+            create: `
+              // jbfmod
+              f_jb_init = external_define("jbfmod.dll", "Init", dll_cdecl, ty_real, 2, ty_real, ty_real);
+              f_jb_load = external_define("jbfmod.dll", "LoadSong", dll_cdecl, ty_real, 2, ty_real, ty_string);
+              f_jb_play = external_define("jbfmod.dll", "PlaySong", dll_cdecl, ty_real, 1, ty_real);
+              f_jb_ispl = external_define("jbfmod.dll", "IsPlaying", dll_cdecl, ty_real, 0);
+              f_jb_time = external_define("jbfmod.dll", "GetTime", dll_cdecl, ty_real, 0);
+              f_jb_ord  = external_define("jbfmod.dll", "GetOrder", dll_cdecl, ty_real, 0);
+              f_jb_row  = external_define("jbfmod.dll", "GetRow", dll_cdecl, ty_real, 0);
+              f_jb_seto = external_define("jbfmod.dll", "SetOrder", dll_cdecl, ty_real, 1, ty_real);
+              f_jb_bpm  = external_define("jbfmod.dll", "GetBPM", dll_cdecl, ty_real, 0);
+              f_jb_type = external_define("jbfmod.dll", "GetType", dll_cdecl, ty_real, 1, ty_real);
+              f_jb_isp  = external_define("jbfmod.dll", "InitSpectrum", dll_cdecl, ty_real, 0);
+              f_jb_gsp  = external_define("jbfmod.dll", "GetSpectrum", dll_cdecl, ty_real, 1, ty_real);
+              external_call(f_jb_init, 44100, 32);
+              external_call(f_jb_isp);
+              external_call(f_jb_load, 0, "a_minute.mod");
+              external_call(f_jb_load, 1, "algar_-_five.xm");
+              external_call(f_jb_play, 0);
+
+              // SXMS
+              f_sx_cs = external_define("SXMS-3.dll", "sxfmod_system_createSound", dll_cdecl, ty_real, 4, ty_string, ty_real, ty_real, ty_real);
+              f_sx_ps = external_define("SXMS-3.dll", "sxfmod_system_playSound", dll_cdecl, ty_real, 3, ty_real, ty_real, ty_real);
+              f_sx_gp = external_define("SXMS-3.dll", "sxfmod_channel_getPosition", dll_cdecl, ty_real, 1, ty_real);
+              f_sx_gl = external_define("SXMS-3.dll", "sxfmod_sound_getLength", dll_cdecl, ty_real, 1, ty_real);
+              f_sx_ip = external_define("SXMS-3.dll", "sxfmod_channel_isPlaying", dll_cdecl, ty_real, 1, ty_real);
+              f_sx_cs2 = external_define("SXMS-3.dll", "sxfmod_channel_getSpectrum", dll_cdecl, ty_real, 4, ty_real, ty_real, ty_real, ty_real);
+              f_sx_gs = external_define("SXMS-3.dll", "sxfmod_getSpectrum", dll_cdecl, ty_real, 1, ty_real);
+              external_call(f_sx_cs, "old.ogg", 0, 0, 0);
+              external_call(f_sx_ps, 0, 0, 0);
+              phase = 0;
+            `,
+            step: `
+              phase += 1;
+              if (phase == 1) {
+                // While Track A & old.ogg are ready and playing: advance order and populate SXMS spectrum.
+                external_call(f_jb_seto, 2);
+                global.oldJbSpec = external_call(f_jb_gsp, 16);
+                external_call(f_sx_cs2, 0, 512, 0, 0);
+                global.oldSxSpec = external_call(f_sx_gs, 16);
+              } else if (phase == 2) {
+                // Switch both jbfmod and SXMS (reusing channel 0) to pending tracks on this step!
+                external_call(f_jb_play, 1);
+                external_call(f_sx_cs, "Mother.mp3", 0, 0, 1);
+                external_call(f_sx_ps, 1, 0, 0);
+
+                global.newJbPlaying = external_call(f_jb_ispl);
+                global.newJbTime = external_call(f_jb_time);
+                global.newJbOrder = external_call(f_jb_ord);
+                global.newJbRow = external_call(f_jb_row);
+                global.newJbBpm = external_call(f_jb_bpm);
+                global.newJbType = external_call(f_jb_type, 1);
+                global.newJbSpec = external_call(f_jb_gsp, 16);
+
+                global.newSxPlaying = external_call(f_sx_ip, 0);
+                global.newSxPos = external_call(f_sx_gp, 0);
+                global.newSxLen = external_call(f_sx_gl, 1);
+                // Reading SXMS spectrum before refreshing must not return stale cached bins,
+                // and refreshing while only pending tracks play must return 0.
+                global.newSxSpecBefore = external_call(f_sx_gs, 16);
+                external_call(f_sx_cs2, 0, 512, 0, 0);
+                global.newSxSpecAfter = external_call(f_sx_gs, 16);
+              }
+            `,
+          },
+        },
+      },
+      rooms: { r0: { speed: 30, instances: [["ctrl", 0, 0]] } },
+    });
+
+    const game = new Game(pack, { gfx: new NullGfx(), music });
+    game.start();
+    // Resolve only the initial ready tracks (a_minute.mod and old.ogg).
+    resolvers.get("http://test/pack/music/a_minute.mod")!(modA);
+    resolvers.get("http://test/pack/music/old.ogg")!(new Uint8Array([1, 2, 3, 4]));
+    await new Promise((r) => setTimeout(r, 15));
+    expect(music.isWaiting()).toBe(false);
+
+    // Advance AudioContext clock so old.ogg is at a non-zero position (10s).
+    fake.rawCtx.currentTime = 10;
+    game.step(); // phase 1: Track A + old.ogg playing with active spectrum.
+    expect(Number(global(game, "oldJbSpec"))).toBeGreaterThan(0.5);
+    expect(Number(global(game, "oldSxSpec"))).toBeGreaterThan(0.5);
+
+    // Phase 2: switch to pending algar_-_five.xm and Mother.mp3 -> triggers hold.
+    game.step();
+    expect(music.isWaiting()).toBe(true);
+    expect(global(game, "newJbPlaying")).toBe(1);
+    expect(global(game, "newJbTime")).toBe(0);
+    expect(global(game, "newJbOrder")).toBe(0);
+    expect(global(game, "newJbRow")).toBe(0);
+    expect(global(game, "newJbBpm")).toBe(metaB.bpm!);
+    expect(global(game, "newJbType")).toBe(3);
+    expect(global(game, "newJbSpec")).toBe(0);
+
+    expect(global(game, "newSxPlaying")).toBe(1);
+    expect(global(game, "newSxPos")).toBe(0);
+    expect(global(game, "newSxLen")).toBe(209789);
+    expect(global(game, "newSxSpecBefore")).toBe(0);
+    expect(global(game, "newSxSpecAfter")).toBe(0);
+
+    // Also verify bgm.dll and supersound.dll return playing=1, pos=0, real meta length on trigger step.
+    const pack2 = fixturePack({
+      objects: {
+        ctrl: {
+          events: {
+            create: `
+              f_bgm_init = external_define("bgm.dll", "bgm_Init", dll_cdecl, ty_real, 0);
+              f_bgm_load = external_define("bgm.dll", "bgm_Load", dll_cdecl, ty_real, 2, ty_string, ty_real);
+              f_bgm_play = external_define("bgm.dll", "bgm_PlayById", dll_cdecl, ty_real, 2, ty_real, ty_real);
+              f_bgm_stop = external_define("bgm.dll", "bgm_StopById", dll_cdecl, ty_real, 1, ty_real);
+              f_bgm_ispl = external_define("bgm.dll", "bgm_IsPlayingById", dll_cdecl, ty_real, 1, ty_real);
+              f_bgm_pos  = external_define("bgm.dll", "bgm_GetPosById", dll_cdecl, ty_real, 1, ty_real);
+              f_bgm_len  = external_define("bgm.dll", "bgm_GetLenById", dll_cdecl, ty_real, 1, ty_real);
+              external_call(f_bgm_init);
+              b_old = external_call(f_bgm_load, "old.ogg", 0);
+              b_new = external_call(f_bgm_load, "Mother.mp3", 0);
+              external_call(f_bgm_play, b_old, 1);
+
+              f_ss_load = external_define("supersound.dll", "SS_LoadSound", dll_cdecl, ty_string, 1, ty_string);
+              f_ss_loop = external_define("supersound.dll", "SS_LoopSound", dll_cdecl, ty_string, 1, ty_string);
+              f_ss_stop = external_define("supersound.dll", "SS_StopSound", dll_cdecl, ty_string, 1, ty_string);
+              f_ss_ispl = external_define("supersound.dll", "SS_IsSoundPlaying", dll_cdecl, ty_string, 1, ty_string);
+              f_ss_pos  = external_define("supersound.dll", "SS_GetSoundPosition", dll_cdecl, ty_string, 1, ty_string);
+              f_ss_len  = external_define("supersound.dll", "SS_GetSoundLength", dll_cdecl, ty_string, 1, ty_string);
+              ss_old = external_call(f_ss_load, "old.ogg");
+              ss_new = external_call(f_ss_load, "Mother.mp3");
+              external_call(f_ss_loop, ss_old);
+            `,
+            step: `
+              external_call(f_bgm_stop, b_old);
+              external_call(f_bgm_play, b_new, 1);
+              global.bgmOldPl = external_call(f_bgm_ispl, b_old);
+              global.bgmNewPl = external_call(f_bgm_ispl, b_new);
+              global.bgmNewPos = external_call(f_bgm_pos, b_new);
+              global.bgmNewLen = external_call(f_bgm_len, b_new);
+
+              external_call(f_ss_stop, ss_old);
+              external_call(f_ss_loop, ss_new);
+              global.ssOldPl = external_call(f_ss_ispl, ss_old);
+              global.ssNewPl = external_call(f_ss_ispl, ss_new);
+              global.ssNewPos = external_call(f_ss_pos, ss_new);
+              global.ssNewLen = external_call(f_ss_len, ss_new);
+            `,
+          },
+        },
+      },
+      rooms: { r0: { speed: 30, instances: [["ctrl", 0, 0]] } },
+    });
+
+    const game2 = new Game(pack2, { gfx: new NullGfx(), music });
+    game2.start();
+    fake.rawCtx.currentTime = 20;
+    game2.step();
+    expect(global(game2, "bgmOldPl")).toBe(0);
+    expect(global(game2, "bgmNewPl")).toBe(1);
+    expect(global(game2, "bgmNewPos")).toBe(0);
+    expect(Number(global(game2, "bgmNewLen"))).toBeCloseTo(209.789, 3);
+
+    expect(global(game2, "ssOldPl")).toBe("0");
+    expect(global(game2, "ssNewPl")).toBe("1");
+    expect(global(game2, "ssNewPos")).toBe("0");
+    expect(global(game2, "ssNewLen")).toBe(String(Math.round(209.789 * 44100 * 4)));
+
+    music.close();
+  });
+
+  test("required load starts immediately without waiting behind an in-flight background prefetch for another file", async () => {
+    const fake = makeFakeAudioContext({ decodeDuration: 25 });
+    const fetchedUrls: string[] = [];
+    const resolvers = new Map<string, (bytes: Uint8Array) => void>();
+    const fetchFn = ((url: string) => {
+      fetchedUrls.push(String(url));
+      return new Promise<Response>((resolve) => {
+        resolvers.set(String(url), (bytes) => resolve(new Response(bytes.slice().buffer, { status: 200 })));
+      });
+    }) as unknown as typeof fetch;
+
+    const music = await WebMusic.load(
+      [
+        { name: "bg_unrelated.ogg", file: "bg_unrelated.ogg" },
+        { name: "arena.ogg", file: "arena.ogg", meta: { duration: 25 } },
+      ],
+      "http://test/pack/",
+      { context: fake.ctx, fetchFn },
+    );
+
+    // First isWaiting() starts background prefetch of bg_unrelated.ogg (first manifest entry).
+    expect(music.isWaiting()).toBe(false);
+    expect(fetchedUrls).toEqual(["http://test/pack/music/bg_unrelated.ogg"]);
+
+    // While bg_unrelated.ogg is still in flight, the game loads arena.ogg:
+    // arena.ogg must start fetching immediately without waiting for bg_unrelated.ogg!
+    const hArena = music.load("arena.ogg");
+    expect(fetchedUrls).toEqual([
+      "http://test/pack/music/bg_unrelated.ogg",
+      "http://test/pack/music/arena.ogg",
+    ]);
+    expect(music.isLoaded(hArena)).toBe(true);
+    expect(music.isPending(hArena)).toBe(true);
+    expect(music.isReady(hArena)).toBe(false);
+
+    music.play(hArena, true);
+    expect(music.isWaiting()).toBe(true);
+
+    // Resolving arena.ogg ends the hold immediately even though bg_unrelated.ogg never resolved.
+    resolvers.get("http://test/pack/music/arena.ogg")!(new Uint8Array([1, 2, 3, 4]));
+    await new Promise((r) => setTimeout(r, 15));
+    expect(music.isWaiting()).toBe(false);
+    expect(music.isReady(hArena)).toBe(true);
+    expect(music.isPending(hArena)).toBe(false);
+    expect(fake.sources).toHaveLength(1);
+    expect(fake.sources[0]!.started).toBe(true);
+
+    music.close();
+  });
+
+  test("bgm_IsLoaded and jbfmod GetSongExists hold a pending track and settle cleanly on failure", async () => {
+    const fake = makeFakeAudioContext();
+    const rejecters = new Map<string, (res: Response) => void>();
+    const fetchFn = ((url: string) =>
+      new Promise<Response>((resolve) => {
+        rejecters.set(String(url), resolve);
+      })) as unknown as typeof fetch;
+
+    const music = await WebMusic.load(
+      [
+        { name: "bgm_pending.xm", file: "bgm_pending.xm" },
+        { name: "jb_pending.xm", file: "jb_pending.xm" },
+      ],
+      "http://test/pack/",
+      { context: fake.ctx, fetchFn, loadOpenMpt: async () => openmpt },
+    );
+
+    const pack = fixturePack({
+      objects: {
+        ctrl: {
+          events: {
+            create: `
+              f_bgm_init = external_define("bgm.dll", "bgm_Init", dll_cdecl, ty_real, 0);
+              f_bgm_load = external_define("bgm.dll", "bgm_LoadMod", dll_cdecl, ty_real, 2, ty_string, ty_real);
+              f_bgm_isld = external_define("bgm.dll", "bgm_IsLoadedById", dll_cdecl, ty_real, 1, ty_real);
+              external_call(f_bgm_init);
+              s_bgm = external_call(f_bgm_load, "bgm_pending.xm", 0);
+              global.bgmLoadedInitial = external_call(f_bgm_isld, s_bgm);
+
+              f_jb_init = external_define("jbfmod.dll", "Init", dll_cdecl, ty_real, 2, ty_real, ty_real);
+              f_jb_load = external_define("jbfmod.dll", "LoadSong", dll_cdecl, ty_real, 2, ty_real, ty_string);
+              f_jb_ex   = external_define("jbfmod.dll", "GetSongExists", dll_cdecl, ty_real, 1, ty_real);
+              external_call(f_jb_init, 44100, 32);
+              external_call(f_jb_load, 0, "jb_pending.xm");
+              global.jbExistsInitial = external_call(f_jb_ex, 0);
+            `,
+            step: `
+              global.bgmLoadedAfter = external_call(f_bgm_isld, s_bgm);
+              global.jbExistsAfter = external_call(f_jb_ex, 0);
+            `,
+          },
+        },
+      },
+      rooms: { r0: { speed: 30, instances: [["ctrl", 0, 0]] } },
+    });
+
+    const game = new Game(pack, { gfx: new NullGfx(), music });
+    game.start();
+    // On trigger step: returns 1 (GM's synchronous load result) and holds until settled.
+    expect(global(game, "bgmLoadedInitial")).toBe(1);
+    expect(global(game, "jbExistsInitial")).toBe(1);
+    expect(music.isWaiting()).toBe(true);
+
+    for (const resolve of rejecters.values()) resolve(new Response("Not Found", { status: 404 }));
+    await new Promise((r) => setTimeout(r, 15));
+    expect(music.isWaiting()).toBe(false);
+
+    game.step();
+    expect(global(game, "bgmLoadedAfter")).toBe(0);
+    expect(global(game, "jbExistsAfter")).toBe(0);
+    music.close();
+  });
+
+  test("hold completes without hanging when AudioContext is suspended (audio not yet unlocked)", async () => {
+    const fake = makeFakeAudioContext({ decodeDuration: 55, state: "suspended" });
+    let resolveFetch!: (res: Response) => void;
+    const fetchFn = (() =>
+      new Promise<Response>((resolve) => {
+        resolveFetch = resolve;
+      })) as unknown as typeof fetch;
+
+    const music = await WebMusic.load(
+      [{ name: "intro.ogg", file: "intro.ogg", meta: { duration: 55 } }],
+      "http://test/pack/",
+      { context: fake.ctx, fetchFn },
+    );
+
+    const h = music.load("intro.ogg");
+    music.play(h, true);
+    expect(music.isWaiting()).toBe(true);
+    expect(fake.ctx.state).toBe("suspended");
+
+    resolveFetch(new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 }));
+    await new Promise((r) => setTimeout(r, 15));
+
+    // Hold releases even though AudioContext is still suspended (no user gesture yet).
+    expect(fake.ctx.state).toBe("suspended");
+    expect(music.isWaiting()).toBe(false);
+    expect(music.isReady(h)).toBe(true);
+    expect(fake.getDecodeCalls()).toBe(1);
+    expect(fake.sources).toHaveLength(1);
+    expect(fake.sources[0]!.started).toBe(true);
 
     music.close();
   });
