@@ -58,23 +58,170 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
     return false;
   };
 
+  const instBBox = (inst: (typeof t.game.room.all)[number]) => {
+    const si = inst.mask_index >= 0 ? inst.mask_index : inst.sprite_index;
+    const s = pack.sprites[si];
+    if (!s) return null;
+    const x1 = inst.x + (s.bbox.left - s.originX) * inst.image_xscale;
+    const x2 = inst.x + (s.bbox.right - s.originX) * inst.image_xscale;
+    const y1 = inst.y + (s.bbox.top - s.originY) * inst.image_yscale;
+    const y2 = inst.y + (s.bbox.bottom - s.originY) * inst.image_yscale;
+    return {
+      left: Math.min(x1, x2),
+      right: Math.max(x1, x2),
+      top: Math.min(y1, y2),
+      bottom: Math.max(y1, y2),
+    };
+  };
+
+  // Weighted Dijkstra on a 4px grid for P4 (McBee) flying rooms so the path stays on corridor centerlines.
+  const planBeePath = (): [number, number][] => {
+    const STEP = 4;
+    const W = 640 / STEP;
+    const H = 480 / STEP;
+    const blocked = new Uint8Array(W * H);
+    const obs = t.game.room.all.filter(
+      (i) => isChildOf(i.object, blockParent) || isChildOf(i.object, dangerParent),
+    );
+    const bboxes: { block: boolean; left: number; right: number; top: number; bottom: number }[] = [];
+    for (const o of obs) {
+      const bb = instBBox(o);
+      if (bb) bboxes.push({ block: isChildOf(o.object, blockParent), ...bb });
+    }
+    for (let cy = 0; cy < H; cy++) {
+      const py = cy * STEP + STEP / 2;
+      if (py < 20 || py > 460) {
+        for (let cx = 0; cx < W; cx++) blocked[cy * W + cx] = 1;
+        continue;
+      }
+      for (let cx = 0; cx < W; cx++) {
+        const px = cx * STEP + STEP / 2;
+        for (const b of bboxes) {
+          const mx = b.block ? 13 : 10;
+          const my = b.block ? 16 : 11;
+          if (px + mx >= b.left && px - mx <= b.right && py + my >= b.top && py - my <= b.bottom) {
+            blocked[cy * W + cx] = 1;
+            break;
+          }
+        }
+      }
+    }
+    const clear = new Int16Array(W * H).fill(100);
+    const cq: number[] = [];
+    for (let i = 0; i < W * H; i++) {
+      if (blocked[i]) {
+        clear[i] = 0;
+        cq.push(i);
+      }
+    }
+    for (let ch = 0; ch < cq.length; ch++) {
+      const cur = cq[ch]!;
+      const cx = cur % W;
+      const cy = (cur - cx) / W;
+      const nd = clear[cur]! + 1;
+      if (nd > 10) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+        const ni = ny * W + nx;
+        if (nd < clear[ni]!) {
+          clear[ni] = nd;
+          cq.push(ni);
+        }
+      }
+    }
+    const p4 = t.all("P4")[0];
+    if (!p4) return [];
+    const sx = Math.max(0, Math.min(W - 1, Math.floor(p4.x / STEP)));
+    const sy = Math.max(0, Math.min(H - 1, Math.floor(p4.y / STEP)));
+    const curRoom = t.room();
+    const isGoal = (cx: number, cy: number) => {
+      if (curRoom === "room17") {
+        // Trigger P5 (Gunman) at (544, 400): requires dist < 160 and 384 < P4.y < 416 (P5.gml:480).
+        const px = cx * STEP + 2;
+        const py = cy * STEP + 2;
+        return px >= 390 && px <= 404 && py >= 392 && py <= 404;
+      }
+      return cx === W - 1;
+    };
+    const dist = new Int32Array(W * H).fill(1e9);
+    const prev = new Int32Array(W * H).fill(-1);
+    const start = sy * W + sx;
+    dist[start] = 0;
+    const buckets: number[][] = [];
+    const push = (d: number, node: number) => {
+      (buckets[d] ??= []).push(node);
+    };
+    push(0, start);
+    let goal = -1;
+    for (let d = 0; d < buckets.length && goal === -1; d++) {
+      const b = buckets[d];
+      if (!b) continue;
+      for (let bi = 0; bi < b.length; bi++) {
+        const cur = b[bi]!;
+        if (d > dist[cur]!) continue;
+        const cx = cur % W;
+        const cy = (cur - cx) / W;
+        if (isGoal(cx, cy)) {
+          goal = cur;
+          break;
+        }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+          const ni = ny * W + nx;
+          if (blocked[ni]) continue;
+          const cl = clear[ni]!;
+          const stepCost = cl >= 6 ? 1 : cl >= 4 ? 2 : cl >= 3 ? 4 : cl === 2 ? 12 : 40;
+          const nd = d + stepCost;
+          if (nd < dist[ni]!) {
+            dist[ni] = nd;
+            prev[ni] = cur;
+            push(nd, ni);
+          }
+        }
+      }
+    }
+    if (goal === -1) return [];
+    const pts: [number, number][] = [];
+    for (let c = goal; c !== -1; c = prev[c]!) {
+      pts.push([(c % W) * STEP + STEP / 2, Math.floor(c / W) * STEP + STEP / 2]);
+    }
+    pts.reverse();
+    if (curRoom !== "room17") pts.push([650, pts[pts.length - 1]![1]]);
+    return pts;
+  };
+
   const roomsVisited = new Set<string>([t.room()]);
+  const charsControlled = new Set<string>();
   let deaths = 0;
   let wasDying = false;
   let holdingUp = false;
   let wrappedRoom3 = false;
-  let p2Active = false;
+  let lastRoom = t.room();
+  let room14Stage = 0;
+  let room19Stage = 0;
+  let beePath: [number, number][] = [];
 
   for (let s = 0; s < maxSteps && !t.ended(); s++) {
     const r = t.room();
     roomsVisited.add(r);
+    if (r !== lastRoom) {
+      lastRoom = r;
+      room14Stage = 0;
+      room19Stage = 0;
+      beePath = [];
+      if (holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+    }
     const dying = t.all("death").some((d) => Number(d.vars.on) !== 0);
     if (dying && !wasDying) deaths++;
     wasDying = dying;
-    if (dying) {
-      t.game.step();
-      continue;
-    }
+
     if (t.all("messager").length > 0) {
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
@@ -82,10 +229,16 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
         t.game.keyUp(VK_UP);
         holdingUp = false;
       }
-      if (s % 4 === 0) t.tap(VK_Z);
+      // Wait for death particles to finish before dismissing dialogue (death.gml checks !instance_exists(messager) while P5.active=0).
+      if (t.all("death").length === 0 && s % 4 === 0) t.tap(VK_Z);
       else t.game.step();
       continue;
     }
+    if (dying) {
+      t.game.step();
+      continue;
+    }
+
     const players = t.game.room.all.filter(
       (i) => isChildOf(i.object, playerParent) && Number(i.vars.active) === 1,
     );
@@ -95,11 +248,30 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
       continue;
     }
     const pName = pack.objects[p.object]!.name;
-    if (pName === "P2") p2Active = true;
+    charsControlled.add(pName);
 
-    // room3's puzzle: walking off the left edge wraps to the right side across the impassable gap.
-    if (r === "room3" && p.x > 400) wrappedRoom3 = true;
-    const goLeft = r === "room3" && !wrappedRoom3;
+    // P4 (McBee) flies through room13 -> room16 -> room15 -> room17 along the centerline Dijkstra path.
+    if (pName === "P4") {
+      if (beePath.length === 0) beePath = planBeePath();
+      while (beePath.length > 1 && Math.hypot(beePath[0]![0] - p.x, beePath[0]![1] - p.y) < 10) {
+        beePath.shift();
+      }
+      const [wx, wy] = beePath[0] ?? [650, p.y];
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      if (Math.abs(p.y - wy) < 8 || Math.abs(wx - p.x) < 8) {
+        if (wx > p.x + 2) t.game.keyDown(VK_RIGHT);
+        else if (wx < p.x - 2) t.game.keyDown(VK_LEFT);
+      }
+      const vAfter = Math.max(-4, p.vspeed - 2);
+      const apexAfter = vAfter < 0 ? p.y - (vAfter * vAfter) / 0.2 : p.y;
+      const wantClimb = wy < p.y - 4 && apexAfter >= wy - 5;
+      const wantHover = p.y >= wy - 1 && p.vspeed >= 0.9;
+      const wantCatch = p.y > wy + 5 && p.vspeed >= 0;
+      if (wantClimb || wantHover || wantCatch) t.tap(VK_UP);
+      else t.game.step();
+      continue;
+    }
 
     const blocks = t.game.room.all.filter((i) => isChildOf(i.object, blockParent));
     const dangers = t.game.room.all.filter((i) => isChildOf(i.object, dangerParent));
@@ -115,12 +287,196 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
         (d) => cx >= d.x - 10 && cx <= d.x + 42 && cy >= d.y - 10 && cy <= d.y + 42,
       );
 
-    // room0's puzzle: P1 cannot cross the spike wall; dying hands control to P2 on the right side.
-    const sacrifice = r === "room0" && pName === "P1";
+    const halfH = pName === "P3" ? 24 : 16;
+    const onGround =
+      hasBlockAt(p.x, p.y + halfH + 2) ||
+      hasBlockAt(p.x - 10, p.y + halfH + 2) ||
+      hasBlockAt(p.x + 10, p.y + halfH + 2);
+
+    // room7: run straight through so falling spikes land behind P2, jumping cleanly over the central step.
+    if (r === "room7") {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      t.game.keyDown(VK_RIGHT);
+      const wantUp = (onGround && ((p.x >= 210 && p.x <= 228) || (p.x >= 310 && p.x <= 345))) || p.vspeed < 0;
+      if (wantUp && !holdingUp) {
+        t.game.keyDown(VK_UP);
+        holdingUp = true;
+      } else if (!wantUp && holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      t.game.step();
+      continue;
+    }
+
+    // room9: full jump across the 128px central pit.
+    if (r === "room9") {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      t.game.keyDown(VK_RIGHT);
+      const wantUp = (onGround && p.x >= 278 && p.x <= 296) || p.vspeed < 0;
+      if (wantUp && !holdingUp) {
+        t.game.keyDown(VK_UP);
+        holdingUp = true;
+      } else if (!wantUp && holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      t.game.step();
+      continue;
+    }
+
+    // room11: jump onto saver ledge, onto the pillar, and over the three spikes.
+    if (r === "room11") {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      t.game.keyDown(VK_RIGHT);
+      const floorAhead = hasBlockAt(p.x + 2, p.y + halfH + 4);
+      const wallAhead = hasBlockAt(p.x + 20, p.y) || hasBlockAt(p.x + 20, p.y - 12);
+      const wantUp = (onGround && (wallAhead || !floorAhead)) || p.vspeed < 0;
+      if (wantUp && !holdingUp) {
+        t.game.keyDown(VK_UP);
+        holdingUp = true;
+      } else if (!wantUp && holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      t.game.step();
+      continue;
+    }
+
+    // room10 (after P2 dies on the spike and hands off to P3): P3 jumps over the single spike.
+    if (r === "room10" && pName === "P3") {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      t.game.keyDown(VK_RIGHT);
+      const wantUp = (onGround && p.x >= 435 && p.x <= 460 && p.y > 200) || p.vspeed < 0;
+      if (wantUp && !holdingUp) {
+        t.game.keyDown(VK_UP);
+        holdingUp = true;
+      } else if (!wantUp && holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      t.game.step();
+      continue;
+    }
+
+    // room12: P3 punches through all three bunnies with Z (P3.gml:277,318).
+    if (r === "room12" && pName === "P3") {
+      const bunnies = t.all("bunny");
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      if (holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      const bAhead = bunnies.find((b) => b.x > p.x && b.x - p.x < 70);
+      if (bAhead && onGround && Math.abs(p.hspeed) < 0.1) {
+        t.game.keyDown(VK_RIGHT);
+        t.tap(VK_Z);
+        t.game.keyUp(VK_RIGHT);
+      } else {
+        t.game.keyDown(VK_RIGHT);
+        t.game.step();
+      }
+      continue;
+    }
+
+    // room14: P3 climbs the four-step zig-zag tower and clears the five floor spikes.
+    if (r === "room14" && pName === "P3") {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      let goDir = 1;
+      let jump = false;
+      if (room14Stage === 0) {
+        goDir = p.x < 224 ? 1 : 0;
+        if (onGround && p.x >= 180 && p.x <= 260 && p.y > 250) room14Stage = 1;
+      } else if (room14Stage === 1) {
+        goDir = p.x < 300 ? 1 : 0;
+        if ((onGround && p.x >= 236 && p.y > 240) || p.vspeed < 0) jump = true;
+        if (onGround && p.y < 185 && p.x >= 280 && p.x <= 325) room14Stage = 2;
+      } else if (room14Stage === 2) {
+        goDir = p.x > 208 ? -1 : 0;
+        if ((onGround && p.x <= 294 && p.y > 150) || p.vspeed < 0) jump = true;
+        if (onGround && p.y < 120 && p.x >= 184 && p.x <= 230) room14Stage = 3;
+      } else if (room14Stage === 3) {
+        goDir = p.x < 336 ? 1 : 0;
+        if ((onGround && p.x >= 216 && p.y < 120 && p.y > 80) || p.vspeed < 0) jump = true;
+        if (onGround && p.y < 55 && p.x >= 312 && p.x <= 360) room14Stage = 4;
+      } else {
+        goDir = 1;
+        if ((onGround && p.y < 60 && p.x >= 342) || p.vspeed < 0) jump = true;
+      }
+      if (goDir > 0) t.game.keyDown(VK_RIGHT);
+      else if (goDir < 0) t.game.keyDown(VK_LEFT);
+      if (jump && !holdingUp) {
+        t.game.keyDown(VK_UP);
+        holdingUp = true;
+      } else if (!jump && holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      t.game.step();
+      continue;
+    }
+
+    // room19: P5 climbs the left stairs, jumps over the castle archway crown, drops onto the right stairs, and enters room18.
+    if (r === "room19" && pName === "P5") {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      let goDir = 1;
+      let jump = false;
+      if (room19Stage === 0) {
+        const wallAhead = hasBlockAt(p.x + 18, p.y) || hasBlockAt(p.x + 18, p.y - 10);
+        jump = (onGround && wallAhead) || p.vspeed < 0;
+        if (onGround && p.vspeed === 0 && p.x >= 192 && p.x <= 225 && p.y <= 278) room19Stage = 1;
+      } else if (room19Stage === 1) {
+        goDir = p.x > 136 ? -1 : 0;
+        if ((onGround && p.vspeed === 0 && p.x <= 208 && p.y > 260) || p.vspeed < 0) jump = true;
+        if (onGround && p.vspeed === 0 && p.y <= 216) room19Stage = 2;
+      } else if (room19Stage === 2) {
+        goDir = 1;
+        if ((onGround && p.vspeed === 0 && p.x >= 146 && p.y > 190) || p.vspeed < 0) jump = true;
+        if (onGround && p.vspeed === 0 && p.y <= 152) room19Stage = 3;
+      } else if (room19Stage === 3) {
+        const wallAhead = hasBlockAt(p.x + 18, p.y) || hasBlockAt(p.x + 18, p.y - 10);
+        if (p.y < 160) {
+          goDir = 1;
+          jump = (onGround && p.vspeed === 0 && wallAhead) || p.vspeed < 0;
+        } else if (p.y < 250) {
+          goDir = p.x > 460 ? -1 : 0;
+        } else {
+          room19Stage = 4;
+          goDir = 1;
+        }
+      } else {
+        goDir = 1;
+      }
+      if (goDir > 0) t.game.keyDown(VK_RIGHT);
+      else if (goDir < 0) t.game.keyDown(VK_LEFT);
+      if (jump && !holdingUp) {
+        t.game.keyDown(VK_UP);
+        holdingUp = true;
+      } else if (!jump && holdingUp) {
+        t.game.keyUp(VK_UP);
+        holdingUp = false;
+      }
+      t.game.step();
+      continue;
+    }
+
+    // room3's puzzle: walking off the left edge wraps to the right side across the impassable gap.
+    if (r === "room3" && p.x > 400) wrappedRoom3 = true;
+    const goLeft = r === "room3" && !wrappedRoom3;
+
+    // room0 (P1->P2) and room10 (P2->P3): dying hands control to the next character.
+    const sacrifice = (r === "room0" && pName === "P1") || (r === "room10" && pName === "P2");
 
     const dir = goLeft ? -1 : 1;
     const wallAhead = hasBlockAt(p.x + 18 * dir, p.y) || hasBlockAt(p.x + 18 * dir, p.y - 12);
-    const floorAhead = hasBlockAt(p.x + 4 * dir, p.y + 20);
+    const floorAhead = hasBlockAt(p.x + 4 * dir, p.y + halfH + 4);
     const dangerAhead =
       !sacrifice && (hasDangerNear(p.x + 22 * dir, p.y) || hasDangerNear(p.x + 22 * dir, p.y + 12));
     const dangerAbove =
@@ -132,8 +488,6 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
       hasDangerNear(p.x + 16, p.y - 84) ||
       hasDangerNear(p.x, p.y - 112) ||
       hasDangerNear(p.x + 16, p.y - 112);
-    const onGround =
-      hasBlockAt(p.x, p.y + 18) || hasBlockAt(p.x - 10, p.y + 18) || hasBlockAt(p.x + 10, p.y + 18);
 
     const blockBelow =
       hasBlockAt(p.x, p.y + 28) ||
@@ -187,7 +541,7 @@ function runPlatformerBot(t: ReturnType<typeof play>, maxSteps: number) {
   t.game.keyUp(VK_LEFT);
   t.game.keyUp(VK_RIGHT);
   if (holdingUp) t.game.keyUp(VK_UP);
-  return { roomsVisited, deaths, p2Active };
+  return { roomsVisited, charsControlled, deaths, p2Active: charsControlled.has("P2") };
 }
 
 describe("Psychosomnium", () => {
@@ -209,8 +563,9 @@ describe("Psychosomnium", () => {
     expect(t.all("P1").length).toBe(1);
   });
 
-  test("scripted player jumps, hands control to P2 in room0, wraps room3, and plays through room7", () => {
+  test("plays all 23 rooms by input through every character handoff (P1->P2->P3->P4->P5->castle) to room20 (THE END)", () => {
     const t = play(1);
+    expect(t.room()).toBe("room22");
     t.tap(VK_ENTER);
     t.steps(210);
     expect(t.room()).toBe("room1");
@@ -233,10 +588,12 @@ describe("Psychosomnium", () => {
     t.game.keyUp(VK_RIGHT);
     expect(p.x).toBeGreaterThan(x0);
 
-    // Play through room1 -> room2 -> room0 (P1->P2) -> room3 (wrap) -> room4 -> room5 -> room21 -> room6 -> room8 -> room7.
-    const res = runPlatformerBot(t, 6000);
-    expect(res.p2Active).toBe(true);
-    expect(res.deaths).toBeGreaterThan(0);
+    // Play every room from room1 through room18 (castle reveal) into room20 (THE END).
+    const res = runPlatformerBot(t, 7000);
+    expect(res.deaths).toBeGreaterThanOrEqual(3);
+    for (const ch of ["P1", "P2", "P3", "P4", "P5"]) {
+      expect(res.charsControlled.has(ch)).toBe(true);
+    }
     for (const r of [
       "room1",
       "room2",
@@ -248,12 +605,27 @@ describe("Psychosomnium", () => {
       "room6",
       "room8",
       "room7",
+      "room9",
+      "room11",
+      "room10",
+      "room12",
+      "room14",
+      "room13",
+      "room16",
+      "room15",
+      "room17",
+      "room19",
+      "room18",
+      "room20",
     ]) {
       expect(res.roomsVisited.has(r)).toBe(true);
     }
+    expect(t.room()).toBe("room20");
+    expect(t.all("object27").length).toBe(1);
+    expect(t.game.ignoredErrorCount).toBe(0);
   });
 
-  test("room sweep: every room plays 600 steps without error", () => {
+  test("room sweep (seeded state): every room plays 600 steps without error", () => {
     // Reached by play: room22, room1, room2, room0, room3 (and more depending on script).
     // Remaining rooms swept with room_goto after room1 initializes global.saveroom and bgm.
     for (const roomIdx of pack.roomOrder) {
