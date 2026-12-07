@@ -128,6 +128,7 @@ async function main(): Promise<void> {
     const built = await Bun.build({ entrypoints: [join(ROOT, "scripts/shots-page/index.html")], outdir: join(dist, "_dump") });
     if (!built.success) throw new AggregateError(built.logs, "Bundling the dump page failed");
     cpSync(join(ROOT, "packages/web/vendor/libopenmpt"), join(dist, "_dump", "libopenmpt"), { recursive: true });
+    cpSync(join(ROOT, "packages/web/vendor/soundfont"), join(dist, "_dump", "soundfont"), { recursive: true });
     const decompiled = join(ROOT, "decompiled");
     for (const dump of findDumps(decompiled).sort()) {
       const id = relative(decompiled, dump).replace(/\/dump$/, "");
