@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import type { AtlasRect, GamePack, PackAction, PackFont, PackObject, PackRoom, PackSprite } from "@cactusquid/runner";
 import { decodePng, encodePng, type Image } from "./png.ts";
+import { resolveResourceStems } from "./names.ts";
 
 /** Atlas pages are this size unless a single image is larger. */
 const PAGE = 2048;
@@ -15,6 +16,33 @@ export interface BuiltPack {
   pages: Image[];
   /** Sound files to copy: name inside `sounds/` and where it comes from. */
   sounds: { file: string; source: string }[];
+  /** Music files to copy: name inside `music/` and where it comes from. */
+  music: { file: string; source: string }[];
+}
+
+const MUSIC_EXTS = new Set([
+  ".xm", ".mod", ".it", ".s3m", ".mp3", ".ogg", ".wav", ".mid", ".mo3", ".umx", ".mtm",
+]);
+
+function collectMusic(dump: string): { file: string; source: string }[] {
+  const out: { file: string; source: string }[] = [];
+  const seen = new Set<string>();
+  const scan = (dir: string) => {
+    if (!existsSync(dir)) return;
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!entry.isFile()) continue;
+      if (!MUSIC_EXTS.has(extname(entry.name).toLowerCase())) continue;
+      const key = entry.name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ file: entry.name, source: join(dir, entry.name) });
+    }
+  };
+  // Included files first, then per-game loose music, then bundle-level loose music (e.g. cactus-arcade-ii/music).
+  scan(join(dump, "included"));
+  scan(join(dump, "..", "music"));
+  scan(join(dump, "..", "..", "music"));
+  return out;
 }
 
 // The dump stores text in the game's original single-byte encoding.
@@ -88,8 +116,8 @@ function maskOf(image: Image): string {
 function resourceList<T>(game: any, kind: string, dump: string, build: (json: any, dir: string) => T): (T | null)[] {
   const out: (T | null)[] = [];
   const dir = join(dump, kind);
-  for (const entry of game.resources?.[kind] ?? []) {
-    const path = join(dir, `${entry.name}.json`);
+  for (const entry of resolveResourceStems(game.resources?.[kind] ?? [])) {
+    const path = join(dir, `${entry.stem}.json`);
     out[entry.index] = existsSync(path) ? build(readJson(path), dir) : null;
   }
   for (let i = 0; i < out.length; i++) out[i] ??= null;
@@ -149,8 +177,8 @@ export function buildPack(dump: string): BuiltPack {
   });
 
   const scripts: GamePack["scripts"] = [];
-  for (const entry of game.resources?.scripts ?? []) {
-    const path = join(dump, "scripts", `${entry.name}.gml`);
+  for (const entry of resolveResourceStems(game.resources?.scripts ?? [])) {
+    const path = join(dump, "scripts", `${entry.stem}.gml`);
     scripts[entry.index] = existsSync(path) ? { name: entry.name, code: readFileSync(path, "latin1") } : null;
   }
   for (let i = 0; i < scripts.length; i++) scripts[i] ??= null;
@@ -230,6 +258,7 @@ export function buildPack(dump: string): BuiltPack {
   }));
 
   atlas.build();
+  const music = collectMusic(dump);
   // The first settings integer is a format version; the next few have the same meaning in 6.x and 7.0.
   const raw: number[] = game.settings?.raw_ints ?? [];
   // Error and uninitialized-variable flags sit in raw_ints_3[0..3] for 7.0, and raw_ints_2[3..6] for 6.x.
@@ -248,12 +277,13 @@ export function buildPack(dump: string): BuiltPack {
     scripts,
     objects,
     rooms,
+    music: music.map((m) => ({ name: m.file, file: m.file })),
     unsupported: ["paths", "timelines"].filter((kind) => (game.resources?.[kind] ?? []).length > 0),
   };
-  return { pack, pages: atlas.pages, sounds };
+  return { pack, pages: atlas.pages, sounds, music };
 }
 
-/** Builds a pack and writes it to a folder: `game.json`, the atlas pages and `sounds/`. */
+/** Builds a pack and writes it to a folder: `game.json`, the atlas pages, `sounds/` and `music/`. */
 export function writePack(dump: string, outDir: string): GamePack {
   const built = buildPack(dump);
   rmSync(outDir, { recursive: true, force: true });
@@ -261,6 +291,10 @@ export function writePack(dump: string, outDir: string): GamePack {
   writeFileSync(join(outDir, "game.json"), JSON.stringify(built.pack));
   built.pages.forEach((page, i) => writeFileSync(join(outDir, built.pack.atlas[i]!.file), encodePng(page)));
   for (const s of built.sounds) writeFileSync(join(outDir, "sounds", s.file), readFileSync(s.source));
+  if (built.music.length > 0) {
+    mkdirSync(join(outDir, "music"), { recursive: true });
+    for (const m of built.music) writeFileSync(join(outDir, "music", m.file), readFileSync(m.source));
+  }
   return built.pack;
 }
 

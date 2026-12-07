@@ -367,3 +367,7 @@ Object.assign(globalVars, rooms.globalVars);
 // ---- timing ----
 import * as timing from "./builtins/timing.ts";
 Object.assign(functions, timing.functions);
+// ---- external ----
+import * as external from "./builtins/external.ts";
+Object.assign(functions, external.functions);
+builtinConstants.push(...external.constants);

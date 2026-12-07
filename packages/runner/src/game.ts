@@ -2,10 +2,11 @@ import { builtinConstants, functions, globalVars, instVars } from "./builtins.ts
 import { collide, collideEllipse, collideLine, collidePoint, collideRectangle, Mask, updateBbox } from "./collision.ts";
 import { Draw } from "./draw.ts";
 import { DsStore } from "./ds.ts";
+import { ExternalState } from "./external.ts";
 import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite } from "./pack.ts";
-import { silentAudio, type AudioPort, type Gfx } from "./ports.ts";
+import { silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort } from "./ports.ts";
 import { Surfaces } from "./surfaces.ts";
 import { Rooms, type RoomBackground, type RoomTile, type RoomView } from "./rooms.ts";
 import { Timing } from "./timing.ts";
@@ -14,6 +15,7 @@ import { GmlError, gmRound, NotImplemented, Rng, truthy, type Slot, type Value }
 export interface GameOptions {
   gfx: Gfx;
   audio?: AudioPort;
+  music?: MusicPort;
   /** Seed for the random number generator; omitted, it comes from the clock as in the original. */
   seed?: number;
   /** Called when the game ends itself (`game_end`). */
@@ -65,6 +67,8 @@ export class Game {
   readonly interp: Interp;
   readonly gfx: Gfx;
   readonly audio: AudioPort;
+  readonly music: MusicPort;
+  readonly externals: ExternalState;
   readonly rng: Rng;
   readonly draw: Draw;
   readonly ds = new DsStore();
@@ -121,6 +125,8 @@ export class Game {
   ) {
     this.gfx = options.gfx;
     this.audio = options.audio ?? silentAudio;
+    this.music = options.music ?? new SilentMusic();
+    this.externals = new ExternalState(this.music);
     this.rng = new Rng(options.seed);
     this.onEnd = options.onEnd;
     this.draw = new Draw(this);
@@ -190,6 +196,7 @@ export class Game {
     if (this.ended) return;
     this.interp.resetBudget();
     this.steps++;
+    this.music.tick(1 / Math.max(1, this.room.speed));
     this.frame();
     this.settleScene();
   }
