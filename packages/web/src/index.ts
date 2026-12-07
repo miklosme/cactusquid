@@ -191,6 +191,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     },
   });
   (canvas as HTMLCanvasElement & { __gmGame?: Game }).__gmGame = game;
+  // Time the frame loop spent holding the game (music/MIDI still loading, `sleep` waits), for the smoke check.
+  const hostStats = { musicHoldMs: 0, gfxHoldMs: 0 };
+  (canvas as HTMLCanvasElement & { __gmHostStats?: typeof hostStats }).__gmHostStats = hostStats;
 
   // Keep the canvas at the screen's own resolution, so game pixels scale without blur.
   const resize = (width: number, height: number) => {
@@ -298,7 +301,10 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     step: () => game.step(),
     isPlaybackWaiting: () => gfx.isWaiting(),
     advancePlayback: (ms: number) => gfx.advancePlaybackBy(ms, onWait),
-    onSleepConsumed: (ms: number) => clock.consumeWait(ms),
+    onSleepConsumed: (ms: number) => {
+      hostStats.gfxHoldMs += ms;
+      clock.consumeWait(ms);
+    },
     onPlaybackIdle: () => finishIfDone(),
     onBeforeStep: () => {
       if (pointerLock.onTick(last) && document.pointerLockElement === canvas) {
@@ -326,9 +332,10 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     const dtMs = Math.max(0, now - last);
     last = now;
     try {
-      if (music.isWaiting()) {
-        // Hold game and presentation while a required music track is still fetching/decoding,
-        // while keeping already-playing tracks' fades advancing in real time.
+      if (music.isWaiting() || audio.isWaiting()) {
+        // Hold game and presentation while a required music track or a played MIDI is still
+        // fetching/decoding, while keeping already-playing tracks' fades advancing in real time.
+        hostStats.musicHoldMs += dtMs;
         music.tick(dtMs / 1000);
       } else {
         frameLoop.tick(dtMs, loopHooks);
