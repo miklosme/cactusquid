@@ -409,3 +409,6 @@ registerBuiltins(functions, dialogs.functions, "function");
 // ---- sprites ----
 import * as sprites from "./builtins/sprites.ts";
 registerBuiltins(functions, sprites.functions, "function");
+// ---- d3d ----
+import * as d3d from "./builtins/d3d.ts";
+registerBuiltins(functions, d3d.functions, "function");

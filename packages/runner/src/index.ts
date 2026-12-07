@@ -21,6 +21,7 @@ export {
 export { GmlError, NotImplemented, Rng, gmRound, type Value } from "./values.ts";
 export { BakedOutlineFont, TtfFont, encodeBakedFont, rasterizeFontAtlas, type OutlineFont, type RasterizedFont } from "./ttf.ts";
 export { getBakedFont, resolveSystemFont } from "./fonts-data.ts";
+export { mat4Identity, mat4LookAt, mat4MakeView, mat4Multiply, mat4Ortho, mat4Perspective, mat4PerspectiveExt } from "./d3d.ts";
 export * from "./pack.ts";
 
 /** How an app in `apps/` describes its game to the build and to the runner's hosts. */
