@@ -430,10 +430,11 @@ export class Interp {
 
   private read(e: NameLike, idx: number, f: Frame): Value {
     const r = refOf(e);
+    const zeroUninit = !!this.g.pack.settings.zeroUninitializedVars;
     if (e.t === "name") {
       switch (r.k) {
         case "local":
-          return readSlot(f.ctx.locals, e.name, idx, e.line);
+          return readSlot(f.ctx.locals, e.name, idx, e.line, zeroUninit);
         case "const":
           return r.v;
         case "gvar":
@@ -441,16 +442,19 @@ export class Interp {
         case "ivar":
           return r.d.get(f.self, this.g, idx);
         case "field":
-          if (this.g.globalNames.has(e.name)) return readSlot(this.g.globals, e.name, idx, e.line);
-          return readSlot(f.self.vars, e.name, idx, e.line);
+          if (this.g.globalNames.has(e.name)) return readSlot(this.g.globals, e.name, idx, e.line, zeroUninit);
+          return readSlot(f.self.vars, e.name, idx, e.line, zeroUninit);
       }
     }
     const t = this.num(this.eval(e.obj, f), "an instance or object before the dot");
-    if (t === GLOBAL) return readSlot(this.g.globals, e.name, idx, e.line);
-    if (t === LOCAL) return readSlot(f.ctx.locals, e.name, idx, e.line);
+    if (t === GLOBAL) return readSlot(this.g.globals, e.name, idx, e.line, zeroUninit);
+    if (t === LOCAL) return readSlot(f.ctx.locals, e.name, idx, e.line, zeroUninit);
     const inst = this.g.target(t, f);
-    if (!inst) throw new GmlError(`Unknown variable ${e.name}: no instance of ${this.g.describeTarget(t)} exists (line ${e.line})`);
-    return r.k === "ivar" ? r.d.get(inst, this.g, idx) : readSlot(inst.vars, e.name, idx, e.line);
+    if (!inst) {
+      if (zeroUninit) return 0;
+      throw new GmlError(`Unknown variable ${e.name}: no instance of ${this.g.describeTarget(t)} exists (line ${e.line})`);
+    }
+    return r.k === "ivar" ? r.d.get(inst, this.g, idx) : readSlot(inst.vars, e.name, idx, e.line, zeroUninit);
   }
 
   private assign(e: NameLike, idx: number, op: AssignOp, v: Value, f: Frame, line: number): void {
@@ -487,7 +491,7 @@ export class Interp {
   }
 
   private store(vars: Record<string, Slot>, name: string, idx: number, op: AssignOp, v: Value, line: number): void {
-    if (op !== "=") v = this.compound(op, readSlot(vars, name, idx, line), v, line);
+    if (op !== "=") v = this.compound(op, readSlot(vars, name, idx, line, !!this.g.pack.settings.zeroUninitializedVars), v, line);
     const s = vars[name];
     if (idx < 0) {
       if (typeof s === "object") s[0] = v;
@@ -506,15 +510,24 @@ export class Interp {
   }
 }
 
-function readSlot(vars: Record<string, Slot>, name: string, idx: number, line: number): Value {
+function readSlot(vars: Record<string, Slot>, name: string, idx: number, line: number, zeroUninit: boolean): Value {
   const s = vars[name];
-  if (s === undefined) throw new GmlError(`Unknown variable ${name} (line ${line})`);
+  if (s === undefined) {
+    if (zeroUninit) return 0;
+    throw new GmlError(`Unknown variable ${name} (line ${line})`);
+  }
   if (typeof s !== "object") {
-    if (idx > 0) throw new GmlError(`Unknown variable ${name} or array index out of bounds (line ${line})`);
+    if (idx > 0) {
+      if (zeroUninit) return 0;
+      throw new GmlError(`Unknown variable ${name} or array index out of bounds (line ${line})`);
+    }
     return s;
   }
   const i = idx < 0 ? 0 : idx;
-  if (i >= s.length) throw new GmlError(`Unknown variable ${name} or array index out of bounds (line ${line})`);
+  if (i >= s.length) {
+    if (zeroUninit) return 0;
+    throw new GmlError(`Unknown variable ${name} or array index out of bounds (line ${line})`);
+  }
   // Cells of an array that were never assigned read as 0.
   return s[i] ?? 0;
 }

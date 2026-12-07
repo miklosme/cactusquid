@@ -221,10 +221,12 @@ export function buildPack(dump: string): BuiltPack {
   atlas.build();
   // The first settings integer is a format version; the next few have the same meaning in 6.x and 7.0.
   const raw: number[] = game.settings?.raw_ints ?? [];
+  // Error and uninitialized-variable flags sit in raw_ints_3[0..3] for 7.0, and raw_ints_2[3..6] for 6.x.
+  const raw3: number[] = game.settings?.raw_ints_3 ?? game.settings?.raw_ints_2?.slice(3) ?? [];
   const pack: GamePack = {
     format: 1,
     gmVersion: game.gm_version,
-    settings: { startFullscreen: !!raw[1], interpolate: !!raw[2], showCursor: !!raw[4], raw },
+    settings: { startFullscreen: !!raw[1], interpolate: !!raw[2], showCursor: !!raw[4], zeroUninitializedVars: !!raw3[3], raw },
     constants: game.settings?.constants ?? [],
     roomOrder: (game.room_order as any[]).map((r) => r.index),
     atlas: atlas.pages.map((p, i) => ({ file: `atlas-${i}.png`, width: p.width, height: p.height })),

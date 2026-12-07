@@ -1,6 +1,7 @@
 import { builtinConstants, functions, globalVars, instVars } from "./builtins.ts";
 import { collide, Mask, updateBbox } from "./collision.ts";
 import { Draw } from "./draw.ts";
+import { DsStore } from "./ds.ts";
 import { Instance } from "./instance.ts";
 import { ALL, Interp, NOONE, OTHER, SELF, type Builtin, type Code, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV, EV_OTHER, type GamePack, type PackAction, type PackEvent, type PackObject, type PackSprite, type PackView } from "./pack.ts";
@@ -60,6 +61,7 @@ export class Game {
   readonly audio: AudioPort;
   readonly rng: Rng;
   readonly draw: Draw;
+  readonly ds = new DsStore();
   readonly functions: Record<string, Builtin> = functions;
   readonly instVars: Record<string, InstVar> = instVars;
   readonly globalVars: Record<string, GlobalVar> = globalVars;
@@ -477,6 +479,7 @@ export class Game {
   // ---- events --------------------------------------------------------------------------------
 
   private buildHolders(): void {
+    this.holders.clear();
     const objects = this.pack.objects;
     const add = (map: Map<number, number[]>, sub: number, ids: number[]) => {
       let list = map.get(sub);
@@ -879,6 +882,147 @@ export class Game {
         this.draw.sprite(inst.sprite_index, inst.image_index, inst.x, inst.y, inst.image_xscale, inst.image_yscale, inst.image_angle, inst.image_blend, inst.image_alpha);
       }
     }
+  }
+
+  // ---- dynamic objects and instances ---------------------------------------------------------
+
+  rebuildObjects(): void {
+    this.family.length = 0;
+    for (let i = 0; i < this.pack.objects.length; i++) this.family.push([]);
+    this.pack.objects.forEach((o, i) => {
+      for (let p = o ? i : -1; p >= 0; p = this.pack.objects[p]?.parent ?? -1) this.family[p]!.push(i);
+    });
+    this.buildHolders();
+  }
+
+  addObject(): number {
+    const id = this.pack.objects.length;
+    this.pack.objects.push({
+      name: `__newobject${id}`,
+      sprite: -1,
+      mask: -1,
+      parent: -1,
+      depth: 0,
+      solid: false,
+      visible: true,
+      persistent: false,
+      events: [],
+    });
+    this.events.push(new Map());
+    this.family.push([id]);
+    return id;
+  }
+
+  deleteObject(id: number): void {
+    if (id < 0 || id >= this.pack.objects.length || !this.pack.objects[id]) return;
+    this.pack.objects[id] = null;
+    this.events[id] = new Map();
+    this.rebuildObjects();
+  }
+
+  addObjectEvent(id: number, type: number, sub: number, code: string): void {
+    const obj = this.pack.objects[id];
+    if (!obj) return;
+    const action: PackAction = {
+      libId: 1, id: 603, kind: 7, execType: 2, question: false, not: false, relative: false, appliesTo: -1,
+      function: "", code: "", args: [code], argKinds: [1],
+    };
+    const k = key(type, sub);
+    let ev = this.events[id]?.get(k);
+    if (ev) {
+      ev.actions.push(action);
+      this.compiled.delete(ev);
+    } else {
+      ev = { type, subtype: sub, actions: [action] };
+      obj.events.push(ev);
+      this.events[id]!.set(k, ev);
+      this.buildHolders();
+    }
+  }
+
+  clearObjectEvent(id: number, type: number, sub: number): void {
+    const obj = this.pack.objects[id];
+    if (!obj) return;
+    const k = key(type, sub);
+    const ev = this.events[id]?.get(k);
+    if (!ev) return;
+    this.events[id]!.delete(k);
+    this.compiled.delete(ev);
+    const at = obj.events.indexOf(ev);
+    if (at >= 0) obj.events.splice(at, 1);
+    this.buildHolders();
+  }
+
+  runEventOfObject(inst: Instance, obj: number, type: number, sub: number, other: Instance = inst): void {
+    if (this.sceneChange) return;
+    const found = this.findEvent(obj, type, sub);
+    if (found) this.execEvent(found.ev, found.owner, inst, other);
+  }
+
+  copyInstance(src: Instance, perf: boolean): Instance {
+    const def = this.pack.objects[src.object] ?? DUMMY_OBJECT;
+    const copy = new Instance(this.nextId++, src.object, def, src.x, src.y);
+    copy.xprevious = src.xprevious;
+    copy.yprevious = src.yprevious;
+    copy.xstart = src.xstart;
+    copy.ystart = src.ystart;
+    copy.hspeed = src.hspeed;
+    copy.vspeed = src.vspeed;
+    copy.speed = src.speed;
+    copy.direction = src.direction;
+    copy.friction = src.friction;
+    copy.gravity = src.gravity;
+    copy.gravity_direction = src.gravity_direction;
+    copy.sprite_index = src.sprite_index;
+    copy.mask_index = src.mask_index;
+    copy.image_index = src.image_index;
+    copy.image_speed = src.image_speed;
+    copy.image_xscale = src.image_xscale;
+    copy.image_yscale = src.image_yscale;
+    copy.image_angle = src.image_angle;
+    copy.image_alpha = src.image_alpha;
+    copy.image_blend = src.image_blend;
+    copy.depth = src.depth;
+    copy.solid = src.solid;
+    copy.visible = src.visible;
+    copy.persistent = src.persistent;
+    copy.alarm = [...src.alarm];
+    for (const [k, v] of Object.entries(src.vars)) copy.vars[k] = typeof v === "object" ? [...v] : v;
+    this.insert(copy);
+    if (perf) this.runEvent(copy, EV.CREATE, 0);
+    return copy;
+  }
+
+  changeInstance(inst: Instance, object: number, perf: boolean): void {
+    const def = this.pack.objects[object];
+    if (!def) throw new GmlError(`Changing instance to non-existing object: ${object}`);
+    if (perf) this.runEvent(inst, EV.DESTROY, 0);
+    const oldObj = inst.object;
+    const oldList = this.room.byObject.get(oldObj);
+    if (oldList) {
+      const i = oldList.indexOf(inst);
+      if (i >= 0) oldList.splice(i, 1);
+    }
+    for (let o = oldObj; o >= 0; o = this.pack.objects[o]?.parent ?? -1) {
+      const fl = this.room.byFamily.get(o);
+      if (fl) {
+        const i = fl.indexOf(inst);
+        if (i >= 0) fl.splice(i, 1);
+      }
+    }
+    inst.object = object;
+    inst.sprite_index = def.sprite;
+    inst.mask_index = def.mask;
+    inst.depth = def.depth;
+    inst.solid = def.solid;
+    inst.visible = def.visible;
+    inst.persistent = def.persistent;
+    inst.bboxStale = true;
+    const frames = this.pack.sprites[inst.sprite_index]?.frames.length ?? 0;
+    if (frames <= Math.floor(inst.image_index)) inst.image_index = 0;
+    push(this.room.byObject, object, inst);
+    for (let o = object; o >= 0; o = this.pack.objects[o]?.parent ?? -1) push(this.room.byFamily, o, inst);
+    if (perf) this.runEvent(inst, EV.CREATE, 0);
   }
 }
 

@@ -55,8 +55,10 @@ export function gmString(v: Value): string {
  */
 export class Rng {
   private state: number;
-  constructor(seed = (Date.now() ^ (Math.random() * 0x100000000)) >>> 0) {
-    this.state = seed >>> 0;
+  private readonly deterministic: boolean;
+  constructor(seed?: number) {
+    this.deterministic = seed !== undefined;
+    this.state = (seed ?? (Date.now() ^ ((Math.random() * 0x100000000) >>> 0))) >>> 0;
   }
   /** A real in [0, 1). */
   next(): number {
@@ -65,5 +67,16 @@ export class Rng {
   }
   seed(seed: number): void {
     this.state = seed >>> 0;
+  }
+  getSeed(): number {
+    return this.state | 0;
+  }
+  randomize(): number {
+    if (this.deterministic) {
+      this.state = (Math.imul(this.state ^ 0x9e3779b9, 0x85ebca6b) + 1) >>> 0;
+    } else {
+      this.state = (Date.now() ^ ((Math.random() * 0x100000000) >>> 0)) >>> 0;
+    }
+    return this.state | 0;
   }
 }
