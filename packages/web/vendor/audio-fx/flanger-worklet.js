@@ -100,8 +100,16 @@ export class FlangerDsp {
       bufL[w] = xL + delayedL * fb;
       bufR[w] = xR + delayedR * fb;
 
-      outL[i] = xL * dryGain + delayedL * wetGain;
-      outR[i] = xR * dryGain + delayedR * wetGain;
+      // DirectSound DMO IMediaObjectInPlace::Process saturates 16-bit PCM output to [-1, 1]
+      // per secondary buffer after effects (no soft limiter or gain reduction).
+      let yL = xL * dryGain + delayedL * wetGain;
+      if (yL > 1) yL = 1;
+      else if (yL < -1) yL = -1;
+      let yR = xR * dryGain + delayedR * wetGain;
+      if (yR > 1) yR = 1;
+      else if (yR < -1) yR = -1;
+      outL[i] = yL;
+      outR[i] = yR;
 
       w = w + 1 < bufLen ? w + 1 : 0;
       phase += phaseInc;

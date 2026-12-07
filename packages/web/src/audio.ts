@@ -6,17 +6,78 @@ import {
   SE_REVERB,
   type EffectChain,
   type FxAudioContext,
+  type FxAudioNode,
+  type FxGainNode,
 } from "./audio-fx.ts";
-import { parseMidi, parseSoundFont, renderMidiToPcm, type SoundFont } from "./midi.ts";
+import { parseMidi, parseSoundFont, renderMidiLoopToPcm, renderMidiToPcm, type SoundFont } from "./midi.ts";
 
 /** Sound kind 1 in Game Maker: background music, of which only one plays at a time. */
 const KIND_BACKGROUND = 1;
-/** Extra tail rendered past a MIDI file's last event so note releases and reverb ring out. */
+/** Extra tail rendered past a one-shot MIDI file's last event so note releases and reverb ring out. */
 const MIDI_TAIL_SEC = 2.0;
+
+export interface VoiceEffectRoute {
+  readonly chain: EffectChain;
+  readonly gate: FxGainNode;
+  /** Immediately silences and disposes the voice's effect chain (DirectSound `Stop()` semantics). */
+  stop(): void;
+}
+
+/**
+ * Wires a single playing buffer through a per-voice DirectSound DMO effect chain into `dest`:
+ * `source -> chain (DMO FX + 16-bit hard clip) -> gate -> dest (SetVolume -> SetPan -> Master)`.
+ *
+ * In DirectSound (`IDirectSoundBuffer8::SetFX` + `DSBCAPS_CTRLFX`), effects belong to the
+ * secondary buffer and process only while that buffer plays:
+ * - Calling `Stop()` immediately halts the buffer and its DMO chain (no tail rings out).
+ * - When a non-looping buffer reaches the end of its PCM data, playback stops at `duration`
+ *   without extending silence to ring out effect tails; `gate` cuts sample-accurately at
+ *   `startTime + duration` so Web Audio's Convolver/Delay nodes do not ring past buffer end.
+ */
+export function createVoiceEffectRoute(
+  ctx: FxAudioContext,
+  effects: number,
+  reverbImpulse: AudioBuffer | undefined,
+  source: FxAudioNode,
+  dest: FxAudioNode,
+  loop: boolean,
+  startTime: number,
+  duration: number,
+): VoiceEffectRoute | null {
+  const chain = buildEffectChain(ctx, effects, reverbImpulse);
+  if (!chain) return null;
+  const gate = ctx.createGain();
+  gate.gain.value = 1;
+  if (!loop && duration >= 0 && gate.gain.setValueAtTime) {
+    gate.gain.setValueAtTime(0, startTime + duration);
+  }
+  source.connect(chain.input);
+  chain.output.connect(gate);
+  gate.connect(dest);
+
+  let disposed = false;
+  return {
+    chain,
+    gate,
+    stop() {
+      if (disposed) return;
+      disposed = true;
+      gate.gain.cancelScheduledValues?.(0);
+      gate.gain.value = 0;
+      try {
+        gate.disconnect?.();
+      } catch {
+        // Already disconnected
+      }
+      chain.dispose();
+    },
+  };
+}
 
 interface Voice {
   source: AudioBufferSourceNode;
   loop: boolean;
+  route: VoiceEffectRoute | null;
 }
 
 export interface WebAudioOptions {
@@ -55,9 +116,11 @@ export class WebAudio implements AudioPort {
   readonly context: AudioContext;
   private readonly master: GainNode;
   private readonly buffers: (AudioBuffer | null)[] = [];
-  private readonly midiLoopEnds: (number | undefined)[] = [];
+  private readonly midiLoopBuffers: (AudioBuffer | null)[] = [];
+  private readonly midiLoopRanges: ({ start: number; end: number } | undefined)[] = [];
   private readonly gains: (GainNode | null)[] = [];
-  private readonly fxChains: EffectChain[] = [];
+  private fxCtx: FxAudioContext | null = null;
+  private reverbImpulse: AudioBuffer | undefined;
   private readonly voices: Voice[][] = [];
   private readonly warned = new Set<number>();
   private readonly pendingPlay = new Set<number>();
@@ -72,7 +135,8 @@ export class WebAudio implements AudioPort {
     sounds.forEach((_, i) => {
       this.voices[i] = [];
       this.buffers[i] = null;
-      this.midiLoopEnds[i] = undefined;
+      this.midiLoopBuffers[i] = null;
+      this.midiLoopRanges[i] = undefined;
       this.gains[i] = null;
     });
 
@@ -91,46 +155,33 @@ export class WebAudio implements AudioPort {
 
   private initEffects(workletReady: boolean): void {
     const ctx = this.context;
-    const fxCtx: FxAudioContext = workletReady
-      ? {
-          get sampleRate() { return ctx.sampleRate; },
-          get currentTime() { return ctx.currentTime; },
-          createGain: () => ctx.createGain(),
-          createDelay: (max) => ctx.createDelay(max),
-          createOscillator: () => ctx.createOscillator(),
-          createConvolver: () => ctx.createConvolver(),
-          createBuffer: (ch, len, sr) => ctx.createBuffer(ch, len, sr),
-          createChannelSplitter: (n) => ctx.createChannelSplitter(n),
-          createChannelMerger: (n) => ctx.createChannelMerger(n),
-          createPeriodicWave: (r, im) => ctx.createPeriodicWave(r, im),
-          createWorkletNode: (name, opts) => new AudioWorkletNode(ctx, name, opts),
-        }
-      : ctx;
+    const fxCtx: FxAudioContext = {
+      get sampleRate() { return ctx.sampleRate; },
+      get currentTime() { return ctx.currentTime; },
+      createGain: () => ctx.createGain(),
+      createDelay: (max) => ctx.createDelay(max),
+      createOscillator: () => ctx.createOscillator(),
+      createConvolver: () => ctx.createConvolver(),
+      createBuffer: (ch, len, sr) => ctx.createBuffer(ch, len, sr),
+      createChannelSplitter: (n) => ctx.createChannelSplitter(n),
+      createChannelMerger: (n) => ctx.createChannelMerger(n),
+      createPeriodicWave: (r, im) => ctx.createPeriodicWave(r, im),
+      createWaveShaper: () => ctx.createWaveShaper(),
+      ...(workletReady ? { createWorkletNode: (name: string, opts?: AudioWorkletNodeOptions) => new AudioWorkletNode(ctx, name, opts) } : {}),
+    };
+    this.fxCtx = fxCtx;
 
-    let reverbImpulse: AudioBuffer | undefined;
+    if (this.sounds.some((s) => s && (s.effects & SE_REVERB) !== 0)) {
+      this.reverbImpulse = createReverbImpulse(fxCtx);
+    }
+
     this.sounds.forEach((s, i) => {
       if (!s) return void (this.gains[i] = null);
       const gain = ctx.createGain();
       gain.gain.value = s.volume;
       const pan = ctx.createStereoPanner();
       pan.pan.value = s.pan;
-      const effects = s.effects & 31;
-      if (effects !== 0) {
-        if ((effects & SE_REVERB) && !reverbImpulse) {
-          reverbImpulse = createReverbImpulse(fxCtx);
-        }
-        const chain = buildEffectChain(fxCtx, effects, reverbImpulse);
-        if (chain) {
-          gain.connect(chain.input as AudioNode);
-          chain.output.connect(pan);
-          pan.connect(this.master);
-          this.fxChains.push(chain);
-        } else {
-          gain.connect(pan).connect(this.master);
-        }
-      } else {
-        gain.connect(pan).connect(this.master);
-      }
+      gain.connect(pan).connect(this.master);
       this.gains[i] = gain;
     });
   }
@@ -174,7 +225,18 @@ export class WebAudio implements AudioPort {
             buffer.getChannelData(0).set(pcm.left);
             buffer.getChannelData(1).set(pcm.right);
             audio.buffers[i] = buffer;
-            audio.midiLoopEnds[i] = parsed.duration;
+
+            // Render a continuous 2-pass buffer for looping MIDI so pass 1 starts clean with no
+            // carried tail while every subsequent wrap carries releases and reverb/chorus sends.
+            const loopPcm = renderMidiLoopToPcm(parsed, sf, audio.context.sampleRate);
+            const loopBuffer = audio.context.createBuffer(2, loopPcm.left.length, loopPcm.sampleRate);
+            loopBuffer.getChannelData(0).set(loopPcm.left);
+            loopBuffer.getChannelData(1).set(loopPcm.right);
+            audio.midiLoopBuffers[i] = loopBuffer;
+            audio.midiLoopRanges[i] = {
+              start: loopPcm.loopStartFrame / loopPcm.sampleRate,
+              end: loopPcm.loopEndFrame / loopPcm.sampleRate,
+            };
           } catch (error) {
             console.warn(`MIDI sound ${s.name} (${s.file}) could not be loaded:`, error);
             audio.warned.add(i);
@@ -215,7 +277,8 @@ export class WebAudio implements AudioPort {
 
   private playNow(sound: number, loop: boolean): void {
     const def = this.sounds[sound];
-    const buffer = this.buffers[sound];
+    const loopBuffer = loop ? this.midiLoopBuffers[sound] : null;
+    const buffer = loopBuffer ?? this.buffers[sound];
     if (!def) return;
     if (def.kind === KIND_BACKGROUND) {
       this.sounds.forEach((s, i) => s?.kind === KIND_BACKGROUND && this.stopNow(i));
@@ -233,22 +296,32 @@ export class WebAudio implements AudioPort {
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     source.loop = loop;
-    // Loop MIDI seamlessly at its exact musical duration while allowing one-shot plays
-    // to ring through their full release + reverb tail.
-    const midiLoopEnd = this.midiLoopEnds[sound];
-    if (loop && midiLoopEnd !== undefined && midiLoopEnd > 0 && midiLoopEnd < buffer.duration) {
-      source.loopStart = 0;
-      source.loopEnd = midiLoopEnd;
+    // Play pass 1 clean from t=0, then loop pass 2 [duration, 2*duration) so releases and
+    // reverb/chorus sends ring seamlessly across every wrap.
+    const loopRange = loopBuffer ? this.midiLoopRanges[sound] : undefined;
+    if (loopRange) {
+      source.loopStart = loopRange.start;
+      source.loopEnd = loopRange.end;
     }
-    source.connect(this.gains[sound]!);
-    const voice: Voice = { source, loop };
+    const startTime = this.context.currentTime;
+    const dest = this.gains[sound]!;
+    const effects = def.effects & 31;
+    const route =
+      effects !== 0 && this.fxCtx
+        ? createVoiceEffectRoute(this.fxCtx, effects, this.reverbImpulse, source, dest, loop, startTime, buffer.duration)
+        : null;
+    if (!route) {
+      source.connect(dest);
+    }
+    const voice: Voice = { source, loop, route };
     const voices = this.voices[sound]!;
     voices.push(voice);
     source.onended = () => {
       const at = voices.indexOf(voice);
       if (at >= 0) voices.splice(at, 1);
+      route?.stop();
     };
-    source.start();
+    source.start(startTime);
   }
 
   stop(sound: number): void {
@@ -264,6 +337,7 @@ export class WebAudio implements AudioPort {
     if (!voices) return;
     for (const v of voices.splice(0)) {
       v.source.onended = null;
+      v.route?.stop();
       v.source.stop();
     }
   }
@@ -299,8 +373,6 @@ export class WebAudio implements AudioPort {
     this.defer = null;
     this.pendingPlay.clear();
     this.stopAllNow();
-    for (const chain of this.fxChains) chain.dispose();
-    this.fxChains.length = 0;
     this.detach();
     void this.context.close();
   }

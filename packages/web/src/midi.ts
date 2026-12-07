@@ -565,6 +565,9 @@ interface SynthVoice {
   // 2-pole resonant low-pass filter state
   z1: number;
   z2: number;
+  // Smoothed per-voice stereo gains (prevents 1-sample zipper clicks on CC7/CC10/CC11 jumps)
+  curGainL: number;
+  curGainR: number;
   sustained: boolean;
   released: boolean;
 }
@@ -574,6 +577,13 @@ export interface RenderedPcm {
   right: Float32Array;
   sampleRate: number;
   duration: number;
+}
+
+export interface RenderedLoopPcm extends RenderedPcm {
+  /** Frame index where pass 2 starts (Web Audio `loopStart = loopStartFrame / sampleRate`). */
+  loopStartFrame: number;
+  /** Frame index where pass 2 ends (Web Audio `loopEnd = loopEndFrame / sampleRate`). */
+  loopEndFrame: number;
 }
 
 const MAX_VOICES = 64;
@@ -696,15 +706,25 @@ function applyStereoReverbSend(
 
 /**
  * Renders a parsed MIDI sequence to stereo float PCM using the given SoundFont.
+ *
+ * When `passes > 1`, the sequence is re-triggered back-to-back without resetting active voices
+ * or reverb/chorus delay lines, matching Windows' MIDI sequencer restarting the file while the
+ * synthesizer keeps sounding across the loop boundary.
  */
 export function renderMidiToPcm(
   midi: ParsedMidi,
   sf: SoundFont,
   sampleRate = 44100,
   tailSec = 0.25,
+  passes = 1,
 ): RenderedPcm {
   const duration = Math.max(0.01, midi.duration);
-  const totalFrames = Math.max(1, Math.ceil((duration + tailSec) * sampleRate));
+  const passCount = Math.max(1, Math.floor(passes));
+  const loopFrames = Math.max(1, Math.round(duration * sampleRate));
+  const totalFrames =
+    passCount === 1
+      ? Math.max(1, Math.ceil((duration + tailSec) * sampleRate))
+      : Math.max(1, loopFrames * passCount + Math.ceil(tailSec * sampleRate));
   const left = new Float32Array(totalFrames);
   const right = new Float32Array(totalFrames);
   const revBusL = new Float32Array(totalFrames);
@@ -813,6 +833,8 @@ export function renderMidiToPcm(
         modPhase: 0,
         z1: 0,
         z2: 0,
+        curGainL: -1,
+        curGainR: -1,
         sustained: false,
         released: false,
       });
@@ -852,6 +874,12 @@ export function renderMidiToPcm(
           case 0: // Bank Select MSB
             if (ev.channel !== 9) ch.bank = ev.data2 & 0x7f;
             break;
+          // Intentionally ignored to match Microsoft GS Wavetable Synth (`dmsynth.dll` / `gm.dls`):
+          // - CC32 (Bank Select LSB, e.g. `nordic_sndEat.mid` CC32=0): `gm.dls` defines all GM/GS
+          //   patches at bank LSB 0 and Microsoft GS Wavetable Synth ignores bank LSB variations.
+          // - CC98/CC99/CC6 (NRPN + Data Entry, e.g. `nordic_sndGreg.mid` ch9 CC99=28 CC98=69 CC6=24,
+          //   Roland GS Drum Panpot with no GS Reset SysEx): Microsoft GS Wavetable Synth (DLS Level 1)
+          //   implements only GM RPNs (0,0 / 0,1 / 0,2) and ignores Roland GS NRPNs.
           case 1: // Modulation Wheel
             ch.modWheel = ev.data2 & 0x7f;
             break;
@@ -908,17 +936,27 @@ export function renderMidiToPcm(
 
   const dt = 1 / sampleRate;
   const BLOCK = 64;
+  let pass = 0;
   let evIdx = 0;
   const evCount = midi.events.length;
   const masterGain = 0.45;
   const maxFcHz = sampleRate * 0.44;
 
   for (let frame = 0; frame < totalFrames; ) {
-    const nextEvFrame =
-      evIdx < evCount ? Math.min(totalFrames, Math.floor(midi.events[evIdx]!.time * sampleRate)) : totalFrames;
-    while (evIdx < evCount && Math.floor(midi.events[evIdx]!.time * sampleRate) <= frame) {
+    while (pass < passCount) {
+      if (evIdx >= evCount) {
+        pass++;
+        evIdx = 0;
+        continue;
+      }
+      const evFrame = pass * loopFrames + Math.floor(midi.events[evIdx]!.time * sampleRate);
+      if (evFrame > frame) break;
       applyEvent(midi.events[evIdx++]!);
     }
+    const nextEvFrame =
+      pass < passCount && evIdx < evCount
+        ? Math.min(totalFrames, pass * loopFrames + Math.floor(midi.events[evIdx]!.time * sampleRate))
+        : totalFrames;
     const blockEnd = Math.min(totalFrames, nextEvFrame > frame ? Math.min(frame + BLOCK, nextEvFrame) : frame + BLOCK);
     const n = blockEnd - frame;
     const blockDt = n * dt;
@@ -972,13 +1010,34 @@ export function renderMidiToPcm(
         (v.channel === 9 ? 0 : ch.pitchBend);
       const step = (z.sampleRate / sampleRate) * Math.pow(2, semitones / 12);
 
-      // Volume modulation
-      const modVolGain = z.modLfoToVolume !== 0 ? Math.pow(10, -(modLfoVal * z.modLfoToVolume) / 200) : 1;
+      // Volume modulation (SF2.01 §8.1.2 gen 13, modLfoToVolume: positive value means a positive
+      // LFO excursion increases volume in centibels; negative value decreases volume).
+      const modVolGain = z.modLfoToVolume !== 0 ? Math.pow(10, (modLfoVal * z.modLfoToVolume) / 200) : 1;
       const chGain = ch.volume * ch.expression * v.velocityGain * z.attenuationGain * modVolGain * masterGain;
       const pan = Math.max(-1, Math.min(1, ch.pan + z.pan));
       const panAngle = (pan + 1) * (Math.PI * 0.25);
-      const gainL = chGain * Math.cos(panAngle);
-      const gainR = chGain * Math.sin(panAngle);
+      const targetGainL = chGain * Math.cos(panAngle);
+      const targetGainR = chGain * Math.sin(panAngle);
+      let gainL: number;
+      let gainR: number;
+      let gainStepL = 0;
+      let gainStepR = 0;
+      if (v.curGainL < 0) {
+        gainL = targetGainL;
+        gainR = targetGainR;
+        v.curGainL = targetGainL;
+        v.curGainR = targetGainR;
+      } else {
+        const smooth = 1 - Math.exp(-blockDt / 0.005);
+        const endGainL = v.curGainL + (targetGainL - v.curGainL) * smooth;
+        const endGainR = v.curGainR + (targetGainR - v.curGainR) * smooth;
+        gainL = v.curGainL;
+        gainR = v.curGainR;
+        gainStepL = (endGainL - gainL) / n;
+        gainStepR = (endGainR - gainR) / n;
+        v.curGainL = endGainL;
+        v.curGainR = endGainR;
+      }
 
       const revSend = Math.min(1, ch.reverbSend / 127 + z.reverbSend);
       const choSend = Math.min(1, ch.chorusSend / 127 + z.chorusSend);
@@ -1083,6 +1142,8 @@ export function renderMidiToPcm(
         const sample = raw * envLevel;
         const outL = sample * gainL;
         const outR = sample * gainR;
+        gainL += gainStepL;
+        gainR += gainStepR;
         const idx = frame + i;
         left[idx]! += outL;
         right[idx]! += outR;
@@ -1124,4 +1185,25 @@ export function renderMidiToPcm(
   }
 
   return { left, right, sampleRate, duration };
+}
+
+/**
+ * Renders a looping MIDI across two continuous passes (`[0, loopFrames)` clean first pass with
+ * no carried tail, `[loopFrames, 2 * loopFrames)` steady-state looped pass with releases and
+ * reverb/chorus sends ringing across the wrap). Play from 0 with `loopStart = loopStartFrame / sr`
+ * and `loopEnd = loopEndFrame / sr`.
+ */
+export function renderMidiLoopToPcm(
+  midi: ParsedMidi,
+  sf: SoundFont,
+  sampleRate = 44100,
+): RenderedLoopPcm {
+  const duration = Math.max(0.01, midi.duration);
+  const loopFrames = Math.max(1, Math.round(duration * sampleRate));
+  const pcm = renderMidiToPcm(midi, sf, sampleRate, 0, 2);
+  return {
+    ...pcm,
+    loopStartFrame: loopFrames,
+    loopEndFrame: loopFrames * 2,
+  };
 }
