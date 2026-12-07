@@ -465,4 +465,117 @@ describe("FlxHost clock and focus events", () => {
     host.activate();
     expect(seen).toEqual(["deactivate", "activate"]);
   });
+
+  test("MouseEvent and KeyboardEvent support updateAfterEvent(), mouseOut(), and scaled DisplayObject.mouseX/Y", () => {
+    class DummyGame extends Sprite {
+      readonly buf = new Sprite();
+      readonly child = new Sprite();
+      constructor() {
+        super();
+        this.buf.scaleX = 2;
+        this.buf.scaleY = 2;
+        this.buf.x = 10;
+        this.buf.y = 20;
+        this.addChild(this.buf);
+        this.buf.addChild(this.child);
+      }
+    }
+    const host = new FlxHost(DummyGame, { width: 400, height: 300, zoom: 2 });
+    const g = host.game as DummyGame;
+    const events: string[] = [];
+
+    host.stage.addEventListener("mouseMove", (e: any) => {
+      events.push(`move:${e.localX},${e.localY}`);
+      e.updateAfterEvent();
+    });
+    host.stage.addEventListener("mouseDown", (e: any) => {
+      events.push("down");
+      e.updateAfterEvent();
+    });
+    host.stage.addEventListener("mouseUp", (e: any) => {
+      events.push("up");
+      e.updateAfterEvent();
+    });
+    host.stage.addEventListener("mouseOut", (e: any) => {
+      events.push("out");
+      e.updateAfterEvent();
+    });
+    host.stage.addEventListener("keyDown", (e: any) => {
+      events.push(`kd:${e.keyCode}`);
+      e.updateAfterEvent();
+    });
+
+    expect(host.consumeRedrawRequest()).toBe(false);
+    host.mouseMove(105, 60); // stage coords (210, 120) -> buf local ((210-10)/2, (120-20)/2) = (100, 50)
+    expect(host.consumeRedrawRequest()).toBe(true);
+    expect(host.consumeRedrawRequest()).toBe(false);
+    expect(host.stage.mouseX).toBe(210);
+    expect(host.stage.mouseY).toBe(120);
+    expect(g.child.mouseX).toBe(100);
+    expect(g.child.mouseY).toBe(50);
+
+    host.mouseDown();
+    expect(host.consumeRedrawRequest()).toBe(true);
+    host.mouseUp();
+    expect(host.consumeRedrawRequest()).toBe(true);
+    host.mouseOut();
+    expect(host.consumeRedrawRequest()).toBe(true);
+    host.keyDown(77);
+    expect(host.consumeRedrawRequest()).toBe(true);
+    expect(events).toEqual(["move:210,120", "down", "up", "out", "kd:77"]);
+  });
+
+  test("BrowserAudioPort.preload streams byte progress, deduplicates, and plays synchronously on first cue", async () => {
+    const { ctx, sources } = createMockAudioContext(1.5);
+    let fetchCount = 0;
+    let decodeCount = 0;
+    const origDecode = ctx.decodeAudioData.bind(ctx);
+    ctx.decodeAudioData = async (arr: ArrayBuffer) => {
+      decodeCount++;
+      return origDecode(arr);
+    };
+
+    const audio = new BrowserAudioPort(
+      "http://test/",
+      { cueA: "shared.mp3", cueB: "shared.mp3", music: "music.mp3" },
+      {
+        createContext: () => ctx,
+        fetchFn: async (url) => {
+          fetchCount++;
+          const body = new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(new Uint8Array(url.endsWith("shared.mp3") ? 100 : 250));
+              controller.enqueue(new Uint8Array(50));
+              controller.close();
+            },
+          });
+          return new Response(body, { status: 200 });
+        },
+      },
+    );
+
+    const chunks: number[] = [];
+    await audio.preload((delta) => chunks.push(delta));
+    expect(fetchCount).toBe(2);
+    expect(decodeCount).toBe(2);
+    expect(chunks.reduce((a, b) => a + b, 0)).toBe(450);
+
+    setPlatform({
+      assets: new MemoryAssetStore(),
+      audio,
+      storage: new MemoryStorage(),
+      fonts: new TtfFontRasterizer(),
+      nowMs: 0,
+      openUrl() {},
+    });
+
+    // First play is synchronous with zero extra fetch/decode and zero catch-up offset.
+    const ch = new Sound("cueA").play(0, 0)!;
+    expect(fetchCount).toBe(2);
+    expect(decodeCount).toBe(2);
+    expect(sources.length).toBe(1);
+    expect(sources[0]!.startedArgs).toEqual([0, 0]);
+    ch.stop();
+    audio.dispose();
+  });
 });

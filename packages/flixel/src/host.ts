@@ -56,6 +56,7 @@ export class FlxHost {
   private readonly clock: (() => number) | null;
   private readonly clockOriginMs: number;
   private lastStepNowMs = 0;
+  private redrawRequested = false;
 
   constructor(GameCtor: new () => Sprite, opts: FlxHostOptions = {}) {
     this.width = opts.width ?? 400;
@@ -141,11 +142,15 @@ export class FlxHost {
   }
 
   keyDown(keyCode: number): void {
-    this.stage.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, keyCode));
+    const ev = new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, keyCode);
+    this.stage.dispatchEvent(ev);
+    if (ev._updateAfterEventRequested) this.redrawRequested = true;
   }
 
   keyUp(keyCode: number): void {
-    this.stage.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, keyCode));
+    const ev = new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, keyCode);
+    this.stage.dispatchEvent(ev);
+    if (ev._updateAfterEventRequested) this.redrawRequested = true;
   }
 
   mouseMove(x: number, y: number): void {
@@ -153,22 +158,34 @@ export class FlxHost {
     const sy = y * this.zoom;
     this.stage.mouseX = sx;
     this.stage.mouseY = sy;
-    this.game.mouseX = sx;
-    this.game.mouseY = sy;
-    const fg = this.findFlxGame();
-    if (fg && fg !== this.game) {
-      fg.mouseX = sx;
-      fg.mouseY = sy;
-    }
-    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_MOVE, true, false, sx, sy));
+    const ev = new MouseEvent(MouseEvent.MOUSE_MOVE, true, false, sx, sy);
+    this.stage.dispatchEvent(ev);
+    if (ev._updateAfterEventRequested) this.redrawRequested = true;
   }
 
   mouseDown(): void {
-    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_DOWN, true, false, this.stage.mouseX, this.stage.mouseY));
+    const ev = new MouseEvent(MouseEvent.MOUSE_DOWN, true, false, this.stage.mouseX, this.stage.mouseY);
+    this.stage.dispatchEvent(ev);
+    if (ev._updateAfterEventRequested) this.redrawRequested = true;
   }
 
   mouseUp(): void {
-    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_UP, true, false, this.stage.mouseX, this.stage.mouseY));
+    const ev = new MouseEvent(MouseEvent.MOUSE_UP, true, false, this.stage.mouseX, this.stage.mouseY);
+    this.stage.dispatchEvent(ev);
+    if (ev._updateAfterEventRequested) this.redrawRequested = true;
+  }
+
+  mouseOut(): void {
+    const ev = new MouseEvent(MouseEvent.MOUSE_OUT, true, false, this.stage.mouseX, this.stage.mouseY);
+    this.stage.dispatchEvent(ev);
+    if (ev._updateAfterEventRequested) this.redrawRequested = true;
+  }
+
+  /** Returns true (and resets the flag) if an event handler called `updateAfterEvent()`. */
+  consumeRedrawRequest(): boolean {
+    const r = this.redrawRequested;
+    this.redrawRequested = false;
+    return r;
   }
 
   private findFlxGame(): any {

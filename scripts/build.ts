@@ -48,6 +48,7 @@ async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, ou
     binaries: {},
     sounds: {},
     soundDurations: {},
+    assetSizes: {},
     fonts: [
       { name: "system", path: "fonts/44_org.flixel.FlxGame_junk_system.ttf", isDefault: true },
       { name: "Chicago_18pt_st", path: "fonts/72_Chicago_18pt_st.ttf", isDefault: false },
@@ -66,6 +67,7 @@ async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, ou
     const dst = join(outdir, relPath);
     mkdirSync(dirname(dst), { recursive: true });
     copyFileSync(src, dst);
+    manifest.assetSizes![relPath] = statSync(src).size;
     copied.add(relPath);
   };
 

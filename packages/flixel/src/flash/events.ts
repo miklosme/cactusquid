@@ -23,6 +23,9 @@ export class KeyboardEvent extends Event {
   static readonly KEY_DOWN = "keyDown";
   static readonly KEY_UP = "keyUp";
 
+  /** Set by `updateAfterEvent()` to ask the host to redraw after this event finishes. */
+  _updateAfterEventRequested = false;
+
   constructor(
     type: string,
     bubbles = true,
@@ -31,6 +34,11 @@ export class KeyboardEvent extends Event {
     public keyCode = 0,
   ) {
     super(type, bubbles, cancelable);
+  }
+
+  /** Instructs Flash Player to render after processing of this event completes. */
+  updateAfterEvent(): void {
+    this._updateAfterEventRequested = true;
   }
 }
 
@@ -42,6 +50,9 @@ export class MouseEvent extends Event {
   static readonly MOUSE_OVER = "mouseOver";
   static readonly CLICK = "click";
 
+  /** Set by `updateAfterEvent()` to ask the host to redraw after this event finishes. */
+  _updateAfterEventRequested = false;
+
   constructor(
     type: string,
     bubbles = true,
@@ -50,6 +61,11 @@ export class MouseEvent extends Event {
     public localY = 0,
   ) {
     super(type, bubbles, cancelable);
+  }
+
+  /** Instructs Flash Player to render after processing of this event completes. */
+  updateAfterEvent(): void {
+    this._updateAfterEventRequested = true;
   }
 }
 
