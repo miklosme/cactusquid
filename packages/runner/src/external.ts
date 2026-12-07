@@ -240,17 +240,38 @@ export class ExternalState {
         // Online network streams are unavailable; behave as a failed connection.
         this.bgmLastError = "Cannot open network stream";
         return 0;
-      case "bgm_UnloadById":
-        return this.bgmUnloadSong(this.bgmResolveId(int(args, 0)));
-      case "bgm_UnloadByFname":
-        return this.bgmUnloadSong(this.bgmResolveFname(str(args, 0)));
+      case "bgm_UnloadById": {
+        const id = int(args, 0);
+        const song = this.bgmResolveId(id);
+        if (!song) {
+          this.bgmLastError =
+            id === 0
+              ? "Failed to unload song - QP song not loaded."
+              : "Failed to unload song - Invalid ID or filename.";
+          return 0;
+        }
+        return this.bgmUnloadSong(song);
+      }
+      case "bgm_UnloadByFname": {
+        const song = this.bgmResolveFname(str(args, 0));
+        if (!song) {
+          this.bgmLastError = "Failed to unload song - Invalid ID or filename.";
+          return 0;
+        }
+        return this.bgmUnloadSong(song);
+      }
       case "bgm_IsLoadedById":
         return this.bgmResolveId(int(args, 0)) ? 1 : 0;
       case "bgm_IsLoadedByFname":
         return this.bgmResolveFname(str(args, 0)) ? 1 : 0;
       case "bgm_PlayById": {
-        const song = this.bgmResolveId(int(args, 0));
-        if (!song) return 0;
+        const id = int(args, 0);
+        const song = this.bgmResolveId(id);
+        if (!song) {
+          this.bgmLastError =
+            id === 0 ? "Failed to play song - QP song not loaded." : "Failed to play song - Invalid song ID.";
+          return 0;
+        }
         this.music.play(song.handle, num(args, 1) >= 0.5);
         return 1;
       }
@@ -282,24 +303,48 @@ export class ExternalState {
         return 1;
       }
       case "bgm_PauseById": {
-        const song = this.bgmResolveId(int(args, 0));
-        if (song) this.music.pause(song.handle);
-        return song ? 1 : 0;
+        const id = int(args, 0);
+        const song = this.bgmResolveId(id);
+        if (!song) {
+          this.bgmLastError =
+            id === 0
+              ? "Failed to pause song - QP song not loaded."
+              : "Failed to pause song - Invalid ID or filename.";
+          return 0;
+        }
+        this.music.pause(song.handle);
+        return 1;
       }
       case "bgm_PauseByFname": {
         const song = this.bgmResolveFname(str(args, 0));
-        if (song) this.music.pause(song.handle);
-        return song ? 1 : 0;
+        if (!song) {
+          this.bgmLastError = "Failed to pause song - Invalid ID or filename.";
+          return 0;
+        }
+        this.music.pause(song.handle);
+        return 1;
       }
       case "bgm_UnpauseById": {
-        const song = this.bgmResolveId(int(args, 0));
-        if (song) this.music.resume(song.handle);
-        return song ? 1 : 0;
+        const id = int(args, 0);
+        const song = this.bgmResolveId(id);
+        if (!song) {
+          this.bgmLastError =
+            id === 0
+              ? "Failed to unpause song - QP song not loaded."
+              : "Failed to unpause song - Invalid ID or filename.";
+          return 0;
+        }
+        this.music.resume(song.handle);
+        return 1;
       }
       case "bgm_UnpauseByFname": {
         const song = this.bgmResolveFname(str(args, 0));
-        if (song) this.music.resume(song.handle);
-        return song ? 1 : 0;
+        if (!song) {
+          this.bgmLastError = "Failed to unpause song - Invalid ID or filename.";
+          return 0;
+        }
+        this.music.resume(song.handle);
+        return 1;
       }
       case "bgm_IsPlayingById":
         return this.bgmIsPlaying(this.bgmResolveId(int(args, 0)));
@@ -352,14 +397,24 @@ export class ExternalState {
       case "bgm_SetAttrByFname":
         return this.bgmSetAttr(this.bgmResolveFname(str(args, 0)), false, str(args, 1), str(args, 2));
       case "bgm_FadeVolById": {
-        const song = this.bgmResolveId(int(args, 0));
-        if (!song) return 0;
+        const id = int(args, 0);
+        const song = this.bgmResolveId(id);
+        if (!song) {
+          this.bgmLastError =
+            id === 0
+              ? "Failed to fade volume - QP song not loaded."
+              : "Failed to fade volume - Invalid ID or filename.";
+          return 0;
+        }
         this.music.fadeVolume(song.handle, num(args, 1) / 100, num(args, 2));
         return 1;
       }
       case "bgm_FadeVolByFname": {
         const song = this.bgmResolveFname(str(args, 0));
-        if (!song) return 0;
+        if (!song) {
+          this.bgmLastError = "Failed to fade volume - Invalid ID or filename.";
+          return 0;
+        }
         this.music.fadeVolume(song.handle, num(args, 1) / 100, num(args, 2));
         return 1;
       }
@@ -532,7 +587,7 @@ export class ExternalState {
       }
       case "GetChannelsPlaying": {
         const cur = this.jbfmodCurrentHandle();
-        return cur && this.music.isPlaying(cur) ? this.music.getNumChannels(cur) : 0;
+        return cur && this.music.isPlaying(cur) ? this.music.getPlayingChannels(cur) : 0;
       }
       case "GetFrequency": {
         const h = this.jbfmodSlots.get(int(args, 0))?.handle ?? 0;

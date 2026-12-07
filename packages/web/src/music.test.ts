@@ -246,4 +246,315 @@ describe("jbfmod dispatcher metadata with a real module", () => {
       expect(() => game.start()).toThrow(NotImplemented);
     }
   });
+
+  test("GetChannelsPlaying returns active playing channels rather than total module channels", () => {
+    const assets = new Map<string, PreloadedMusicAsset>([
+      loadAsset("decompiled/cactus-arcade-ii/music/SUICIDE_loop.xm"),
+    ]);
+    const music = new WebMusic(assets, openmpt, null);
+
+    const pack = fixturePack({
+      objects: {
+        ctrl: {
+          events: {
+            create: `
+              dll = "jbfmod.dll";
+              f_init = external_define(dll, "Init", dll_cdecl, ty_real, 2, ty_real, ty_real);
+              f_load = external_define(dll, "LoadSong", dll_cdecl, ty_real, 2, ty_real, ty_string);
+              f_play = external_define(dll, "PlaySong", dll_cdecl, ty_real, 1, ty_real);
+              f_nch = external_define(dll, "GetNumChannels", dll_cdecl, ty_real, 1, ty_real);
+              f_pch = external_define(dll, "GetChannelsPlaying", dll_cdecl, ty_real, 0);
+
+              external_call(f_init, 44100, 32);
+              external_call(f_load, 0, "SUICIDE_loop.xm");
+              external_call(f_play, 0);
+              global.totalCh = external_call(f_nch, 0);
+            `,
+            step: `
+              global.playingCh = external_call(f_pch);
+            `,
+          },
+        },
+      },
+      rooms: { r0: { speed: 30, instances: [["ctrl", 0, 0]] } },
+    });
+
+    const game = new Game(pack, { gfx: new NullGfx(), music });
+    game.start();
+    for (let i = 0; i < 10; i++) game.step();
+
+    expect(global(game, "totalCh")).toBe(32);
+    expect(Number(global(game, "playingCh"))).toBeGreaterThan(0);
+    expect(Number(global(game, "playingCh"))).toBeLessThan(32);
+    music.close();
+  });
+});
+
+// ---- Fake AudioContext + fake presentation queue for timing & spectrum tests -------------------
+
+interface FakeGainNode {
+  gain: { value: number };
+  connect: () => void;
+  disconnect: () => void;
+}
+
+interface FakeProcNode {
+  onaudioprocess: ((ev: any) => void) | null;
+  connected: boolean;
+  connect: () => void;
+  disconnect: () => void;
+}
+
+function makeFakeAudioContext(fillDb?: (out: Float32Array) => void) {
+  const gains: FakeGainNode[] = [];
+  const procs: FakeProcNode[] = [];
+  let analyserCalls = 0;
+  let currentTime = 0;
+
+  const ctx = {
+    sampleRate: 44100,
+    get currentTime() {
+      return currentTime;
+    },
+    set currentTime(v: number) {
+      currentTime = v;
+    },
+    destination: {},
+    createGain(): FakeGainNode {
+      const node: FakeGainNode = {
+        gain: { value: 1 },
+        connect() {},
+        disconnect() {},
+      };
+      gains.push(node);
+      return node;
+    },
+    createStereoPanner() {
+      return { pan: { value: 0 }, connect() {}, disconnect() {} };
+    },
+    createAnalyser() {
+      return {
+        fftSize: 1024,
+        smoothingTimeConstant: 0.5,
+        connect() {},
+        disconnect() {},
+        getFloatFrequencyData(arr: Float32Array) {
+          analyserCalls++;
+          if (fillDb) fillDb(arr);
+          else arr.fill(-100);
+        },
+      };
+    },
+    createScriptProcessor(): FakeProcNode {
+      const proc: FakeProcNode = {
+        onaudioprocess: null,
+        connected: false,
+        connect() {
+          this.connected = true;
+        },
+        disconnect() {
+          this.connected = false;
+        },
+      };
+      procs.push(proc);
+      return proc;
+    },
+  };
+
+  return {
+    ctx: ctx as unknown as AudioContext,
+    rawCtx: ctx,
+    gains,
+    procs,
+    getAnalyserCalls: () => analyserCalls,
+  };
+}
+
+class FakePresentationQueue {
+  private readonly items: ({ kind: "wait"; ms: number } | { kind: "action"; fn: () => void })[] = [];
+
+  wait(ms: number): void {
+    if (ms > 0) this.items.push({ kind: "wait", ms });
+  }
+
+  isWaiting(): boolean {
+    return this.items.some((i) => i.kind === "wait");
+  }
+
+  pendingWaitMs(): number {
+    let sum = 0;
+    for (const i of this.items) if (i.kind === "wait") sum += i.ms;
+    return sum;
+  }
+
+  enqueue(fn: () => void): boolean {
+    if (!this.isWaiting()) return false;
+    this.items.push({ kind: "action", fn });
+    return true;
+  }
+
+  advance(dtMs: number, onWait: (stepMs: number) => void): boolean {
+    let remaining = Math.max(0, dtMs);
+    while (this.items.length > 0) {
+      const head = this.items[0]!;
+      if (head.kind === "action") {
+        this.items.shift();
+        head.fn();
+      } else {
+        if (remaining < head.ms) {
+          head.ms -= remaining;
+          if (remaining > 0) onWait(remaining);
+          return true;
+        }
+        const step = head.ms;
+        remaining -= step;
+        this.items.shift();
+        if (step > 0) onWait(step);
+      }
+    }
+    return false;
+  }
+}
+
+describe("WebMusic presentation-order waits, spectrum caching and WASM rejection", () => {
+  test("fade, sleep, stop, play sequence runs fade through the wait and defers stop/play until after it", () => {
+    const fake = makeFakeAudioContext();
+    const queue = new FakePresentationQueue();
+    const assets = new Map<string, PreloadedMusicAsset>([
+      loadAsset("decompiled/ultra-mission/music/a_minute.mod"),
+      loadAsset("decompiled/ultra-mission/music/close_e.mod"),
+    ]);
+    const music = new WebMusic(assets, openmpt, fake.ctx);
+    music.setDefer(
+      (fn) => queue.enqueue(fn),
+      () => queue.pendingWaitMs(),
+    );
+
+    // gains[0] is masterGain, gains[1] is s1, gains[2] is s2.
+    const s1 = music.load("a_minute.mod");
+    const s2 = music.load("close_e.mod");
+    const gain1 = fake.gains[1]!;
+
+    // Simulate one GML event: play s1, fade s1 to 0 over 1000ms, sleep 500ms, query, sleep 500ms, stop s1, play s2.
+    music.play(s1, true);
+    music.fadeVolume(s1, 0, 1000);
+    queue.wait(500);
+
+    // Mid-wait in-event queries answer as of t = 500ms.
+    expect(music.getVolume(s1)).toBeCloseTo(0.5, 2);
+    expect(music.isFading(s1)).toBe(true);
+    expect(music.getPosition(s1)).toBeCloseTo(0.5, 2);
+
+    queue.wait(500);
+    music.stop(s1);
+    music.play(s2, true);
+
+    // Post-wait in-event queries answer as of t = 1000ms.
+    expect(music.isPlaying(s1)).toBe(false);
+    expect(music.isPlaying(s2)).toBe(true);
+
+    // Audible state at t = 0: s1 is still playing at full volume, s2 has not started!
+    expect(gain1.gain.value).toBeCloseTo(1.0, 2);
+    expect(fake.procs).toHaveLength(1);
+    expect(fake.procs[0]!.connected).toBe(true);
+
+    // Advance fake clock by 250ms: s1 fades to 0.75, still playing, s2 still not started.
+    const onWait = (ms: number) => music.tick(ms / 1000);
+    expect(queue.advance(250, onWait)).toBe(true);
+    expect(gain1.gain.value).toBeCloseTo(0.75, 2);
+    expect(fake.procs).toHaveLength(1);
+    expect(fake.procs[0]!.connected).toBe(true);
+
+    // Advance by another 500ms (total 750ms): s1 fades to 0.25, still playing.
+    expect(queue.advance(500, onWait)).toBe(true);
+    expect(gain1.gain.value).toBeCloseTo(0.25, 2);
+    expect(fake.procs).toHaveLength(1);
+    expect(fake.procs[0]!.connected).toBe(true);
+
+    // Advance by final 250ms (total 1000ms): s1 finishes fade to 0, stops, and s2 starts!
+    expect(queue.advance(250, onWait)).toBe(false);
+    expect(gain1.gain.value).toBeCloseTo(0, 2);
+    expect(fake.procs[0]!.connected).toBe(false);
+    expect(fake.procs).toHaveLength(2);
+    expect(fake.procs[1]!.connected).toBe(true);
+    expect(music.isPlaying(s1)).toBe(false);
+    expect(music.isPlaying(s2)).toBe(true);
+
+    music.close();
+  });
+
+  test("master volume fades inside a sleep loop run in lockstep with waits (silentchain pattern)", () => {
+    const fake = makeFakeAudioContext();
+    const queue = new FakePresentationQueue();
+    const assets = new Map<string, PreloadedMusicAsset>([
+      loadAsset("decompiled/ultra-mission/music/a_minute.mod"),
+    ]);
+    const music = new WebMusic(assets, openmpt, fake.ctx);
+    music.setDefer(
+      (fn) => queue.enqueue(fn),
+      () => queue.pendingWaitMs(),
+    );
+
+    const masterGain = fake.gains[0]!;
+    const s1 = music.load("a_minute.mod");
+    music.play(s1, true);
+
+    for (let i = 0; i < 4; i++) {
+      music.setMasterVolume(1 - i * 0.25);
+      queue.wait(20);
+    }
+    music.stop(s1);
+
+    // At t = 0, only iteration 0 ran immediately (master = 1.0); iterations 1..3 are queued.
+    expect(masterGain.gain.value).toBeCloseTo(1.0, 2);
+    expect(fake.procs[0]!.connected).toBe(true);
+
+    const onWait = (ms: number) => music.tick(ms / 1000);
+    queue.advance(20, onWait);
+    expect(masterGain.gain.value).toBeCloseTo(0.75, 2);
+    queue.advance(20, onWait);
+    expect(masterGain.gain.value).toBeCloseTo(0.5, 2);
+    queue.advance(20, onWait);
+    expect(masterGain.gain.value).toBeCloseTo(0.25, 2);
+    queue.advance(20, onWait);
+    expect(fake.procs[0]!.connected).toBe(false);
+
+    music.close();
+  });
+
+  test("getSpectrum reads the analyser once per step and calibrates Blackman 1/N dB to [0, 1]", () => {
+    const fullScaleSineDb = 20 * Math.log10(0.5 * 0.42); // -13.5556 dB
+    const fake = makeFakeAudioContext((arr) => {
+      arr.fill(-120);
+      arr[0] = fullScaleSineDb;
+      arr[1] = -35;
+    });
+    const music = new WebMusic(new Map(), null, fake.ctx);
+
+    // 64 band reads in one step must trigger only 1 analyser FFT read.
+    let bin0 = 0;
+    let bin1 = 0;
+    for (let i = 0; i < 64; i++) {
+      const v = music.getSpectrum(i);
+      if (i === 0) bin0 = v;
+      if (i === 1) bin1 = v;
+    }
+    expect(fake.getAnalyserCalls()).toBe(1);
+    expect(bin0).toBeCloseTo(1.0, 3);
+    expect(bin1).toBeCloseTo(Math.pow(10, -35 / 20) / (0.5 * 0.42), 3);
+    expect(music.getSpectrum(2)).toBe(0);
+
+    // Advancing one step invalidates the cache so the next batch reads once more.
+    music.tick(1 / 30);
+    for (let i = 0; i < 64; i++) music.getSpectrum(i);
+    expect(fake.getAnalyserCalls()).toBe(2);
+
+    music.close();
+  });
+
+  test("initLibOpenMpt rejects when WebAssembly instantiation fails", async () => {
+    const jsText = readFileSync(resolve(VENDOR, "libopenmpt.js"), "utf8");
+    const corruptWasm = new Uint8Array([0xde, 0xad, 0xbe, 0xef]);
+    await expect(initLibOpenMpt(jsText, corruptWasm)).rejects.toThrow();
+  });
 });
