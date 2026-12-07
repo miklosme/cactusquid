@@ -4,10 +4,12 @@
 // Design:
 // - Keeps original class names, member names, structure and statement order so every
 //   generated file can be compared line-for-line against its AS3 source.
-// - Skips `Preloader.as`, `org/flixel/data/FlxFactory.as`, `com/adultswim/Preroll/*`,
-//   `prerollAssets*`, `mx/*`, and Flex style/locale boilerplate: the Adult Swim preroll
-//   ad server (`i.cdn.turner.com`) is gone, so the game starts at `BurningEnthusiasm`
-//   (the exact document class `Preloader.jumpToGame()` instantiates after the preroll).
+// - Translates `Preloader.as` and `org/flixel/data/FlxFactory.as` alongside the game and
+//   Flixel classes, so the game boots through the original preloader into `BurningEnthusiasm`.
+// - Skips `com/adultswim/Preroll/*`, `prerollAssets*`, `mx/*`, and Flex style/locale
+//   boilerplate: the Adult Swim preroll ad server (`i.cdn.turner.com`) is gone, so
+//   `@cactusquid/flixel` shims `Preroller` to complete immediately while keeping the
+//   preloader's own art, progress bar, and Click to Play flow.
 // - Preserves AS3 semantics that differ from TypeScript:
 //   * `int`/`uint` casts and typed-variable truncation (`as3Int` / `as3Uint`)
 //   * AS3 default field values (`int`/`uint` -> 0, `Number` -> NaN, `Boolean` -> false, objects -> null)

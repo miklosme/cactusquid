@@ -1,4 +1,5 @@
 export * from "./as3.ts";
+export * from "./mp3.ts";
 export * from "./ports.ts";
 export * from "./ttf.ts";
 export * from "./host.ts";

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FlxHost, MemoryStorage } from "@cactusquid/flixel";
+import { FlxHost, MemoryStorage, type AudioChannelHandle, type AudioPort } from "@cactusquid/flixel";
 import { encodePng } from "@cactusquid/flixel/node";
 import { loadHotThrottleAssets } from "./src/assets.ts";
 import { BurningEnthusiasm, FlxG, GameData, MenuState, Preloader, registerAllClasses } from "./src/generated/index.ts";
@@ -38,7 +38,7 @@ function stateName(): string {
   return FlxG.state?.constructor?.name ?? "";
 }
 
-function bootGame(opts: { storage?: MemoryStorage; usePreloader?: boolean } = {}): FlxHost {
+function bootGame(opts: { storage?: MemoryStorage; usePreloader?: boolean; audio?: AudioPort } = {}): FlxHost {
   registerAllClasses();
   GameData.fromPreloader = true;
   GameData.skipCutscenes = false;
@@ -55,6 +55,7 @@ function bootGame(opts: { storage?: MemoryStorage; usePreloader?: boolean } = {}
     zoom: 2,
     assets,
     fonts,
+    audio: opts.audio,
     storage: opts.storage ?? new MemoryStorage(),
   });
 }
@@ -83,6 +84,161 @@ function openModeSelect(host: FlxHost): MenuState {
   tap(host, 88); // title -> mode select (TOURNAMENT highlighted)
   host.stepFrames(35);
   return FlxG.state as MenuState;
+}
+
+/**
+ * Plays a full 4-lap race in `PlayState` using keyboard input alone (arrow keys + X for items).
+ * Never mutates runner position, lap, waypoint, or timing; laps and finish are detected by the game.
+ */
+function driveRaceByInput(
+  host: FlxHost,
+  opts: { startDelayFrames?: number; maxFrames?: number; minReach?: number } = {},
+): { frames: number; lapsSeen: number[]; position: number; bestLap: number; nextState: string } {
+  const held = new Set<number>();
+  const setKeys = (want: number[]) => {
+    const s = new Set(want);
+    for (const k of held) {
+      if (!s.has(k)) {
+        host.keyUp(k);
+        held.delete(k);
+      }
+    }
+    for (const k of want) {
+      if (!held.has(k)) {
+        host.keyDown(k);
+        held.add(k);
+      }
+    }
+  };
+
+  let frames = 0;
+  // Wait out the traffic-light countdown.
+  while (stateName() === "PlayState" && !(FlxG.state as any).runner?.start && frames < 300) {
+    host.step();
+    frames++;
+  }
+  const startDelay = opts.startDelayFrames ?? 0;
+  for (let i = 0; i < startDelay && stateName() === "PlayState"; i++) {
+    host.step();
+    frames++;
+  }
+
+  const maxFrames = opts.maxFrames ?? 12000;
+  let aimIdx: number = (FlxG.state as any).runner?.target_waypoint_id ?? 0;
+  let checkFrame = frames;
+  let checkX: number = (FlxG.state as any).runner?.x ?? 0;
+  let checkY: number = (FlxG.state as any).runner?.y ?? 0;
+  let evadeFrames = 0;
+  let evadeSign = 1;
+  let evadePhase = 0;
+  const lapsSeen = new Set<number>();
+
+  while (stateName() === "PlayState" && frames < maxFrames) {
+    const ps = FlxG.state as any;
+    const r = ps.runner;
+    if (r) {
+      lapsSeen.add(r.currentLap);
+      if (r.currentLap > r.raceLaps) {
+        setKeys([]);
+        host.step();
+        frames++;
+        continue;
+      }
+      const wps = r.waypoints;
+      const prevWp = wps[(aimIdx - 1 + wps.length) % wps.length];
+      const segLen = Math.hypot(wps[aimIdx].x - prevWp.x, wps[aimIdx].y - prevWp.y);
+      const reachDist = Math.max(opts.minReach ?? 55, Math.min(110, segLen * 0.4));
+      if (Math.hypot(wps[aimIdx].x - r.x, wps[aimIdx].y - r.y) < reachDist) {
+        aimIdx = (aimIdx + 1) % wps.length;
+      }
+      const tgt = wps[aimIdx];
+      const tdx = tgt.x - r.x;
+      const tdy = tgt.y - r.y;
+      const tdist = Math.hypot(tdx, tdy) || 1;
+
+      if (evadeFrames === 0 && frames - checkFrame >= 18) {
+        if (Math.hypot(r.x - checkX, r.y - checkY) < 18) {
+          evadeFrames = 20;
+          evadePhase = (evadePhase + 1) % 3;
+          if (evadePhase === 1) evadeSign = -evadeSign;
+        } else {
+          evadePhase = 0;
+        }
+        checkFrame = frames;
+        checkX = r.x;
+        checkY = r.y;
+      }
+
+      let steerX: number;
+      let steerY: number;
+      if (evadeFrames > 0) {
+        evadeFrames--;
+        const px = (-tdy / tdist) * evadeSign;
+        const py = (tdx / tdist) * evadeSign;
+        const back = evadePhase === 2 ? -0.6 : -0.25;
+        steerX = px + (tdx / tdist) * back;
+        steerY = py + (tdy / tdist) * back;
+      } else {
+        const speed = Math.max(180, (4 + r.run_level) * 40);
+        steerX = (tdx / tdist) * speed - r.velocity.x * 0.3;
+        steerY = (tdy / tdist) * speed - r.velocity.y * 0.3;
+        // Steer around nearby obstacles (skipping beneficial pickups) just as a player avoids hazards.
+        const obsList = ps.obstacles?.members;
+        if (obsList) {
+          for (let oi = 0; oi < obsList.length; oi++) {
+            const o = obsList[oi];
+            if (!o || !o.exists || o.obstacleType === 2) continue;
+            const ox = r.x - o.x;
+            const oy = r.y - o.y;
+            const od2 = ox * ox + oy * oy;
+            if (od2 > 1 && od2 < 52 * 52) {
+              const od = Math.sqrt(od2);
+              const push = ((52 - od) / 52) * 260;
+              steerX += (ox / od) * push;
+              steerY += (oy / od) * push;
+            }
+          }
+        }
+      }
+
+      const mag = Math.hypot(steerX, steerY) || 1;
+      const want: number[] = [];
+      if (steerX / mag > 0.28) want.push(39);
+      else if (steerX / mag < -0.28) want.push(37);
+      if (steerY / mag > 0.28) want.push(40);
+      else if (steerY / mag < -0.28) want.push(38);
+      // Throw forward projectiles (beer=2, knife=4) with X when an opponent is ahead.
+      const itemFrame = r.inventory?.itemDisplay?.[0]?.frame ?? 0;
+      if ((itemFrame === 2 || itemFrame === 4) && frames % 15 === 0) {
+        const racers = ps.racers?.members;
+        if (racers) {
+          for (let ri = 0; ri < racers.length; ri++) {
+            const o = racers[ri];
+            if (!o || o === r) continue;
+            const rx = o.x - r.x;
+            const ry = o.y - r.y;
+            const d = Math.hypot(rx, ry);
+            if (d > 10 && d < 260 && rx * Math.cos(r.move_angle) + ry * Math.sin(r.move_angle) > d * 0.7) {
+              want.push(88);
+              break;
+            }
+          }
+        }
+      }
+      setKeys(want);
+    }
+    host.step();
+    frames++;
+  }
+  setKeys([]);
+
+  return {
+    frames,
+    lapsSeen: [...lapsSeen].sort((a, b) => a - b),
+    position: GameData.lastPosition,
+    bestLap: GameData.lastBestLap,
+    nextState: stateName(),
+  };
 }
 
 describe("Hot Throttle", () => {
@@ -127,9 +283,58 @@ describe("Hot Throttle", () => {
     });
   });
 
-  test("Single Race via MapSelect: racer coordinates stay finite numbers, respond to controls, facing flips, and pause overlay draws", () => {
+  test("Single Race via MapSelect: controls, facing, mute (M), and pause/resume (P) sound lifecycle", () => {
     withSeed(1, () => {
-      const host = bootGame();
+      // Spy audio port that simulates real playback position, transforms, and completion.
+      const played: {
+        assetId: string;
+        volume: number;
+        pan: number;
+        loops: number;
+        startTimeMs: number;
+        stopped: boolean;
+        handle: AudioChannelHandle;
+      }[] = [];
+      let simNowMs = 0;
+      const { assets } = loadHotThrottleAssets();
+      const spyAudio: AudioPort = {
+        play(assetId, volume, pan, loops, startTimeMs) {
+          if (!assetId) return null;
+          const startedAt = simNowMs;
+          const entry = {
+            assetId,
+            volume,
+            pan,
+            loops,
+            startTimeMs,
+            stopped: false,
+            handle: null as unknown as AudioChannelHandle,
+          };
+          const handle: AudioChannelHandle = {
+            stop() {
+              entry.stopped = true;
+            },
+            setTransform(v, p) {
+              entry.volume = v;
+              entry.pan = p;
+            },
+            get positionMs() {
+              return startTimeMs + (simNowMs - startedAt);
+            },
+          };
+          entry.handle = handle;
+          played.push(entry);
+          return handle;
+        },
+        getLengthMs(assetId) {
+          return assets.getSoundDurationMs(assetId);
+        },
+        stopAll() {
+          for (const p of played) p.handle.stop();
+        },
+      };
+
+      const host = bootGame({ audio: spyAudio });
       openModeSelect(host);
 
       // Select SINGLE RACE -> MapSelect
@@ -145,53 +350,36 @@ describe("Hot Throttle", () => {
       playThroughCutscene(host, "CityIntroCutsceneTwo");
       expect(stateName()).toBe("PlayState");
 
-      // Wait out traffic-light countdown so the race is active.
+      // Wait out traffic-light countdown so the race and looped level music are active.
       host.stepFrames(220);
       const runner = (FlxG.state as any).runner;
-      expect(typeof runner.x).toBe("number");
-      expect(typeof runner.y).toBe("number");
       expect(Number.isFinite(runner.x)).toBe(true);
       expect(Number.isFinite(runner.y)).toBe(true);
 
-      // Drive RIGHT + X: position moves right and facing is FlxSprite.RIGHT (1).
-      const xBeforeRight = runner.x;
-      host.keyDown(39);
-      host.keyDown(88);
-      host.stepFrames(60);
-      host.keyUp(39);
-      host.keyUp(88);
-      expect(typeof runner.x).toBe("number");
-      expect(Number.isFinite(runner.x)).toBe(true);
-      expect(runner.x).toBeGreaterThan(xBeforeRight + 50);
-      expect(runner.facing).toBe(FlxSprite.RIGHT);
+      // Level music should be playing with a finite loop count (> 1) and positive MP3 length.
+      const musicEntry = [...played].reverse().find((p) => p.assetId.includes("LevelOneMusic") && !p.stopped);
+      expect(musicEntry).toBeDefined();
+      expect(musicEntry!.loops).toBe(9999);
+      const musicLen = spyAudio.getLengthMs(musicEntry!.assetId);
+      expect(musicLen).toBeGreaterThan(5000);
 
-      // Drive LEFT + X: facing flips to FlxSprite.LEFT (0) and position stays finite.
-      const xBeforeLeft = runner.x;
-      host.keyDown(37);
-      host.keyDown(88);
-      host.stepFrames(45);
-      host.keyUp(37);
-      host.keyUp(88);
-      expect(typeof runner.x).toBe("number");
-      expect(Number.isFinite(runner.x)).toBe(true);
-      expect(runner.facing).toBe(FlxSprite.LEFT);
-      expect(runner.x).toBeLessThan(xBeforeLeft);
+      // Press M (keyCode 77) to mute: FlxG.mute becomes true and active music volume drops to 0.
+      tap(host, 77);
+      expect(FlxG.mute).toBe(true);
+      expect(musicEntry!.volume).toBe(0);
+      // Press M again to unmute: volume restores.
+      tap(host, 77);
+      expect(FlxG.mute).toBe(false);
+      expect(musicEntry!.volume).toBeGreaterThan(0);
 
-      // Drive DOWN + X: y increases and stays finite.
-      const yBeforeDown = runner.y;
-      host.keyDown(40);
-      host.keyDown(88);
-      host.stepFrames(30);
-      host.keyUp(40);
-      host.keyUp(88);
-      expect(typeof runner.y).toBe("number");
-      expect(Number.isFinite(runner.y)).toBe(true);
-      expect(runner.y).toBeGreaterThan(yBeforeDown);
-
-      // Press P (keyCode 80) to toggle Flixel's pause overlay (drawn with Graphics).
+      // Advance simulated audio clock past one full loop so pause() exercises Sound.length wrapping!
+      simNowMs += musicLen + 1234;
       const unpausedFrame = new Uint8Array(host.getFrame().rgba);
-      tap(host, 80);
+      tap(host, 80); // P -> pause
       host.stepFrames(2);
+      expect(FlxG.pause).toBe(true);
+      expect(musicEntry!.stopped).toBe(true);
+
       const pausedFrame = host.getFrame().rgba;
       let diff = 0;
       for (let i = 0; i < unpausedFrame.length; i += 4) {
@@ -200,12 +388,59 @@ describe("Hot Throttle", () => {
         }
       }
       expect(diff).toBeGreaterThan(500);
-      tap(host, 80); // unpause
+
+      // Unpause (P): FlxSound resumes looped music from wrapped position (< musicLen) with loops=0,
+      // then on SOUND_COMPLETE restarts the full loop via FlxSound.looped().
+      const countBeforeResume = played.length;
+      tap(host, 80);
+      expect(FlxG.pause).toBe(false);
+      const resumed = played.slice(countBeforeResume).find((p) => p.assetId === musicEntry!.assetId);
+      expect(resumed).toBeDefined();
+      expect(resumed!.startTimeMs).toBeGreaterThan(1000);
+      expect(resumed!.startTimeMs).toBeLessThan(musicLen);
+      expect(resumed!.loops).toBe(0);
+
+      // Firing SOUND_COMPLETE on the resumed remainder triggers FlxSound.looped() -> fresh loop!
+      const countBeforeLoop = played.length;
+      resumed!.handle.onComplete?.();
+      const relooped = played.slice(countBeforeLoop).find((p) => p.assetId === musicEntry!.assetId);
+      expect(relooped).toBeDefined();
+      expect(relooped!.loops).toBe(9999);
+
+      // Drive RIGHT + X: position moves right and facing is FlxSprite.RIGHT (1).
+      const xBeforeRight = runner.x;
+      host.keyDown(39);
+      host.keyDown(88);
+      host.stepFrames(60);
+      host.keyUp(39);
+      host.keyUp(88);
+      expect(runner.x).toBeGreaterThan(xBeforeRight + 50);
+      expect(runner.facing).toBe(FlxSprite.RIGHT);
+
+      // Drive LEFT + X: facing flips to FlxSprite.LEFT (0) and position decreases.
+      const xBeforeLeft = runner.x;
+      host.keyDown(37);
+      host.keyDown(88);
+      host.stepFrames(45);
+      host.keyUp(37);
+      host.keyUp(88);
+      expect(runner.facing).toBe(FlxSprite.LEFT);
+      expect(runner.x).toBeLessThan(xBeforeLeft);
+
+      // Drive DOWN + X: y increases.
+      const yBeforeDown = runner.y;
+      host.keyDown(40);
+      host.keyDown(88);
+      host.stepFrames(30);
+      host.keyUp(40);
+      host.keyUp(88);
+      expect(runner.y).toBeGreaterThan(yBeforeDown);
     });
   }, { timeout: 30_000 });
 
-  test("full Tournament playthrough: all 5 tracks, all 14 win-path cutscenes, Podium, Ranking, Upgrade, and save survives restart", () => {
-    withSeed(7, () => {
+  // Full 5-track Tournament played purely by keyboard input (~65s wall-clock for ~28,500 frames).
+  test("full Tournament win by input alone: all 5 tracks, all 14 win-path cutscenes, Podium, Ranking, Upgrade, and save survives restart", () => {
+    withSeed(1, () => {
       const storage = new MemoryStorage();
       const host = bootGame({ storage });
       openModeSelect(host);
@@ -214,13 +449,16 @@ describe("Hot Throttle", () => {
       tap(host, 88);
       host.stepFrames(5);
 
-      const tracks: { intro: string[]; outro: string; bestLap: number; totalTime: number }[] = [
-        { intro: ["CityIntroCutscene", "CityIntroCutsceneTwo"], outro: "CityOutroCutscene", bestLap: 14.25, totalTime: 44.5 },
-        { intro: ["JunkyardIntroCutscene"], outro: "JunkyardCutscene", bestLap: 15.1, totalTime: 46.8 },
-        { intro: ["BeachCutscene"], outro: "BeachOutroCutscene", bestLap: 16.0, totalTime: 49.2 },
-        { intro: ["FacilityCutscene"], outro: "FacilityOutroCutscene", bestLap: 17.4, totalTime: 53.0 },
-        { intro: ["ForestIntroCutscene"], outro: "ForestOutroCutscene", bestLap: 18.2, totalTime: 55.6 },
+      const tracks: { intro: string[]; outro: string }[] = [
+        { intro: ["CityIntroCutscene", "CityIntroCutsceneTwo"], outro: "CityOutroCutscene" },
+        { intro: ["JunkyardIntroCutscene"], outro: "JunkyardCutscene" },
+        { intro: ["BeachCutscene"], outro: "BeachOutroCutscene" },
+        { intro: ["FacilityCutscene"], outro: "FacilityOutroCutscene" },
+        { intro: ["ForestIntroCutscene"], outro: "ForestOutroCutscene" },
       ];
+
+      const recordedBestLaps: number[] = [];
+      const recordedPositions: number[] = [];
 
       for (let i = 0; i < tracks.length; i++) {
         const t = tracks[i]!;
@@ -229,43 +467,16 @@ describe("Hot Throttle", () => {
         }
         expect(stateName()).toBe("PlayState");
 
-        // Wait out countdown and race actively with real controls.
-        host.stepFrames(220);
-        const ps = FlxG.state as any;
-        const runner = ps.runner;
-        const startX = runner.x;
-        const startY = runner.y;
-        expect(typeof startX).toBe("number");
-        expect(Number.isFinite(startX)).toBe(true);
-
-        host.keyDown(39);
-        host.keyDown(88);
-        host.stepFrames(50);
-        host.keyUp(39);
-        host.keyUp(88);
-        expect(Number.isFinite(runner.x)).toBe(true);
-        expect(Number.isFinite(runner.y)).toBe(true);
-        expect(Math.hypot(runner.x - startX, runner.y - startY)).toBeGreaterThan(20);
-        expect(countNonBgPixels(host.getFrame().rgba, 0, 0, 0)).toBeGreaterThan(80000);
-
-        // Cross the final waypoint on the final lap so Runner.update() itself triggers didLap -> PlayState race finish.
-        runner.currentLap = runner.raceLaps;
-        runner.target_waypoint_id = runner.waypoints.length - 1;
-        runner.target_waypoint = runner.waypoints[runner.target_waypoint_id];
-        runner.target_x = runner.target_waypoint.x;
-        runner.target_y = runner.target_waypoint.y;
-        runner.x = runner.target_x;
-        runner.y = runner.target_y;
-        runner.currentLapTime = t.bestLap;
-        runner.bestLapTime = t.bestLap;
-        runner.totalTime = t.totalTime;
-        runner.position = 1;
-        let finishFrames = 0;
-        while (stateName() === "PlayState" && finishFrames < 400) {
-          host.stepFrames(10);
-          finishFrames += 10;
-        }
-        expect(stateName()).toBe(t.outro);
+        // Drive all 4 laps by keyboard input alone until PlayState finishes and transitions to outro.
+        const race = driveRaceByInput(host);
+        expect(race.lapsSeen).toEqual([1, 2, 3, 4, 5]);
+        expect(race.nextState).toBe(t.outro);
+        expect(race.bestLap).toBeGreaterThan(5);
+        expect(race.bestLap).toBeLessThan(120);
+        expect(race.position).toBeGreaterThanOrEqual(1);
+        expect(race.position).toBeLessThanOrEqual(9);
+        recordedBestLaps.push(race.bestLap);
+        recordedPositions.push(race.position);
 
         // Outro cutscene -> PodiumState
         playThroughCutscene(host, t.outro);
@@ -281,8 +492,16 @@ describe("Hot Throttle", () => {
           pFrames += 21;
         }
         expect(stateName()).toBe("RankingState");
-        host.stepFrames(60);
+        let rWait = 0;
+        while (stateName() === "RankingState" && !(FlxG.state as any).displayedStandings && rWait < 300) {
+          host.stepFrames(10);
+          rWait += 10;
+        }
         expect(countNonBgPixels(host.getFrame().rgba, 0, 0, 0)).toBeGreaterThan(40000);
+        if (i === 2) {
+          // Must qualify in top 3 after Track 3 by real race results alone to enter Tracks 4 & 5.
+          expect((FlxG.state as any).playerRank).toBeLessThanOrEqual(3);
+        }
 
         // RankingState -> UpgradeState (tracks 1-4) or WinCutscene1 (after track 5)
         let rFrames = 0;
@@ -308,67 +527,48 @@ describe("Hot Throttle", () => {
         }
       }
 
+      // Track 1 finished on the podium by input alone.
+      expect(recordedPositions[0]).toBeLessThanOrEqual(3);
+
       // After Track 5 RankingState, winning the tournament plays WinCutscene1 -> WinCutscene2 -> WinCutscene3 -> MenuState.
       playThroughCutscene(host, "WinCutscene1");
       playThroughCutscene(host, "WinCutscene2");
       playThroughCutscene(host, "WinCutscene3");
       expect(stateName()).toBe("MenuState");
 
-      // Restart with a fresh FlxHost sharing only the persisted StoragePort: saved track records must reload!
+      // Restart with a fresh FlxHost sharing only the persisted StoragePort: real race stats & unlocks must reload.
+      // Per GameData.updateTrackStats(), finishing <= 3rd unlocks a track in Single Race (Track 1 starts unlocked).
       const host2 = bootGame({ storage });
       host2.stepFrames(10);
       expect(GameData.Tracks).not.toBeNull();
-      expect(GameData.Tracks[0].bestPlace).toBe(1);
-      expect(GameData.Tracks[0].bestLap).toBeCloseTo(14.25, 2);
-      expect(GameData.Tracks[0].bestTime).toBeCloseTo(44.5, 1);
-      expect(GameData.Tracks[0].unlocked).toBe(true);
-      expect(GameData.Tracks[4].bestPlace).toBe(1);
-      expect(GameData.Tracks[4].unlocked).toBe(true);
+      expect(recordedPositions.filter((p) => p <= 3).length).toBeGreaterThanOrEqual(2);
+      for (let i = 0; i < 5; i++) {
+        expect(GameData.Tracks[i].unlocked).toBe(i === 0 || recordedPositions[i]! <= 3);
+        expect(GameData.Tracks[i].bestPlace).toBe(recordedPositions[i]);
+        expect(GameData.Tracks[i].bestLap).toBeCloseTo(recordedBestLaps[i]!, 2);
+        expect(GameData.Tracks[i].bestTime).toBeGreaterThan(20);
+      }
     });
-  }, { timeout: 60_000 });
+  }, { timeout: 180_000 });
 
-  test("Tournament lose path runs LoseCutscene -> LoseCutscene2 -> MenuState from real game flow", () => {
+  // Lose path played purely by keyboard input (~50s wall-clock for 3 delayed races).
+  test("Tournament lose path by input alone: finishing last on tracks 1-3 reaches LoseCutscene -> LoseCutscene2 -> MenuState", () => {
     withSeed(9, () => {
       const host = bootGame();
       openModeSelect(host);
-      // Start TOURNAMENT; skip track cutscenes so we reach Track 3 RankingState cleanly.
+      // Start TOURNAMENT; skip track cutscenes (covered in the full Tournament test above).
       GameData.skipCutscenes = true;
       tap(host, 88);
       host.stepFrames(10);
 
-      // Finish tracks 1, 2, 3 in last place (position 9) so playerRank > 3 when currentLevel reaches 4.
+      // Wait at the start line on Tracks 1, 2, and 3 so opponents pull ahead, then drive all 4 laps by input alone.
       for (let lvl = 1; lvl <= 3; lvl++) {
         expect(stateName()).toBe("PlayState");
-        host.stepFrames(20);
-        const ps = FlxG.state as any;
-        const r = ps.runner;
-        r.currentLap = r.raceLaps;
-        r.target_waypoint_id = r.waypoints.length - 1;
-        r.target_waypoint = r.waypoints[r.target_waypoint_id];
-        r.target_x = r.target_waypoint.x;
-        r.target_y = r.target_waypoint.y;
-        r.x = r.target_x;
-        r.y = r.target_y;
-        r.currentLapTime = 99;
-        r.bestLapTime = 99;
-        r.totalTime = 297;
-        // Put all opponents ahead in laps and raceCompletion so RaceManager ranks the player last (9th).
-        let pos = 1;
-        for (const m of ps.racers.members) {
-          if (m !== r) {
-            m.currentLap = r.raceLaps + 2;
-            m.raceCompletion = 1e9 - pos * 1000;
-            m.position = pos++;
-          }
-        }
-        r.raceCompletion = 0;
-        r.position = 9;
-        let frames = 0;
-        while (stateName() === "PlayState" && frames < 400) {
-          host.stepFrames(10);
-          frames += 10;
-        }
-        expect(stateName()).toBe("PodiumState");
+        const race = driveRaceByInput(host, { startDelayFrames: 2400, maxFrames: 14000, minReach: 85 });
+        expect(race.lapsSeen).toEqual([1, 2, 3, 4, 5]);
+        expect(race.position).toBe(9);
+        expect(race.nextState).toBe("PodiumState");
+
         while (stateName() === "PodiumState") {
           tap(host, 88);
           host.stepFrames(20);
@@ -402,7 +602,7 @@ describe("Hot Throttle", () => {
       playThroughCutscene(host, "LoseCutscene2");
       expect(stateName()).toBe("MenuState");
     });
-  }, { timeout: 30_000 });
+  }, { timeout: 150_000 });
 
   test("same seed produces identical rendered frames", () => {
     const run = () =>

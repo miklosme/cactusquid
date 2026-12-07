@@ -11,12 +11,14 @@ export interface AssetStore {
   getImage(assetId: string): DecodedImage | null;
   getBinary(assetId: string): Uint8Array | null;
   hasSound(assetId: string): boolean;
+  getSoundDurationMs?(assetId: string): number;
 }
 
 export class MemoryAssetStore implements AssetStore {
   readonly images = new Map<string, DecodedImage>();
   readonly binaries = new Map<string, Uint8Array>();
   readonly sounds = new Set<string>();
+  readonly soundDurations = new Map<string, number>();
 
   getImage(assetId: string): DecodedImage | null {
     return this.images.get(assetId) ?? null;
@@ -26,6 +28,9 @@ export class MemoryAssetStore implements AssetStore {
   }
   hasSound(assetId: string): boolean {
     return this.sounds.has(assetId);
+  }
+  getSoundDurationMs(assetId: string): number {
+    return this.soundDurations.get(assetId) ?? 0;
   }
 }
 
@@ -37,17 +42,22 @@ export interface AudioChannelHandle {
 }
 
 export interface AudioPort {
-  play(assetId: string, volume: number, pan: number, loops: number, startTimeMs: number): AudioChannelHandle;
+  play(assetId: string, volume: number, pan: number, loops: number, startTimeMs: number): AudioChannelHandle | null;
+  getLengthMs(assetId: string): number;
   stopAll(): void;
 }
 
 export const silentAudio: AudioPort = {
-  play(_assetId, _volume, _pan, _loops, startTimeMs) {
+  play(assetId, _volume, _pan, _loops, startTimeMs) {
+    if (!assetId) return null;
     return {
       stop() {},
       setTransform() {},
       positionMs: startTimeMs,
     };
+  },
+  getLengthMs(assetId) {
+    return tryGetPlatform()?.assets.getSoundDurationMs?.(assetId) ?? 0;
   },
   stopAll() {},
 };
