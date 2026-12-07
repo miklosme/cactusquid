@@ -413,23 +413,172 @@ export async function initLibOpenMpt(jsText: string, wasmBytes: ArrayBuffer | Ui
   return new LibOpenMpt(mod as unknown as RawOpenMpt, wasmMem);
 }
 
+/** Default stall timeout (ms) when a music fetch makes no progress (no headers or no body bytes). */
+export const DEFAULT_MUSIC_STALL_TIMEOUT_MS = 5000;
+/** Default retry count for transient music fetch failures or stalls before failing the track. */
+export const DEFAULT_MUSIC_MAX_RETRIES = 1;
+
+class MusicFetchError extends Error {
+  constructor(
+    message: string,
+    readonly retryable: boolean,
+  ) {
+    super(message);
+    this.name = "MusicFetchError";
+  }
+}
+
+function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(signal.reason ?? new MusicFetchError("Aborted", false));
+  return new Promise<T>((resolve, reject) => {
+    const cleanup = () => {
+      signal.removeEventListener("abort", onAbort);
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(signal.reason ?? new MusicFetchError("Aborted", false));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        cleanup();
+        resolve(value);
+      },
+      (err) => {
+        cleanup();
+        reject(err);
+      },
+    );
+  });
+}
+
+async function fetchBytesOnce(
+  url: string,
+  fetchFn: typeof fetch,
+  stallTimeoutMs: number,
+  externalSignal?: AbortSignal,
+): Promise<Uint8Array> {
+  if (externalSignal?.aborted) {
+    throw new MusicFetchError("Aborted", false);
+  }
+  const controller = new AbortController();
+  const onExternalAbort = () => {
+    controller.abort(externalSignal?.reason ?? new MusicFetchError("Aborted", false));
+  };
+  externalSignal?.addEventListener("abort", onExternalAbort, { once: true });
+
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const clearTimer = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  const armTimer = () => {
+    clearTimer();
+    if (stallTimeoutMs > 0 && Number.isFinite(stallTimeoutMs)) {
+      timer = setTimeout(() => {
+        controller.abort(new MusicFetchError(`Stalled after ${stallTimeoutMs}ms`, true));
+      }, stallTimeoutMs);
+    }
+  };
+
+  try {
+    armTimer();
+    const res = await raceWithAbort(fetchFn(url, { signal: controller.signal }), controller.signal);
+    if (!res.ok) {
+      clearTimer();
+      void res.body?.cancel?.().catch(() => {});
+      const retryable = res.status === 408 || res.status === 429 || res.status >= 500;
+      throw new MusicFetchError(`HTTP ${res.status}`, retryable);
+    }
+
+    // Headers arrived: reset stall timer while reading the response stream.
+    armTimer();
+    if (res.body && typeof res.body.getReader === "function") {
+      const reader = res.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      try {
+        while (true) {
+          const { done, value } = await raceWithAbort(reader.read(), controller.signal);
+          if (done) break;
+          if (value && value.byteLength > 0) {
+            armTimer();
+            chunks.push(value);
+            total += value.byteLength;
+          }
+        }
+      } catch (err) {
+        void reader.cancel().catch(() => {});
+        throw err;
+      } finally {
+        reader.releaseLock();
+      }
+      if (chunks.length === 1) return chunks[0]!;
+      const out = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        out.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return out;
+    }
+
+    const buf = await raceWithAbort(res.arrayBuffer(), controller.signal);
+    return new Uint8Array(buf);
+  } finally {
+    clearTimer();
+    externalSignal?.removeEventListener("abort", onExternalAbort);
+  }
+}
+
+async function fetchBytesWithRetry(
+  url: string,
+  fetchFn: typeof fetch,
+  stallTimeoutMs: number,
+  maxRetries: number,
+  externalSignal?: AbortSignal,
+): Promise<Uint8Array> {
+  let lastError: unknown;
+  const attempts = 1 + Math.max(0, Math.trunc(maxRetries));
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (externalSignal?.aborted) throw new MusicFetchError("Aborted", false);
+    try {
+      return await fetchBytesOnce(url, fetchFn, stallTimeoutMs, externalSignal);
+    } catch (err) {
+      lastError = err;
+      if (externalSignal?.aborted) throw err;
+      const retryable = err instanceof MusicFetchError ? err.retryable : true;
+      if (!retryable || attempt + 1 >= attempts) throw err;
+    }
+  }
+  throw lastError;
+}
+
 // Cache the initialized libopenmpt runtime per URL so switching games on the site reuses it.
 const openmptCache = new Map<string, Promise<LibOpenMpt>>();
 
-async function loadLibOpenMptFromUrl(baseUrl: string): Promise<LibOpenMpt> {
+async function loadLibOpenMptFromUrl(
+  baseUrl: string,
+  fetchFn: typeof fetch,
+  stallTimeoutMs: number,
+  maxRetries: number,
+  useCache: boolean,
+  signal?: AbortSignal,
+): Promise<LibOpenMpt> {
   const norm = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+  const run = async () => {
+    const [jsBytes, wasmBytes] = await Promise.all([
+      fetchBytesWithRetry(`${norm}libopenmpt.js`, fetchFn, stallTimeoutMs, maxRetries, useCache ? undefined : signal),
+      fetchBytesWithRetry(`${norm}libopenmpt.wasm`, fetchFn, stallTimeoutMs, maxRetries, useCache ? undefined : signal),
+    ]);
+    return initLibOpenMpt(textDecoder.decode(jsBytes), wasmBytes);
+  };
+  if (!useCache) return run();
   let pending = openmptCache.get(norm);
   if (!pending) {
-    pending = (async () => {
-      const [jsRes, wasmRes] = await Promise.all([
-        fetch(`${norm}libopenmpt.js`),
-        fetch(`${norm}libopenmpt.wasm`),
-      ]);
-      if (!jsRes.ok) throw new Error(`${norm}libopenmpt.js: HTTP ${jsRes.status}`);
-      if (!wasmRes.ok) throw new Error(`${norm}libopenmpt.wasm: HTTP ${wasmRes.status}`);
-      const [jsText, wasmBuf] = await Promise.all([jsRes.text(), wasmRes.arrayBuffer()]);
-      return initLibOpenMpt(jsText, wasmBuf);
-    })();
+    pending = run();
     pending.catch(() => openmptCache.delete(norm));
     openmptCache.set(norm, pending);
   }
@@ -461,6 +610,7 @@ interface LogicalTrack {
 }
 
 interface ManifestEntry {
+  name: string;
   file: string;
   kind: "module" | "stream";
   url: string;
@@ -512,6 +662,12 @@ export interface WebMusicLoadOptions {
   fetchFn?: typeof fetch;
   /** Optional custom libopenmpt loader (defaults to fetching from `libopenmptUrl`). */
   loadOpenMpt?: () => Promise<LibOpenMpt>;
+  /** Stall timeout in ms with no network progress before aborting a fetch attempt (default 5000). */
+  stallTimeoutMs?: number;
+  /** Number of retries for transient fetch failures or stalls (default 1). */
+  maxRetries?: number;
+  /** Optional hook called when a music or libopenmpt asset fails to load. */
+  onLoadError?: (url: string, error: unknown) => void;
 }
 
 interface LazyConfig {
@@ -519,7 +675,11 @@ interface LazyConfig {
   manifestOrder: ManifestEntry[];
   libopenmptUrl: string;
   fetchFn: typeof fetch;
+  customFetch: boolean;
   loadOpenMpt: (() => Promise<LibOpenMpt>) | null;
+  stallTimeoutMs: number;
+  maxRetries: number;
+  onLoadError: ((url: string, error: unknown) => void) | null;
 }
 
 /**
@@ -537,13 +697,20 @@ export class WebMusic implements MusicPort {
   private readonly manifest: Map<string, ManifestEntry>;
   private readonly manifestOrder: ManifestEntry[];
   private readonly inflight = new Map<string, Promise<PreloadedMusicAsset | null>>();
+  private readonly attemptedFiles = new Set<string>();
   private readonly loadQueue: { handle: number; track: ActiveTrack; entry: ManifestEntry }[] = [];
   private readonly prefetchQueue: ManifestEntry[] = [];
-  private bgFetching = false;
+  private loadFetching = false;
+  private prefetchFetching = false;
   private prefetchTriggered = false;
   private readonly libopenmptUrl: string;
   private readonly fetchFn: typeof fetch;
+  private readonly customFetch: boolean;
   private readonly loadOpenMptFn: (() => Promise<LibOpenMpt>) | null;
+  private readonly stallTimeoutMs: number;
+  private readonly maxRetries: number;
+  private readonly onLoadError: ((url: string, error: unknown) => void) | null;
+  private readonly closeController = new AbortController();
   private openmptPromise: Promise<LibOpenMpt | null> | null = null;
   private closed = false;
   private readonly masterGain: GainNode | null;
@@ -578,7 +745,11 @@ export class WebMusic implements MusicPort {
     this.manifestOrder = lazy?.manifestOrder ?? [];
     this.libopenmptUrl = lazy?.libopenmptUrl ?? "./libopenmpt/";
     this.fetchFn = lazy?.fetchFn ?? globalThis.fetch.bind(globalThis);
+    this.customFetch = lazy?.customFetch ?? false;
     this.loadOpenMptFn = lazy?.loadOpenMpt ?? null;
+    this.stallTimeoutMs = lazy?.stallTimeoutMs ?? DEFAULT_MUSIC_STALL_TIMEOUT_MS;
+    this.maxRetries = lazy?.maxRetries ?? DEFAULT_MUSIC_MAX_RETRIES;
+    this.onLoadError = lazy?.onLoadError ?? null;
     if (context) {
       this.masterGain = context.createGain();
       this.masterGain.gain.value = 1;
@@ -632,6 +803,7 @@ export class WebMusic implements MusicPort {
           : null;
       if (!kind) continue;
       const item: ManifestEntry = {
+        name: entry.name,
         file: entry.file,
         kind,
         url: `${base}music/${encodeURIComponent(entry.file)}`,
@@ -649,7 +821,11 @@ export class WebMusic implements MusicPort {
       manifestOrder,
       libopenmptUrl: options.libopenmptUrl ?? "./libopenmpt/",
       fetchFn: options.fetchFn ?? globalThis.fetch.bind(globalThis),
+      customFetch: Boolean(options.fetchFn),
       loadOpenMpt: options.loadOpenMpt ?? null,
+      stallTimeoutMs: options.stallTimeoutMs ?? DEFAULT_MUSIC_STALL_TIMEOUT_MS,
+      maxRetries: options.maxRetries ?? DEFAULT_MUSIC_MAX_RETRIES,
+      onLoadError: options.onLoadError ?? null,
     });
   }
 
@@ -838,10 +1014,11 @@ export class WebMusic implements MusicPort {
     if (!ready && entry) {
       if (this.inflight.has(entry.file)) {
         void this.startTrackLoad(handle, track, entry);
-      } else if (!this.bgFetching) {
-        this.bgFetching = true;
+      } else if (!this.loadFetching) {
+        // Explicit loads never wait behind an unrelated background prefetch in flight.
+        this.loadFetching = true;
         void this.startTrackLoad(handle, track, entry).finally(() => {
-          this.bgFetching = false;
+          this.loadFetching = false;
           this.drainFetchQueue();
         });
       } else {
@@ -849,6 +1026,13 @@ export class WebMusic implements MusicPort {
       }
     }
     return handle;
+  }
+
+  private hasActiveHold(): boolean {
+    for (const t of this.tracks.values()) {
+      if (t.hold && !t.ready && !t.failed && !t.unloaded) return true;
+    }
+    return false;
   }
 
   /**
@@ -861,10 +1045,35 @@ export class WebMusic implements MusicPort {
       this.prefetchTriggered = true;
       this.schedulePrefetch();
     }
-    for (const t of this.tracks.values()) {
-      if (t.hold && !t.ready && !t.failed && !t.unloaded) return true;
+    return this.hasActiveHold();
+  }
+
+  /** Promotes and holds a pending track handle until its fetch/decode settles. */
+  holdHandle(handle: number): void {
+    const t = this.tracks.get(handle);
+    if (t) this.holdTrack(handle, t);
+  }
+
+  /** True only when `handle` is live and its audio bytes have finished fetching and decoding. */
+  isReady(handle: number): boolean {
+    const t = this.tracks.get(handle);
+    if (!t || !t.ready || t.failed || t.unloaded) return false;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return false;
     }
-    return false;
+    return true;
+  }
+
+  /** True when `handle` is live and its bytes are still fetching or decoding. */
+  isPending(handle: number): boolean {
+    const t = this.tracks.get(handle);
+    if (!t || t.ready || t.failed || t.unloaded) return false;
+    if (this.hasQueuedPlayback()) {
+      this.syncLogical();
+      if (t.logical?.unloaded) return false;
+    }
+    return true;
   }
 
   private holdTrack(handle: number, t: ActiveTrack): void {
@@ -873,7 +1082,9 @@ export class WebMusic implements MusicPort {
     if (!t.loadStarted && t.entry) {
       const idx = this.loadQueue.findIndex((item) => item.handle === handle);
       if (idx >= 0) this.loadQueue.splice(idx, 1);
-      void this.startTrackLoad(handle, t, t.entry);
+      void this.startTrackLoad(handle, t, t.entry).finally(() => {
+        this.drainFetchQueue();
+      });
     }
   }
 
@@ -882,7 +1093,12 @@ export class WebMusic implements MusicPort {
     for (const item of this.loadQueue) queued.add(item.entry.file);
     for (const entry of this.prefetchQueue) queued.add(entry.file);
     for (const entry of this.manifestOrder) {
-      if (this.assets.has(musicBaseKey(entry.file)) || this.inflight.has(entry.file) || queued.has(entry.file)) {
+      if (
+        this.assets.has(musicBaseKey(entry.file)) ||
+        this.inflight.has(entry.file) ||
+        this.attemptedFiles.has(entry.file) ||
+        queued.has(entry.file)
+      ) {
         continue;
       }
       this.prefetchQueue.push(entry);
@@ -892,26 +1108,37 @@ export class WebMusic implements MusicPort {
   }
 
   private drainFetchQueue(): void {
-    if (this.closed || this.bgFetching) return;
-    while (this.loadQueue.length > 0) {
-      const item = this.loadQueue.shift()!;
-      if (item.track.unloaded || item.track.failed || item.track.ready || item.track.loadStarted) continue;
-      this.bgFetching = true;
-      void this.startTrackLoad(item.handle, item.track, item.entry).finally(() => {
-        this.bgFetching = false;
-        this.drainFetchQueue();
-      });
-      return;
+    if (this.closed) return;
+    if (!this.loadFetching) {
+      while (this.loadQueue.length > 0) {
+        const item = this.loadQueue.shift()!;
+        if (item.track.unloaded || item.track.failed || item.track.ready || item.track.loadStarted) continue;
+        this.loadFetching = true;
+        void this.startTrackLoad(item.handle, item.track, item.entry).finally(() => {
+          this.loadFetching = false;
+          this.drainFetchQueue();
+        });
+        break;
+      }
     }
-    while (this.prefetchQueue.length > 0) {
-      const entry = this.prefetchQueue.shift()!;
-      if (this.assets.has(musicBaseKey(entry.file)) || this.inflight.has(entry.file)) continue;
-      this.bgFetching = true;
-      void this.prefetchEntry(entry).finally(() => {
-        this.bgFetching = false;
-        this.drainFetchQueue();
-      });
-      return;
+    // Launch speculative background prefetches only when no explicit load or held track is active.
+    if (!this.prefetchFetching && !this.loadFetching && !this.hasActiveHold()) {
+      while (this.prefetchQueue.length > 0) {
+        const entry = this.prefetchQueue.shift()!;
+        if (
+          this.assets.has(musicBaseKey(entry.file)) ||
+          this.inflight.has(entry.file) ||
+          this.attemptedFiles.has(entry.file)
+        ) {
+          continue;
+        }
+        this.prefetchFetching = true;
+        void this.prefetchEntry(entry).finally(() => {
+          this.prefetchFetching = false;
+          this.drainFetchQueue();
+        });
+        break;
+      }
     }
   }
 
@@ -932,14 +1159,24 @@ export class WebMusic implements MusicPort {
     if (!this.openmptPromise) {
       const loader = this.loadOpenMptFn
         ? this.loadOpenMptFn()
-        : loadLibOpenMptFromUrl(this.libopenmptUrl);
+        : loadLibOpenMptFromUrl(
+            this.libopenmptUrl,
+            this.fetchFn,
+            this.stallTimeoutMs,
+            this.maxRetries,
+            !this.customFetch,
+            this.closeController.signal,
+          );
       this.openmptPromise = loader.then(
         (lib) => {
           this.openmpt = lib;
           return lib;
         },
         (err) => {
-          console.warn("libopenmpt could not be loaded:", err);
+          if (!this.closed) {
+            console.warn(`libopenmpt (${this.libopenmptUrl}) could not be loaded:`, err);
+            this.onLoadError?.(this.libopenmptUrl, err);
+          }
           this.openmptPromise = null;
           return null;
         },
@@ -953,16 +1190,22 @@ export class WebMusic implements MusicPort {
     if (existing) return Promise.resolve(existing);
     let pending = this.inflight.get(entry.file);
     if (!pending) {
+      this.attemptedFiles.add(entry.file);
       pending = (async () => {
         try {
-          const res = await this.fetchFn(entry.url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const buf = await res.arrayBuffer();
+          const bytes = await fetchBytesWithRetry(
+            entry.url,
+            this.fetchFn,
+            this.stallTimeoutMs,
+            this.maxRetries,
+            this.closeController.signal,
+          );
+          if (this.closed) return null;
           let asset: PreloadedMusicAsset | null = null;
           if (entry.kind === "module") {
-            asset = { kind: "module", bytes: new Uint8Array(buf), file: entry.file };
+            asset = { kind: "module", bytes, file: entry.file };
           } else if (entry.kind === "stream" && this.context) {
-            const decoded = await this.context.decodeAudioData(buf.slice(0));
+            const decoded = await this.context.decodeAudioData(bytes.slice().buffer);
             asset = { kind: "stream", buffer: decoded, file: entry.file };
           }
           if (asset) {
@@ -970,7 +1213,10 @@ export class WebMusic implements MusicPort {
           }
           return asset;
         } catch (error) {
-          console.warn(`Music ${entry.file} could not be loaded:`, error);
+          if (!this.closed) {
+            console.warn(`Music ${entry.name} (${entry.url}) could not be loaded:`, error);
+            this.onLoadError?.(entry.url, error);
+          }
           return null;
         } finally {
           this.inflight.delete(entry.file);
@@ -1058,6 +1304,11 @@ export class WebMusic implements MusicPort {
     this.spectrumDirty = true;
   }
 
+  /**
+   * True while `handle` refers to a live track (ready or still fetching/decoding) and has not
+   * failed or been unloaded — matches Game Maker's synchronous `load()` contract. Use `isReady()`
+   * / `isPending()` when distinguishing fetched/decoded tracks from pending loads.
+   */
   isLoaded(handle: number): boolean {
     const t = this.tracks.get(handle);
     if (!t || t.failed || t.unloaded) return false;
@@ -1533,6 +1784,7 @@ export class WebMusic implements MusicPort {
       t.mod.setPositionOrderRow(order, 0);
     } else {
       t.pendingOrder = order;
+      t.streamOffset = 0;
       this.holdTrack(handle, t);
     }
   }
@@ -1553,38 +1805,46 @@ export class WebMusic implements MusicPort {
 
   getBpm(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 125;
+    if (!t || t.failed || t.unloaded) return 125;
+    if (!t.ready && t.meta?.bpm === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getCurrentBpm() : (t.meta?.bpm ?? 125);
   }
 
   getSpeed(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 6;
+    if (!t || t.failed || t.unloaded) return 6;
+    if (!t.ready && t.meta?.speed === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getCurrentSpeed() : (t.meta?.speed ?? 6);
   }
 
   getNumOrders(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 0;
+    if (!t || t.failed || t.unloaded) return 0;
+    if (!t.ready && t.meta?.numOrders === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getNumOrders() : (t.meta?.numOrders ?? 0);
   }
 
   getNumPatterns(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 0;
+    if (!t || t.failed || t.unloaded) return 0;
+    if (!t.ready && t.meta?.numPatterns === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getNumPatterns() : (t.meta?.numPatterns ?? 0);
   }
 
   getNumChannels(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 0;
+    if (!t || t.failed || t.unloaded) return 0;
+    if (!t.ready && t.meta?.numChannels === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getNumChannels() : (t.meta?.numChannels ?? 0);
   }
 
   getSpectrum(band: number, channel = -1, window: number = SPECTRUM_WINDOW.HAMMING): number {
+    let anyReadyPlaying = false;
     for (const [h, t] of this.tracks) {
-      if (t.playing && !t.paused && !t.ready && !t.failed && !t.unloaded) {
-        this.holdTrack(h, t);
+      if (t.unloaded || t.failed) continue;
+      if (t.playing && !t.paused) {
+        if (!t.ready) this.holdTrack(h, t);
+        else anyReadyPlaying = true;
       }
     }
     if (!this.analyserLeft) return 0;
@@ -1596,13 +1856,18 @@ export class WebMusic implements MusicPort {
       if (master <= 0) return 0;
       let anyPlaying = false;
       for (const t of this.tracks.values()) {
+        if (t.failed || t.unloaded) continue;
         const l = t.logical;
-        if (l ? !l.unloaded && l.playing && !l.paused : t.playing && !t.paused) {
+        if (l ? !l.unloaded && l.playing && !l.paused && t.ready : t.playing && !t.paused && t.ready) {
           anyPlaying = true;
           break;
         }
       }
-      if (!anyPlaying) return 0;
+      if (this.tracks.size > 0 && !anyPlaying) return 0;
+    } else if (this.tracks.size > 0 && !anyReadyPlaying) {
+      // Never return stale samples left in the AnalyserNode ring buffer from a previously stopped
+      // track when no ready track is currently playing (e.g. on the step that starts a hold).
+      return 0;
     }
     const now = this.context ? this.context.currentTime : 0;
     if (this.spectrumDirty || now !== this.spectrumTime) {
@@ -1647,7 +1912,9 @@ export class WebMusic implements MusicPort {
     if (dtSeconds <= 0) return;
     this.spectrumDirty = true;
     for (const t of this.tracks.values()) {
-      if (t.fading) {
+      // Advance fades on ready (already-playing) tracks even while another track holds,
+      // while deferring a held track's own fade until its audio starts playing.
+      if (t.fading && (!t.hold || t.ready)) {
         t.fadeElapsed += dtSeconds;
         if (t.fadeElapsed >= t.fadeDuration) {
           t.volume = t.fadeTarget;
@@ -1658,8 +1925,8 @@ export class WebMusic implements MusicPort {
         }
         if (t.gain) t.gain.gain.value = t.volume;
       }
-      // In headless tests (no AudioContext), step libopenmpt directly so order, row, position and
-      // end-of-track progress deterministically with game steps.
+      // In headless tests (no AudioContext), step ready tracks directly so order, row, position
+      // and end-of-track progress deterministically with game steps.
       if (!this.context && t.playing && !t.paused && t.mod) {
         let remaining = Math.max(1, Math.round(dtSeconds * t.frequency));
         while (remaining > 0 && t.playing) {
@@ -1672,6 +1939,22 @@ export class WebMusic implements MusicPort {
           }
           remaining -= rendered;
         }
+      } else if (!this.context && t.playing && !t.paused && t.asset?.kind === "stream") {
+        const dur = t.asset.buffer.duration;
+        const next = t.streamOffset + dtSeconds * (t.frequency / 44100);
+        if (dur > 0) {
+          if (t.loop) {
+            t.streamOffset = next % dur;
+          } else if (next >= dur) {
+            t.streamOffset = 0;
+            t.playing = false;
+            t.paused = false;
+          } else {
+            t.streamOffset = next;
+          }
+        } else {
+          t.streamOffset = next;
+        }
       }
     }
     if (this.pendingActions === 0 && (this.pendingWaitMsFn?.() ?? 0) === 0) {
@@ -1681,10 +1964,12 @@ export class WebMusic implements MusicPort {
 
   close(): void {
     this.closed = true;
+    this.closeController.abort(new MusicFetchError("Closed", false));
     this.defer = null;
     this.pendingWaitMsFn = null;
     this.pendingActions = 0;
-    this.bgFetching = false;
+    this.loadFetching = false;
+    this.prefetchFetching = false;
     this.loadQueue.length = 0;
     this.prefetchQueue.length = 0;
     this.clearLogical();
@@ -1700,19 +1985,22 @@ export class WebMusic implements MusicPort {
 
   getPatternLength(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 0;
+    if (!t || t.failed || t.unloaded) return 0;
+    if (!t.ready && t.meta?.firstPatternRows === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getPatternNumRows(t.mod.getCurrentPattern()) : (t.meta?.firstPatternRows ?? 0);
   }
 
   getNumInstruments(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 0;
+    if (!t || t.failed || t.unloaded) return 0;
+    if (!t.ready && t.meta?.numInstruments === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getNumInstruments() : (t.meta?.numInstruments ?? 0);
   }
 
   getNumSamples(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 0;
+    if (!t || t.failed || t.unloaded) return 0;
+    if (!t.ready && t.meta?.numSamples === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getNumSamples() : (t.meta?.numSamples ?? 0);
   }
 
@@ -1740,7 +2028,8 @@ export class WebMusic implements MusicPort {
 
   getType(handle: number): number {
     const t = this.tracks.get(handle);
-    if (!t) return 0;
+    if (!t || t.failed || t.unloaded) return 0;
+    if (!t.ready && t.meta?.type === undefined) this.holdTrack(handle, t);
     return t.mod ? t.mod.getType() : (t.meta?.type ?? 0);
   }
 

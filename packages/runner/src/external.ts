@@ -280,10 +280,18 @@ export class ExternalState {
         }
         return this.bgmUnloadSong(song);
       }
-      case "bgm_IsLoadedById":
-        return this.bgmResolveId(int(args, 0)) ? 1 : 0;
-      case "bgm_IsLoadedByFname":
-        return this.bgmResolveFname(str(args, 0)) ? 1 : 0;
+      case "bgm_IsLoadedById": {
+        const song = this.bgmResolveId(int(args, 0));
+        if (!song) return 0;
+        (this.music as { holdHandle?: (h: number) => void }).holdHandle?.(song.handle);
+        return 1;
+      }
+      case "bgm_IsLoadedByFname": {
+        const song = this.bgmResolveFname(str(args, 0));
+        if (!song) return 0;
+        (this.music as { holdHandle?: (h: number) => void }).holdHandle?.(song.handle);
+        return 1;
+      }
       case "bgm_PlayById": {
         const id = int(args, 0);
         const song = this.bgmResolveId(id);
@@ -574,7 +582,11 @@ export class ExternalState {
         const slot = int(args, 0);
         const fname = str(args, 1);
         const prev = this.jbfmodSlots.get(slot);
-        if (prev) this.music.unload(prev.handle);
+        if (prev) {
+          this.music.unload(prev.handle);
+          this.jbfmodSlots.delete(slot);
+          if (this.jbfmodCurrentSlot === slot) this.jbfmodCurrentSlot = -1;
+        }
         const handle = this.music.load(fname);
         if (handle <= 0) {
           this.jbfmodLastErrorCode = 1;
@@ -673,8 +685,12 @@ export class ExternalState {
       }
       case "GetCurrentSong":
         return this.jbfmodCurrentSlot;
-      case "GetSongExists":
-        return this.jbfmodSlots.has(int(args, 0)) ? 1 : 0;
+      case "GetSongExists": {
+        const entry = this.jbfmodSlots.get(int(args, 0));
+        if (!entry) return 0;
+        (this.music as { holdHandle?: (h: number) => void }).holdHandle?.(entry.handle);
+        return 1;
+      }
       case "GetName":
         return this.jbfmodSlots.get(int(args, 0))?.name ?? "";
       case "GetNumOrders": {
@@ -866,7 +882,14 @@ export class ExternalState {
         const flags = int(args, 1);
         const soundIndex = int(args, 3);
         const prev = this.sxmsSounds.get(soundIndex);
-        if (prev) this.music.unload(prev.handle);
+        if (prev) {
+          this.music.unload(prev.handle);
+          this.sxmsSounds.delete(soundIndex);
+          for (const [ch, idx] of this.sxmsChannels) {
+            if (idx === soundIndex) this.sxmsChannels.delete(ch);
+          }
+          this.sxmsSpectrum = [];
+        }
         const handle = this.music.load(fname);
         if (handle <= 0) return 0;
         // FMOD_LOOP_OFF = 1
@@ -880,6 +903,10 @@ export class ExternalState {
         if (s) {
           this.music.unload(s.handle);
           this.sxmsSounds.delete(idx);
+          for (const [ch, sIdx] of this.sxmsChannels) {
+            if (sIdx === idx) this.sxmsChannels.delete(ch);
+          }
+          this.sxmsSpectrum = [];
         }
         return 1;
       }
@@ -901,6 +928,12 @@ export class ExternalState {
         const s = this.sxmsSounds.get(soundIndex);
         if (!s) return -1;
         const ch = reqCh < 0 ? this.sxmsNextChannel++ : reqCh;
+        const prevSoundIdx = this.sxmsChannels.get(ch);
+        if (prevSoundIdx !== undefined && prevSoundIdx !== soundIndex) {
+          const prevH = this.sxmsSounds.get(prevSoundIdx)?.handle;
+          if (prevH) this.music.stop(prevH);
+        }
+        this.sxmsSpectrum = [];
         this.sxmsChannels.set(ch, soundIndex);
         this.music.play(s.handle, s.loopCount !== 0);
         if (paused) this.music.pause(s.handle);
@@ -909,6 +942,7 @@ export class ExternalState {
       case "sxfmod_channel_stop": {
         const h = this.sxmsChannelHandle(int(args, 0));
         if (h) this.music.stop(h);
+        this.sxmsSpectrum = [];
         return 1;
       }
       case "sxfmod_channel_setPaused": {

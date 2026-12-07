@@ -325,7 +325,9 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     last = now;
     try {
       if (music.isWaiting()) {
-        // Hold game and presentation while a required music track is still fetching/decoding.
+        // Hold game and presentation while a required music track is still fetching/decoding,
+        // while keeping already-playing tracks' fades advancing in real time.
+        music.tick(dtMs / 1000);
       } else {
         frameLoop.tick(dtMs, loopHooks);
       }
