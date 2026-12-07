@@ -5,6 +5,15 @@
   "dependencies": {
     "@cactusquid/runner": "workspace:*",
     "@cactusquid/web": "workspace:*",
+    "@cactusquid/ad-nauseam-2": "workspace:*",
+    "@cactusquid/stench-mechanics": "workspace:*",
+    "@cactusquid/protoganda-2": "workspace:*",
+    "@cactusquid/shotgun-ninja": "workspace:*",
+    "@cactusquid/ultra-mission": "workspace:*",
+    "@cactusquid/burn-the-trash": "workspace:*",
+    "@cactusquid/gamma-iv": "workspace:*",
+    "@cactusquid/dear-agent": "workspace:*",
+    "@cactusquid/minubeat": "workspace:*",
     "@cactusquid/ted-s-wet-adventure": "workspace:*",
     "@cactusquid/hot-throttle": "workspace:*"
   }

@@ -15,14 +15,104 @@
         "typescript": "^7",
       },
     },
+    "apps/ad-nauseam-2": {
+      "name": "@cactusquid/ad-nauseam-2",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/burn-the-trash": {
+      "name": "@cactusquid/burn-the-trash",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/dear-agent": {
+      "name": "@cactusquid/dear-agent",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/gamma-iv": {
+      "name": "@cactusquid/gamma-iv",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/hot-throttle": {
       "name": "@cactusquid/hot-throttle",
       "dependencies": {
         "@cactusquid/flixel": "workspace:*",
       },
     },
+    "apps/minubeat": {
+      "name": "@cactusquid/minubeat",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/protoganda-2": {
+      "name": "@cactusquid/protoganda-2",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/shotgun-ninja": {
+      "name": "@cactusquid/shotgun-ninja",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/stench-mechanics": {
+      "name": "@cactusquid/stench-mechanics",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
     "apps/ted-s-wet-adventure": {
       "name": "@cactusquid/ted-s-wet-adventure",
+      "dependencies": {
+        "@cactusquid/runner": "workspace:*",
+        "@cactusquid/web": "workspace:*",
+      },
+      "devDependencies": {
+        "@cactusquid/pack": "workspace:*",
+      },
+    },
+    "apps/ultra-mission": {
+      "name": "@cactusquid/ultra-mission",
       "dependencies": {
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/web": "workspace:*",
@@ -59,27 +149,54 @@
     "site": {
       "name": "@cactusquid/site",
       "dependencies": {
+        "@cactusquid/ad-nauseam-2": "workspace:*",
+        "@cactusquid/burn-the-trash": "workspace:*",
+        "@cactusquid/dear-agent": "workspace:*",
+        "@cactusquid/gamma-iv": "workspace:*",
         "@cactusquid/hot-throttle": "workspace:*",
+        "@cactusquid/minubeat": "workspace:*",
+        "@cactusquid/protoganda-2": "workspace:*",
         "@cactusquid/runner": "workspace:*",
+        "@cactusquid/shotgun-ninja": "workspace:*",
+        "@cactusquid/stench-mechanics": "workspace:*",
         "@cactusquid/ted-s-wet-adventure": "workspace:*",
+        "@cactusquid/ultra-mission": "workspace:*",
         "@cactusquid/web": "workspace:*",
       },
     },
   },
   "packages": {
+    "@cactusquid/ad-nauseam-2": ["@cactusquid/ad-nauseam-2@workspace:apps/ad-nauseam-2"],
+
+    "@cactusquid/burn-the-trash": ["@cactusquid/burn-the-trash@workspace:apps/burn-the-trash"],
+
+    "@cactusquid/dear-agent": ["@cactusquid/dear-agent@workspace:apps/dear-agent"],
+
     "@cactusquid/flixel": ["@cactusquid/flixel@workspace:packages/flixel"],
+
+    "@cactusquid/gamma-iv": ["@cactusquid/gamma-iv@workspace:apps/gamma-iv"],
 
     "@cactusquid/gml": ["@cactusquid/gml@workspace:packages/gml"],
 
     "@cactusquid/hot-throttle": ["@cactusquid/hot-throttle@workspace:apps/hot-throttle"],
 
+    "@cactusquid/minubeat": ["@cactusquid/minubeat@workspace:apps/minubeat"],
+
     "@cactusquid/pack": ["@cactusquid/pack@workspace:packages/pack"],
+
+    "@cactusquid/protoganda-2": ["@cactusquid/protoganda-2@workspace:apps/protoganda-2"],
 
     "@cactusquid/runner": ["@cactusquid/runner@workspace:packages/runner"],
 
+    "@cactusquid/shotgun-ninja": ["@cactusquid/shotgun-ninja@workspace:apps/shotgun-ninja"],
+
     "@cactusquid/site": ["@cactusquid/site@workspace:site"],
 
+    "@cactusquid/stench-mechanics": ["@cactusquid/stench-mechanics@workspace:apps/stench-mechanics"],
+
     "@cactusquid/ted-s-wet-adventure": ["@cactusquid/ted-s-wet-adventure@workspace:apps/ted-s-wet-adventure"],
+
+    "@cactusquid/ultra-mission": ["@cactusquid/ultra-mission@workspace:apps/ultra-mission"],
 
     "@cactusquid/web": ["@cactusquid/web@workspace:packages/web"],
 
