@@ -3,6 +3,7 @@ import {
   expectLauncherResumed,
   MB_LEFT,
   MB_RIGHT,
+  readStoredFile,
   selectAndLaunch,
   startLauncher,
   VK_DOWN,
@@ -38,86 +39,189 @@ function setupProfileAndStartKeyboard(c: LaunchedChild): void {
   expect(c.one("player_keyboard")).toBeDefined();
 }
 
+// GML verified: retro is a single-room endless arena (no final wave, boss, or win state).
+// Difficulty scales via gameplay.level from 60 down to a hard floor of 10 (-0.25/kill, 200 kills),
+// and weapon upgrades top out at powerup=2 (triple spread shot, 4 missiles, max 5000 bullets).
 describe("cactus-arcade: retro (bundle-only)", () => {
-  test("natural progression: profile creation, keyboard controls, shooting/missiles, scoring, death saving highscore, and quitting to launcher", () => {
+  test("natural progression: profile creation, all 3 music tracks, plays to difficulty floor (level=10) & max weapon tier (powerup=2), dies saving retro2.bh to title, and quits to launcher", () => {
     const { launcher, gfx, host } = startLauncher(1);
     const c = selectAndLaunch(launcher, gfx, host, "retro", 1);
 
-    setupProfileAndStartKeyboard(c);
+    expect(c.room()).toBe("gameplay");
+    expect(c.one("setup_profile")).toBeDefined();
+    for (const ch of "CACTUS") c.tap(ch.charCodeAt(0), ch);
+    c.tap(VK_ENTER);
+    expect(c.one("setup_profile")).toBeUndefined();
     const gp = c.one("gameplay")!;
-    const p = c.one("player_keyboard")!;
+    expect(gp).toBeDefined();
+    expect(c.game.globals.playername).toBe("CACTUS");
 
-    // Verify movement left/right.
-    const x0 = p.x;
-    c.game.keyDown(VK_RIGHT);
-    c.steps(15);
-    c.game.keyUp(VK_RIGHT);
-    expect(p.x).toBeGreaterThan(x0);
+    // Cycle MUSIC option (select=2) twice so all 3 module tracks load cleanly.
+    c.tap(VK_DOWN);
+    c.tap(VK_DOWN);
+    expect(gp.vars.select).toBe(2);
+    c.tap(VK_ENTER);
+    c.tap(VK_ENTER);
+    expect([...new Set(c.music.loaded)].sort()).toEqual(["c64_v2.mod", "death.xm", "digitalb.mod"]);
+    expect(c.music.failedLoads).toEqual([]);
 
-    // Verify bullets (Z) and missiles (X) fire.
-    c.game.keyDown(VK_Z);
-    c.steps(8);
-    c.game.keyUp(VK_Z);
-    expect(c.all("bullet").length).toBeGreaterThan(0);
+    // Return to START GAME (select=0) with default MOUSE controls -> spawns player_mouse.
+    c.tap(VK_UP);
+    c.tap(VK_UP);
+    expect(gp.vars.select).toBe(0);
+    expect(gp.vars.controls).toBe(0);
+    c.tap(VK_ENTER);
+    expect(c.one("player_mouse")).toBeDefined();
 
-    c.tap(VK_X);
-    expect(c.all("missile").length).toBeGreaterThan(0);
-
-    // Aim at enemies high on screen and dodge low ones until score rises while alive.
+    // Play continuously by input alone to both hard caps:
+    // - gameplay.level === 10 (max enemy spawn rate, speed, and HP after 200 kills)
+    // - player_mouse.powerup === 2 (max weapon tier: triple spread shot + 4 missiles per shot)
+    const midX = c.game.window.displayWidth / 2;
+    const seenEnemies = new Set<string>();
+    let minLevel = Number(gp.vars.level);
+    let maxPowerup = 0;
+    let maxUlevel = 0;
     let maxScore = 0;
-    for (let s = 0; s < 3000; s++) {
-      const pl = c.one("player_keyboard");
+    let firedTier2Spread = false;
+    let firedTier2Missiles = false;
+
+    for (let s = 0; s < 40000 && !c.game.ended; s++) {
+      const pl = c.one("player_mouse");
       if (!pl) break;
-      const enemies = c.all("enemy1").concat(c.all("enemy2"), c.all("enemy3"));
-      const danger = enemies.find((e) => e.y > 380 && Math.abs(e.x - pl.x) < 60);
-      const target = enemies.find((e) => e.y <= 380);
-      c.game.keyUp(VK_LEFT);
-      c.game.keyUp(VK_RIGHT);
-      if (danger) {
-        if (pl.x <= danger.x) c.game.keyDown(VK_LEFT);
-        else c.game.keyDown(VK_RIGHT);
-      } else if (target) {
-        if (pl.x < target.x - 10) c.game.keyDown(VK_RIGHT);
-        else if (pl.x > target.x + 10) c.game.keyDown(VK_LEFT);
+      const lv = Number(gp.vars.level);
+      minLevel = Math.min(minLevel, lv);
+      const pw = Number(pl.vars.powerup ?? 0);
+      maxPowerup = Math.max(maxPowerup, pw);
+      maxUlevel = Math.max(maxUlevel, Number(gp.vars.ulevel ?? 0));
+      maxScore = Math.max(maxScore, Number(gp.vars.gamescore ?? 0));
+      for (const name of ["enemy1", "enemy2", "enemy3"]) {
+        if (c.all(name).length > 0) seenEnemies.add(name);
       }
-      if (s % 4 < 2) c.game.keyDown(VK_Z);
-      else c.game.keyUp(VK_Z);
-      if (s % 55 === 0) c.tap(VK_X);
+      if (lv <= 10 && pw >= 2 && firedTier2Spread && firedTier2Missiles && seenEnemies.size === 3) break;
+
+      const enemies = [...c.all("enemy1"), ...c.all("enemy2"), ...c.all("enemy3")];
+      const pickup = c.one("upgrade") ?? c.one("pu");
+
+      const colSafe = (x: number, horizon = 35) => {
+        let safe = horizon;
+        for (const e of enemies) {
+          if (Math.abs(e.x - x) >= 54) continue;
+          if (e.y > pl.y + 48) continue;
+          if (e.y >= pl.y - 48) return 0;
+          const tHit = (pl.y - 48 - e.y) / Math.max(0.1, e.vspeed);
+          if (tHit < safe) safe = tHit;
+        }
+        return safe;
+      };
+
+      const shootable = enemies.filter((e) => e.y > 0 && e.y <= pl.y - 160).sort((a, b) => b.y - a.y);
+      const wantX = pickup
+        ? Math.max(48, Math.min(752, pickup.x))
+        : shootable[0]
+          ? Math.max(100, Math.min(700, shootable[0].x))
+          : 400;
+
+      let targetX = wantX;
+      const reqSafe = pickup ? 12 : 32;
+      if (colSafe(targetX, reqSafe) < reqSafe) {
+        let bestCol = pl.x;
+        let bestScore = -1e9;
+        for (let cx = 48; cx <= 752; cx += 16) {
+          const sCol = colSafe(cx, 35);
+          const score = sCol * 100 - Math.abs(cx - wantX) * 0.5 - Math.abs(cx - pl.x) * 0.8;
+          if (score > bestScore) {
+            bestScore = score;
+            bestCol = cx;
+          }
+        }
+        targetX = bestCol;
+      }
+
+      let bestVx = 0;
+      let bestSafe = -1;
+      let bestDist = 1e9;
+      for (let candVx = -10; candVx <= 10; candVx += 2) {
+        const x = pl.x + candVx;
+        if (x < 32 || x > 768) continue;
+        const sStep = Math.min(12, colSafe(x, 12));
+        const dist = Math.abs(x - targetX);
+        if (sStep > bestSafe || (sStep === bestSafe && dist < bestDist)) {
+          bestSafe = sStep;
+          bestDist = dist;
+          bestVx = candVx;
+        }
+      }
+
+      const deltaVx = bestVx - pl.hspeed;
+      c.game.mouseMove(midX + deltaVx * 30, 300);
+
+      const mag = Number(pl.vars.mag ?? 0);
+      const missileCost = pw === 0 ? 50 : pw === 1 ? 100 : 250;
+      const missileCap = pw === 0 ? 4 : pw === 1 ? 9 : 21;
+
+      if (pw === 2 && !firedTier2Spread && Number(pl.vars.reload ?? 0) === 0 && mag > 10) {
+        const before = c.all("bullet").length;
+        c.game.mouseDown(MB_LEFT);
+        c.game.step();
+        c.game.mouseUp(MB_LEFT);
+        if (c.all("bullet").length >= before + 3) firedTier2Spread = true;
+        continue;
+      }
+      if (enemies.length > 0 && mag > missileCost + 10 && c.all("missile").length < missileCap) {
+        const mBefore = c.all("missile").length;
+        c.game.mouseUp(MB_LEFT);
+        c.game.mouseDown(MB_RIGHT);
+        c.game.step();
+        c.game.mouseUp(MB_RIGHT);
+        if (pw === 2 && c.all("missile").length >= mBefore + 4) firedTier2Missiles = true;
+        continue;
+      }
+      const alignedEnemy = enemies.some((e) => e.y > 0 && e.y < pl.y - 30 && Math.abs(e.x - pl.x) < 26);
+      if (alignedEnemy && mag > missileCost + 30) c.game.mouseDown(MB_LEFT);
+      else c.game.mouseUp(MB_LEFT);
       c.game.step();
-      const sc = Number(gp.vars.gamescore ?? 0);
-      if (sc > maxScore) maxScore = sc;
-      if (maxScore >= 100) break;
     }
-    c.game.keyUp(VK_LEFT);
-    c.game.keyUp(VK_RIGHT);
-    c.game.keyUp(VK_Z);
-    expect(c.one("player_keyboard")).toBeDefined();
-    expect(maxScore).toBeGreaterThanOrEqual(100);
+    c.game.mouseUp(MB_LEFT);
+    c.game.mouseUp(MB_RIGHT);
+
+    expect(c.one("player_mouse")).toBeDefined();
+    expect([...seenEnemies].sort()).toEqual(["enemy1", "enemy2", "enemy3"]);
+    expect(minLevel).toBe(10);
+    expect(Number(gp.vars.level)).toBe(10);
+    expect(maxPowerup).toBe(2);
+    expect(maxUlevel).toBeGreaterThanOrEqual(11);
+    expect(firedTier2Spread).toBe(true);
+    expect(firedTier2Missiles).toBe(true);
+    expect(maxScore).toBeGreaterThanOrEqual(10000);
     const scoreBeforeDeath = Number(gp.vars.gamescore);
 
-    // Steer into an enemy to lose a life (player_keyboard destroyed -> highscore saved -> back to menu).
+    // Game over: steer into an enemy -> player_mouse destroyed -> saves gamescore*768 into retro2.bh -> returns to menu.
     let died = false;
     for (let s = 0; s < 3000 && !died; s++) {
-      const pl = c.one("player_keyboard");
+      const pl = c.one("player_mouse");
       if (!pl) {
         died = true;
         break;
       }
-      const enemy = c.all("enemy1").concat(c.all("enemy2"), c.all("enemy3"))
+      const enemy = c
+        .all("enemy1")
+        .concat(c.all("enemy2"), c.all("enemy3"))
         .sort((a, b) => b.y - a.y)[0];
-      c.game.keyUp(VK_LEFT);
-      c.game.keyUp(VK_RIGHT);
       if (enemy) {
-        if (pl.x < enemy.x - 4) c.game.keyDown(VK_RIGHT);
-        else if (pl.x > enemy.x + 4) c.game.keyDown(VK_LEFT);
+        const wantVx = Math.max(-10, Math.min(10, enemy.x - pl.x));
+        c.game.mouseMove(midX + (wantVx - pl.hspeed) * 30, 300);
       }
       c.game.step();
     }
-    c.game.keyUp(VK_LEFT);
-    c.game.keyUp(VK_RIGHT);
     expect(died).toBe(true);
-    expect(c.one("player_keyboard")).toBeUndefined();
+    expect(c.one("player_mouse")).toBeUndefined();
     expect(Number(gp.vars.highscore)).toBeGreaterThanOrEqual(scoreBeforeDeath);
+    expect(Number(gp.vars.homing)).toBe(0);
+    expect(Number(gp.vars.time_slow)).toBe(0);
+    expect(Number(gp.vars.bounce)).toBe(0);
+    const savedRaw = readStoredFile(c.storage, "retro2.bh");
+    expect(savedRaw).not.toBeNull();
+    expect(savedRaw!.split(/\r?\n/)[0]).toBe(String(Number(gp.vars.highscore) * 768));
 
     // Quit via menu QUIT option (select=5) and verify launcher resumes.
     for (let k = 0; k < 6 && Number(gp.vars.select) !== 5; k++) c.tap(VK_DOWN);
