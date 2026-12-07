@@ -13,7 +13,7 @@
 // and `<folder>/log.txt` (console errors and the page's error text). `sheets/<n>.png` puts them side
 // by side, six games to a sheet (thumbnail, title, play), and `sheets/index.txt` names the rows.
 // Chrome is found in $CHROME or on the PATH.
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, normalize, relative, resolve, sep } from "node:path";
 import { decodePng, encodePng, findDumps, writePack } from "@cactusquid/pack";
@@ -235,7 +235,11 @@ async function main(): Promise<void> {
         for (let target = queue.shift(); target; target = queue.shift()) await capture(target);
       }),
     );
-    writeSheets(outDir, targets.map((target) => target.name));
+    // The sheets cover every capture in the folder, so a run on one game refreshes them instead of replacing them.
+    const order = new Map(catalogue.map((game, index) => [game.folder, index]));
+    const rank = (name: string) => order.get(name.split("__")[0]!) ?? order.size;
+    const captured = readdirSync(outDir).filter((name) => existsSync(join(outDir, name, "title.png")));
+    writeSheets(outDir, captured.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)));
   } finally {
     chrome.kill();
     server.stop(true);
