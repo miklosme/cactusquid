@@ -1,6 +1,7 @@
 import { inverseViewPoint, transformViewPoint } from "../input.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
-import { gmString, NotImplemented, toInt, toNumber, type Value } from "../values.ts";
+import { setterKeyCode, setterMouseButton, setterString } from "../setters.ts";
+import { NotImplemented, toInt, toNumber, type Value } from "../values.ts";
 
 const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
 const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
@@ -87,14 +88,38 @@ export const functions: Record<string, Builtin> = {
 };
 
 export const globalVars: Record<string, GlobalVar> = {
-  keyboard_key: { get: (g) => g.input.keyboardKey, set: (g, v) => void (g.input.keyboardKey = toInt(v)) },
-  keyboard_lastkey: { get: (g) => g.input.keyboardLastKey, set: (g, v) => void (g.input.keyboardLastKey = toInt(v)) },
-  keyboard_lastchar: { get: (g) => g.input.keyboardLastChar, set: (g, v) => void (g.input.keyboardLastChar = gmString(v)) },
-  keyboard_string: { get: (g) => g.input.keyboardString, set: (g, v) => void (g.input.keyboardString = gmString(v)) },
+  keyboard_key: {
+    get: (g) => g.input.keyboardKey,
+    set: (g, v) => {
+      const code = setterKeyCode(v);
+      if (code !== null) g.input.keyboardKey = code;
+    },
+  },
+  keyboard_lastkey: {
+    get: (g) => g.input.keyboardLastKey,
+    set: (g, v) => {
+      const code = setterKeyCode(v);
+      if (code !== null) g.input.keyboardLastKey = code;
+    },
+  },
+  keyboard_lastchar: { get: (g) => g.input.keyboardLastChar, set: (g, v) => void (g.input.keyboardLastChar = setterString(v)) },
+  keyboard_string: { get: (g) => g.input.keyboardString, set: (g, v) => void (g.input.keyboardString = setterString(v)) },
   mouse_x: { get: (g) => g.mouseRoomPos()[0] },
   mouse_y: { get: (g) => g.mouseRoomPos()[1] },
-  mouse_button: { get: (g) => g.input.mouseButton, set: (g, v) => void (g.input.mouseButton = toInt(v)) },
-  mouse_lastbutton: { get: (g) => g.input.mouseLastButton, set: (g, v) => void (g.input.mouseLastButton = toInt(v)) },
+  mouse_button: {
+    get: (g) => g.input.mouseButton,
+    set: (g, v) => {
+      const mb = setterMouseButton(v);
+      if (mb !== null) g.input.mouseButton = mb;
+    },
+  },
+  mouse_lastbutton: {
+    get: (g) => g.input.mouseLastButton,
+    set: (g, v) => {
+      const mb = setterMouseButton(v);
+      if (mb !== null) g.input.mouseLastButton = mb;
+    },
+  },
 };
 
 export const constants: [string, Value][] = [

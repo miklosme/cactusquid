@@ -1,4 +1,5 @@
 import type { Builtin, GlobalVar } from "../interp.ts";
+import { setterBool, setterString } from "../setters.ts";
 import { gmString, toInt, toNumber, truthy, type Value } from "../values.ts";
 
 const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
@@ -49,13 +50,13 @@ export const globalVars: Record<string, GlobalVar> = {
   error_occurred: {
     get: (g) => (g.errorOccurred ? 1 : 0),
     set: (g, v) => {
-      g.errorOccurred = truthy(v);
+      g.errorOccurred = setterBool(v);
     },
   },
   error_last: {
     get: (g) => g.errorLast,
     set: (g, v) => {
-      g.errorLast = gmString(v);
+      g.errorLast = setterString(v);
     },
   },
 };

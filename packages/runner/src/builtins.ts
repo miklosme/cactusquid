@@ -2,6 +2,7 @@ import type { Game } from "./game.ts";
 import type { Instance } from "./instance.ts";
 import { ALL, CMP_EPSILON, GLOBAL, LOCAL, NOONE, OTHER, SELF, type Builtin, type Frame, type GlobalVar, type InstVar } from "./interp.ts";
 import { EV } from "./pack.ts";
+import { setterBool, setterInt, setterReal, setterRoomSpeed, setterString } from "./setters.ts";
 import { GmlError, gmRound, gmString, toInt, toNumber, type Value } from "./values.ts";
 
 /**
@@ -209,13 +210,20 @@ type Field = Exclude<{ [K in keyof Instance]: Instance[K] extends number ? K : n
 const field = (name: Field, stale = false): InstVar => ({
   get: (i) => i[name],
   set: (i, v) => {
-    i[name] = toNumber(v);
+    i[name] = setterReal(v);
+    if (stale) i.bboxStale = true;
+  },
+});
+const intField = (name: Field, stale = false): InstVar => ({
+  get: (i) => i[name],
+  set: (i, v) => {
+    i[name] = setterInt(v);
     if (stale) i.bboxStale = true;
   },
 });
 const flag = (name: "solid" | "visible" | "persistent"): InstVar => ({
   get: (i) => bool(i[name]),
-  set: (i, v) => void (i[name] = toNumber(v) >= 0.5),
+  set: (i, v) => void (i[name] = setterBool(v)),
 });
 const bbox = (name: "bboxLeft" | "bboxRight" | "bboxTop" | "bboxBottom"): InstVar => ({
   get: (i, g) => {
@@ -232,10 +240,10 @@ export const instVars: Record<string, InstVar> = {
   yprevious: field("yprevious"),
   xstart: field("xstart"),
   ystart: field("ystart"),
-  hspeed: { get: (i) => i.hspeed, set: (i, v) => i.setHspeed(toNumber(v)) },
-  vspeed: { get: (i) => i.vspeed, set: (i, v) => i.setVspeed(toNumber(v)) },
-  speed: { get: (i) => i.speed, set: (i, v) => i.setSpeed(toNumber(v)) },
-  direction: { get: (i) => i.direction, set: (i, v) => i.setDirection(toNumber(v)) },
+  hspeed: { get: (i) => i.hspeed, set: (i, v) => i.setHspeed(setterReal(v)) },
+  vspeed: { get: (i) => i.vspeed, set: (i, v) => i.setVspeed(setterReal(v)) },
+  speed: { get: (i) => i.speed, set: (i, v) => i.setSpeed(setterReal(v)) },
+  direction: { get: (i) => i.direction, set: (i, v) => i.setDirection(setterReal(v)) },
   friction: field("friction"),
   gravity: field("gravity"),
   gravity_direction: field("gravity_direction"),
@@ -246,7 +254,7 @@ export const instVars: Record<string, InstVar> = {
     set: (i, v, _g, idx) => {
       const n = Math.max(0, idx);
       if (n > 11) throw new GmlError(`alarm[${n}] does not exist`);
-      i.alarm[n] = toInt(v);
+      i.alarm[n] = setterInt(v);
     },
   },
   solid: flag("solid"),
@@ -257,15 +265,15 @@ export const instVars: Record<string, InstVar> = {
   bbox_right: bbox("bboxRight"),
   bbox_top: bbox("bboxTop"),
   bbox_bottom: bbox("bboxBottom"),
-  sprite_index: field("sprite_index", true),
-  mask_index: field("mask_index", true),
+  sprite_index: intField("sprite_index", true),
+  mask_index: intField("mask_index", true),
   image_index: field("image_index"),
   image_speed: field("image_speed"),
   image_xscale: field("image_xscale", true),
   image_yscale: field("image_yscale", true),
   image_angle: field("image_angle", true),
   image_alpha: field("image_alpha"),
-  image_blend: field("image_blend"),
+  image_blend: intField("image_blend"),
   image_number: { get: (i, g) => spriteOf(i, g)?.frames.length ?? 0 },
   sprite_width: { get: (i, g) => (spriteOf(i, g)?.width ?? 0) * i.image_xscale },
   sprite_height: { get: (i, g) => (spriteOf(i, g)?.height ?? 0) * i.image_yscale },
@@ -279,19 +287,19 @@ const argument = (n: number): GlobalVar => ({
 });
 
 export const globalVars: Record<string, GlobalVar> = {
-  room: { get: (g) => g.room.index, set: (g, v) => g.requestRoom(toInt(v)) },
+  room: { get: (g) => g.room.index, set: (g, v) => g.requestRoom(setterInt(v)) },
   room_first: { get: (g) => g.pack.roomOrder[0] ?? -1 },
   room_last: { get: (g) => g.pack.roomOrder[g.pack.roomOrder.length - 1] ?? -1 },
   room_width: { get: (g) => g.room.width },
   room_height: { get: (g) => g.room.height },
-  room_speed: { get: (g) => g.room.speed, set: (g, v) => void (g.room.speed = toNumber(v)) },
-  room_persistent: { get: (g) => bool(g.room.persistent), set: (g, v) => void (g.room.persistent = toNumber(v) >= 0.5) },
-  room_caption: { get: (g) => g.room.caption, set: (g, v) => void (g.room.caption = gmString(v)) },
-  background_color: { get: (g) => g.room.bgColor, set: (g, v) => void (g.room.bgColor = toInt(v)) },
-  background_showcolor: { get: (g) => bool(g.room.showColor), set: (g, v) => void (g.room.showColor = toNumber(v) >= 0.5) },
-  score: { get: (g) => g.score, set: (g, v) => void (g.score = toNumber(v)) },
-  lives: { get: (g) => g.lives, set: (g, v) => void (g.lives = toNumber(v)) },
-  health: { get: (g) => g.health, set: (g, v) => void (g.health = toNumber(v)) },
+  room_speed: { get: (g) => g.room.speed, set: (g, v) => void (g.room.speed = setterRoomSpeed(v)) },
+  room_persistent: { get: (g) => bool(g.room.persistent), set: (g, v) => void (g.room.persistent = setterBool(v)) },
+  room_caption: { get: (g) => g.room.caption, set: (g, v) => void (g.room.caption = setterString(v)) },
+  background_color: { get: (g) => g.room.bgColor, set: (g, v) => void (g.room.bgColor = setterInt(v)) },
+  background_showcolor: { get: (g) => bool(g.room.showColor), set: (g, v) => void (g.room.showColor = setterBool(v)) },
+  score: { get: (g) => g.score, set: (g, v) => void (g.score = setterInt(v)) },
+  lives: { get: (g) => g.lives, set: (g, v) => void (g.lives = setterInt(v)) },
+  health: { get: (g) => g.health, set: (g, v) => void (g.health = setterReal(v)) },
   fps: { get: (g) => g.room.speed },
   argument: {
     get: (_g, f, idx) => f.ctx.args[Math.max(0, idx)] ?? 0,

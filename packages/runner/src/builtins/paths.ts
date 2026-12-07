@@ -1,4 +1,5 @@
 import type { Builtin, InstVar } from "../interp.ts";
+import { setterInt, setterReal } from "../setters.ts";
 import { GmlError, toInt, toNumber, truthy, type Value } from "../values.ts";
 
 const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
@@ -25,55 +26,55 @@ export const instVars: Record<string, InstVar> = {
   path_position: {
     get: (i) => i.path_position,
     set: (i, v) => {
-      i.path_position = Math.max(0, Math.min(1, toNumber(v)));
+      i.path_position = Math.max(0, Math.min(1, setterReal(v)));
     },
   },
   path_positionprevious: {
     get: (i) => i.path_positionprevious,
     set: (i, v) => {
-      i.path_positionprevious = toNumber(v);
+      i.path_positionprevious = setterReal(v);
     },
   },
   path_speed: {
     get: (i) => i.path_speed,
     set: (i, v) => {
-      i.path_speed = toNumber(v);
+      i.path_speed = setterReal(v);
     },
   },
   path_scale: {
     get: (i) => i.path_scale,
     set: (i, v) => {
-      i.path_scale = toNumber(v);
+      i.path_scale = setterReal(v);
     },
   },
   path_orientation: {
     get: (i) => i.path_orientation,
     set: (i, v) => {
-      i.path_orientation = toNumber(v);
+      i.path_orientation = setterReal(v);
     },
   },
   path_endaction: {
     get: (i) => i.path_endaction,
     set: (i, v) => {
-      i.path_endaction = toInt(v);
+      i.path_endaction = setterInt(v);
     },
   },
   timeline_index: {
     get: (i) => i.timeline_index,
     set: (i, v) => {
-      i.timeline_index = toInt(v);
+      i.timeline_index = setterInt(v);
     },
   },
   timeline_position: {
     get: (i) => i.timeline_position,
     set: (i, v) => {
-      i.timeline_position = toNumber(v);
+      i.timeline_position = setterReal(v);
     },
   },
   timeline_speed: {
     get: (i) => i.timeline_speed,
     set: (i, v) => {
-      i.timeline_speed = toNumber(v);
+      i.timeline_speed = setterReal(v);
     },
   },
 };

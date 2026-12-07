@@ -1,4 +1,5 @@
 import type { Builtin, GlobalVar } from "../interp.ts";
+import { setterInt } from "../setters.ts";
 import { gmString, toInt, toNumber, type Value } from "../values.ts";
 
 const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
@@ -123,7 +124,7 @@ export const functions: Record<string, Builtin> = {
 };
 
 export const globalVars: Record<string, GlobalVar> = {
-  cursor_sprite: { get: (g) => g.window.cursorSprite, set: (g, v) => void (g.window.cursorSprite = toInt(v)) },
+  cursor_sprite: { get: (g) => g.window.cursorSprite, set: (g, v) => void (g.window.cursorSprite = setterInt(v)) },
 };
 
 export const constants: [string, Value][] = [
