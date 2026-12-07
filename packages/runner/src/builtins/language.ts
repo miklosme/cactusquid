@@ -1,14 +1,7 @@
 import { DS_TYPE, dsCmp, dsEq } from "../ds.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
-import { GmlError, gmString, toInt, toNumber, truthy, type Slot, type Value } from "../values.ts";
+import { argInt as int, argNum as num, argStr as str, coerceNum, gmString, truthy, type Slot, type Value } from "../values.ts";
 
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const str = (a: Value[], i: number): string => {
-  const v = a[i] ?? "";
-  if (typeof v !== "string") throw new GmlError(`Expected a string, got ${v}`);
-  return v;
-};
 const bool = (b: boolean): number => (b ? 1 : 0);
 
 const MAX_ARRAY = 32000;
@@ -337,6 +330,7 @@ export const functions: Record<string, Builtin> = {
 
   // ---- string, filename, maths, misc -----------------------------------------------------------
   string_format: (_g, _f, a) => {
+    if (typeof a[0] === "string") return a[0];
     const val = num(a, 0);
     const tot = Math.max(0, int(a, 1));
     const dec = Math.max(0, int(a, 2));
@@ -356,7 +350,7 @@ export const functions: Record<string, Builtin> = {
   logn: (_g, _f, a) => Math.log(num(a, 1)) / Math.log(num(a, 0)),
   median: (_g, _f, a) => {
     if (a.length === 0) return 0;
-    const sorted = a.map((v) => toNumber(v)).sort((x, y) => x - y);
+    const sorted = a.map((v) => coerceNum(v)).sort((x, y) => x - y);
     return sorted[Math.floor(sorted.length / 2)]!;
   },
   clamp: (_g, _f, a) => Math.min(Math.max(num(a, 0), num(a, 1)), num(a, 2)),

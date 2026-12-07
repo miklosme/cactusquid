@@ -41,6 +41,20 @@ export function toInt(v: Value, what?: string): number {
   return gmRound(toNumber(v, what));
 }
 
+/**
+ * Built-in function argument coercion, matching OpenGMK (`gml/kernel.rs` `_arg_into!`,
+ * `gml/value.rs` `From<Value>`): a string where a real/int is expected yields 0, and a real
+ * where a string/bytes is expected yields `""`.
+ */
+export const coerceNum = (v: Value | undefined): number => (typeof v === "number" ? v : 0);
+export const coerceInt = (v: Value | undefined): number => (typeof v === "number" ? gmRound(v) : 0);
+export const coerceStr = (v: Value | undefined): string => (typeof v === "string" ? v : "");
+
+export const argNum = (a: Value[], i: number): number => coerceNum(a[i]);
+export const argInt = (a: Value[], i: number): number => coerceInt(a[i]);
+export const argStr = (a: Value[], i: number): string => coerceStr(a[i]);
+export const argFlag = (a: Value[], i: number): boolean => truthy(a[i] ?? 0);
+
 /** `string(x)`: whole numbers print without decimals, others with two. */
 export function gmString(v: Value): string {
   if (typeof v === "string") return v;

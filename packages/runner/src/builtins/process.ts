@@ -1,5 +1,5 @@
 import type { Builtin } from "../interp.ts";
-import { gmString, toNumber } from "../values.ts";
+import { argFlag as flag, argStr as str } from "../values.ts";
 
 /**
  * Normalizes a Windows/Game Maker program path relative to `workingDirectory` for bundle lookup.
@@ -25,9 +25,9 @@ export function normalizeProgramPath(prog: string, workingDirectory = "C:\\game"
  */
 export const functions: Record<string, Builtin> = {
   execute_program: (g, _f, a) => {
-    const prog = gmString(a[0] ?? "");
-    const arg = gmString(a[1] ?? "");
-    const wait = toNumber(a[2] ?? 0) >= 0.5;
+    const prog = str(a, 0);
+    const arg = str(a, 1);
+    const wait = flag(a, 2);
     g.requestProgram(prog, arg, wait);
     return 0;
   },

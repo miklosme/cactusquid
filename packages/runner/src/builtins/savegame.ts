@@ -1,12 +1,6 @@
 import type { Builtin } from "../interp.ts";
 import { saveGame } from "../savegame.ts";
-import { GmlError, type Value } from "../values.ts";
-
-const str = (a: Value[], i: number): string => {
-  const v = a[i] ?? "";
-  if (typeof v !== "string") throw new GmlError(`Expected a string, got ${v}`);
-  return v;
-};
+import { argStr as str } from "../values.ts";
 
 const doSave: Builtin = (g, _f, a) => {
   saveGame(g, str(a, 0));

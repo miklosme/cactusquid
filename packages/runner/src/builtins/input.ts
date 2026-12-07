@@ -1,10 +1,8 @@
 import { inverseViewPoint, transformViewPoint } from "../input.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
 import { setterKeyCode, setterMouseButton, setterString } from "../setters.ts";
-import { NotImplemented, toInt, toNumber, type Value } from "../values.ts";
+import { argInt as int, argNum as num, gmString, NotImplemented, toInt, type Value } from "../values.ts";
 
-const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
-const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
 const bool = (b: boolean): number => (b ? 1 : 0);
 
 export const functions: Record<string, Builtin> = {

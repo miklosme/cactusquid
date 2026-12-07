@@ -50,7 +50,7 @@ describe("execute_program and escCloseGame", () => {
     // Pressing Enter triggers execute_program(..., 0, 1) during KEYPRESS.
     game.keyDown(13);
     game.step();
-    expect(calls).toEqual([{ prog: "C:\\game\\games\\child.exe", arg: "0", wait: true }]);
+    expect(calls).toEqual([{ prog: "C:\\game\\games\\child.exe", arg: "", wait: true }]);
     // Calling event ran to completion, but subsequent phases of that step (step, draw) were held.
     expect(game.globals.after).toBe(1);
     expect(game.globals.steps).toBe(1);
