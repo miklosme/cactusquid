@@ -374,17 +374,19 @@ describe("modal dialogs (show_message, show_error, message_*)", () => {
     expect(game.ended).toBe(true);
   });
 
-  test("synchronous answer dialogs remain unimplemented rather than returning a default", () => {
-    for (const call of [
-      `show_question("ok?")`,
-      `get_string("name?", "")`,
-      `get_integer("n?", 1)`,
-      `get_open_filename("*.*", "")`,
-      `get_save_filename("*.*", "")`,
-    ]) {
+  test("synchronous answer dialogs route through HostPort and return cancel defaults when unscripted", () => {
+    const cases: [string, number | string][] = [
+      [`show_question("ok?")`, 0],
+      [`get_string("name?", "def")`, "def"],
+      [`get_integer("n?", 1)`, 1],
+      [`get_open_filename("*.*", "")`, ""],
+      [`get_save_filename("*.*", "")`, ""],
+    ];
+    for (const [call, expected] of cases) {
       const pack = makePack({ [EV.CREATE]: `global.r = ${call}` });
       const game = new Game(pack, { gfx: new NullGfx(), seed: 1 });
-      expect(() => game.start()).toThrow(GmlError);
+      game.start();
+      expect(global(game, "r")).toBe(expected);
     }
   });
 });

@@ -6,6 +6,43 @@ export const functions: Record<string, Builtin> = {
   show_message: (g, _f, a) => {
     g.dialogs.openMessage(gmString(a[0] ?? ""));
   },
+  show_question: (g, _f, a) => {
+    const text = gmString(a[0] ?? "");
+    const answer = g.host.showQuestion(text);
+    g.input.clearAll();
+    return answer ? 1 : 0;
+  },
+  get_string: (g, _f, a) => {
+    const text = gmString(a[0] ?? "");
+    const def = str(a, 1);
+    const answer = g.host.getString(text, def);
+    g.input.clearAll();
+    return answer ?? def;
+  },
+  get_integer: (g, _f, a) => {
+    const text = gmString(a[0] ?? "");
+    const def = num(a, 1);
+    const answer = g.host.getInteger(text, def);
+    g.input.clearAll();
+    return answer !== null && Number.isFinite(answer) ? answer : def;
+  },
+  get_open_filename: (g, _f, a) => {
+    const filter = str(a, 0);
+    const fname = str(a, 1);
+    const existing = g.files.listStoredFiles();
+    const chosen = g.host.getOpenFilename(filter, fname, existing);
+    g.input.clearAll();
+    const trimmed = chosen.trim();
+    return trimmed ? g.files.resolvePath(trimmed) : "";
+  },
+  get_save_filename: (g, _f, a) => {
+    const filter = str(a, 0);
+    const fname = str(a, 1);
+    const chosen = g.host.getSaveFilename(filter, fname);
+    g.input.clearAll();
+    const trimmed = chosen.trim();
+    return trimmed ? g.files.resolvePath(trimmed) : "";
+  },
   show_error: (g, _f, a) => {
     g.dialogs.openError(str(a, 0), flag(a, 1));
   },

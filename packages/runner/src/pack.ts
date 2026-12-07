@@ -85,6 +85,8 @@ export interface PackSettings {
   zeroUninitializedVars?: boolean;
   /** Game Maker's "Let <Esc> end the game" global game setting. */
   escCloseGame?: boolean;
+  /** Game Maker's "Let <F4> switch between screen modes" global game setting (raw[15]). */
+  f4FullscreenToggle?: boolean;
   /** Raw settings integers from the executable, for fields not decoded yet. */
   raw: number[];
 }

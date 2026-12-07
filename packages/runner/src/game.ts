@@ -442,6 +442,15 @@ export class Game {
       this.sceneChange = { kind: "end" };
       return;
     }
+    if (
+      (this.pack.settings.f4FullscreenToggle ?? Boolean(this.pack.settings.raw[15])) &&
+      this.keysPressed.has(115) &&
+      !this.input.keyboardCheck(18)
+    ) {
+      const next = !this.window.fullscreen;
+      this.window.fullscreen = next;
+      this.host.setFullscreen(next);
+    }
     const room = this.room;
     const stopFrame = () => {
       if (this.waitingForProgram) this.input.endStep();
