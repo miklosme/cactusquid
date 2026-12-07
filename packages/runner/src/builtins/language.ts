@@ -1,6 +1,6 @@
 import { DS_TYPE, dsCmp, dsEq } from "../ds.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
-import { argInt as int, argNum as num, argStr as str, coerceNum, gmString, truthy, type Slot, type Value } from "../values.ts";
+import { argInt as int, argNum as num, argStr as str, coerceNum, GmlError, gmString, truthy, type Slot, type Value } from "../values.ts";
 
 const bool = (b: boolean): number => (b ? 1 : 0);
 
@@ -262,52 +262,52 @@ export const functions: Record<string, Builtin> = {
   },
 
   // ---- object resources ------------------------------------------------------------------------
-  object_exists: (g, _f, a) => bool(!!g.pack.objects[int(a, 0)]),
-  object_get_name: (g, _f, a) => g.pack.objects[int(a, 0)]?.name ?? "<undefined>",
-  object_get_sprite: (g, _f, a) => g.pack.objects[int(a, 0)]?.sprite ?? -1,
-  object_get_solid: (g, _f, a) => bool(!!g.pack.objects[int(a, 0)]?.solid),
-  object_get_visible: (g, _f, a) => bool(!!g.pack.objects[int(a, 0)]?.visible),
-  object_get_depth: (g, _f, a) => g.pack.objects[int(a, 0)]?.depth ?? 0,
-  object_get_persistent: (g, _f, a) => bool(!!g.pack.objects[int(a, 0)]?.persistent),
-  object_get_mask: (g, _f, a) => g.pack.objects[int(a, 0)]?.mask ?? -1,
-  object_get_parent: (g, _f, a) => g.pack.objects[int(a, 0)]?.parent ?? -100,
+  object_exists: (g, _f, a) => bool(!!g.objects[int(a, 0)]),
+  object_get_name: (g, _f, a) => g.objects[int(a, 0)]?.name ?? "<undefined>",
+  object_get_sprite: (g, _f, a) => g.objects[int(a, 0)]?.sprite ?? -1,
+  object_get_solid: (g, _f, a) => bool(!!g.objects[int(a, 0)]?.solid),
+  object_get_visible: (g, _f, a) => bool(!!g.objects[int(a, 0)]?.visible),
+  object_get_depth: (g, _f, a) => g.objects[int(a, 0)]?.depth ?? 0,
+  object_get_persistent: (g, _f, a) => bool(!!g.objects[int(a, 0)]?.persistent),
+  object_get_mask: (g, _f, a) => g.objects[int(a, 0)]?.mask ?? -1,
+  object_get_parent: (g, _f, a) => g.objects[int(a, 0)]?.parent ?? -100,
   object_is_ancestor: (g, _f, a) => {
     const child = int(a, 0);
     const anc = int(a, 1);
-    if (!g.pack.objects[child]) return -1;
-    let cur = g.pack.objects[child]!.parent;
+    if (!g.objects[child]) return -1;
+    let cur = g.objects[child]!.parent;
     while (cur >= 0) {
       if (cur === anc) return 1;
-      cur = g.pack.objects[cur]?.parent ?? -1;
+      cur = g.objects[cur]?.parent ?? -1;
     }
     return 0;
   },
   object_set_sprite: (g, _f, a) => {
-    const o = g.pack.objects[int(a, 0)];
+    const o = g.objects[int(a, 0)];
     if (o) o.sprite = int(a, 1);
   },
   object_set_solid: (g, _f, a) => {
-    const o = g.pack.objects[int(a, 0)];
+    const o = g.objects[int(a, 0)];
     if (o) o.solid = truthy(a[1] ?? 0);
   },
   object_set_visible: (g, _f, a) => {
-    const o = g.pack.objects[int(a, 0)];
+    const o = g.objects[int(a, 0)];
     if (o) o.visible = truthy(a[1] ?? 0);
   },
   object_set_depth: (g, _f, a) => {
-    const o = g.pack.objects[int(a, 0)];
+    const o = g.objects[int(a, 0)];
     if (o) o.depth = int(a, 1);
   },
   object_set_persistent: (g, _f, a) => {
-    const o = g.pack.objects[int(a, 0)];
+    const o = g.objects[int(a, 0)];
     if (o) o.persistent = truthy(a[1] ?? 0);
   },
   object_set_mask: (g, _f, a) => {
-    const o = g.pack.objects[int(a, 0)];
+    const o = g.objects[int(a, 0)];
     if (o) o.mask = int(a, 1);
   },
   object_set_parent: (g, _f, a) => {
-    const o = g.pack.objects[int(a, 0)];
+    const o = g.objects[int(a, 0)];
     if (o) {
       const p = int(a, 1);
       o.parent = p < 0 ? -1 : p;
@@ -347,11 +347,30 @@ export const functions: Record<string, Builtin> = {
     const pos = int(a, 1) - 1;
     return pos >= 0 && pos < s.length ? s.charCodeAt(pos) : 0;
   },
-  logn: (_g, _f, a) => Math.log(num(a, 1)) / Math.log(num(a, 0)),
+  logn: (_g, _f, a) => {
+    const n = num(a, 0);
+    const x = num(a, 1);
+    const r = Math.log(x) / Math.log(n);
+    if (!Number.isFinite(r)) throw new GmlError(`logn: can't get log base ${n} of ${x}`);
+    return r;
+  },
   median: (_g, _f, a) => {
     if (a.length === 0) return 0;
-    const sorted = a.map((v) => coerceNum(v)).sort((x, y) => x - y);
-    return sorted[Math.floor(sorted.length / 2)]!;
+    const half = a.length / 2;
+    for (const v of a) {
+      const rv = coerceNum(v);
+      let less = 0;
+      let lessEq = 0;
+      for (const arg of a) {
+        const ra = coerceNum(arg);
+        if (ra <= rv) {
+          lessEq++;
+          if (ra !== rv) less++;
+        }
+      }
+      if (less < half && lessEq >= half) return v;
+    }
+    return 0;
   },
   clamp: (_g, _f, a) => Math.min(Math.max(num(a, 0), num(a, 1)), num(a, 2)),
   lerp: (_g, _f, a) => {

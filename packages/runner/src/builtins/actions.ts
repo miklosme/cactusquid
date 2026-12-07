@@ -1,6 +1,6 @@
 import type { Game } from "../game.ts";
 import { type Builtin } from "../interp.ts";
-import { argInt as int, argNum as num, argStr as str, GmlError, toNumber, truthy, type Value } from "../values.ts";
+import { argInt as int, argNum as num, argStr as str, GmlError, truthy, type Value } from "../values.ts";
 import { moveBounce, moveContact, moveSnap } from "./collision.ts";
 
 const DEG = Math.PI / 180;
@@ -10,16 +10,17 @@ const wrap360 = (d: number) => ((d % 360) + 360) % 360;
 const MOVE_DIRS = [225, 270, 315, 180, 0, 0, 135, 90, 45];
 
 function compare(lhs: Value, rhs: Value, op: number): boolean {
+  if (typeof lhs === "number" && typeof rhs === "number") {
+    if (op === 1) return lhs < rhs;
+    if (op === 2) return lhs > rhs;
+    return lhs === rhs;
+  }
   if (typeof lhs === "string" && typeof rhs === "string") {
     if (op === 1) return lhs < rhs;
     if (op === 2) return lhs > rhs;
     return lhs === rhs;
   }
-  const a = toNumber(lhs);
-  const b = toNumber(rhs);
-  if (op === 1) return a < b;
-  if (op === 2) return a > b;
-  return a === b;
+  throw new GmlError(`action_if_variable: invalid operands ${typeof lhs} and ${typeof rhs} (${JSON.stringify(lhs)}, ${JSON.stringify(rhs)})`);
 }
 
 function roomStep(g: Game, step: number): number {
@@ -164,7 +165,7 @@ export const functions: Record<string, Builtin> = {
   },
   action_set_alarm: (g, f, a) => {
     const steps = int(a, 0), alarm = int(a, 1);
-    if (alarm < 0 || alarm > 11) throw new GmlError(`alarm[${alarm}] does not exist`);
+    if (alarm < 0) return;
     f.self.alarm[alarm] = g.actionRelative ? (f.self.alarm[alarm] ?? -1) + steps : steps;
   },
 

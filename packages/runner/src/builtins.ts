@@ -14,6 +14,22 @@ import { argInt as int, argNum as num, argStr as str, coerceNum, GmlError, gmRou
 const DEG = Math.PI / 180;
 const bool = (b: boolean): number => (b ? 1 : 0);
 const wrap360 = (d: number) => ((d % 360) + 360) % 360;
+const REAL_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+function finiteLog(name: string, r: number, x: number): number {
+  if (!Number.isFinite(r)) throw new GmlError(`${name}: can't get ${name} of ${x}`);
+  return r;
+}
+
+function parseReal(v: Value): number {
+  if (typeof v === "number") return v;
+  const s = v.trim();
+  if (s.length === 0) return 0;
+  if (!REAL_RE.test(s)) throw new GmlError(`real: can't convert ${JSON.stringify(v)}`);
+  const n = Number(s);
+  if (!Number.isFinite(n)) throw new GmlError(`real: can't convert ${JSON.stringify(v)}`);
+  return n;
+}
 
 /** OpenGMK `Value::min` / `Value::max` (`gml/value.rs:78-132`). */
 function gmMin(a: Value, b: Value): Value {
@@ -65,9 +81,18 @@ export const functions: Record<string, Builtin> = {
   sqr: (_g, _f, a) => num(a, 0) * num(a, 0),
   power: (_g, _f, a) => Math.pow(num(a, 0), num(a, 1)),
   exp: (_g, _f, a) => Math.exp(num(a, 0)),
-  ln: (_g, _f, a) => Math.log(num(a, 0)),
-  log2: (_g, _f, a) => Math.log2(num(a, 0)),
-  log10: (_g, _f, a) => Math.log10(num(a, 0)),
+  ln: (_g, _f, a) => {
+    const x = num(a, 0);
+    return finiteLog("ln", Math.log(x), x);
+  },
+  log2: (_g, _f, a) => {
+    const x = num(a, 0);
+    return finiteLog("log2", Math.log2(x), x);
+  },
+  log10: (_g, _f, a) => {
+    const x = num(a, 0);
+    return finiteLog("log10", Math.log10(x), x);
+  },
   sin: (_g, _f, a) => Math.sin(num(a, 0)),
   cos: (_g, _f, a) => Math.cos(num(a, 0)),
   tan: (_g, _f, a) => Math.tan(num(a, 0)),
@@ -91,7 +116,7 @@ export const functions: Record<string, Builtin> = {
 
   // ---- strings (positions count from 1) --------------------------------------------------------
   string: (_g, _f, a) => gmString(a[0] ?? 0),
-  real: (_g, _f, a) => (typeof a[0] === "number" ? a[0] : Number.parseFloat(str(a, 0)) || 0),
+  real: (_g, _f, a) => parseReal(a[0] ?? 0),
   chr: (_g, _f, a) => String.fromCharCode(int(a, 0)),
   ord: (_g, _f, a) => str(a, 0).charCodeAt(0) || 0,
   string_length: (_g, _f, a) => str(a, 0).length,
@@ -260,9 +285,7 @@ export const instVars: Record<string, InstVar> = {
   alarm: {
     get: (i, _g, idx) => i.alarm[Math.max(0, idx)] ?? -1,
     set: (i, v, _g, idx) => {
-      const n = Math.max(0, idx);
-      if (n > 11) throw new GmlError(`alarm[${n}] does not exist`);
-      i.alarm[n] = setterInt(v);
+      i.alarm[Math.max(0, idx)] = setterInt(v);
     },
   },
   solid: flag("solid"),
@@ -306,8 +329,22 @@ export const globalVars: Record<string, GlobalVar> = {
   background_color: { get: (g) => g.room.bgColor, set: (g, v) => void (g.room.bgColor = setterInt(v)) },
   background_showcolor: { get: (g) => bool(g.room.showColor), set: (g, v) => void (g.room.showColor = setterBool(v)) },
   score: { get: (g) => g.score, set: (g, v) => void (g.score = setterInt(v)) },
-  lives: { get: (g) => g.lives, set: (g, v) => void (g.lives = setterInt(v)) },
-  health: { get: (g) => g.health, set: (g, v) => void (g.health = setterReal(v)) },
+  lives: {
+    get: (g) => g.lives,
+    set: (g, v) => {
+      const old = g.lives;
+      g.lives = setterInt(v);
+      if (old > 0 && g.lives <= 0) g.runOtherEvent(6);
+    },
+  },
+  health: {
+    get: (g) => g.health,
+    set: (g, v) => {
+      const old = g.health;
+      g.health = setterReal(v);
+      if (old > 0 && g.health <= 0) g.runOtherEvent(9);
+    },
+  },
   fps: { get: (g) => g.room.speed },
   argument: {
     get: (_g, f, idx) => f.ctx.args[Math.max(0, idx)] ?? 0,
@@ -439,3 +476,25 @@ registerBuiltins(functions, savegame.functions, "function");
 // ---- process ----
 import * as process from "./builtins/process.ts";
 registerBuiltins(functions, process.functions, "function");
+
+// ---- arity enforcement (OpenGMK expect_args! / GM 6/7 fixed arity) ----
+import { builtinArities } from "./builtins/arities.ts";
+for (const [name, expected] of Object.entries(builtinArities)) {
+  const fn = functions[name];
+  if (!fn) continue;
+  if (typeof expected === "number") {
+    functions[name] = (g, f, a) => {
+      if (a.length !== expected) {
+        throw new GmlError(`${name}: wrong argument count (expected: ${expected}, got: ${a.length})`);
+      }
+      return fn(g, f, a);
+    };
+  } else {
+    functions[name] = (g, f, a) => {
+      if (!expected.includes(a.length)) {
+        throw new GmlError(`${name}: wrong argument count (expected: ${expected.join(" or ")}, got: ${a.length})`);
+      }
+      return fn(g, f, a);
+    };
+  }
+}
