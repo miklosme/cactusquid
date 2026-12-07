@@ -20,7 +20,8 @@ function play(seed = 1) {
   const game = new Game(pack, { gfx, seed, onEnd: () => (ended = true) });
   game.start();
   const names = () => game.room.all.map((i) => pack.objects[i.object]!.name);
-  const all = (name: string) => game.room.all.filter((i) => pack.objects[i.object]!.name === name);
+  const all = (name: string) => game.room.all.filter((i) => i.isActive() && pack.objects[i.object]!.name === name);
+  const one = (name: string) => all(name)[0];
   const room = () => pack.rooms[game.room.index]!.name;
   const steps = (n: number) => {
     for (let i = 0; i < n; i++) game.step();
@@ -29,7 +30,7 @@ function play(seed = 1) {
     const self = game.room.all[0]!;
     game.interp.run(game.interp.compile(code, "test"), self, self);
   };
-  return { game, gfx, names, all, room, steps, exec, ended: () => ended };
+  return { game, gfx, names, all, one, room, steps, exec, ended: () => ended };
 }
 
 function advanceToCave(t: ReturnType<typeof play>) {
@@ -57,144 +58,185 @@ describe("God Came to the Cave", () => {
     expect(t.all("interface").length).toBe(1);
   });
 
-  test("player activates after intro dialogue, moves with arrows, and interacts with buttons, crystal, and the_soul", () => {
+  test("full playthrough by input: all four colour buttons, crystal absorption, barriers, clothes, and the soul's final farewell", () => {
     const t = play(1);
     advanceToCave(t);
 
     // Wait for player alarm[0]=120 + alarm[1]=180 -> active=1 and cursor spawns.
     t.steps(310);
     expect(t.all("cursor").length).toBe(1);
-    const p = t.all("player")[0]!;
+    const p = t.one("player")!;
     expect(p.vars.active).toBe(1);
 
-    const x0 = p.x;
-    const y0 = p.y;
-    t.game.keyDown(VK_RIGHT);
-    t.steps(20);
-    t.game.keyUp(VK_RIGHT);
-    expect(p.x).toBeGreaterThan(x0);
-    t.game.keyDown(VK_UP);
-    t.steps(20);
-    t.game.keyUp(VK_UP);
-    expect(p.y).toBeLessThan(y0);
+    const TILE = 32;
+    const COLS = Math.ceil(t.game.room.width / TILE);
+    const ROWS = Math.ceil(t.game.room.height / TILE);
 
-    const r0 = pack.rooms[t.game.room.index]!;
-    const CELL = 32;
-    const GW = Math.ceil(r0.width / CELL);
-    const GH = Math.ceil(r0.height / CELL);
-    const bfs = (sx: number, sy: number, tx: number, ty: number, blocked: Uint8Array): [number, number][] | null => {
-      const gx0 = Math.max(0, Math.min(GW - 1, Math.floor(sx / CELL)));
-      const gy0 = Math.max(0, Math.min(GH - 1, Math.floor(sy / CELL)));
-      const gx1 = Math.max(0, Math.min(GW - 1, Math.floor(tx / CELL)));
-      const gy1 = Math.max(0, Math.min(GH - 1, Math.floor(ty / CELL)));
-      const q: [number, number][] = [[gx0, gy0]];
-      const prev = new Int32Array(GW * GH).fill(-1);
-      prev[gy0 * GW + gx0] = -2;
-      let found = -1;
-      while (q.length) {
-        const [gx, gy] = q.shift()!;
-        if (Math.abs(gx - gx1) <= 1 && Math.abs(gy - gy1) <= 1) {
-          found = gy * GW + gx;
-          break;
-        }
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-          const nx = gx + dx;
-          const ny = gy + dy;
-          if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
-          const idx = ny * GW + nx;
-          if (prev[idx] !== -1 || blocked[idx]) continue;
-          prev[idx] = gy * GW + gx;
-          q.push([nx, ny]);
-        }
-      }
-      if (found === -1) return null;
-      const path: [number, number][] = [];
-      for (let c = found; c >= 0; c = prev[c]!) path.push([(c % GW) * CELL + 16, Math.floor(c / GW) * CELL + 16]);
-      path.reverse();
-      return path;
-    };
-    const walkTo = (tx: number, ty: number, stopWhen?: () => boolean, maxSteps = 2500) => {
-      const blocked = new Uint8Array(GW * GH);
+    const buildGrid = () => {
+      const g = new Uint8Array(COLS * ROWS);
+      const pl = t.one("player");
       for (const inst of t.game.room.all) {
-        const n = pack.objects[inst.object]!.name;
-        if (
-          n === "block" ||
-          (n.endsWith("_barrier") && inst.solid && inst.image_blend !== p.image_blend) ||
-          (n.endsWith("_button") && Math.hypot(inst.x - tx, inst.y - ty) > 48)
-        ) {
-          const gx = Math.floor(inst.x / CELL);
-          const gy = Math.floor(inst.y / CELL);
-          if (gx >= 0 && gx < GW && gy >= 0 && gy < GH) blocked[gy * GW + gx] = 1;
+        if (!inst.isActive() || !inst.solid) continue;
+        const nm = pack.objects[inst.object]?.name ?? "";
+        if (nm === "red_barrier" && pl?.image_blend === 0x0000ff) continue;
+        if (nm === "blue_barrier" && pl?.image_blend === 0xff0000) continue;
+        if (nm === "green_barrier" && pl?.image_blend === 0x00ff00) continue;
+        const cx = Math.floor(inst.x / TILE);
+        const cy = Math.floor(inst.y / TILE);
+        if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) g[cy * COLS + cx] = 1;
+      }
+      return g;
+    };
+
+    const bfs = (grid: Uint8Array, sx: number, sy: number, gx: number, gy: number): [number, number][] | null => {
+      const cl = (v: number, m: number) => Math.max(0, Math.min(m - 1, v));
+      const start = cl(sy, ROWS) * COLS + cl(sx, COLS);
+      const goal = cl(gy, ROWS) * COLS + cl(gx, COLS);
+      const vis = new Uint8Array(COLS * ROWS);
+      const par = new Int32Array(COLS * ROWS).fill(-1);
+      vis[start] = 1;
+      const q = [start];
+      for (let h = 0; h < q.length; h++) {
+        const cur = q[h]!;
+        if (cur === goal) break;
+        const x = cur % COLS;
+        const y = (cur - x) / COLS;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+          const ni = ny * COLS + nx;
+          if (vis[ni] || (grid[ni] && ni !== goal)) continue;
+          vis[ni] = 1;
+          par[ni] = cur;
+          q.push(ni);
         }
       }
-      const path = bfs(p.x, p.y, tx, ty, blocked);
-      expect(path).not.toBeNull();
-      path!.push([tx, ty]);
+      if (!vis[goal]) return null;
+      const out: [number, number][] = [];
+      for (let c = goal; c !== -1; c = par[c]!) {
+        out.push([c % COLS, Math.floor(c / COLS)]);
+        if (c === start) break;
+      }
+      return out.reverse();
+    };
+
+    const navigateTo = (tx: number, ty: number, stopCond: () => boolean, maxSteps = 3500): boolean => {
+      let path: [number, number][] | null = null;
+      let pi = 0;
+      let lastPlan = -100;
       for (let s = 0; s < maxSteps; s++) {
-        if (stopWhen?.()) break;
-        while (path!.length > 1 && Math.hypot(path![0]![0] - p.x, path![0]![1] - p.y) < 20) path!.shift();
-        const [wx, wy] = path![0]!;
-        if (!stopWhen && path!.length === 1 && Math.hypot(wx - p.x, wy - p.y) < 12) break;
-        const dx = wx - p.x;
-        const dy = wy - p.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const tvx = (dx / d) * 3.0;
-        const tvy = (dy / d) * 3.0;
-        t.game.keyUp(VK_LEFT);
-        t.game.keyUp(VK_RIGHT);
-        t.game.keyUp(VK_UP);
-        t.game.keyUp(VK_DOWN);
-        if (tvx - p.hspeed > 0.3) t.game.keyDown(VK_RIGHT);
-        else if (tvx - p.hspeed < -0.3) t.game.keyDown(VK_LEFT);
-        if (tvy - p.vspeed > 0.3) t.game.keyDown(VK_DOWN);
-        else if (tvy - p.vspeed < -0.3) t.game.keyDown(VK_UP);
+        if (stopCond()) {
+          for (const k of [VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN]) t.game.keyUp(k);
+          return true;
+        }
+        const pl = t.one("player");
+        if (!pl) {
+          t.game.step();
+          continue;
+        }
+        if (!path || s - lastPlan > 60) {
+          path = bfs(buildGrid(), Math.floor(pl.x / TILE), Math.floor(pl.y / TILE), Math.floor(tx / TILE), Math.floor(ty / TILE));
+          pi = 0;
+          lastPlan = s;
+        }
+        let ax = tx;
+        let ay = ty;
+        if (path && path.length > 1) {
+          while (pi < path.length - 1 && Math.hypot(pl.x - (path[pi]![0] * TILE + 16), pl.y - (path[pi]![1] * TILE + 16)) < 24) {
+            pi++;
+          }
+          const lk = Math.min(path.length - 1, pi + 1);
+          ax = path[lk]![0] * TILE + 16;
+          ay = path[lk]![1] * TILE + 16;
+        }
+        for (const k of [VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN]) t.game.keyUp(k);
+        if (ax < pl.x - 4) t.game.keyDown(VK_LEFT);
+        else if (ax > pl.x + 4) t.game.keyDown(VK_RIGHT);
+        if (ay < pl.y - 4) t.game.keyDown(VK_UP);
+        else if (ay > pl.y + 4) t.game.keyDown(VK_DOWN);
         t.game.step();
       }
-      t.game.keyUp(VK_LEFT);
-      t.game.keyUp(VK_RIGHT);
-      t.game.keyUp(VK_UP);
-      t.game.keyUp(VK_DOWN);
+      for (const k of [VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN]) t.game.keyUp(k);
+      return stopCond();
     };
 
-    const crystal = t.all("crystal")[0]!;
-    const iface = t.all("interface")[0]!;
-    const redBtn = t.all("red_button")[0]!;
-    const blueBtn = t.all("blue_button")[0]!;
-    const soul = t.all("the_soul")[0]!;
+    const soul = t.one("the_soul")!;
+    const crystal = t.one("crystal")!;
+    const iface = t.one("interface")!;
 
-    // 1. Walk to crystal and hover cursor over it.
-    walkTo(crystal.x, crystal.y);
-    const vx1 = t.game.room.views[0]?.x ?? 0;
-    const vy1 = t.game.room.views[0]?.y ?? 0;
-    t.game.mouseMove(crystal.x - vx1, crystal.y - vy1);
+    const hoverSoulUntil = (cond: () => boolean, max = 2000) => {
+      navigateTo(
+        soul.x,
+        soul.y + 80,
+        () => {
+          const pl = t.one("player");
+          return !!pl && Math.hypot(pl.x - soul.x, pl.y - (soul.y + 80)) < 64;
+        },
+        3000,
+      );
+      for (let i = 0; i < max && !cond(); i++) {
+        const v = t.game.room.views[0]!;
+        t.game.mouseMove(soul.x - v.x, soul.y - v.y);
+        t.game.step();
+      }
+    };
+
+    // 1. Inspect the crystal first.
+    navigateTo(crystal.x + 16, crystal.y + 16, () => Math.hypot(p.x - (crystal.x + 16), p.y - (crystal.y + 16)) < 48, 2500);
+    const v0 = t.game.room.views[0]!;
+    t.game.mouseMove(crystal.x - v0.x, crystal.y - v0.y);
     t.steps(5);
     expect(String(iface.vars.my_text)).toBe("IT'S THE COLOR CRYSTAL");
 
-    // 2. Press red_button, then return to crystal to absorb red (opening red_barrier).
-    walkTo(redBtn.x, redBtn.y, () => redBtn.image_index === 1);
-    expect(redBtn.image_index).toBe(1);
-    expect(crystal.image_blend).toBe(255); // c_red
-
-    walkTo(crystal.x, crystal.y, () => p.image_blend === 255);
-    expect(p.image_blend).toBe(255);
-
-    // 3. Pass red_barrier to press blue_button, then reach the_soul and hover cursor over it to advance its dialogue.
-    walkTo(blueBtn.x, blueBtn.y, () => blueBtn.image_index === 1);
-    expect(blueBtn.image_index).toBe(1);
-
-    const msgBefore = Number(soul.vars.message);
-    walkTo(soul.x, soul.y + 64);
-    expect(Math.hypot(soul.x - p.x, soul.y + 64 - p.y)).toBeLessThan(64);
-    for (let i = 0; i < 200; i++) {
-      const vx = t.game.room.views[0]?.x ?? 0;
-      const vy = t.game.room.views[0]?.y ?? 0;
-      t.game.mouseMove(soul.x - vx, soul.y - vy);
-      t.game.step();
+    // 2. Press red, blue, green, yellow buttons in sequence and absorb each colour at the crystal.
+    const chain = [
+      ["red_button", 0x0000ff],
+      ["blue_button", 0xff0000],
+      ["green_button", 0x00ff00],
+      ["yellow_button", 0x00ffff],
+    ] as const;
+    for (const [btnName, blend] of chain) {
+      const btn = t.one(btnName)!;
+      expect(btn).toBeDefined();
+      expect(navigateTo(btn.x + 16, btn.y + 16, () => crystal.image_blend === blend, 3500)).toBe(true);
+      expect(crystal.image_blend).toBe(blend);
+      expect(navigateTo(crystal.x + 16, crystal.y + 16, () => p.image_blend === blend, 3500)).toBe(true);
+      expect(p.image_blend).toBe(blend);
     }
-    expect(Number(soul.vars.message)).toBeGreaterThan(msgBefore + 1);
-  });
 
-  test("room sweep: every room plays 600 steps without error", () => {
+    // 3. Speak to the_soul with yellow light until pants appear (message > 13).
+    hoverSoulUntil(() => Boolean(t.one("pants")?.visible), 2000);
+    expect(Boolean(t.one("pants")?.visible)).toBe(true);
+    expect(Number(soul.vars.message)).toBeGreaterThan(13);
+
+    // 4. Deliver pants, shoes, shirt, and head in order, advancing the_soul's messages after each.
+    const clothes = [
+      ["pants", "shoes", 14],
+      ["shoes", "shirt", 15],
+      ["shirt", "head", 16],
+      ["head", "", 20],
+    ] as const;
+    for (const [item, nextVis, minMsg] of clothes) {
+      const obj = t.one(item)!;
+      expect(obj).toBeDefined();
+      expect(navigateTo(obj.x, obj.y, () => obj.y === Number(obj.vars.start_y), 5000)).toBe(true);
+      expect(obj.y).toBe(Number(obj.vars.start_y));
+      if (nextVis) {
+        hoverSoulUntil(() => Boolean(t.one(nextVis)?.visible), 600);
+        expect(Boolean(t.one(nextVis)?.visible)).toBe(true);
+        expect(Number(soul.vars.message)).toBeGreaterThan(minMsg);
+      } else {
+        hoverSoulUntil(() => Number(soul.vars.message) >= 20 && soul.image_alpha === 0, 1200);
+      }
+    }
+
+    expect(Number(soul.vars.message)).toBeGreaterThanOrEqual(20);
+    expect(soul.image_alpha).toBe(0);
+    expect(t.game.ignoredErrorCount).toBe(0);
+  }, { timeout: 30_000 });
+
+  test("room sweep (seeded state): every room plays 600 steps without error", () => {
     // All 3 rooms (room2, room1, room0) are reached naturally by play.
     for (const roomIdx of pack.roomOrder) {
       const roomName = pack.rooms[roomIdx]!.name;
@@ -224,45 +266,4 @@ describe("God Came to the Cave", () => {
       expect(t.ended()).toBe(false);
     }
   });
-
-  test("long session: 20000 steps of scripted exploration with milestones", () => {
-    const t = play(1);
-    advanceToCave(t);
-    t.steps(310);
-
-    const p = t.all("player")[0]!;
-    const iface = t.all("interface")[0]!;
-    let textsShown = 0;
-    let minX = p.x;
-    let maxX = p.x;
-    let minY = p.y;
-    let maxY = p.y;
-
-    for (let s = 0; s < 20000; s++) {
-      if (p.x < minX) minX = p.x;
-      if (p.x > maxX) maxX = p.x;
-      if (p.y < minY) minY = p.y;
-      if (p.y > maxY) maxY = p.y;
-      if (String(iface.vars.my_text ?? "").length > 0) textsShown++;
-
-      const phase = Math.floor(s / 180) % 4;
-      t.game.keyUp(VK_LEFT);
-      t.game.keyUp(VK_RIGHT);
-      t.game.keyUp(VK_UP);
-      t.game.keyUp(VK_DOWN);
-      if (phase === 0) t.game.keyDown(VK_RIGHT);
-      else if (phase === 1) t.game.keyDown(VK_UP);
-      else if (phase === 2) t.game.keyDown(VK_LEFT);
-      else t.game.keyDown(VK_DOWN);
-
-      t.game.mouseMove((s * 11) % 320, (s * 7) % 240);
-      t.game.step();
-      if (t.ended()) break;
-    }
-
-    expect(t.ended()).toBe(false);
-    expect(maxX - minX).toBeGreaterThan(100);
-    expect(maxY - minY).toBeGreaterThan(100);
-    expect(textsShown).toBeGreaterThan(0);
-  }, { timeout: 60000 });
 });

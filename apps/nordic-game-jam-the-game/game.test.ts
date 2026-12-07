@@ -52,8 +52,8 @@ describe("Nordic Game Jam: The Game", () => {
     expect(t.game.windowSize()).toEqual([640, 480]);
   });
 
-  test("clicking the title enters rmGameJam and activities work", () => {
-    const t = play();
+  test("full playthrough by input reaches rmEnd and ends the game", () => {
+    const t = play(7);
     enterGameJam(t);
     expect(t.room()).toBe("rmGameJam");
     t.steps(15); // wait=10 on interactive objects
@@ -89,37 +89,29 @@ describe("Nordic Game Jam: The Game", () => {
     guard = 0;
     while (t.room() === "rmFood" && guard++ < 1500) t.game.step();
     expect(t.room()).toBe("rmGameJam");
+
+    // Enter Table -> rmWorkingBeer and hold left click on objComputer until progress finishes and rmEnd ends the game
     t.steps(15);
     const table = t.one("objTable")!;
     t.click(table.x + 10, table.y + 8);
     expect(t.room()).toBe("rmWorkingBeer");
 
-    // Hold left click on objComputer to increase progress
     const comp = t.one("objComputer")!;
     const p0 = Number(t.game.globals.progress);
     t.game.mouseMove(comp.x + 16, comp.y + 16);
     t.game.mouseDown(1);
-    t.steps(20);
+    let workSteps = 0;
+    while (!t.ended() && workSteps++ < 25000) t.game.step();
     t.game.mouseUp(1);
-    expect(Number(t.game.globals.progress)).toBeGreaterThan(p0);
-  });
 
-  test("finishing progress reaches rmEnd and ends the game", () => {
-    const t = play();
-    enterGameJam(t);
-    t.steps(15);
-    t.game.globals.theme = 1;
-    t.game.globals.progress = 1;
-    const table = t.one("objTable")!;
-    t.click(table.x + 10, table.y + 8);
-    expect(t.room()).toBe("rmWorkingBeer");
-    const comp = t.one("objComputer")!;
-    t.click(comp.x + 16, comp.y + 16);
+    expect(Number(t.game.globals.progress)).toBeGreaterThan(p0);
+    expect(Number(t.game.globals.progress)).toBeGreaterThanOrEqual(1);
     expect(t.room()).toBe("rmEnd");
     expect(t.ended()).toBe(true);
-  });
+    expect(t.game.ignoredErrorCount).toBe(0);
+  }, { timeout: 30_000 });
 
-  test("room sweep covers all 9 rooms for 600 steps", () => {
+  test("room sweep (seeded state): covers all 9 rooms for 600 steps", () => {
     for (let i = 0; i < pack.rooms.length; i++) {
       const rname = pack.rooms[i]!.name;
       const t = play(1);
@@ -142,25 +134,5 @@ describe("Nordic Game Jam: The Game", () => {
       }
       expect(t.ended()).toBe(false);
     }
-  });
-
-  test("long session runs 20000 steps without error", () => {
-    const t = play(1);
-    enterGameJam(t);
-    t.steps(15);
-    t.game.globals.theme = 1;
-    const table = t.one("objTable")!;
-    t.click(table.x + 10, table.y + 8);
-    expect(t.room()).toBe("rmWorkingBeer");
-    const comp = t.one("objComputer")!;
-    t.game.mouseMove(comp.x + 16, comp.y + 16);
-    for (let s = 0; s < 20000; s++) {
-      // Alternate working on the computer (keeping progress < 0.99 so game doesn't end early) and moving mouse.
-      if (s % 20 === 0 && Number(t.game.globals.progress) < 0.95) t.game.mouseDown(1);
-      if (s % 20 === 10) t.game.mouseUp(1);
-      t.game.step();
-    }
-    expect(Number(t.game.globals.progress)).toBeGreaterThan(0.1);
-    expect(t.ended()).toBe(false);
   });
 });

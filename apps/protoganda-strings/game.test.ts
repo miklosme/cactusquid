@@ -1,11 +1,10 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { buildPack } from "@cactusquid/pack";
-import { Game, NullGfx, SilentMusic, type GamePack } from "@cactusquid/runner";
+import { Game, NullGfx, SilentMusic, type GamePack, type Instance } from "@cactusquid/runner";
 import definition from "./game.ts";
 
 const VK_ENTER = 13;
-const VK_ESCAPE = 27;
 const VK_LEFT = 37;
 const VK_UP = 38;
 const VK_RIGHT = 39;
@@ -32,7 +31,7 @@ function play(seed = 1) {
   });
   game.start();
   const names = () => game.room.all.map((i) => pack.objects[i.object]!.name);
-  const all = (name: string) => game.room.all.filter((i) => pack.objects[i.object]!.name === name);
+  const all = (name: string) => game.room.all.filter((i) => i.isActive() && pack.objects[i.object]!.name === name);
   const room = () => pack.rooms[game.room.index]!.name;
   const tap = (vk: number, char?: string) => {
     game.keyDown(vk, char);
@@ -45,14 +44,26 @@ function play(seed = 1) {
   return { game, gfx, names, all, room, tap, steps, ended: () => ended };
 }
 
+function isBullet(inst: Instance): boolean {
+  let oi = inst.object;
+  while (oi >= 0) {
+    if (pack.objects[oi]?.name === "bullet") return true;
+    oi = pack.objects[oi]?.parent ?? -1;
+  }
+  return false;
+}
+
 /** Types a player name on room7, waits for the title boss in room0, and enters stage 1 play. */
-function enterStage1(t: ReturnType<typeof play>) {
+function enterStage1(t: ReturnType<typeof play>, roomsSeen?: Set<string>) {
+  const record = () => roomsSeen?.add(t.room());
+  record();
   expect(t.room()).toBe("room7");
   for (const ch of "PROTO") {
     t.tap(ch.charCodeAt(0), ch);
   }
   t.tap(VK_ENTER);
   for (let i = 0; i < 200 && t.room() === "room7"; i++) t.game.step();
+  record();
   expect(t.room()).toBe("room0");
 
   // Wait for the title boss to descend, decelerate to 0 (epsilon 1e-13), and expand to size >= 1.
@@ -67,6 +78,7 @@ function enterStage1(t: ReturnType<typeof play>) {
 
   // Press Enter on title: first start opens pauseroom (instructions).
   t.tap(VK_ENTER);
+  record();
   expect(t.room()).toBe("pauseroom");
   expect(t.all("pause_obj").length).toBe(1);
 
@@ -74,6 +86,7 @@ function enterStage1(t: ReturnType<typeof play>) {
   t.steps(20);
   t.tap(VK_ENTER);
   for (let i = 0; i < 200 && t.room() === "pauseroom"; i++) t.game.step();
+  record();
   expect(t.room()).toBe("room0");
 
   // Wait for the Strings intro fade (amount1 >= 1 && amount2 >= 1 && timestart === 1), then press Enter to spawn player + enemy.
@@ -84,6 +97,7 @@ function enterStage1(t: ReturnType<typeof play>) {
   }
   t.tap(VK_ENTER);
   for (let i = 0; i < 200 && t.all("player").length === 0; i++) t.game.step();
+  record();
   expect(t.all("player").length).toBe(1);
   expect(t.all("normal_enemy").length).toBe(1);
 }
@@ -225,7 +239,7 @@ describe("Protoganda: Strings", () => {
   });
 
   test("room sweep (seeded state): every playable room plays 600 steps without error", () => {
-    // room6 is an unused dev room containing gameplay_light instead of gameplay (normal_enemy reads gameplay.level).
+    // room6 is an unreachable dev room containing gameplay_light instead of gameplay (normal_enemy reads gameplay.level).
     for (let idx = 0; idx < pack.rooms.length; idx++) {
       const r = pack.rooms[idx];
       if (!r || r.name === "room6") continue;
@@ -247,25 +261,28 @@ describe("Protoganda: Strings", () => {
     }
   });
 
-  test("long session: 20000 steps of scripted play with milestones", () => {
+  test("long session: 12000 steps of bullet-dodging play clears past stage 10 with real kills and deaths", () => {
     const t = play(1);
-    const roomsSeen = new Set<string>([t.room()]);
-    enterStage1(t);
-    roomsSeen.add("room7");
-    roomsSeen.add("pauseroom");
-    roomsSeen.add(t.room());
+    const roomsSeen = new Set<string>();
+    enterStage1(t, roomsSeen);
 
     let maxScore = 0;
     let maxLevel = 0;
+    let kills = 0;
     let deaths = 0;
     let hadPlayer = true;
+    let lastEnemyId = -1;
 
-    for (let s = 0; s < 20000 && !t.ended(); s++) {
+    for (let s = 0; s < 12000 && !t.ended(); s++) {
       roomsSeen.add(t.room());
       const pl = t.all("player")[0];
       const en = t.all("normal_enemy")[0];
       if (hadPlayer && !pl) deaths++;
       hadPlayer = !!pl;
+      if (en && en.id !== lastEnemyId) {
+        if (lastEnemyId !== -1 && pl) kills++;
+        lastEnemyId = en.id;
+      }
 
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
@@ -273,14 +290,28 @@ describe("Protoganda: Strings", () => {
       t.game.keyUp(VK_DOWN);
 
       if (pl && en) {
-        // Track enemy horizontally while dodging slightly on a wave and firing Z.
-        const dodge = Math.sin(s * 0.08) * 12;
-        const aimX = Math.max(24, Math.min(296, en.x + dodge));
-        if (pl.x < aimX - 3) t.game.keyDown(VK_RIGHT);
-        else if (pl.x > aimX + 3) t.game.keyDown(VK_LEFT);
-        const aimY = Math.min(192, Math.max(130, en.y + 90));
-        if (pl.y < aimY - 6) t.game.keyDown(VK_DOWN);
-        else if (pl.y > aimY + 6) t.game.keyDown(VK_UP);
+        let vx = (en.x - pl.x) * 0.2;
+        let vy = (Math.min(185, Math.max(135, en.y + 85)) - pl.y) * 0.2;
+        for (const inst of t.game.room.all) {
+          if (!inst.isActive() || !isBullet(inst)) continue;
+          const dx = pl.x - inst.x;
+          const dy = pl.y - inst.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 36 * 36 && d2 > 0.01) {
+            const d = Math.sqrt(d2);
+            const w = (36 - d) * 1.5;
+            vx += (dx / d) * w;
+            vy += (dy / d) * w;
+          }
+        }
+        if (pl.x < 24) vx += 10;
+        if (pl.x > 296) vx -= 10;
+        if (pl.y < 110) vy += 10;
+        if (pl.y > 192) vy -= 10;
+        if (vx > 0.5) t.game.keyDown(VK_RIGHT);
+        else if (vx < -0.5) t.game.keyDown(VK_LEFT);
+        if (vy > 0.5) t.game.keyDown(VK_DOWN);
+        else if (vy < -0.5) t.game.keyDown(VK_UP);
         t.game.keyDown(VK_Z);
       } else {
         t.game.keyUp(VK_Z);
@@ -304,8 +335,10 @@ describe("Protoganda: Strings", () => {
     expect(roomsSeen.has("room7")).toBe(true);
     expect(roomsSeen.has("room0")).toBe(true);
     expect(roomsSeen.has("pauseroom")).toBe(true);
-    expect(maxScore).toBeGreaterThan(500);
-    expect(maxLevel).toBeGreaterThanOrEqual(1);
-    expect(deaths).toBeGreaterThanOrEqual(0);
+    expect(maxScore).toBeGreaterThan(5000);
+    expect(maxLevel).toBeGreaterThanOrEqual(10);
+    expect(kills).toBeGreaterThanOrEqual(10);
+    expect(deaths).toBeGreaterThan(0);
+    expect(t.game.ignoredErrorCount).toBe(0);
   }, { timeout: 30_000 });
 });

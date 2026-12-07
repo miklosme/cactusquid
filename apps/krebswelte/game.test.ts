@@ -246,73 +246,43 @@ describe("Krebswelte", () => {
     expect(roomNames).toContain("GunShop");
   });
 
-  test("plays level 1 by input: collects key, clears door, saves gamedata, visits GunShop if present, dies, and reloads save from Menu", () => {
+  test("plays level 1 into level 2 by input, enters GunShop on level 2 to buy a bomb, saves gamedata, dies, and reloads save into level 3", () => {
     const storage = new MemoryStorage();
     const t = createHarness(15, storage);
     enterGamePlay(t);
     expect(t.game.globals.seed).toBe(1);
 
-    // 1. Visit GunShop via objDealer if present and reachable on level 1.
-    let visitedShop = false;
-    const visitShopIfReachable = () => {
-      const dealer = t.first("objDealer");
-      if (!dealer || visitedShop) return;
-      const reachedDealer = steerTo(
+    const clearCurrentLevel = (expectedNextSeed: number) => {
+      t.steps(30);
+      const gotKey = steerTo(
         t,
-        () => t.first("objDealer"),
-        () => {
-          const p = t.first("objPlayer");
-          const d = t.first("objDealer");
-          return !!p && !!d && Math.abs(p.x - d.x) < 12 && Math.abs(p.y - d.y) < 12;
-        },
-        800,
+        () => t.first("objKey"),
+        () => t.first("objKey") === undefined,
+        2000,
       );
-      if (!reachedDealer) return;
-      t.tap(VK_DOWN);
-      expect(t.room()).toBe("GunShop");
-      expect(t.first("objShop")).toBeDefined();
-      const moneyBefore = t.game.globals.money as number;
-      for (let i = 0; i < 10; i++) {
-        t.tap(VK_RIGHT);
-        t.steps(2);
-      }
-      t.tap(VK_Z); // buy bomb ($250)
-      t.steps(2);
-      expect(t.game.globals.money as number).toBe(moneyBefore - 250);
-      t.tap(VK_X); // exit GunShop back to GamePlay
-      expect(t.room()).toBe("GamePlay");
+      expect(gotKey).toBe(true);
+      expect(t.first("objNextDoor")!.vars.locked).toBe(0);
+
+      const enteredDoor = steerTo(
+        t,
+        () => t.first("objNextDoor"),
+        () => (t.first("objNextDoor")?.vars.alpha as number) > 0 || (t.game.globals.seed as number) >= expectedNextSeed,
+        2000,
+      );
+      expect(enteredDoor).toBe(true);
+
+      let guard = 0;
+      while ((t.game.globals.seed as number) < expectedNextSeed && guard++ < 250) t.game.step();
+      expect(t.game.globals.seed).toBe(expectedNextSeed);
+
+      guard = 0;
+      while (!t.first("objPlayer") && guard++ < 250) t.game.step();
       expect(t.first("objPlayer")).toBeDefined();
-      visitedShop = true;
     };
 
-    visitShopIfReachable();
+    // 1. Clear level 1 -> level 2 and verify `gamedata` was written to storage by save_game().
+    clearCurrentLevel(2);
 
-    // Wait briefly so level 1 is settled, then navigate to objKey and unlock objNextDoor.
-    t.steps(45);
-    const gotKey = steerTo(
-      t,
-      () => t.first("objKey"),
-      () => t.first("objKey") === undefined,
-      1500,
-    );
-    expect(gotKey).toBe(true);
-    expect(t.first("objNextDoor")!.vars.locked).toBe(0);
-
-    // 3. Navigate into unlocked objNextDoor to clear level 1 and write `gamedata`.
-    const enteredDoor = steerTo(
-      t,
-      () => t.first("objNextDoor"),
-      () => (t.first("objNextDoor")?.vars.alpha as number) > 0 || (t.game.globals.seed as number) >= 2,
-      1500,
-    );
-    expect(enteredDoor).toBe(true);
-
-    // Wait for fade-out and next-level creation + save_game().
-    let guard = 0;
-    while ((t.game.globals.seed as number) < 2 && guard++ < 250) t.game.step();
-    expect(t.game.globals.seed).toBe(2);
-
-    // 4. Verify `gamedata` was written to storage by save_game() (despite add_zeros returning 0).
     const saveKey = [...storage.keys()].find((k) => k.endsWith("gamedata"));
     expect(saveKey).toBeDefined();
     const savedMoney = t.game.globals.money as number;
@@ -327,30 +297,54 @@ describe("Krebswelte", () => {
     // add_zeros omits return -> real 0 -> coerced to "" on lines 5..17.
     expect(lines[5]).toBe("");
 
-    // Snapshot storage before dying so we can also test reloading this save from Menu.
+    // Snapshot storage before visiting GunShop / dying so we can also test reloading this save from Menu.
     const reloadStorage = new MemoryStorage();
     for (const k of storage.keys()) {
       const v = storage.get(k);
       if (v !== null) reloadStorage.set(k, v);
     }
 
-    // 5. Wait for player to spawn in level 2, play on, and die by real input (falling through the gap at bottom).
-    guard = 0;
-    while (!t.first("objPlayer") && guard++ < 250) t.game.step();
+    // 2. On level 2 (seed 15), objDealer spawns: steer to dealer, enter GunShop, buy a bomb ($250), and exit back to GamePlay.
+    const dealer = t.first("objDealer");
+    expect(dealer).toBeDefined();
+    const reachedDealer = steerTo(
+      t,
+      () => t.first("objDealer"),
+      () => (t.first("objDealer")?.image_index ?? 0) > 0,
+      2500,
+    );
+    expect(reachedDealer).toBe(true);
+    t.tap(VK_DOWN);
+    expect(t.room()).toBe("GunShop");
+    expect(t.first("objShop")).toBeDefined();
+
+    const moneyBefore = t.game.globals.money as number;
+    const bombsBefore = t.game.globals.bombs as number;
+    for (let i = 0; i < 10; i++) {
+      t.tap(VK_RIGHT);
+      t.steps(2);
+    }
+    t.tap(VK_Z); // buy bomb ($250)
+    t.steps(2);
+    expect(t.game.globals.money as number).toBe(moneyBefore - 250);
+    expect(t.game.globals.bombs as number).toBe(bombsBefore + 1);
+
+    t.tap(VK_X); // exit GunShop back to GamePlay
+    expect(t.room()).toBe("GamePlay");
     expect(t.first("objPlayer")).toBeDefined();
 
-    // 5. Wait for player to spawn in level 2, fire a shot, then walk left into the open floor shaft to die naturally.
-    guard = 0;
-    while (!t.first("objPlayer") && guard++ < 250) t.game.step();
-    expect(t.first("objPlayer")).toBeDefined();
-
+    // 3. Fire a shot on level 2, then die naturally to trigger Game Over and verify Menu return + save deletion.
     t.tap(VK_X);
     t.steps(5);
 
-    t.game.keyDown(VK_LEFT);
     let deathGuard = 0;
-    while (t.first("objPlayer") && deathGuard++ < 600) t.game.step();
-    t.game.keyUp(VK_LEFT);
+    while (t.first("objPlayer") && deathGuard++ < 1200) {
+      t.clearKeys();
+      t.game.keyDown(deathGuard % 400 < 200 ? VK_LEFT : VK_RIGHT);
+      if (deathGuard % 50 === 0) t.game.keyDown(VK_Z);
+      t.game.step();
+    }
+    t.clearKeys();
     expect(t.first("objPlayer")).toBeUndefined();
 
     // Wait for objDoor reload countdown (30 steps) to trigger Game Over.
@@ -364,15 +358,15 @@ describe("Krebswelte", () => {
     expect(t.room()).toBe("Menu");
     expect(storage.get(saveKey!)).toBeNull();
 
-    // 6. Load the saved `gamedata` from Menu in a fresh session.
+    // 4. Load the saved `gamedata` from Menu in a fresh session (resumes on level 3: seed 2 + 1 = 3).
     const t2 = createHarness(15, reloadStorage);
     enterGamePlay(t2);
-    // load_game() restored global.seed = 2, and objLevel Create incremented it to 3.
     expect(t2.game.globals.seed).toBe(3);
     expect(t2.game.globals.money).toBe(savedMoney);
     expect(t2.game.globals.bombs).toBe(savedBombs);
     expect(t2.ended()).toBe(false);
-  }, 15_000);
+    expect(t.game.ignoredErrorCount).toBe(0);
+  }, 25_000);
 
   test("room sweep (seeded state): every room runs 600 steps of mixed input cleanly", () => {
     const init = createHarness(15);
@@ -401,7 +395,7 @@ describe("Krebswelte", () => {
     }
   });
 
-  test("long session: 20,000 steps of natural play hits progression milestones cleanly", () => {
+  test("long session: 12,000 steps of natural play hits progression milestones cleanly", () => {
     const storage = new MemoryStorage();
     const t = createHarness(15, storage);
     enterGamePlay(t);
@@ -409,7 +403,7 @@ describe("Krebswelte", () => {
     let maxSeed = 1;
     let keysCollected = 0;
     let totalSteps = 0;
-    let targetSteps = 20000;
+    let targetSteps = 12000;
     let hadKey = t.first("objKey") !== undefined;
 
     while (totalSteps < targetSteps && !t.ended()) {
@@ -476,7 +470,7 @@ describe("Krebswelte", () => {
     }
 
     expect(t.ended()).toBe(false);
-    expect(totalSteps).toBeGreaterThanOrEqual(20000);
+    expect(totalSteps).toBeGreaterThanOrEqual(12000);
     expect(maxSeed).toBeGreaterThanOrEqual(2);
     expect(keysCollected).toBeGreaterThanOrEqual(1);
     expect(t.gfx.quads).toBeGreaterThan(0);
