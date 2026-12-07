@@ -1,6 +1,6 @@
 import type { Game } from "./game.ts";
 import type { AtlasRect, PackFont, PackSprite } from "./pack.ts";
-import { gmRound, NotImplemented } from "./values.ts";
+import { gmRound } from "./values.ts";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -112,6 +112,8 @@ export class Draw {
     img: AtlasRect, x: number, y: number, l: number, t: number, r: number, b: number, angle: number,
     c0: number, c1: number, c2: number, c3: number, alpha: number,
   ): void {
+    // Skip runtime image pages when the host renderer does not implement `imageCreate` yet.
+    if (img.page < 0 && !this.g.gfx.imageCreate) return;
     const sin = Math.sin(angle * DEG);
     const cos = Math.cos(angle * DEG);
     this.g.gfx.quad(
@@ -319,14 +321,22 @@ export class Draw {
 
   /** Returns the width and height of `text` in pixels using the current font. */
   stringSize(text: string, sep: number, maxWidth: number): { width: number; height: number } {
-    const font = this.g.pack.fonts[this.font];
-    if (!font) throw new NotImplemented("measuring text with the default font (no draw_set_font yet)");
+    return this.measureWithFont(this.g.fonts.resolve(this.font), text, sep, maxWidth);
+  }
+
+  /** Measures `text` with an explicit `PackFont` (used by `stringSize` and modal dialogs). */
+  measureWithFont(font: PackFont, text: string, sep: number, maxWidth: number): { width: number; height: number } {
     if (text.length === 0) return { width: 0, height: 0 };
     const lineHeight = sep < 0 ? this.lineHeight(font) : sep;
     const lines = this.lines(font, text, maxWidth);
     let width = 0;
     for (const line of lines) if (line.width > width) width = line.width;
     return { width, height: lines.length * lineHeight };
+  }
+
+  /** Draws `text` with an explicit `PackFont` (used by modal dialogs without altering `draw.font`). */
+  drawTextWithFont(font: PackFont, x: number, y: number, text: string, sep: number, width: number): void {
+    this.textWithFont(font, x, y, text, sep, width, 1, 1, 0, undefined, this.alpha);
   }
 
   /**
@@ -337,8 +347,14 @@ export class Draw {
     x: number, y: number, text: string, sep: number, width: number, xs: number, ys: number, angle: number,
     colors?: [number, number, number, number], alpha = this.alpha,
   ): void {
-    const font = this.g.pack.fonts[this.font];
-    if (!font) throw new NotImplemented("drawing text with the default font (no draw_set_font yet)");
+    this.textWithFont(this.g.fonts.resolve(this.font), x, y, text, sep, width, xs, ys, angle, colors, alpha);
+  }
+
+  private textWithFont(
+    font: PackFont,
+    x: number, y: number, text: string, sep: number, width: number, xs: number, ys: number, angle: number,
+    colors?: [number, number, number, number], alpha = this.alpha,
+  ): void {
     const lineHeight = sep < 0 ? this.lineHeight(font) : sep;
     const lines = this.lines(font, text, width);
     const sin = Math.sin(angle * DEG);

@@ -69,6 +69,10 @@ export interface Gfx {
   point(x: number, y: number, c: number, a: number): void;
   /** Sets the colour (Game Maker BGR) of the window area outside the views' ports (`window_set_color`). */
   setWindowColor?(color: number): void;
+  /** Creates or replaces run-time image `id` from RGBA bytes. An `AtlasRect` with `page: -1 - id` refers to it in `quad`. */
+  imageCreate?(id: number, width: number, height: number, rgba: Uint8Array): void;
+  /** Frees run-time image `id`. */
+  imageFree?(id: number): void;
 }
 
 /** What the runner needs from a sound device. Sounds are named by resource index. */
@@ -101,6 +105,7 @@ export class NullGfx implements Gfx {
   refreshes = 0;
   waitedMs = 0;
   windowColor = 0;
+  images = new Map<number, { width: number; height: number; rgba: Uint8Array }>();
   frameBegin(): void {
     this.quads = 0;
     this.surfaceQuads = 0;
@@ -167,6 +172,12 @@ export class NullGfx implements Gfx {
   }
   setWindowColor(color: number): void {
     this.windowColor = color;
+  }
+  imageCreate(id: number, width: number, height: number, rgba: Uint8Array): void {
+    (this.images ??= new Map()).set(id, { width, height, rgba });
+  }
+  imageFree(id: number): void {
+    this.images?.delete(id);
   }
 }
 

@@ -1,6 +1,19 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import type { AtlasRect, GamePack, PackAction, PackFont, PackIncludedFile, PackObject, PackPath, PackRoom, PackSprite, PackTimeline } from "@cactusquid/runner";
+import {
+  getBakedFont,
+  rasterizeFontAtlas,
+  type AtlasRect,
+  type GamePack,
+  type PackAction,
+  type PackFont,
+  type PackIncludedFile,
+  type PackObject,
+  type PackPath,
+  type PackRoom,
+  type PackSprite,
+  type PackTimeline,
+} from "@cactusquid/runner";
 import { decodePng, encodePng, type Image } from "./png.ts";
 import { resolveResourceStems } from "./names.ts";
 
@@ -155,6 +168,10 @@ export function buildPack(dump: string): BuiltPack {
 
   const fonts = resourceList<PackFont>(game, "fonts", dump, (j, dir) => ({
     name: j.name,
+    fontName: j.font_name,
+    size: j.size,
+    bold: !!j.bold,
+    italic: !!j.italic,
     image: atlas.add(image(join(dir, j.atlas_file))),
     rangeStart: j.range_start,
     rangeEnd: j.range_end,
@@ -162,6 +179,22 @@ export function buildPack(dump: string): BuiltPack {
       code >= j.range_start && code <= j.range_end ? [g.x, g.y, g.w, g.h, g.advance, g.offset] : null,
     ),
   }));
+
+  // Bake GM 6/7's default font (Arial 12pt, approximated by metric-compatible Liberation Sans)
+  // onto the pack's texture atlas so games that measure or draw text before `draw_set_font` work.
+  const defaultRaster = rasterizeFontAtlas(getBakedFont("sansRegular"), {
+    name: "default_font",
+    fontName: "Arial",
+    size: 12,
+    bold: false,
+    italic: false,
+    rangeStart: 32,
+    rangeEnd: 127,
+  });
+  const defaultFont: PackFont = {
+    ...defaultRaster.font,
+    image: atlas.add({ width: defaultRaster.width, height: defaultRaster.height, data: defaultRaster.rgba }),
+  };
 
   const soundList = resourceList(game, "sounds", dump, (j, dir) => {
     const has = j.file && existsSync(join(dir, j.file));
@@ -321,6 +354,7 @@ export function buildPack(dump: string): BuiltPack {
     backgrounds,
     sounds: soundList,
     fonts,
+    defaultFont,
     scripts,
     objects,
     rooms,

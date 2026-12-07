@@ -19,6 +19,8 @@ export {
   type StoragePort,
 } from "./ports.ts";
 export { GmlError, NotImplemented, Rng, gmRound, type Value } from "./values.ts";
+export { BakedOutlineFont, TtfFont, encodeBakedFont, rasterizeFontAtlas, type OutlineFont, type RasterizedFont } from "./ttf.ts";
+export { getBakedFont, resolveSystemFont } from "./fonts-data.ts";
 export * from "./pack.ts";
 
 /** How an app in `apps/` describes its game to the build and to the runner's hosts. */

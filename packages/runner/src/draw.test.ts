@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fixturePack, global } from "./fixture.ts";
-import { Game, NotImplemented, NullGfx, type AtlasRect, type Gfx, type PackFont, type PackSprite } from "./index.ts";
+import { Game, NullGfx, type AtlasRect, type Gfx, type PackFont, type PackSprite } from "./index.ts";
 
 interface QuadCall {
   img: AtlasRect | null;
@@ -359,8 +359,10 @@ describe("text metrics, text colour gradients, HSV and texture interpolation", (
     expect(global(game, "h_empty")).toBe(0);
   });
 
-  test("string_width with no font throws NotImplemented", () => {
-    expect(() => runDraw("", { create: `global.w = string_width("hi")` })).toThrow(NotImplemented);
+  test("string_width with no font uses the default font", () => {
+    const { game } = runDraw("", { create: `global.w = string_width("hi"); global.h = string_height("hi")` });
+    expect(global(game, "w")).toBeGreaterThan(0);
+    expect(global(game, "h")).toBe(18);
   });
 
   test("draw_text_color interpolates corner colours across the line", () => {

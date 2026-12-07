@@ -400,3 +400,9 @@ import * as paths from "./builtins/paths.ts";
 registerBuiltins(functions, paths.functions, "function");
 registerBuiltins(instVars, paths.instVars, "instance variable");
 registerConstants(paths.constants);
+// ---- fonts ----
+import * as fonts from "./builtins/fonts.ts";
+registerBuiltins(functions, fonts.functions, "function");
+// ---- dialogs ----
+import * as dialogs from "./builtins/dialogs.ts";
+registerBuiltins(functions, dialogs.functions, "function");
