@@ -74,8 +74,9 @@ export const functions: Record<string, Builtin> = {
   action_set_gravity: (g, f, a) => {
     const dir = num(a, 0), grav = num(a, 1);
     if (g.actionRelative) {
-      f.self.gravity_direction += dir;
       f.self.gravity += grav;
+      // GM quirk (OpenGMK kernel.rs:2650-2651): relative adds direction to the newly updated gravity.
+      f.self.gravity_direction = dir + f.self.gravity;
     } else {
       f.self.gravity_direction = dir;
       f.self.gravity = grav;
@@ -149,9 +150,12 @@ export const functions: Record<string, Builtin> = {
     const obj = int(a, 0);
     const x = g.actionRelative ? f.self.x + num(a, 1) : num(a, 1);
     const y = g.actionRelative ? f.self.y + num(a, 2) : num(a, 2);
-    const inst = g.createInstance(x, y, obj);
-    inst.direction = num(a, 4);
-    inst.setSpeed(num(a, 3));
+    const spd = num(a, 3);
+    const dir = num(a, 4);
+    g.createInstance(x, y, obj, (inst) => {
+      inst.direction = dir;
+      inst.setSpeed(spd);
+    });
   },
   action_kill_position: (g, f, a) => {
     const x = g.actionRelative ? f.self.x + num(a, 0) : num(a, 0);

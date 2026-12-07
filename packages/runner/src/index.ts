@@ -1,7 +1,23 @@
 export { Game, type GameOptions } from "./game.ts";
 export { Instance } from "./instance.ts";
-export { functions, globalVars, instVars, builtinConstants } from "./builtins.ts";
-export { BM, MemoryStorage, musicBaseKey, NullGfx, silentAudio, SilentMusic, type AudioPort, type Gfx, type MusicPort, type StoragePort } from "./ports.ts";
+export { functions, globalVars, instVars, builtinConstants, registerBuiltins, registerConstants } from "./builtins.ts";
+export {
+  BM,
+  DeterministicClock,
+  MemoryStorage,
+  musicBaseKey,
+  NullGfx,
+  NullHost,
+  silentAudio,
+  SilentMusic,
+  SystemClock,
+  type AudioPort,
+  type ClockPort,
+  type Gfx,
+  type HostPort,
+  type MusicPort,
+  type StoragePort,
+} from "./ports.ts";
 export { GmlError, NotImplemented, Rng, gmRound, type Value } from "./values.ts";
 export * from "./pack.ts";
 

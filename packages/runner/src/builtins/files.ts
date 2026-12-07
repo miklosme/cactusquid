@@ -86,16 +86,14 @@ export const functions: Record<string, Builtin> = {
   },
   filename_ext: (_g, _f, a) => {
     const p = str(a, 0);
-    const sep = lastSep(p);
     const dot = p.lastIndexOf(".");
-    return dot > sep ? p.slice(dot) : "";
+    return dot >= 0 ? p.slice(dot) : "";
   },
   filename_change_ext: (_g, _f, a) => {
     const p = str(a, 0);
     const ext = str(a, 1);
-    const sep = lastSep(p);
     const dot = p.lastIndexOf(".");
-    return (dot > sep ? p.slice(0, dot) : p) + ext;
+    return (dot >= 0 ? p.slice(0, dot) : p) + ext;
   },
 
   // ---- included files ------------------------------------------------------------------------

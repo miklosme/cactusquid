@@ -372,12 +372,12 @@ describe("text metrics, text colour gradients, HSV and texture interpolation", (
       { fonts: [makeFont()] },
     );
     expect(gfx.quads).toHaveLength(2);
-    // First glyph covers [0, 0.5] of line width: left=black (0x000000), right=0x7f7f7f
+    // First glyph covers [0, 0.5] of line width: left=black (0x000000), right=0x808080 (rounded 127.5 -> 128)
     expect(gfx.quads[0]!.c0).toBe(0x000000);
-    expect(gfx.quads[0]!.c1).toBe(0x7f7f7f);
+    expect(gfx.quads[0]!.c1).toBe(0x808080);
     expect(gfx.quads[0]!.alpha).toBe(0.5);
-    // Second glyph covers [0.5, 1.0]: left=0x7f7f7f, right=white (0xffffff)
-    expect(gfx.quads[1]!.c0).toBe(0x7f7f7f);
+    // Second glyph covers [0.5, 1.0]: left=0x808080, right=white (0xffffff)
+    expect(gfx.quads[1]!.c0).toBe(0x808080);
     expect(gfx.quads[1]!.c1).toBe(0xffffff);
   });
 

@@ -35,14 +35,18 @@ export interface PackIncludedFile {
   exportFolder: string;
   overwrite: boolean;
   removeAtEnd: boolean;
-  /** Contents of non-DLL, non-music included files (latin1 byte string); omitted for DLLs and music. */
+  /** Text/latin1 contents of included files. */
   content?: string;
+  /** Base64-encoded bytes of binary included files (preserves exact bytes in JSON). */
+  contentBase64?: string;
 }
 
 export interface PackSettings {
   startFullscreen: boolean;
   interpolate: boolean;
   showCursor: boolean;
+  displayErrors?: boolean;
+  abortOnError?: boolean;
   zeroUninitializedVars?: boolean;
   /** Raw settings integers from the executable, for fields not decoded yet. */
   raw: number[];

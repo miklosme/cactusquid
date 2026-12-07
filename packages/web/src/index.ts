@@ -1,4 +1,4 @@
-import { Game, type GamePack } from "@cactusquid/runner";
+import { Game, SystemClock, type GamePack, type HostPort } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
 import { WebGLGfx } from "./gl.ts";
 import { listenKeyboard, listenPointer } from "./input.ts";
@@ -22,7 +22,7 @@ export interface BootOptions {
   storageKey?: string;
   /** Called when the game ends itself. */
   onEnd?: () => void;
-  /** Called when the game stops on an error. Without it the error is shown over the canvas. */
+  /** Called when the game stops on an error. Without it the error is shown below the canvas. */
   onError?: (error: unknown) => void;
 }
 
@@ -79,11 +79,29 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     else showError(canvas, error);
   };
   const storage = new BrowserStorage(options.storageKey ?? storageKeyFor(base));
+  const clock = new SystemClock();
+  let wantsPointerLock = false;
+  const host: HostPort = {
+    setCursor: (cursor) => {
+      canvas.style.cursor = gmCursorToCss(cursor);
+    },
+    setVisible: (visible) => {
+      canvas.style.visibility = visible ? "" : "hidden";
+    },
+    requestPointerLock: () => {
+      wantsPointerLock = true;
+    },
+    debugMessage: (message) => {
+      console.log(message);
+    },
+  };
   const game = new Game(pack, {
     gfx,
     audio,
     music,
     storage,
+    clock,
+    host,
     onEnd: () => {
       if (gfx.isWaiting()) pendingEnd = true;
       else finishEnd();
@@ -112,9 +130,8 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
   const box = canvas.getBoundingClientRect();
   resize(Math.max(1, Math.round(box.width * devicePixelRatio)), Math.max(1, Math.round(box.height * devicePixelRatio)));
 
-  if (!pack.settings.showCursor) canvas.style.cursor = "none";
   cleanup.push(listenKeyboard(game));
-  cleanup.push(listenPointer(canvas, game));
+  cleanup.push(listenPointer(canvas, game, () => wantsPointerLock));
 
   try {
     game.start();
@@ -131,6 +148,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
     last = now;
     try {
       if (gfx.isWaiting()) {
+        clock.consumeWait(dtMs);
         if (!gfx.advancePlayback(dtMs) && pendingEnd) finishEnd();
       } else {
         game.advance(dtMs / 1000);
@@ -150,14 +168,45 @@ async function fetchOk(url: string): Promise<Response> {
   return response;
 }
 
-/** Puts an error message over the canvas, so a game that stops does not just freeze. */
+/** Maps Game Maker `cr_*` cursor constants to CSS cursor values. */
+export function gmCursorToCss(cursor: number): string {
+  switch (cursor) {
+    case -1: return "none";
+    case -3: return "crosshair";
+    case -4: return "text";
+    case -6: return "nesw-resize";
+    case -7: return "ns-resize";
+    case -8: return "nwse-resize";
+    case -9: return "ew-resize";
+    case -10: return "n-resize";
+    case -11: return "wait";
+    case -12: return "grabbing";
+    case -13: return "no-drop";
+    case -14: return "row-resize";
+    case -15: return "col-resize";
+    case -16: return "grabbing";
+    case -17: return "wait";
+    case -18: return "not-allowed";
+    case -19: return "progress";
+    case -20: return "help";
+    case -21: return "pointer";
+    case -22: return "move";
+    default: return "default";
+  }
+}
+
+/** Shows an error message below the canvas (never over it), so a game that stops does not just freeze. */
 export function showError(canvas: HTMLCanvasElement, error: unknown): void {
   const box = document.createElement("pre");
   box.textContent = `The game stopped.\n\n${error instanceof Error ? error.message : String(error)}`;
   box.style.cssText =
-    "position:absolute;inset:0;margin:0;padding:24px;overflow:auto;white-space:pre-wrap;" +
-    "font:14px/1.5 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.85)";
+    "flex:0 0 auto;max-height:40%;margin:0;padding:16px 24px;overflow:auto;white-space:pre-wrap;" +
+    "border-top:1px solid #444;font:14px/1.5 ui-monospace,monospace;color:#fff;background:#111";
   const parent = canvas.parentElement ?? document.body;
-  if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
-  parent.append(box);
+  parent.style.display = "flex";
+  parent.style.flexDirection = "column";
+  canvas.style.flex = "1 1 0";
+  canvas.style.minHeight = "0";
+  canvas.style.height = "auto";
+  canvas.after(box);
 }

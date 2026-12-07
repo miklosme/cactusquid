@@ -67,6 +67,8 @@ export interface Gfx {
   ): void;
   /** Draws a single pixel at `(x, y)` with BGR colour and alpha. */
   point(x: number, y: number, c: number, a: number): void;
+  /** Sets the colour (Game Maker BGR) of the window area outside the views' ports (`window_set_color`). */
+  setWindowColor?(color: number): void;
 }
 
 /** What the runner needs from a sound device. Sounds are named by resource index. */
@@ -98,6 +100,7 @@ export class NullGfx implements Gfx {
   surfaceQuads = 0;
   refreshes = 0;
   waitedMs = 0;
+  windowColor = 0;
   frameBegin(): void {
     this.quads = 0;
     this.surfaceQuads = 0;
@@ -161,6 +164,9 @@ export class NullGfx implements Gfx {
   }
   point(): void {
     this.points++;
+  }
+  setWindowColor(color: number): void {
+    this.windowColor = color;
   }
 }
 
@@ -568,5 +574,103 @@ export class MemoryStorage implements StoragePort {
   }
   keys(): string[] {
     return [...this.data.keys()];
+  }
+}
+
+/** What the runner needs from a clock for `current_time`, date/time variables and `sleep`. */
+export interface ClockPort {
+  /** Whole milliseconds elapsed since runner start (32-bit unsigned, like Win32 `GetTickCount`). */
+  nowMs(): number;
+  /** Current date/time used by `current_year` .. `current_second`. */
+  date(): Date;
+  /** Advances the clock by one room step (`ms` milliseconds). No-op on a real-time clock. */
+  step(ms: number): void;
+  /** Advances the clock by `ms` whole milliseconds on `sleep(ms)`. */
+  sleep(ms: number): void;
+  /** Called by a real-time host when `dtMs` of queued sleep time has elapsed on the wall clock. */
+  consumeWait?(dtMs: number): void;
+}
+
+/** Deterministic clock for headless runs and tests: advances with steps and `sleep`. */
+export class DeterministicClock implements ClockPort {
+  private elapsedMs = 0;
+  private readonly baseEpochMs: number;
+
+  constructor(baseEpochMs = new Date(2020, 0, 1, 0, 0, 0).getTime()) {
+    this.baseEpochMs = baseEpochMs;
+  }
+
+  nowMs(): number {
+    return Math.trunc(this.elapsedMs) >>> 0;
+  }
+
+  date(): Date {
+    return new Date(this.baseEpochMs + Math.trunc(this.elapsedMs));
+  }
+
+  step(ms: number): void {
+    if (ms > 0 && Number.isFinite(ms)) this.elapsedMs += ms;
+  }
+
+  sleep(ms: number): void {
+    if (ms > 0 && Number.isFinite(ms)) this.elapsedMs += Math.trunc(ms);
+  }
+}
+
+/** Real-time clock for browser runs: whole milliseconds since start, shifted forward by `sleep`. */
+export class SystemClock implements ClockPort {
+  private readonly startMs = performance.now();
+  private sleepOffsetMs = 0;
+
+  nowMs(): number {
+    return Math.trunc(performance.now() - this.startMs + this.sleepOffsetMs) >>> 0;
+  }
+
+  date(): Date {
+    return new Date(Date.now() + this.sleepOffsetMs);
+  }
+
+  step(_ms: number): void {}
+
+  sleep(ms: number): void {
+    if (ms > 0 && Number.isFinite(ms)) this.sleepOffsetMs += Math.trunc(ms);
+  }
+
+  consumeWait(dtMs: number): void {
+    if (dtMs > 0 && this.sleepOffsetMs > 0) {
+      this.sleepOffsetMs = Math.max(0, this.sleepOffsetMs - dtMs);
+    }
+  }
+}
+
+/** Host window / browser integration: cursor, visibility, pointer lock and debug output. */
+export interface HostPort {
+  setCursor(cursor: number): void;
+  setVisible(visible: boolean): void;
+  requestPointerLock(): void;
+  debugMessage(message: string): void;
+}
+
+/** Headless default `HostPort` that records host calls without touching any browser API. */
+export class NullHost implements HostPort {
+  cursor = 0;
+  visible = true;
+  pointerLockRequested = false;
+  debugMessages: string[] = [];
+
+  setCursor(cursor: number): void {
+    this.cursor = cursor;
+  }
+
+  setVisible(visible: boolean): void {
+    this.visible = visible;
+  }
+
+  requestPointerLock(): void {
+    this.pointerLockRequested = true;
+  }
+
+  debugMessage(message: string): void {
+    this.debugMessages.push(message);
   }
 }

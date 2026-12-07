@@ -1,7 +1,7 @@
 import { DS_TYPE, dsCmp, dsEq } from "../ds.ts";
 import type { Builtin, GlobalVar } from "../interp.ts";
 import type { PackRoom } from "../pack.ts";
-import { GmlError, toInt, toNumber, truthy, type Slot, type Value } from "../values.ts";
+import { GmlError, gmString, toInt, toNumber, truthy, type Slot, type Value } from "../values.ts";
 
 const num = (a: Value[], i: number): number => toNumber(a[i] ?? 0);
 const int = (a: Value[], i: number): number => toInt(a[i] ?? 0);
@@ -40,10 +40,6 @@ function writeSlotSafe(vars: Record<string, Slot>, name: string, idx: number, v:
 function array2Index(i1: number, i2: number): number {
   if (i1 < 0 || i1 >= MAX_ARRAY || i2 < 0 || i2 >= MAX_ARRAY) return -2;
   return i1 * MAX_ARRAY + i2;
-}
-
-function splitSlash(path: string): number {
-  return Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/"));
 }
 
 function defaultRoom(name: string): PackRoom {
@@ -427,38 +423,6 @@ export const functions: Record<string, Builtin> = {
     const pos = int(a, 1) - 1;
     return pos >= 0 && pos < s.length ? s.charCodeAt(pos) : 0;
   },
-  filename_name: (_g, _f, a) => {
-    const p = str(a, 0);
-    const i = splitSlash(p);
-    return i >= 0 ? p.slice(i + 1) : p;
-  },
-  filename_path: (_g, _f, a) => {
-    const p = str(a, 0);
-    const i = splitSlash(p);
-    return i >= 0 ? p.slice(0, i + 1) : "";
-  },
-  filename_dir: (_g, _f, a) => {
-    const p = str(a, 0);
-    const i = splitSlash(p);
-    return i >= 0 ? p.slice(0, i) : "";
-  },
-  filename_drive: (_g, _f, a) => {
-    const p = str(a, 0);
-    return p.length >= 2 && p[0] !== ":" && p[1] === ":" ? p.slice(0, 2) : "";
-  },
-  filename_ext: (_g, _f, a) => {
-    const p = str(a, 0);
-    const slash = splitSlash(p);
-    const dot = p.lastIndexOf(".");
-    return dot > slash ? p.slice(dot) : "";
-  },
-  filename_change_ext: (_g, _f, a) => {
-    const p = str(a, 0);
-    const ext = str(a, 1);
-    const slash = splitSlash(p);
-    const dot = p.lastIndexOf(".");
-    return (dot > slash ? p.slice(0, dot) : p) + ext;
-  },
   logn: (_g, _f, a) => Math.log(num(a, 1)) / Math.log(num(a, 0)),
   median: (_g, _f, a) => {
     if (a.length === 0) return 0;
@@ -470,19 +434,21 @@ export const functions: Record<string, Builtin> = {
     const x = num(a, 0);
     return x + (num(a, 1) - x) * num(a, 2);
   },
-  // No observable effect on the web (GM only prints to the Windows debug console).
-  show_debug_message: () => 0,
+  show_debug_message: (g, _f, a) => {
+    g.host.debugMessage(gmString(a[0] ?? ""));
+    return 0;
+  },
 };
 
 export const globalVars: Record<string, GlobalVar> = {
-  current_time: { get: () => Math.floor(performance.now()) },
-  current_year: { get: () => new Date().getFullYear() },
-  current_month: { get: () => new Date().getMonth() + 1 },
-  current_day: { get: () => new Date().getDate() },
-  current_weekday: { get: () => new Date().getDay() + 1 },
-  current_hour: { get: () => new Date().getHours() },
-  current_minute: { get: () => new Date().getMinutes() },
-  current_second: { get: () => new Date().getSeconds() },
+  current_time: { get: (g) => g.clock.nowMs() },
+  current_year: { get: (g) => g.clock.date().getFullYear() },
+  current_month: { get: (g) => g.clock.date().getMonth() + 1 },
+  current_day: { get: (g) => g.clock.date().getDate() },
+  current_weekday: { get: (g) => g.clock.date().getDay() + 1 },
+  current_hour: { get: (g) => g.clock.date().getHours() },
+  current_minute: { get: (g) => g.clock.date().getMinutes() },
+  current_second: { get: (g) => g.clock.date().getSeconds() },
 };
 
 export const constants: [string, Value][] = [

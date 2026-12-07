@@ -1,6 +1,6 @@
 import type { Game } from "./game.ts";
 import type { AtlasRect, PackFont, PackSprite } from "./pack.ts";
-import { NotImplemented } from "./values.ts";
+import { gmRound, NotImplemented } from "./values.ts";
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -167,8 +167,10 @@ export class Draw {
       this.g.gfx.line(rx, by, c3, a, lx, by, c4, a);
       this.g.gfx.line(lx, by, c4, a, lx, ty, c1, a);
     } else {
-      // GM rectangles include the bottom-right pixel `(rx, by)`.
-      this.g.gfx.quad(null, lx, ty, rx + 1, ty, rx + 1, by + 1, lx, by + 1, c1, c2, c3, c4, a);
+      // GM rectangles include integer right/bottom edges, leaving fractional endpoints unadjusted.
+      const right = rx === Math.floor(rx) ? rx + 1 : rx;
+      const bottom = by === Math.floor(by) ? by + 1 : by;
+      this.g.gfx.quad(null, lx, ty, right, ty, right, bottom, lx, bottom, c1, c2, c3, c4, a);
     }
   }
 
@@ -201,9 +203,11 @@ export class Draw {
 
   roundrect(x1: number, y1: number, x2: number, y2: number, c1: number, c2: number, outline: boolean): void {
     const lx = Math.min(x1, x2);
-    const rx = Math.max(x1, x2) + (outline ? 0 : 1);
+    const maxX = Math.max(x1, x2);
+    const rx = !outline && maxX === Math.floor(maxX) ? maxX + 1 : maxX;
     const ty = Math.min(y1, y2);
-    const by = Math.max(y1, y2) + (outline ? 0 : 1);
+    const maxY = Math.max(y1, y2);
+    const by = !outline && maxY === Math.floor(maxY) ? maxY + 1 : maxY;
     const cx = (lx + rx) / 2;
     const cy = (ty + by) / 2;
     const w = rx - lx;
@@ -423,8 +427,8 @@ export class Draw {
 
 function lerpColor(c1: number, c2: number, t: number): number {
   const s = 1 - t;
-  const r = Math.trunc((c1 & 0xff) * s + (c2 & 0xff) * t) & 0xff;
-  const g = Math.trunc(((c1 >> 8) & 0xff) * s + ((c2 >> 8) & 0xff) * t) & 0xff;
-  const b = Math.trunc(((c1 >> 16) & 0xff) * s + ((c2 >> 16) & 0xff) * t) & 0xff;
+  const r = gmRound((c1 & 0xff) * s + (c2 & 0xff) * t) & 0xff;
+  const g = gmRound(((c1 >> 8) & 0xff) * s + ((c2 >> 8) & 0xff) * t) & 0xff;
+  const b = gmRound(((c1 >> 16) & 0xff) * s + ((c2 >> 16) & 0xff) * t) & 0xff;
   return r | (g << 8) | (b << 16);
 }

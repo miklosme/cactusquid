@@ -15,8 +15,8 @@ for (let n = 0; n < 10; n++) {
 for (let n = 1; n <= 12; n++) BY_CODE[`F${n}`] = 111 + n;
 for (let c = 65; c <= 90; c++) BY_CODE[`Key${String.fromCharCode(c)}`] = c;
 
-/** Keys the browser keeps: reload, fullscreen, developer tools. */
-const BROWSER_KEYS = new Set(["F5", "F11", "F12"]);
+/** Keys the browser keeps: developer tools. F5 and F11 reach the game. */
+const BROWSER_KEYS = new Set(["F12"]);
 /** Ctrl+Shift+<key> shortcuts kept for developer tools (never used by the games). */
 const DEVTOOLS_CTRL_SHIFT = new Set(["KeyI", "KeyJ"]);
 
@@ -51,7 +51,7 @@ export function listenKeyboard(sink: KeySink): () => void {
   // A key is released under the code it was pressed with, even if the layout or Shift changed meanwhile.
   const held = new Map<string, number>();
   const down = (e: KeyboardEvent) => {
-    // Keep Meta (Cmd/Super), F5/F11/F12, and Ctrl+Shift+I/J for the browser. Control itself and
+    // Keep Meta (Cmd/Super), F12, and Ctrl+Shift+I/J for the browser. Control itself and
     // keys pressed while holding Control go to the game, since games use vk_control as a game key.
     if (e.metaKey || BROWSER_KEYS.has(e.code)) return;
     if (e.ctrlKey && e.shiftKey && DEVTOOLS_CTRL_SHIFT.has(e.code)) return;
@@ -98,9 +98,16 @@ function gmMouseButton(button: number): number {
 /**
  * Feeds pointer and wheel events on `canvas` to a game, mapping CSS pixels through the canvas's
  * aspect-preserving letterbox into game window pixels. Returns a function that stops listening.
+ * When `wantsPointerLock` returns true, the next click on `canvas` requests Pointer Lock so games
+ * that warp the cursor every step receive relative motion deltas in game window units.
  */
-export function listenPointer(canvas: HTMLCanvasElement, sink: PointerSink): () => void {
-  const toWindow = (clientX: number, clientY: number): [number, number] | null => {
+export function listenPointer(
+  canvas: HTMLCanvasElement,
+  sink: PointerSink,
+  wantsPointerLock?: () => boolean,
+): () => void {
+  const held = new Set<number>();
+  const layout = (): { rect: DOMRect; scale: number; left: number; top: number } | null => {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
     const [winW, winH] = sink.windowSize();
@@ -108,29 +115,59 @@ export function listenPointer(canvas: HTMLCanvasElement, sink: PointerSink): () 
     const scale = Math.min(rect.width / winW, rect.height / winH);
     const left = (rect.width - winW * scale) / 2;
     const top = (rect.height - winH * scale) / 2;
-    return [Math.floor((clientX - rect.left - left) / scale), Math.floor((clientY - rect.top - top) / scale)];
+    return { rect, scale, left, top };
+  };
+  const toWindow = (clientX: number, clientY: number): [number, number] | null => {
+    const l = layout();
+    if (!l) return null;
+    return [Math.floor((clientX - l.rect.left - l.left) / l.scale), Math.floor((clientY - l.rect.top - l.top) / l.scale)];
+  };
+  const releaseAll = () => {
+    for (const mb of held) sink.mouseUp(mb);
+    held.clear();
   };
   const move = (e: PointerEvent) => {
     if (document.pointerLockElement === canvas) {
-      sink.mouseMoveDelta(e.movementX, e.movementY);
+      const l = layout();
+      const scale = l && l.scale > 0 ? l.scale : 1;
+      sink.mouseMoveDelta(e.movementX / scale, e.movementY / scale);
       return;
     }
     const pos = toWindow(e.clientX, e.clientY);
     if (pos) sink.mouseMove(pos[0], pos[1]);
   };
   const down = (e: PointerEvent) => {
+    if (wantsPointerLock?.() && document.pointerLockElement !== canvas) {
+      try {
+        const res = canvas.requestPointerLock?.() as unknown as Promise<void> | undefined;
+        res?.catch?.(() => {});
+      } catch {
+        // Ignore browser rejections (e.g. shortly after Escape).
+      }
+    }
     const mb = gmMouseButton(e.button);
     if (!mb) return;
     e.preventDefault();
-    const pos = toWindow(e.clientX, e.clientY);
-    if (pos) sink.mouseMove(pos[0], pos[1]);
+    if (document.pointerLockElement !== canvas) {
+      try {
+        canvas.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Synthetic events or unsupported pointer types may reject capture.
+      }
+      const pos = toWindow(e.clientX, e.clientY);
+      if (pos) sink.mouseMove(pos[0], pos[1]);
+    }
+    held.add(mb);
     sink.mouseDown(mb);
   };
   const up = (e: PointerEvent) => {
     const mb = gmMouseButton(e.button);
     if (!mb) return;
-    const pos = toWindow(e.clientX, e.clientY);
-    if (pos) sink.mouseMove(pos[0], pos[1]);
+    if (document.pointerLockElement !== canvas) {
+      const pos = toWindow(e.clientX, e.clientY);
+      if (pos) sink.mouseMove(pos[0], pos[1]);
+    }
+    held.delete(mb);
     sink.mouseUp(mb);
   };
   const wheel = (e: WheelEvent) => {
@@ -143,12 +180,16 @@ export function listenPointer(canvas: HTMLCanvasElement, sink: PointerSink): () 
   window.addEventListener("pointermove", move);
   canvas.addEventListener("pointerdown", down);
   window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", releaseAll);
+  canvas.addEventListener("lostpointercapture", releaseAll);
   canvas.addEventListener("wheel", wheel, { passive: false });
   canvas.addEventListener("contextmenu", contextmenu);
   return () => {
     window.removeEventListener("pointermove", move);
     canvas.removeEventListener("pointerdown", down);
     window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", releaseAll);
+    canvas.removeEventListener("lostpointercapture", releaseAll);
     canvas.removeEventListener("wheel", wheel);
     canvas.removeEventListener("contextmenu", contextmenu);
   };
