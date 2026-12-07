@@ -18,11 +18,13 @@ export interface GamePack {
   scripts: (PackScript | null)[];
   objects: (PackObject | null)[];
   rooms: (PackRoom | null)[];
+  paths?: (PackPath | null)[];
+  timelines?: (PackTimeline | null)[];
   /** Music files carried in the pack's `music/` folder (from `dump/included/` and loose game audio). */
   music?: { name: string; file: string }[];
   /** Included files exported by the game on startup. */
   includedFiles?: PackIncludedFile[];
-  /** Resource kinds present in the dump that the pack does not carry yet (paths, timelines). */
+  /** Resource kinds present in the dump that the pack does not carry yet. */
   unsupported: string[];
 }
 
@@ -202,6 +204,31 @@ export interface PackRoomBackground {
   stretch: boolean;
 }
 
+export interface PackPathPoint {
+  x: number;
+  y: number;
+  speed: number;
+}
+
+export interface PackPath {
+  name: string;
+  /** 0 straight lines, 1 smooth curve. */
+  kind: number;
+  closed: boolean;
+  precision: number;
+  points: PackPathPoint[];
+}
+
+export interface PackTimelineMoment {
+  step: number;
+  actions: PackAction[];
+}
+
+export interface PackTimeline {
+  name: string;
+  moments: PackTimelineMoment[];
+}
+
 /** Event type numbers. */
 export const EV = {
   CREATE: 0,
@@ -226,4 +253,5 @@ export const EV_OTHER = {
   ROOM_START: 4,
   ROOM_END: 5,
   ANIMATION_END: 7,
+  END_OF_PATH: 8,
 } as const;

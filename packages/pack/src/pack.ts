@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import type { AtlasRect, GamePack, PackAction, PackFont, PackIncludedFile, PackObject, PackRoom, PackSprite } from "@cactusquid/runner";
+import type { AtlasRect, GamePack, PackAction, PackFont, PackIncludedFile, PackObject, PackPath, PackRoom, PackSprite, PackTimeline } from "@cactusquid/runner";
 import { decodePng, encodePng, type Image } from "./png.ts";
 import { resolveResourceStems } from "./names.ts";
 
@@ -183,6 +183,37 @@ export function buildPack(dump: string): BuiltPack {
   }
   for (let i = 0; i < scripts.length; i++) scripts[i] ??= null;
 
+  const mapAction = (a: any): PackAction => ({
+    libId: a.lib_id,
+    id: a.id,
+    kind: a.kind,
+    execType: a.exec_type,
+    question: !!a.is_question,
+    not: !!a.not,
+    relative: !!a.relative,
+    appliesTo: a.applies_to,
+    function: a.function,
+    code: a.code,
+    args: (a.args as string[]).slice(0, Math.max(a.arg_count, a.kind === 7 ? 1 : 0)),
+    argKinds: (a.arg_kinds as number[]).slice(0, a.arg_count),
+  });
+
+  const paths = resourceList<PackPath>(game, "paths", dump, (j) => ({
+    name: j.name,
+    kind: j.kind,
+    closed: !!j.closed,
+    precision: j.precision,
+    points: ((j.points as any[]) ?? []).map((p) => ({ x: p.x, y: p.y, speed: p.speed })),
+  }));
+
+  const timelines = resourceList<PackTimeline>(game, "timelines", dump, (j) => ({
+    name: j.name,
+    moments: ((j.moments as any[]) ?? []).map((m) => ({
+      step: m.step,
+      actions: ((m.actions as any[]) ?? []).map(mapAction),
+    })),
+  }));
+
   const objects = resourceList<PackObject>(game, "objects", dump, (j) => ({
     name: j.name,
     sprite: j.sprite,
@@ -196,22 +227,7 @@ export function buildPack(dump: string): BuiltPack {
     events: (j.events as any[]).map((e) => ({
       type: e.type,
       subtype: e.subtype,
-      actions: (e.actions as any[]).map(
-        (a): PackAction => ({
-          libId: a.lib_id,
-          id: a.id,
-          kind: a.kind,
-          execType: a.exec_type,
-          question: !!a.is_question,
-          not: !!a.not,
-          relative: !!a.relative,
-          appliesTo: a.applies_to,
-          function: a.function,
-          code: a.code,
-          args: (a.args as string[]).slice(0, Math.max(a.arg_count, a.kind === 7 ? 1 : 0)),
-          argKinds: (a.arg_kinds as number[]).slice(0, a.arg_count),
-        }),
-      ),
+      actions: (e.actions as any[]).map(mapAction),
     })),
   }));
 
@@ -296,9 +312,11 @@ export function buildPack(dump: string): BuiltPack {
     scripts,
     objects,
     rooms,
+    paths,
+    timelines,
     music: music.map((m) => ({ name: m.file, file: m.file })),
     includedFiles,
-    unsupported: ["paths", "timelines"].filter((kind) => (game.resources?.[kind] ?? []).length > 0),
+    unsupported: [],
   };
   return { pack, pages: atlas.pages, sounds, music };
 }

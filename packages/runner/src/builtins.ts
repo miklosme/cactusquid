@@ -391,3 +391,8 @@ builtinConstants.push(...windowBuiltins.constants);
 import * as draw from "./builtins/draw.ts";
 Object.assign(functions, draw.functions);
 builtinConstants.push(...draw.constants);
+// ---- paths ----
+import * as paths from "./builtins/paths.ts";
+Object.assign(functions, paths.functions);
+Object.assign(instVars, paths.instVars);
+builtinConstants.push(...paths.constants);
