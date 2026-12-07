@@ -6,6 +6,8 @@ import { WebMusic } from "./music.ts";
 import { BrowserStorage, storageKeyFor } from "./storage.ts";
 
 export { WebAudio } from "./audio.ts";
+export { buildEffectChain, createReverbImpulse, DSFX_DEFAULTS, SE_CHORUS, SE_ECHO, SE_FLANGER, SE_GARGLE, SE_REVERB } from "./audio-fx.ts";
+export { parseMidi, parseSoundFont, renderMidiToPcm } from "./midi.ts";
 export { WebGLGfx } from "./gl.ts";
 export { listenKeyboard, listenPointer, virtualKey } from "./input.ts";
 export { initLibOpenMpt, LibOpenMpt, OpenMptModule, WebMusic } from "./music.ts";
@@ -18,6 +20,8 @@ export interface BootOptions {
   packUrl: string;
   /** URL of the folder holding `libopenmpt.js` and `libopenmpt.wasm` (defaults to `"./libopenmpt/"`). */
   libopenmptUrl?: string;
+  /** URL of the General MIDI SoundFont `.sf2` file (defaults to `"./soundfont/gm-subset.sf2"`). */
+  soundfontUrl?: string;
   /** Key prefix for persistent per-game browser storage; defaults to the resolved `packUrl` path. */
   storageKey?: string;
   /** Called when the game ends itself. */
@@ -46,7 +50,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
         return createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" });
       }),
     ),
-    WebAudio.load(pack.sounds, base),
+    WebAudio.load(pack.sounds, base, { soundfontUrl: options.soundfontUrl }),
   ]);
   const music = await WebMusic.load(pack.music, base, {
     context: audio.context,

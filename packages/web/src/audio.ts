@@ -1,4 +1,6 @@
 import type { AudioPort, PackSound } from "@cactusquid/runner";
+import { buildEffectChain, createReverbImpulse, SE_REVERB, type EffectChain } from "./audio-fx.ts";
+import { parseMidi, parseSoundFont, renderMidiToPcm, type SoundFont } from "./midi.ts";
 
 /** Sound kind 1 in Game Maker: background music, of which only one plays at a time. */
 const KIND_BACKGROUND = 1;
@@ -8,16 +10,42 @@ interface Voice {
   loop: boolean;
 }
 
+export interface WebAudioOptions {
+  /** URL of the General MIDI SoundFont (.sf2) used to synthesize `.mid` sounds (defaults to `"./soundfont/gm-subset.sf2"`). */
+  soundfontUrl?: string;
+}
+
+const soundfontCache = new Map<string, Promise<SoundFont>>();
+
+function loadSoundFont(url: string): Promise<SoundFont> {
+  let pending = soundfontCache.get(url);
+  if (!pending) {
+    pending = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then((buf) => parseSoundFont(new Uint8Array(buf)))
+      .catch((error) => {
+        soundfontCache.delete(url);
+        throw error;
+      });
+    soundfontCache.set(url, pending);
+  }
+  return pending;
+}
+
 /**
  * Plays the pack's sounds with Web Audio. Normal sounds overlap freely, even with themselves;
- * background music is exclusive. Formats the browser cannot decode (MIDI) stay silent and are
- * reported once, so the game still runs.
+ * background music is exclusive. `.mid` sounds are synthesized through the vendored General MIDI
+ * SoundFont, and DirectSound effect flags are applied per sound as Web Audio node chains.
  */
 export class WebAudio implements AudioPort {
   readonly context: AudioContext;
   private readonly master: GainNode;
   private readonly buffers: (AudioBuffer | null)[] = [];
   private readonly gains: (GainNode | null)[] = [];
+  private readonly fxChains: EffectChain[] = [];
   private readonly voices: Voice[][] = [];
   private readonly warned = new Set<number>();
   private readonly pendingPlay = new Set<number>();
@@ -28,6 +56,8 @@ export class WebAudio implements AudioPort {
     this.context = new AudioContext({ latencyHint: "interactive" });
     this.master = this.context.createGain();
     this.master.connect(this.context.destination);
+
+    let reverbImpulse: AudioBuffer | undefined;
     sounds.forEach((s, i) => {
       this.voices[i] = [];
       this.buffers[i] = null;
@@ -36,7 +66,23 @@ export class WebAudio implements AudioPort {
       gain.gain.value = s.volume;
       const pan = this.context.createStereoPanner();
       pan.pan.value = s.pan;
-      gain.connect(pan).connect(this.master);
+      const effects = s.effects & 31;
+      if (effects !== 0) {
+        if ((effects & SE_REVERB) && !reverbImpulse) {
+          reverbImpulse = createReverbImpulse(this.context);
+        }
+        const chain = buildEffectChain(this.context, effects, reverbImpulse);
+        if (chain) {
+          gain.connect(chain.input as AudioNode);
+          chain.output.connect(pan);
+          pan.connect(this.master);
+          this.fxChains.push(chain);
+        } else {
+          gain.connect(pan).connect(this.master);
+        }
+      } else {
+        gain.connect(pan).connect(this.master);
+      }
       this.gains[i] = gain;
     });
 
@@ -54,13 +100,40 @@ export class WebAudio implements AudioPort {
   }
 
   /** Fetches and decodes every sound of a pack found under `baseUrl`. */
-  static async load(sounds: (PackSound | null)[], baseUrl: string): Promise<WebAudio> {
+  static async load(sounds: (PackSound | null)[], baseUrl: string, options?: WebAudioOptions): Promise<WebAudio> {
     const audio = new WebAudio(sounds);
+    const hasMidi = sounds.some((s) => s?.file && /\.midi?$/i.test(s.file));
+    const sfPromise = hasMidi
+      ? loadSoundFont(options?.soundfontUrl ?? "./soundfont/gm-subset.sf2").catch((error) => {
+          console.warn("MIDI SoundFont could not be loaded:", error);
+          return null;
+        })
+      : Promise.resolve(null);
+
     await Promise.all(
       sounds.map(async (s, i) => {
-        if (!s?.file || !/\.(wav|mp3|ogg)$/i.test(s.file)) return;
+        if (!s?.file) return;
+        const url = `${baseUrl}sounds/${encodeURIComponent(s.file)}`;
+        if (/\.midi?$/i.test(s.file)) {
+          try {
+            const [sf, response] = await Promise.all([sfPromise, fetch(url)]);
+            if (!sf) return;
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const parsed = parseMidi(new Uint8Array(await response.arrayBuffer()));
+            const pcm = renderMidiToPcm(parsed, sf, audio.context.sampleRate, 0);
+            const buffer = audio.context.createBuffer(2, pcm.left.length, pcm.sampleRate);
+            buffer.getChannelData(0).set(pcm.left);
+            buffer.getChannelData(1).set(pcm.right);
+            audio.buffers[i] = buffer;
+          } catch (error) {
+            console.warn(`MIDI sound ${s.name} (${s.file}) could not be loaded:`, error);
+            audio.warned.add(i);
+          }
+          return;
+        }
+        if (!/\.(wav|mp3|ogg)$/i.test(s.file)) return;
         try {
-          const response = await fetch(`${baseUrl}sounds/${encodeURIComponent(s.file)}`);
+          const response = await fetch(url);
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           audio.buffers[i] = await audio.context.decodeAudioData(await response.arrayBuffer());
         } catch (error) {
@@ -169,6 +242,8 @@ export class WebAudio implements AudioPort {
     this.defer = null;
     this.pendingPlay.clear();
     this.stopAllNow();
+    for (const chain of this.fxChains) chain.dispose();
+    this.fxChains.length = 0;
     this.detach();
     void this.context.close();
   }
