@@ -5,7 +5,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { writePack } from "@cactusquid/pack";
-import type { GameDefinition } from "@cactusquid/runner";
+import { normalizeProgramPath, type GameDefinition } from "@cactusquid/runner";
 import type { FlixelPackManifest } from "../packages/flixel/src/web.ts";
 
 export type AppDefinition = GameDefinition | { readonly folder: string; readonly engine: "flixel"; readonly decompiled: string };
@@ -89,8 +89,19 @@ async function pack(game: AppDefinition, outdir: string): Promise<void> {
     await packFlixel(game, outdir);
     return;
   }
-  const built = writePack(join(ROOT, "decompiled", game.dump), outdir);
+  const musicDir = game.programs ? join(outdir, "music") : undefined;
+  const built = writePack(join(ROOT, "decompiled", game.dump), outdir, { musicDir });
   if (built.unsupported.length) console.warn(`  ${game.folder}: the pack leaves out ${built.unsupported.join(", ")}`);
+  if (game.programs) {
+    const programs: Record<string, { pack: string }> = {};
+    for (const [id, entry] of Object.entries(game.programs)) {
+      const child = writePack(join(ROOT, "decompiled", entry.dump), join(outdir, "programs", id), { musicDir });
+      if (child.unsupported.length) console.warn(`  ${game.folder}/${id}: the pack leaves out ${child.unsupported.join(", ")}`);
+      programs[normalizeProgramPath(entry.path)] = { pack: `programs/${id}/` };
+    }
+    built.programs = programs;
+    writeFileSync(join(outdir, "game.json"), JSON.stringify(built));
+  }
 }
 
 function copyLibOpenMpt(outdir: string): void {

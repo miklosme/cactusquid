@@ -37,24 +37,25 @@ const MUSIC_EXTS = new Set([
   ".xm", ".mod", ".it", ".s3m", ".mp3", ".ogg", ".wav", ".mid", ".mo3", ".umx", ".mtm",
 ]);
 
-function collectMusic(dump: string): { file: string; source: string }[] {
+function collectMusic(dump: string, codeTextLower: string): { file: string; source: string }[] {
   const out: { file: string; source: string }[] = [];
   const seen = new Set<string>();
-  const scan = (dir: string) => {
+  const scan = (dir: string, filterByCode: boolean) => {
     if (!existsSync(dir)) return;
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (!entry.isFile()) continue;
       if (!MUSIC_EXTS.has(extname(entry.name).toLowerCase())) continue;
       const key = entry.name.toLowerCase();
       if (seen.has(key)) continue;
+      if (filterByCode && !codeTextLower.includes(key)) continue;
       seen.add(key);
       out.push({ file: entry.name, source: join(dir, entry.name) });
     }
   };
-  // Included files first, then per-game loose music, then bundle-level loose music (e.g. cactus-arcade-ii/music).
-  scan(join(dump, "included"));
-  scan(join(dump, "..", "music"));
-  scan(join(dump, "..", "..", "music"));
+  // Included files first, then per-game loose music, then bundle-level loose music (only files this dump references).
+  scan(join(dump, "included"), false);
+  scan(join(dump, "..", "music"), false);
+  scan(join(dump, "..", "..", "music"), true);
   return out;
 }
 
@@ -332,7 +333,22 @@ export function buildPack(dump: string): BuiltPack {
   }
 
   atlas.build();
-  const music = collectMusic(dump);
+  const codeChunks: string[] = [];
+  for (const s of scripts) if (s) codeChunks.push(s.code);
+  for (const o of objects) {
+    if (!o) continue;
+    for (const e of o.events) for (const a of e.actions) codeChunks.push(a.code, ...a.args);
+  }
+  for (const r of rooms) {
+    if (!r) continue;
+    codeChunks.push(r.creationCode);
+    for (const i of r.instances) codeChunks.push(i.creationCode);
+  }
+  for (const t of timelines) {
+    if (!t) continue;
+    for (const m of t.moments) for (const a of m.actions) codeChunks.push(a.code, ...a.args);
+  }
+  const music = collectMusic(dump, codeChunks.join("\n").toLowerCase());
   // The first settings integer is a format version; the next few have the same meaning in 6.x and 7.0.
   const raw: number[] = game.settings?.raw_ints ?? [];
   // Error and uninitialized-variable flags sit in raw_ints_3[0..3] for 7.0, and raw_ints_2[3..6] for 6.x.
@@ -347,6 +363,7 @@ export function buildPack(dump: string): BuiltPack {
       displayErrors: raw3.length > 0 ? !!raw3[0] : true,
       abortOnError: !!raw3[2],
       zeroUninitializedVars: !!raw3[3],
+      escCloseGame: !!raw[17],
       raw,
     },
     constants: game.settings?.constants ?? [],
@@ -370,7 +387,7 @@ export function buildPack(dump: string): BuiltPack {
 }
 
 /** Builds a pack and writes it to a folder: `game.json`, the atlas pages, `sounds/` and `music/`. */
-export function writePack(dump: string, outDir: string): GamePack {
+export function writePack(dump: string, outDir: string, options?: { musicDir?: string }): GamePack {
   const built = buildPack(dump);
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(join(outDir, "sounds"), { recursive: true });
@@ -378,8 +395,12 @@ export function writePack(dump: string, outDir: string): GamePack {
   built.pages.forEach((page, i) => writeFileSync(join(outDir, built.pack.atlas[i]!.file), encodePng(page)));
   for (const s of built.sounds) writeFileSync(join(outDir, "sounds", s.file), readFileSync(s.source));
   if (built.music.length > 0) {
-    mkdirSync(join(outDir, "music"), { recursive: true });
-    for (const m of built.music) writeFileSync(join(outDir, "music", m.file), readFileSync(m.source));
+    const musicOut = options?.musicDir ?? join(outDir, "music");
+    mkdirSync(musicOut, { recursive: true });
+    for (const m of built.music) {
+      const dest = join(musicOut, m.file);
+      if (!existsSync(dest)) writeFileSync(dest, readFileSync(m.source));
+    }
   }
   return built.pack;
 }

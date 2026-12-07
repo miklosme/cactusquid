@@ -728,12 +728,18 @@ export class SystemClock implements ClockPort {
   }
 }
 
-/** Host window / browser integration: cursor, visibility, pointer lock and debug output. */
+/** Host window / browser integration: cursor, visibility, pointer lock, debug output and child programs. */
 export interface HostPort {
   setCursor(cursor: number): void;
   setVisible(visible: boolean): void;
   requestPointerLock(): void;
   debugMessage(message: string): void;
+  /**
+   * Launches a child program (`execute_program`). Returns `true` if `prog` mapped to a known
+   * program and the launch was accepted (when `wait` is true, the host must call `onDone` when
+   * the child finishes); returns `false` if `prog` maps to nothing.
+   */
+  executeProgram(prog: string, arg: string, wait: boolean, onDone: () => void): boolean;
 }
 
 /** Headless default `HostPort` that records host calls without touching any browser API. */
@@ -742,6 +748,7 @@ export class NullHost implements HostPort {
   visible = true;
   pointerLockRequested = false;
   debugMessages: string[] = [];
+  executedPrograms: { prog: string; arg: string; wait: boolean }[] = [];
 
   setCursor(cursor: number): void {
     this.cursor = cursor;
@@ -757,5 +764,10 @@ export class NullHost implements HostPort {
 
   debugMessage(message: string): void {
     this.debugMessages.push(message);
+  }
+
+  executeProgram(prog: string, arg: string, wait: boolean, _onDone: () => void): boolean {
+    this.executedPrograms.push({ prog, arg, wait });
+    return false;
   }
 }

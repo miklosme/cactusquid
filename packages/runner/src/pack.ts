@@ -26,6 +26,8 @@ export interface GamePack {
   music?: { name: string; file: string }[];
   /** Included files exported by the game on startup. */
   includedFiles?: PackIncludedFile[];
+  /** Child programs reachable from this launcher via `execute_program`, keyed by normalized path. */
+  programs?: Record<string, { pack: string }>;
   /** Resource kinds present in the dump that the pack does not carry yet. */
   unsupported: string[];
 }
@@ -52,6 +54,8 @@ export interface PackSettings {
   displayErrors?: boolean;
   abortOnError?: boolean;
   zeroUninitializedVars?: boolean;
+  /** Game Maker's "Let <Esc> end the game" global game setting. */
+  escCloseGame?: boolean;
   /** Raw settings integers from the executable, for fields not decoded yet. */
   raw: number[];
 }

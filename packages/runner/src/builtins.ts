@@ -415,3 +415,7 @@ registerBuiltins(functions, d3d.functions, "function");
 // ---- savegame ----
 import * as savegame from "./builtins/savegame.ts";
 registerBuiltins(functions, savegame.functions, "function");
+
+// ---- process ----
+import * as process from "./builtins/process.ts";
+registerBuiltins(functions, process.functions, "function");
