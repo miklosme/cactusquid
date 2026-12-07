@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/LevelLoader.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3String, getClassByName } from "@cactusquid/flixel";
+import { as3CoerceString, as3Int, getClassByName } from "@cactusquid/flixel";
 import { LevelLoader_BeachMap16, LevelLoader_BeachMap32, LevelLoader_BeachMap64, LevelLoader_BeachObjectMap, LevelLoader_BeachTiles16, LevelLoader_BeachTiles32, LevelLoader_BeachTiles64, LevelLoader_CityMap16, LevelLoader_CityMap32, LevelLoader_CityObjectMap, LevelLoader_CityTiles16, LevelLoader_CityTiles32, LevelLoader_FacilityMap16, LevelLoader_FacilityMap16_top, LevelLoader_FacilityMap32, LevelLoader_FacilityMap64, LevelLoader_FacilityObjectMap, LevelLoader_FacilityTiles16, LevelLoader_FacilityTiles32, LevelLoader_FacilityTiles64, LevelLoader_FacilityTopMap32, LevelLoader_ForestMap32, LevelLoader_ForestMap64_1, LevelLoader_ForestMap64_1_top, LevelLoader_ForestMap64_2, LevelLoader_ForestMap64_2_top, LevelLoader_ForestObjectMap, LevelLoader_ForestTiles32, LevelLoader_ForestTiles64_1, LevelLoader_ForestTiles64_2, LevelLoader_JunkYardTiles32, LevelLoader_JunkYardTiles64, LevelLoader_JunkyardMap32, LevelLoader_JunkyardMap64, LevelLoader_JunkyardObjectMap } from "./embeds.ts";
 import { FlxState } from "./org/flixel/FlxState.ts";
 import { GameData } from "./GameData.ts";
@@ -47,6 +47,7 @@ export class LevelLoader {
     this.playState = param1;
   }
   public load(param1: any): any {
+    param1 = as3Int(param1);
     if (param1 == 1) {
       FlxState.bgColor = 4284630174;
       this.playState.lyrStage.add(new ((getClassByName("RoadArrow") as any) as any)(1060, 272, 90));
@@ -146,7 +147,7 @@ export class LevelLoader {
     }
   }
   public loadObjects(param1: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
     var _loc4_: any = null;
     var _loc2_: any = 0;
     var _loc3_: any = param1.split("\n");

@@ -7,20 +7,24 @@ export class FlxRect extends FlxPoint {
   public height: any = NaN;
   static override toString(): string { return "[class FlxRect]"; }
   constructor(param1: any = 0, param2: any = 0, param3: any = 0, param4: any = 0) {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
     super(param1, param2);
-    this.width = param3;
-    this.height = param4;
+    this.width = Number(param3);
+    this.height = Number(param4);
   }
   public get bottom(): any {
-    return this.y + this.height;
+    return Number(this.y + this.height);
   }
   public get top(): any {
-    return this.y;
+    return Number(this.y);
   }
   public get left(): any {
-    return this.x;
+    return Number(this.x);
   }
   public get right(): any {
-    return this.x + this.width;
+    return Number(this.x + this.width);
   }
 }

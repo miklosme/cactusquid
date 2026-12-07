@@ -59,6 +59,7 @@
     "site": {
       "name": "@cactusquid/site",
       "dependencies": {
+        "@cactusquid/hot-throttle": "workspace:*",
         "@cactusquid/runner": "workspace:*",
         "@cactusquid/ted-s-wet-adventure": "workspace:*",
         "@cactusquid/web": "workspace:*",

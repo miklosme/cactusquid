@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Bird.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global } from "@cactusquid/flixel";
+import { as3Int, as3Uint } from "@cactusquid/flixel";
 import { Bird_ImgBird, Bird_ImgBirdFLy } from "./embeds.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
@@ -16,6 +16,8 @@ export class Bird extends Obstacle {
   private ImgBird: any = Bird_ImgBird;
   static override toString(): string { return "[class Bird]"; }
   constructor(param1: any, param2: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.obstacleType = 22;
     this.solid = true;
@@ -33,7 +35,7 @@ export class Bird extends Obstacle {
     this.offset.x -= 81;
     this.offset.y -= 81;
     if (FlxU.randomInt(11) >= 5) {
-      this.facing = as3Global.LEFT;
+      this.facing = as3Uint(Bird.LEFT);
     }
   }
   public override update(): any {
@@ -57,19 +59,19 @@ export class Bird extends Obstacle {
       this.activated = true;
       this.loadGraphic(this.ImgBirdFLy, true, true, 16, 12);
       this.play("fly");
-      this.move_angle = -(45 + FlxU.randomInt(91) / 57.2957795);
+      this.move_angle = Number(-(45 + FlxU.randomInt(91) / 57.2957795));
     }
   }
   public updateMovement(): any {
     if (this.move_speed < 0) {
       this.move_speed = 0;
     }
-    this.velocity.x = Math.cos(this.move_angle) * this.move_speed;
-    this.velocity.y = Math.sin(this.move_angle) * this.move_speed;
+    this.velocity.x = Number(Math.cos(this.move_angle) * this.move_speed);
+    this.velocity.y = Number(Math.sin(this.move_angle) * this.move_speed);
     if (this.velocity.x < 0) {
-      this.facing = as3Global.LEFT;
+      this.facing = as3Uint(Bird.LEFT);
     } else {
-      this.facing = as3Global.RIGHT;
+      this.facing = as3Uint(Bird.RIGHT);
     }
   }
 }

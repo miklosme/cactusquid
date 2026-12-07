@@ -54,6 +54,8 @@ export class FlxGroup extends FlxObject {
     return null;
   }
   public resetFirstAvail(param1: any = 0, param2: any = 0): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     var _loc3_: any = this.getFirstAvail();
     if (_loc3_ == null) {
       return false;
@@ -62,16 +64,18 @@ export class FlxGroup extends FlxObject {
     return true;
   }
   public override reset(param1: any, param2: any): any {
-    var _loc3_: any = NaN;
-    var _loc4_: any = NaN;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    var _loc3_: any = Number(NaN);
+    var _loc4_: any = Number(NaN);
     var _loc6_: any = null;
     this.saveOldPosition();
     super.reset(param1, param2);
     var _loc5_: any = false;
     if (this.x != this._last.x || this.y != this._last.y) {
       _loc5_ = true;
-      _loc3_ = this.x - this._last.x;
-      _loc4_ = this.y - this._last.y;
+      _loc3_ = Number(this.x - this._last.x);
+      _loc4_ = Number(this.y - this._last.y);
     }
     var _loc7_: any = as3Uint(this.members.length);
     var _loc8_: any = 0;
@@ -87,14 +91,14 @@ export class FlxGroup extends FlxObject {
     }
   }
   protected updateMembers(): any {
-    var _loc1_: any = NaN;
-    var _loc2_: any = NaN;
+    var _loc1_: any = Number(NaN);
+    var _loc2_: any = Number(NaN);
     var _loc4_: any = null;
     var _loc3_: any = false;
     if (this.x != this._last.x || this.y != this._last.y) {
       _loc3_ = true;
-      _loc1_ = this.x - this._last.x;
-      _loc2_ = this.y - this._last.y;
+      _loc1_ = Number(this.x - this._last.x);
+      _loc2_ = Number(this.y - this._last.y);
     }
     var _loc5_: any = as3Uint(this.members.length);
     var _loc6_: any = 0;
@@ -113,7 +117,7 @@ export class FlxGroup extends FlxObject {
     }
   }
   public countDead(): any {
-    var _loc1_: any = as3Int(-1);
+    var _loc1_: any = -1;
     var _loc2_: any = as3Uint(this.members.length);
     var _loc3_: any = 0;
     while (_loc3_ < _loc2_) {
@@ -125,7 +129,7 @@ export class FlxGroup extends FlxObject {
       }
       _loc3_++;
     }
-    return _loc1_;
+    return as3Int(_loc1_);
   }
   public getFirstAvail(): any {
     var _loc1_: any = as3Uint(this.members.length);
@@ -142,7 +146,7 @@ export class FlxGroup extends FlxObject {
     this.renderMembers();
   }
   public countLiving(): any {
-    var _loc1_: any = as3Int(-1);
+    var _loc1_: any = -1;
     var _loc2_: any = as3Uint(this.members.length);
     var _loc3_: any = 0;
     while (_loc3_ < _loc2_) {
@@ -154,9 +158,10 @@ export class FlxGroup extends FlxObject {
       }
       _loc3_++;
     }
-    return _loc1_;
+    return as3Int(_loc1_);
   }
   public add(param1: any, param2: any = false): any {
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
     this.members.push(param1);
     if (param2) {
       param1.scrollFactor = this.scrollFactor;

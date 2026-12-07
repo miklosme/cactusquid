@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/UpgradeState.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { GlobalVarContainer, as3As, as3Bind, getClassByName } from "@cactusquid/flixel";
+import { GlobalVarContainer, as3As, as3Bind, as3Int, as3Uint, getClassByName } from "@cactusquid/flixel";
 import { UpgradeState_ImgBottomUpgradeBorder, UpgradeState_ImgMoreGames, UpgradeState_ImgMoreGames2, UpgradeState_ImgTopUpgradeBorder, UpgradeState_ImgUpgradeArrow, UpgradeState_ImgUpgradeHead, UpgradeState_ImgUpgradeLegs, UpgradeState_ImgUpgradeRect, UpgradeState_ImgUpgradeShoulders, UpgradeState_ImgUpgradeTextBox, UpgradeState_ImgUpgradeTiles } from "./embeds.ts";
 import { Assets } from "./Assets.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
@@ -132,21 +132,21 @@ export class UpgradeState extends FlxState {
       ++this.headState;
       GameData.upgradePoints -= this.headState;
       if (this.headState > this.maxBodyUpgrades) {
-        this.headState = this.maxBodyUpgrades;
+        this.headState = as3Int(this.maxBodyUpgrades);
       }
       FlxG.play(Assets.SndMenuChange);
     } else if (this.menuSelection == 1 && GameData.upgradePoints >= this.shouldersState + 1) {
       ++this.shouldersState;
       GameData.upgradePoints -= this.shouldersState;
       if (this.shouldersState > this.maxBodyUpgrades) {
-        this.shouldersState = this.maxBodyUpgrades;
+        this.shouldersState = as3Int(this.maxBodyUpgrades);
       }
       FlxG.play(Assets.SndMenuChange);
     } else if (this.menuSelection == 2 && GameData.upgradePoints >= this.legState + 1) {
       ++this.legState;
       GameData.upgradePoints -= this.legState;
       if (this.legState > this.maxBodyUpgrades) {
-        this.legState = this.maxBodyUpgrades;
+        this.legState = as3Int(this.maxBodyUpgrades);
       }
       FlxG.play(Assets.SndMenuChange);
     } else if (this.menuSelection == 3) {
@@ -154,15 +154,15 @@ export class UpgradeState extends FlxState {
         GameData.loopedSound.stop();
         GameData.loopedSound.survive = false;
       }
-      GameData.legState = this.legState;
-      GameData.shouldersState = this.shouldersState;
-      GameData.headState = this.headState;
+      GameData.legState = as3Int(this.legState);
+      GameData.shouldersState = as3Int(this.shouldersState);
+      GameData.headState = as3Int(this.headState);
       GameData.gotoNextLevel();
     }
   }
   public selectLabel(param1: any): any {
     this.headLabel.color = this.shoulderLabel.color = this.legsLabel.color = this.doneLabel.color = this.inactiveColor;
-    param1.color = this.activeColor;
+    param1.color = as3Uint(this.activeColor);
     this.infoText.alignment = "left";
   }
   public override update(): any {
@@ -225,9 +225,9 @@ export class UpgradeState extends FlxState {
   }
   public initBodies(): any {
     this.upgradeArrows = new (Array as any)();
-    this.headState = GameData.headState;
-    this.legState = GameData.legState;
-    this.shouldersState = GameData.shouldersState;
+    this.headState = as3Int(GameData.headState);
+    this.legState = as3Int(GameData.legState);
+    this.shouldersState = as3Int(GameData.shouldersState);
     this.leftHead = new ((getClassByName("FlxSprite") as any) as any)(135, 100);
     this.leftHead.loadGraphic(this.ImgUpgradeHead, false, false, 31);
     this.add(this.leftHead);

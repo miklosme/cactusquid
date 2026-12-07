@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/TempObstacle.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { TweenLite, as3Bind } from "@cactusquid/flixel";
+import { TweenLite, as3Bind, as3Int, as3Uint } from "@cactusquid/flixel";
 import { TempObstacle_ImgBottle, TempObstacle_ImgInventory, TempObstacle_ImgVomitPuddle } from "./embeds.ts";
 import { Assets } from "./Assets.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
@@ -18,6 +18,8 @@ export class TempObstacle extends Obstacle {
   private ImgVomitPuddle: any = TempObstacle_ImgVomitPuddle;
   static override toString(): string { return "[class TempObstacle]"; }
   constructor(param1: any, param2: any, param3: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.obstacleType = 3;
     this.pgen = param3;
@@ -28,15 +30,19 @@ export class TempObstacle extends Obstacle {
     this.exists = false;
   }
   public createVomitPuddle(param1: any, param2: any, param3: any = 4294967295, param4: any = 10): any {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    param3 = as3Uint(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
     this.createItem(param1, param2, 4);
     this.loadGraphic(this.ImgVomitPuddle, true, true, 44, 32);
     this.obstacleType = 8;
     this.vomiting = true;
     this.angle = 0;
-    this.velocity.x = this.velocity.y = this.acceleration.x = this.acceleration.y = 0;
+    this.velocity.x = Number(this.velocity.y = Number(this.acceleration.x = Number(this.acceleration.y = 0)));
     this.play("puke");
-    this.color = param3;
-    this.lifeTime = param4 + 5;
+    this.color = as3Uint(param3);
+    this.lifeTime = Number(param4 + 5);
     TweenLite.delayedCall(param4, as3Bind(this, "unVomit"));
   }
   public override update(): any {
@@ -59,6 +65,10 @@ export class TempObstacle extends Obstacle {
     }
   }
   public createBeer(param1: any, param2: any, param3: any, param4: any): any {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
     this.createItem(param1, param2, 2);
     this.setVelocity(param3, param4);
     this.lifeTime = 0.7;
@@ -70,12 +80,16 @@ export class TempObstacle extends Obstacle {
     return undefined;
   }
   public knifeDie(param1: any = 0, param2: any = 0): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.pgen.generate(3, ParticlePattern.SPLAT, this.x, this.y, param1, param2, 0, 0, 4294901760);
     this.exists = false;
   }
   public override hitObject(param1: any): any {
   }
   public createBottle(param1: any, param2: any): any {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     this.createItem(param1, param2, 1);
     this.loadGraphic(this.ImgBottle, true, true, 11, 12);
     this.play("bottle");
@@ -104,6 +118,9 @@ export class TempObstacle extends Obstacle {
     }
   }
   public createItem(param1: any, param2: any, param3: any): any {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    param3 = as3Int(param3);
     if (param3 > 0) {
       this.loadGraphic(this.ImgInventory, false, false, 13, 12);
       this.spawnSplats = false;
@@ -111,11 +128,11 @@ export class TempObstacle extends Obstacle {
       this.angularVelocity = 0;
       this.exists = true;
       this.alpha = 1;
-      this.x = param1;
-      this.y = param2;
-      this.frame = param3;
+      this.x = Number(param1);
+      this.y = Number(param2);
+      this.frame = as3Uint(param3);
       this.spawnTimer = 0.12;
-      this.velocity.x = this.velocity.y = 0;
+      this.velocity.x = Number(this.velocity.y = 0);
       this.obstacleType = 3;
       this.color = 4294967295;
       this.vomiting = false;
@@ -123,6 +140,8 @@ export class TempObstacle extends Obstacle {
     return this;
   }
   public beerDie(param1: any = 0, param2: any = 0): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.pgen.generate(3, ParticlePattern.SPLAT, this.x, this.y, param1, param2, 0, 0, 4288602112);
     this.exists = false;
   }

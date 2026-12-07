@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Dildo.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global } from "@cactusquid/flixel";
+import { as3Int, as3Uint } from "@cactusquid/flixel";
 import { Dildo_ImgDildo, Dildo_ImgDildoRun } from "./embeds.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxPoint } from "./org/flixel/FlxPoint.ts";
@@ -22,6 +22,8 @@ export class Dildo extends Obstacle {
   public walkSpeed: any = 48;
   static override toString(): string { return "[class Dildo]"; }
   constructor(param1: any, param2: any, param3: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgDildo, true, true, 24, 24);
     this.solid = true;
@@ -33,7 +35,7 @@ export class Dildo extends Obstacle {
     this.addAnimation("idle", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 12 + FlxU.randomInt(3));
     this.addAnimation("run", [0, 1, 2, 3], 16);
     this.play("idle");
-    this.checkTimer = FlxU.random();
+    this.checkTimer = Number(FlxU.random());
   }
   public override update(): any {
     super.update();
@@ -54,12 +56,14 @@ export class Dildo extends Obstacle {
     this.updateMovement();
   }
   public motion_add(param1: any, param2: any): any {
-    this.velocity.x = Math.cos(this.move_angle) * this.move_speed;
-    this.velocity.y = Math.sin(this.move_angle) * this.move_speed;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    this.velocity.x = Number(Math.cos(this.move_angle) * this.move_speed);
+    this.velocity.y = Number(Math.sin(this.move_angle) * this.move_speed);
     this.velocity.x += Math.cos(param1) * 1.1 * param2;
     this.velocity.y += Math.sin(param1) * 1.1 * param2;
-    this.move_angle = Math.atan2(this.velocity.y, this.velocity.x);
-    this.move_speed = Math.sqrt(Math.pow(this.velocity.x, 2) + Math.pow(this.velocity.y, 2));
+    this.move_angle = Number(Math.atan2(this.velocity.y, this.velocity.x));
+    this.move_speed = Number(Math.sqrt(Math.pow(this.velocity.x, 2) + Math.pow(this.velocity.y, 2)));
   }
   public updateMovement(): any {
     if (this.move_speed > 0 && this.chasing == false && this.idle == true) {
@@ -71,12 +75,12 @@ export class Dildo extends Obstacle {
       this.move_speed = 0;
     }
     if (Math.abs(this.velocity.x) > 0.001 || Math.abs(this.velocity.y) > 0.001) {
-      this.velocity.x = Math.cos(this.move_angle) * this.move_speed;
-      this.velocity.y = Math.sin(this.move_angle) * this.move_speed;
+      this.velocity.x = Number(Math.cos(this.move_angle) * this.move_speed);
+      this.velocity.y = Number(Math.sin(this.move_angle) * this.move_speed);
       if (this.velocity.x < 0) {
-        this.facing = as3Global.LEFT;
+        this.facing = as3Uint(Dildo.LEFT);
       } else {
-        this.facing = as3Global.RIGHT;
+        this.facing = as3Uint(Dildo.RIGHT);
       }
     }
   }

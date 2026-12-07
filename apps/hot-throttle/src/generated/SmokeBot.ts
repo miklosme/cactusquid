@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/SmokeBot.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global } from "@cactusquid/flixel";
+import { as3Global, as3Int } from "@cactusquid/flixel";
 import { SmokeBot_ImgSmokeBot, SmokeBot_ImgSmokeBotAngry } from "./embeds.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
@@ -12,6 +12,8 @@ export class SmokeBot extends Obstacle {
   public angryTime: any = 0;
   static override toString(): string { return "[class SmokeBot]"; }
   constructor(param1: any, param2: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgSmokeBot, false, false, 32, 40);
     as3Global._restart = 0;

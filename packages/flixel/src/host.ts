@@ -3,8 +3,16 @@
 // the current 400x300 RGBA framebuffer (`BitmapData`).
 
 import { resetAs3Global } from "./as3.ts";
-import { BitmapData, Stage, type Sprite } from "./flash/display.ts";
+import {
+  _setPendingDocumentStage,
+  BitmapData,
+  DisplayObjectContainer,
+  Stage,
+  type DisplayObject,
+  type Sprite,
+} from "./flash/display.ts";
 import { Event, KeyboardEvent, MouseEvent } from "./flash/events.ts";
+import { Matrix } from "./flash/geom.ts";
 import { TweenLite } from "./greensock.ts";
 import {
   MemoryAssetStore,
@@ -58,7 +66,12 @@ export class FlxHost {
     setPlatform(this.platform);
 
     this.stage = new Stage(this.width * this.zoom, this.height * this.zoom);
-    this.game = new GameCtor();
+    _setPendingDocumentStage(this.stage);
+    try {
+      this.game = new GameCtor();
+    } finally {
+      _setPendingDocumentStage(null);
+    }
     this.stage.addChild(this.game);
   }
 
@@ -66,7 +79,17 @@ export class FlxHost {
   step(dtSec = 1 / 60): void {
     this.platform.nowMs += dtSec * 1000;
     TweenLite.advance(dtSec);
-    this.game.dispatchEvent(new Event(Event.ENTER_FRAME));
+    // In Flash, ENTER_FRAME is broadcast to every DisplayObject on the stage.
+    const targets: DisplayObject[] = [];
+    const collect = (node: DisplayObject) => {
+      targets.push(node);
+      if (node instanceof DisplayObjectContainer) {
+        for (const c of node.children) collect(c);
+      }
+    };
+    collect(this.game);
+    const ev = new Event(Event.ENTER_FRAME);
+    for (const t of targets) t.dispatchEvent(ev);
   }
 
   /** Advance `count` fixed 60fps frames. */
@@ -83,25 +106,67 @@ export class FlxHost {
   }
 
   mouseMove(x: number, y: number): void {
-    this.game.mouseX = x * this.zoom;
-    this.game.mouseY = y * this.zoom;
-    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_MOVE, true, false, this.game.mouseX, this.game.mouseY));
+    const sx = x * this.zoom;
+    const sy = y * this.zoom;
+    this.stage.mouseX = sx;
+    this.stage.mouseY = sy;
+    this.game.mouseX = sx;
+    this.game.mouseY = sy;
+    const fg = this.findFlxGame();
+    if (fg && fg !== this.game) {
+      fg.mouseX = sx;
+      fg.mouseY = sy;
+    }
+    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_MOVE, true, false, sx, sy));
   }
 
   mouseDown(): void {
-    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_DOWN, true, false, this.game.mouseX, this.game.mouseY));
+    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_DOWN, true, false, this.stage.mouseX, this.stage.mouseY));
   }
 
   mouseUp(): void {
-    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_UP, true, false, this.game.mouseX, this.game.mouseY));
+    this.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_UP, true, false, this.stage.mouseX, this.stage.mouseY));
   }
 
-  /** Returns the currently visible front/back `BitmapData` rendered by `FlxGame`. */
-  getFrame(): BitmapData {
+  private findFlxGame(): any {
     const g = this.game as any;
-    const bmp = g._bmpFront?.visible ? g._bmpFront : g._bmpBack;
-    if (bmp?.bitmapData instanceof BitmapData) return bmp.bitmapData;
-    return new BitmapData(this.width, this.height, false, 0xff000000);
+    if (g?._bmpFront || g?._bmpBack) return g;
+    for (const child of this.game.children) {
+      const c = child as any;
+      if (c?._bmpFront || c?._bmpBack) return c;
+    }
+    return null;
+  }
+
+  /** Returns the current 400x300 RGBA frame (FlxGame buffer + any visible overlays, or Preloader stage). */
+  getFrame(): BitmapData {
+    const fg = this.findFlxGame();
+    if (fg) {
+      const bmp = fg._bmpFront?.visible ? fg._bmpFront : fg._bmpBack;
+      const baseBd: BitmapData | null = bmp?.bitmapData instanceof BitmapData ? bmp.bitmapData : null;
+      const hasVisibleOverlay = fg.children.some(
+        (c: DisplayObject) => c !== fg._bmpFront && c !== fg._bmpBack && c.visible && c.alpha > 0,
+      );
+      if (baseBd && !hasVisibleOverlay) return baseBd;
+      const out = new BitmapData(this.width, this.height, false, 0xff000000);
+      if (baseBd) out.rgba.set(baseBd.rgba);
+      const scale = new Matrix(1 / this.zoom, 0, 0, 1 / this.zoom, 0, 0);
+      for (const c of fg.children) {
+        if (c === fg._bmpFront || c === fg._bmpBack || !c.visible || c.alpha <= 0) continue;
+        const m = new Matrix();
+        m.scale(c.scaleX, c.scaleY);
+        if (c.rotation !== 0) m.rotate((c.rotation * Math.PI) / 180);
+        m.translate(c.x, c.y);
+        m.concat(scale);
+        out.draw(c, m);
+      }
+      return out;
+    }
+    // Preloader or other stage display list before FlxGame is created.
+    const out = new BitmapData(this.width, this.height, false, 0xffffffff);
+    const scale = new Matrix(1 / this.zoom, 0, 0, 1 / this.zoom, 0, 0);
+    out.draw(this.game, scale);
+    return out;
   }
 
   getOpenedUrls(): readonly string[] {

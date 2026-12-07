@@ -1,7 +1,9 @@
-// Replaces `com.adultswim.Preroll.GlobalVarContainer`.
+// Replaces `com.adultswim.Preroll.*` and `prerollAssets._mcPlay`.
 // The Adult Swim preroll ad server (`i.cdn.turner.com`) is gone, so the preroll
-// is skipped and `GlobalVarContainer.vars` starts with `prerollDone: true` and
-// a benign `strDomain` string used only in dead `adultswim.com` referral URLs.
+// ad is skipped (accepted difference) and `GlobalVarContainer.vars.prerollDone`
+// is immediately set to `true` when `Preroller` is constructed.
+
+import { MovieClip } from "./flash/display.ts";
 
 export class GlobalVarContainer {
   static vars: Record<string, any> = {
@@ -9,3 +11,12 @@ export class GlobalVarContainer {
     prerollDone: true,
   };
 }
+
+export class Preroller {
+  constructor() {
+    // Dead Adult Swim FLV ad server (`i.cdn.turner.com`) is gone; mark preroll complete immediately.
+    GlobalVarContainer.vars.prerollDone = true;
+  }
+}
+
+export class _mcPlay extends MovieClip {}

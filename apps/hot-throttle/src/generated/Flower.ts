@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Flower.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global, as3Int } from "@cactusquid/flixel";
+import { as3Global, as3Int, as3Uint } from "@cactusquid/flixel";
 import { Flower_ImgFlower, Flower_ImgManInHole } from "./embeds.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
@@ -17,19 +17,22 @@ export class Flower extends Obstacle {
   public manInHole: any = false;
   static override toString(): string { return "[class Flower]"; }
   constructor(param1: any, param2: any, param3: any = false) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
     super(param1, param2);
     this.obstacleType = 22;
     this.solid = true;
     this.fixed = false;
     this.alpha = 1;
-    this.manInHole = param3;
+    this.manInHole = Boolean(param3);
     if (this.manInHole == false) {
       this.loadGraphic(this.ImgFlower, true, false, 48, 48);
       this.x -= 65 + 22;
       this.y -= 79 + 22;
       this.activated = false;
-      this.width = 130 + 44;
-      this.height = 130 + 44;
+      this.width = Number(130 + 44);
+      this.height = Number(130 + 44);
       this.offset.x -= 41 + 22;
       this.offset.y -= 41 + 22;
       this.maxFrame = 10;
@@ -45,7 +48,7 @@ export class Flower extends Obstacle {
       this.offset.y -= 41;
       this.maxFrame = 14;
     }
-    this.checkTimer = FlxU.random();
+    this.checkTimer = Number(FlxU.random());
   }
   public updateAnim(): any {
     this.animCounter -= FlxG.elapsed;
@@ -57,12 +60,12 @@ export class Flower extends Obstacle {
       }
       if (this.animationDirection > 0) {
         if (this.frame < this.maxFrame) {
-          var _loc2_: any = this.frame + 1;
-          this.frame = _loc2_;
+          var _loc2_: any = Number(this.frame + 1);
+          this.frame = as3Uint(_loc2_);
         }
       } else if (this.frame > 0) {
-        _loc2_ = this.frame - 1;
-        this.frame = _loc2_;
+        _loc2_ = Number(this.frame - 1);
+        this.frame = as3Uint(_loc2_);
       }
     }
   }

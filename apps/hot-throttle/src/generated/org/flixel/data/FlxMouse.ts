@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/data/FlxMouse.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { getClassByName } from "@cactusquid/flixel";
+import { as3Int, getClassByName } from "@cactusquid/flixel";
 import { FlxMouse_ImgDefaultCursor } from "../../../embeds.ts";
 import { FlxG } from "../FlxG.ts";
 
@@ -32,10 +32,14 @@ export class FlxMouse {
     }
   }
   public update(param1: any, param2: any, param3: any, param4: any): any {
-    this.screenX = param1;
-    this.screenY = param2;
-    this.x = this.screenX - (getClassByName("FlxU") as any).floor(param3);
-    this.y = this.screenY - (getClassByName("FlxU") as any).floor(param4);
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
+    this.screenX = as3Int(param1);
+    this.screenY = as3Int(param2);
+    this.x = as3Int(this.screenX - (getClassByName("FlxU") as any).floor(param3));
+    this.y = as3Int(this.screenY - (getClassByName("FlxU") as any).floor(param4));
     if (this.cursor != null) {
       this.cursor.x = this.x;
       this.cursor.y = this.y;
@@ -45,7 +49,7 @@ export class FlxMouse {
     } else if (this._last == 2 && this._current == 2) {
       this._current = 1;
     }
-    this._last = this._current;
+    this._last = as3Int(this._current);
   }
   public reset(): any {
     this._current = 0;
@@ -76,6 +80,8 @@ export class FlxMouse {
     return this._current == 2;
   }
   public load(param1: any, param2: any = 0, param3: any = 0): any {
+    param2 = as3Int(param2);
+    param3 = as3Int(param3);
     if (param1 == null) {
       param1 = this.ImgDefaultCursor;
     }
@@ -93,13 +99,15 @@ export class FlxMouse {
   }
   public handleMouseOut(param1: any): any {
     if (this.cursor != null) {
-      this._out = this.cursor.visible;
+      this._out = Boolean(this.cursor.visible);
       this.cursor.visible = false;
       this.update(FlxG.stage.mouseX, FlxG.stage.mouseY, 0, 0);
       param1.updateAfterEvent();
     }
   }
   public show(param1: any = null, param2: any = 0, param3: any = 0): any {
+    param2 = as3Int(param2);
+    param3 = as3Int(param3);
     this._out = true;
     if (param1 != null) {
       this.load(param1, param2, param3);

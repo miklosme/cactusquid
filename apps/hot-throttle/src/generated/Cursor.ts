@@ -35,7 +35,7 @@ export class Cursor extends FlxSprite {
       this.visible = true;
     }
     this.play("normal");
-    this.x = this.totalScrolling + FlxG.state.mouseX;
-    this.y = FlxG.state.mouseY;
+    this.x = Number(this.totalScrolling + FlxG.state.mouseX);
+    this.y = Number(FlxG.state.mouseY);
   }
 }

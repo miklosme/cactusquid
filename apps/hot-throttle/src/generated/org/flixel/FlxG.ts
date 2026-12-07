@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/FlxG.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { BitmapData, Matrix, Point, as3As, as3Is, as3String, as3Uint, getClassByName } from "@cactusquid/flixel";
+import { BitmapData, Matrix, Point, as3As, as3CoerceString, as3Int, as3Is, as3String, as3Uint, getClassByName } from "@cactusquid/flixel";
 
 export class FlxG {
   public static panel: any = null;
@@ -66,10 +66,10 @@ export class FlxG {
     }
   }
   public static get mute(): any {
-    return FlxG._mute;
+    return Boolean(FlxG._mute);
   }
   public static get volume(): any {
-    return FlxG._volume;
+    return Number(FlxG._volume);
   }
   public static doFollow(): any {
     if (FlxG.followTarget != null) {
@@ -106,21 +106,23 @@ export class FlxG {
     return 1;
   }
   public static addBitmap(param1: any, param2: any = false, param3: any = false, param4: any = null): any {
-    if (param4 != null && typeof param4 !== "string") param4 = as3String(param4);
+    if (typeof param2 !== "boolean") param2 = Boolean(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
+    if (param4 !== null && typeof param4 !== "string") param4 = as3CoerceString(param4);
     var _loc8_: any = 0;
     var _loc9_: any = null;
     var _loc10_: any = null;
     var _loc11_: any = null;
     var _loc5_: any = false;
-    var _loc6_: any = param4;
+    var _loc6_: any = as3CoerceString(param4);
     if (_loc6_ == null) {
-      _loc6_ = as3String(param1);
+      _loc6_ = as3CoerceString(as3String(param1));
       if (param3 && FlxG._cache[_loc6_] != undefined && FlxG._cache[_loc6_] != null) {
         _loc8_ = 0;
         do {
-          _loc9_ = _loc6_ + _loc8_++;
+          _loc9_ = as3CoerceString(_loc6_ + _loc8_++);
         } while (FlxG._cache[_loc9_] != undefined && FlxG._cache[_loc9_] != null);
-        _loc6_ = _loc9_;
+        _loc6_ = as3CoerceString(_loc9_);
       }
     }
     if (!FlxG.checkBitmapCache(_loc6_)) {
@@ -148,10 +150,15 @@ export class FlxG {
     FlxG._game.switchState(param1);
   }
   public static set mute(param1: any) {
-    FlxG._mute = param1;
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
+    FlxG._mute = Boolean(param1);
     FlxG.changeSounds();
   }
   public static play(param1: any, param2: any = 1, param3: any = false, param4: any = 79, param5: any = 9999): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
+    param4 = as3Int(param4);
+    param5 = as3Int(param5);
     var _loc6_: any = as3Uint(FlxG.sounds.length);
     var _loc7_: any = 0;
     while (_loc7_ < _loc6_) {
@@ -165,12 +172,13 @@ export class FlxG {
     }
     var _loc8_: any = FlxG.sounds[_loc7_];
     _loc8_.loadEmbedded(param1, param3);
-    _loc8_.volume = param2;
+    _loc8_.volume = Number(param2);
     _loc8_.play(param4, param5);
     return _loc8_;
   }
   public static set volume(param1: any) {
-    FlxG._volume = param1;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    FlxG._volume = Number(param1);
     if (FlxG._volume < 0) {
       FlxG._volume = 0;
     } else if (FlxG._volume > 1) {
@@ -179,10 +187,13 @@ export class FlxG {
     FlxG.changeSounds();
   }
   public static setGameData(param1: any, param2: any, param3: any, param4: any): any {
+    param2 = as3Uint(param2);
+    param3 = as3Uint(param3);
+    param4 = as3Uint(param4);
     FlxG._game = param1;
     FlxG._cache = new (Object as any)();
-    FlxG.width = param2;
-    FlxG.height = param3;
+    FlxG.width = as3Uint(param2);
+    FlxG.height = as3Uint(param3);
     FlxG._mute = false;
     FlxG._volume = 0.5;
     FlxG.sounds = new (Array as any)();
@@ -195,7 +206,7 @@ export class FlxG {
     FlxG.scores = new (Array as any)();
     FlxG.level = 0;
     FlxG.score = 0;
-    (getClassByName("FlxU") as any).seed = NaN;
+    (getClassByName("FlxU") as any).seed = Number(NaN);
     FlxG.kong = null;
     FlxG.pause = false;
     FlxG.timeScale = 1;
@@ -206,6 +217,7 @@ export class FlxG {
     (getClassByName("FlxU") as any).setWorldBounds();
   }
   public static playMusic(param1: any, param2: any = 1): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     if (FlxG.music == null) {
       FlxG.music = new ((getClassByName("FlxSound") as any) as any)();
     } else if (FlxG.music.active) {
@@ -217,18 +229,22 @@ export class FlxG {
     FlxG.music.play();
   }
   public static createBitmap(param1: any, param2: any, param3: any, param4: any = false, param5: any = null): any {
-    if (param5 != null && typeof param5 !== "string") param5 = as3String(param5);
+    param1 = as3Uint(param1);
+    param2 = as3Uint(param2);
+    param3 = as3Uint(param3);
+    if (typeof param4 !== "boolean") param4 = Boolean(param4);
+    if (param5 !== null && typeof param5 !== "string") param5 = as3CoerceString(param5);
     var _loc7_: any = 0;
     var _loc8_: any = null;
-    var _loc6_: any = param5;
+    var _loc6_: any = as3CoerceString(param5);
     if (_loc6_ == null) {
-      _loc6_ = param1 + "x" + param2 + ":" + param3;
+      _loc6_ = as3CoerceString(param1 + "x" + param2 + ":" + param3);
       if (param4 && FlxG._cache[_loc6_] != undefined && FlxG._cache[_loc6_] != null) {
         _loc7_ = 0;
         do {
-          _loc8_ = _loc6_ + _loc7_++;
+          _loc8_ = as3CoerceString(_loc6_ + _loc7_++);
         } while (FlxG._cache[_loc8_] != undefined && FlxG._cache[_loc8_] != null);
-        _loc6_ = _loc8_;
+        _loc6_ = as3CoerceString(_loc8_);
       }
     }
     if (!FlxG.checkBitmapCache(_loc6_)) {
@@ -240,9 +256,13 @@ export class FlxG {
     FlxG._game._console.log(param1 == null ? "ERROR: null object" : param1.toString());
   }
   public static getDistance(param1: any, param2: any, param3: any, param4: any): any {
-    var _loc5_: any = param3 - param1;
-    var _loc6_: any = param4 - param2;
-    return Math.sqrt(_loc5_ * _loc5_ + _loc6_ * _loc6_);
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
+    var _loc5_: any = Number(param3 - param1);
+    var _loc6_: any = Number(param4 - param2);
+    return Number(Math.sqrt(_loc5_ * _loc5_ + _loc6_ * _loc6_));
   }
   public static updateSounds(): any {
     var _loc1_: any = null;
@@ -260,8 +280,8 @@ export class FlxG {
     }
   }
   public static checkBitmapCache(param1: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
-    return FlxG._cache[param1] != undefined && FlxG._cache[param1] != null;
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    return Boolean(FlxG._cache[param1] != undefined && FlxG._cache[param1] != null);
   }
   public static updateInput(): any {
     FlxG.keys.update();
@@ -285,7 +305,9 @@ export class FlxG {
     }
   }
   public static stream(param1: any, param2: any = 1, param3: any = false): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
     var _loc4_: any = as3Uint(FlxG.sounds.length);
     var _loc5_: any = 0;
     while (_loc5_ < _loc4_) {
@@ -299,7 +321,7 @@ export class FlxG {
     }
     var _loc6_: any = FlxG.sounds[_loc5_];
     _loc6_.loadStream(param1, param3);
-    _loc6_.volume = param2;
+    _loc6_.volume = Number(param2);
     _loc6_.play();
     return _loc6_;
   }
@@ -322,11 +344,14 @@ export class FlxG {
     }
   }
   public static followAdjust(param1: any = 0, param2: any = 0): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     FlxG.followLead = new (Point as any)(param1, param2);
   }
   public static follow(param1: any, param2: any = 1): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     FlxG.followTarget = param1;
-    FlxG.followLerp = param2;
+    FlxG.followLerp = Number(param2);
     FlxG._scrollTarget.x = (FlxG.width >> 1) - FlxG.followTarget.x - (FlxG.followTarget.width >> 1) + (as3As(FlxG.followTarget, (getClassByName("FlxSprite") as any))).offset.x;
     FlxG._scrollTarget.y = (FlxG.height >> 1) - FlxG.followTarget.y - (FlxG.followTarget.height >> 1) + (as3As(FlxG.followTarget, (getClassByName("FlxSprite") as any))).offset.y;
     FlxG.scroll.x = FlxG._scrollTarget.x;
@@ -341,6 +366,11 @@ export class FlxG {
     FlxG.mouse.reset();
   }
   public static followBounds(param1: any = 0, param2: any = 0, param3: any = 0, param4: any = 0, param5: any = true): any {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
+    param3 = as3Int(param3);
+    param4 = as3Int(param4);
+    if (typeof param5 !== "boolean") param5 = Boolean(param5);
     FlxG.followMin = new (Point as any)(-param1, -param2);
     FlxG.followMax = new (Point as any)(-param3 + FlxG.width, -param4 + FlxG.height);
     if (FlxG.followMax.x > FlxG.followMin.x) {
@@ -370,6 +400,7 @@ export class FlxG {
     }
   }
   public static destroySounds(param1: any = false): any {
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
     var _loc2_: any = null;
     if (FlxG.sounds == null) {
       return;
@@ -388,8 +419,9 @@ export class FlxG {
     }
   }
   public static set pause(param1: any) {
-    var _loc2_: any = FlxG._pause;
-    FlxG._pause = param1;
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
+    var _loc2_: any = Boolean(FlxG._pause);
+    FlxG._pause = Boolean(param1);
     if (FlxG._pause != _loc2_) {
       if (FlxG._pause) {
         FlxG._game.pauseGame();
@@ -401,6 +433,6 @@ export class FlxG {
     }
   }
   public static get pause(): any {
-    return FlxG._pause;
+    return Boolean(FlxG._pause);
   }
 }

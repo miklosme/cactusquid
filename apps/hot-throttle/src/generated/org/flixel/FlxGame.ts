@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/FlxGame.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { AntiAliasType, Bitmap, BitmapData, ColorTransform, Event, GridFitType, KeyboardEvent, Mouse, MouseEvent, Point, Rectangle, Sprite, StageAlign, StageScaleMode, TextField, TextFormat, as3As, as3Bind, as3BindIfFn, as3Int, as3Uint, getClassByName, getTimer } from "@cactusquid/flixel";
+import { AntiAliasType, Bitmap, BitmapData, ColorTransform, Event, GridFitType, KeyboardEvent, Mouse, MouseEvent, Point, Rectangle, Sprite, StageAlign, StageScaleMode, TextField, TextFormat, as3As, as3Bind, as3BindIfFn, as3CoerceString, as3Int, as3Uint, getClassByName, getTimer } from "@cactusquid/flixel";
 import { FlxGame_ImgPoweredBy, FlxGame_SndBeep, FlxGame_SndFlixel } from "../../embeds.ts";
 import { FlxConsole } from "./data/FlxConsole.ts";
 import { FlxG } from "./FlxG.ts";
@@ -42,8 +42,11 @@ export class FlxGame extends Sprite {
   public _soundTrayTimer: any = NaN;
   static override toString(): string { return "[class FlxGame]"; }
   constructor(param1: any, param2: any, param3: any, param4: any = 2) {
+    param1 = as3Uint(param1);
+    param2 = as3Uint(param2);
+    param4 = as3Uint(param4);
     super();
-    this._zoom = param4;
+    this._zoom = as3Uint(param4);
     (getClassByName("FlxState") as any).bgColor = 4294967295;
     FlxG.setGameData(this, param1, param2, param4);
     this._elapsed = 0;
@@ -134,14 +137,14 @@ export class FlxGame extends Sprite {
     var _loc15_: any = 0;
     var _loc16_: any = null;
     var _loc4_: any = as3Uint(as3Uint(getTimer()));
-    this._elapsed = (_loc4_ - this._total) / 1000;
+    this._elapsed = Number((_loc4_ - this._total) / 1000);
     if (this._logoComplete) {
       this._console.lastElapsed = this._elapsed;
     }
-    this._total = _loc4_;
-    FlxG.elapsed = this._elapsed;
+    this._total = as3Uint(_loc4_);
+    FlxG.elapsed = Number(this._elapsed);
     if (FlxG.elapsed > this.MAX_ELAPSED) {
-      FlxG.elapsed = this.MAX_ELAPSED;
+      FlxG.elapsed = Number(this.MAX_ELAPSED);
     }
     FlxG.elapsed *= FlxG.timeScale;
     if (this._soundTray != null) {
@@ -289,7 +292,7 @@ export class FlxGame extends Sprite {
       this._r = new (Rectangle as any)(0, 0, this._bmpFront.width, this._bmpFront.height);
       this._console = new (FlxConsole as any)(this._gameXOffset, this._gameYOffset, this._zoom);
       this.addChild(this._console);
-      _loc11_ = FlxG.LIBRARY_NAME + " v" + FlxG.LIBRARY_MAJOR_VERSION + "." + FlxG.LIBRARY_MINOR_VERSION;
+      _loc11_ = as3CoerceString(FlxG.LIBRARY_NAME + " v" + FlxG.LIBRARY_MAJOR_VERSION + "." + FlxG.LIBRARY_MINOR_VERSION);
       if (FlxG.debug) {
         _loc11_ += " [debug]";
       } else {
@@ -340,7 +343,7 @@ export class FlxGame extends Sprite {
         _loc5_.x = _loc14_;
         _loc5_.y = _loc15_;
         this._soundTrayBars.push(this._soundTray.addChild(_loc5_));
-        _loc14_ += 6;
+        _loc14_ = as3Uint(_loc14_ + (6));
         _loc15_--;
         _loc2_++;
       }
@@ -354,10 +357,10 @@ export class FlxGame extends Sprite {
       _loc3_ = new ((getClassByName("FlxSave") as any) as any)();
       if (_loc3_.bind("flixel") && _loc3_.data.sound != null) {
         if (_loc3_.data.volume != null) {
-          FlxG.volume = _loc3_.data.volume;
+          FlxG.volume = Number(_loc3_.data.volume);
         }
         if (_loc3_.data.mute != null) {
-          FlxG.mute = _loc3_.data.mute;
+          FlxG.mute = Boolean(_loc3_.data.mute);
         }
       }
       this._created = true;
@@ -365,13 +368,15 @@ export class FlxGame extends Sprite {
     }
   }
   protected setLogoFX(param1: any, param2: any = null): any {
-    this._fc = param1;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    this._fc = as3Uint(param1);
     if (param2 != null) {
       this._fSound = param2;
     }
     return this;
   }
   public showSoundTray(param1: any = false): any {
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
     if (!param1) {
       FlxG.play(this.SndBeep);
     }
@@ -393,9 +398,11 @@ export class FlxGame extends Sprite {
     }
   }
   protected addFrame(param1: any, param2: any, param3: any): any {
+    param2 = as3Uint(param2);
+    param3 = as3Uint(param3);
     this._frame = param1;
-    this._gameXOffset = param2;
-    this._gameYOffset = param3;
+    this._gameXOffset = as3Int(param2);
+    this._gameYOffset = as3Int(param3);
     return this;
   }
   protected onFocusLost(param1: any = null): any {

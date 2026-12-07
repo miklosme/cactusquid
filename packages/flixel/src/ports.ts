@@ -104,10 +104,27 @@ export interface FlxPlatform {
   openUrl(url: string, target?: string): void;
 }
 
+export class NotImplemented extends Error {
+  constructor(feature: string) {
+    super(`Not implemented in @cactusquid/flixel: ${feature}`);
+    this.name = "NotImplemented";
+  }
+}
+
 let activePlatform: FlxPlatform | null = null;
+let platformGeneration = 0;
 
 export function setPlatform(platform: FlxPlatform): void {
   activePlatform = platform;
+  platformGeneration++;
+}
+
+export function getPlatformGeneration(): number {
+  return platformGeneration;
+}
+
+export function tryGetPlatform(): FlxPlatform | null {
+  return activePlatform;
 }
 
 export function getPlatform(): FlxPlatform {

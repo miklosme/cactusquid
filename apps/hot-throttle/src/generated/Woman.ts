@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Woman.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global } from "@cactusquid/flixel";
+import { as3Int, as3Uint } from "@cactusquid/flixel";
 import { Woman_ImgWomanAngry, Woman_ImgWomanWalk } from "./embeds.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { Obstacle } from "./Obstacle.ts";
@@ -12,22 +12,24 @@ export class Woman extends Obstacle {
   public angryTime: any = 0;
   static override toString(): string { return "[class Woman]"; }
   constructor(param1: any, param2: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgWomanWalk, true, true, 32, 36);
     this.solid = true;
     this.fixed = false;
     this.alpha = 1;
-    this.velocity.x = this.walkSpeed;
+    this.velocity.x = Number(this.walkSpeed);
     this.addAnimation("walk", [0, 1, 2, 3], 10);
     this.addAnimation("knocked", [0, 1, 2, 3], 12);
     this.play("walk");
   }
   public override hitObject(param1: any): any {
-    this.velocity.x = -this.velocity.x;
+    this.velocity.x = Number(-this.velocity.x);
     if (this.velocity.x < 0) {
-      this.facing = as3Global.LEFT;
+      this.facing = as3Uint(Woman.LEFT);
     } else {
-      this.facing = as3Global.RIGHT;
+      this.facing = as3Uint(Woman.RIGHT);
     }
   }
   public override update(): any {
@@ -38,11 +40,11 @@ export class Woman extends Obstacle {
       if (this.angryTime <= 0) {
         this.loadGraphic(this.ImgWomanWalk, true, true, 32, 36);
         this.play("walk");
-        this.velocity.x = this.walkSpeed;
+        this.velocity.x = Number(this.walkSpeed);
         if (this.velocity.x < 0) {
-          this.facing = as3Global.LEFT;
+          this.facing = as3Uint(Woman.LEFT);
         } else {
-          this.facing = as3Global.RIGHT;
+          this.facing = as3Uint(Woman.RIGHT);
         }
       }
     }

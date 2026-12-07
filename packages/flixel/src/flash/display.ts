@@ -1,7 +1,7 @@
 // Minimal faithful software-blitting implementation of `flash.display.*`.
 // Flixel 2.x renders entirely by blitting `BitmapData` onto `FlxG.buffer`.
 
-import { getPlatform } from "../ports.ts";
+import { getPlatform, NotImplemented } from "../ports.ts";
 import { EventDispatcher } from "./events.ts";
 import { ColorTransform, Matrix, Point, Rectangle } from "./geom.ts";
 
@@ -22,6 +22,7 @@ export class StageScaleMode {
   static readonly NO_SCALE = "noScale";
   static readonly SHOW_ALL = "showAll";
   static readonly EXACT_FIT = "exactFit";
+  static readonly NO_BORDER = "noBorder";
 }
 
 export class StageAlign {
@@ -299,34 +300,61 @@ export class BitmapData {
   ): void {
     if (!source) return;
     let srcBd: BitmapData | null = null;
+    let srcScrollRect: Rectangle | null = null;
     if (source instanceof BitmapData) {
       srcBd = source;
     } else if (source instanceof Bitmap) {
       srcBd = source.bitmapData;
+      srcScrollRect = source.scrollRect;
     } else if (typeof source.toRenderRequest === "function") {
       const img = getPlatform().fonts.rasterize(source.toRenderRequest());
       srcBd = BitmapData.fromRgba(img.width, img.height, img.rgba);
     } else if (source instanceof DisplayObjectContainer) {
-      // Draw children in order (used by FlxSprite.draw / Flash containers).
+      // Draw vector graphics on Sprite before its children (Flash display-list order).
+      if (source instanceof Sprite && source.graphics.hasCommands()) {
+        source.graphics._renderTo(this, matrix ?? new Matrix(), colorTransform, blendMode, clipRect);
+      }
+      // Draw children in order (used by FlxSprite.draw / Flash containers / overlays / Preloader).
       for (const child of source.children) {
-        if (!child.visible) continue;
+        if (!child.visible || child.alpha <= 0) continue;
         const m = new Matrix();
         m.scale(child.scaleX, child.scaleY);
         if (child.rotation !== 0) m.rotate((child.rotation * Math.PI) / 180);
         m.translate(child.x, child.y);
         if (matrix) m.concat(matrix);
-        this.draw(child, m, colorTransform, blendMode, clipRect, _smoothing);
+        let childCt = colorTransform;
+        if (child.alpha !== 1) {
+          if (colorTransform) {
+            childCt = new ColorTransform(
+              colorTransform.redMultiplier,
+              colorTransform.greenMultiplier,
+              colorTransform.blueMultiplier,
+              colorTransform.alphaMultiplier * child.alpha,
+              colorTransform.redOffset,
+              colorTransform.greenOffset,
+              colorTransform.blueOffset,
+              colorTransform.alphaOffset,
+            );
+          } else {
+            childCt = new ColorTransform(1, 1, 1, child.alpha);
+          }
+        }
+        const childBlend = blendMode ?? (child.blendMode !== BlendMode.NORMAL ? child.blendMode : null);
+        this.draw(child, m, childCt, childBlend, clipRect, _smoothing);
       }
       return;
     }
     if (!srcBd) return;
 
     const m = matrix ?? new Matrix();
-    const sw = srcBd.width;
-    const sh = srcBd.height;
+    const srX = srcScrollRect ? Math.floor(srcScrollRect.x) : 0;
+    const srY = srcScrollRect ? Math.floor(srcScrollRect.y) : 0;
+    const sw = srcScrollRect ? Math.min(Math.ceil(srcScrollRect.width), Math.max(0, srcBd.width - srX)) : srcBd.width;
+    const sh = srcScrollRect ? Math.min(Math.ceil(srcScrollRect.height), Math.max(0, srcBd.height - srY)) : srcBd.height;
+    if (sw <= 0 || sh <= 0) return;
 
     // Fast path: pure integer translation with no colorTransform and normal blendMode
-    if (m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1 && !colorTransform && (!blendMode || blendMode === BlendMode.NORMAL) && !clipRect) {
+    if (!srcScrollRect && m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1 && !colorTransform && (!blendMode || blendMode === BlendMode.NORMAL) && !clipRect) {
       this.copyPixels(srcBd, srcBd.rect, new Point(Math.floor(m.tx), Math.floor(m.ty)), null, null, true);
       return;
     }
@@ -364,15 +392,20 @@ export class BitmapData {
     inv.invert();
 
     const src = srcBd.rgba;
+    const srcW = srcBd.width;
+    const srcH = srcBd.height;
     const dst = this.rgba;
     for (let dy = y0; dy < y1; dy++) {
       const py = dy + 0.5;
       for (let dx = x0; dx < x1; dx++) {
         const px = dx + 0.5;
-        const sx = Math.floor(inv.a * px + inv.c * py + inv.tx);
-        const sy = Math.floor(inv.b * px + inv.d * py + inv.ty);
-        if (sx < 0 || sy < 0 || sx >= sw || sy >= sh) continue;
-        const sOff = (sy * sw + sx) * 4;
+        const lx = Math.floor(inv.a * px + inv.c * py + inv.tx);
+        const ly = Math.floor(inv.b * px + inv.d * py + inv.ty);
+        if (lx < 0 || ly < 0 || lx >= sw || ly >= sh) continue;
+        const sx = lx + srX;
+        const sy = ly + srY;
+        if (sx < 0 || sy < 0 || sx >= srcW || sy >= srcH) continue;
+        const sOff = (sy * srcW + sx) * 4;
         let sr = src[sOff]!;
         let sg = src[sOff + 1]!;
         let sb = src[sOff + 2]!;
@@ -388,7 +421,7 @@ export class BitmapData {
     }
   }
 
-  hitTest(firstPoint: Point, firstAlphaThreshold: number, secondObject: any): boolean {
+  hitTest(firstPoint: Point, firstAlphaThreshold: number, secondObject: any, secondBitmapDataPoint?: Point, secondAlphaThreshold = 1): boolean {
     if (secondObject instanceof Point) {
       const lx = Math.floor(secondObject.x - firstPoint.x);
       const ly = Math.floor(secondObject.y - firstPoint.y);
@@ -396,18 +429,255 @@ export class BitmapData {
       const alpha = this.rgba[(ly * this.width + lx) * 4 + 3]!;
       return alpha >= firstAlphaThreshold;
     }
-    return false;
+    if (secondObject instanceof Rectangle) {
+      const x0 = Math.max(0, Math.floor(secondObject.x - firstPoint.x));
+      const y0 = Math.max(0, Math.floor(secondObject.y - firstPoint.y));
+      const x1 = Math.min(this.width, Math.ceil(secondObject.x + secondObject.width - firstPoint.x));
+      const y1 = Math.min(this.height, Math.ceil(secondObject.y + secondObject.height - firstPoint.y));
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          if (this.rgba[(y * this.width + x) * 4 + 3]! >= firstAlphaThreshold) return true;
+        }
+      }
+      return false;
+    }
+    if (secondObject instanceof BitmapData) {
+      const p2 = secondBitmapDataPoint ?? new Point(0, 0);
+      const ox = Math.floor(p2.x - firstPoint.x);
+      const oy = Math.floor(p2.y - firstPoint.y);
+      const x0 = Math.max(0, ox);
+      const y0 = Math.max(0, oy);
+      const x1 = Math.min(this.width, ox + secondObject.width);
+      const y1 = Math.min(this.height, oy + secondObject.height);
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const a1 = this.rgba[(y * this.width + x) * 4 + 3]!;
+          const a2 = secondObject.rgba[((y - oy) * secondObject.width + (x - ox)) * 4 + 3]!;
+          if (a1 >= firstAlphaThreshold && a2 >= secondAlphaThreshold) return true;
+        }
+      }
+      return false;
+    }
+    throw new NotImplemented(`BitmapData.hitTest with ${secondObject?.constructor?.name ?? typeof secondObject}`);
   }
 }
 
+type GraphicsCmd =
+  | { kind: "rect"; x: number; y: number; w: number; h: number; color: number; alpha: number }
+  | { kind: "line"; x0: number; y0: number; x1: number; y1: number; thickness: number; color: number; alpha: number };
+
 export class Graphics {
-  clear(): void {}
-  beginFill(_color: number, _alpha = 1): void {}
-  endFill(): void {}
-  drawRect(_x: number, _y: number, _w: number, _h: number): void {}
-  lineStyle(_thickness = 0, _color = 0, _alpha = 1): void {}
-  moveTo(_x: number, _y: number): void {}
-  lineTo(_x: number, _y: number): void {}
+  private readonly cmds: GraphicsCmd[] = [];
+  private fillActive = false;
+  private fillColor = 0;
+  private fillAlpha = 1;
+  private lineThickness = 0;
+  private lineColor = 0;
+  private lineAlpha = 0;
+  private penX = 0;
+  private penY = 0;
+
+  clear(): void {
+    this.cmds.length = 0;
+    this.fillActive = false;
+    this.lineThickness = 0;
+    this.lineAlpha = 0;
+    this.penX = 0;
+    this.penY = 0;
+  }
+
+  beginFill(color: number, alpha = 1): void {
+    this.fillActive = true;
+    this.fillColor = color & 0xffffff;
+    this.fillAlpha = alpha;
+  }
+
+  endFill(): void {
+    this.fillActive = false;
+  }
+
+  drawRect(x: number, y: number, w: number, h: number): void {
+    if (this.fillActive && w !== 0 && h !== 0) {
+      const rx = w < 0 ? x + w : x;
+      const ry = h < 0 ? y + h : y;
+      this.cmds.push({ kind: "rect", x: rx, y: ry, w: Math.abs(w), h: Math.abs(h), color: this.fillColor, alpha: this.fillAlpha });
+    }
+    if (this.lineThickness > 0 && this.lineAlpha > 0) {
+      const x1 = x + w;
+      const y1 = y + h;
+      this.cmds.push(
+        { kind: "line", x0: x, y0: y, x1, y1: y, thickness: this.lineThickness, color: this.lineColor, alpha: this.lineAlpha },
+        { kind: "line", x0: x1, y0: y, x1, y1, thickness: this.lineThickness, color: this.lineColor, alpha: this.lineAlpha },
+        { kind: "line", x0: x1, y0: y1, x1: x, y1, thickness: this.lineThickness, color: this.lineColor, alpha: this.lineAlpha },
+        { kind: "line", x0: x, y0: y1, x1: x, y1: y, thickness: this.lineThickness, color: this.lineColor, alpha: this.lineAlpha },
+      );
+    }
+  }
+
+  lineStyle(thickness = 0, color = 0, alpha = 1): void {
+    this.lineThickness = thickness;
+    this.lineColor = color & 0xffffff;
+    this.lineAlpha = thickness > 0 ? alpha : 0;
+  }
+
+  moveTo(x: number, y: number): void {
+    this.penX = x;
+    this.penY = y;
+  }
+
+  lineTo(x: number, y: number): void {
+    if (this.lineThickness > 0 && this.lineAlpha > 0) {
+      this.cmds.push({
+        kind: "line",
+        x0: this.penX,
+        y0: this.penY,
+        x1: x,
+        y1: y,
+        thickness: this.lineThickness,
+        color: this.lineColor,
+        alpha: this.lineAlpha,
+      });
+    }
+    this.penX = x;
+    this.penY = y;
+  }
+
+  hasCommands(): boolean {
+    return this.cmds.length > 0;
+  }
+
+  _getBounds(): Rectangle | null {
+    if (this.cmds.length === 0) return null;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const c of this.cmds) {
+      if (c.kind === "rect") {
+        if (c.x < minX) minX = c.x;
+        if (c.y < minY) minY = c.y;
+        if (c.x + c.w > maxX) maxX = c.x + c.w;
+        if (c.y + c.h > maxY) maxY = c.y + c.h;
+      } else {
+        const half = c.thickness * 0.5;
+        minX = Math.min(minX, c.x0 - half, c.x1 - half);
+        minY = Math.min(minY, c.y0 - half, c.y1 - half);
+        maxX = Math.max(maxX, c.x0 + half, c.x1 + half);
+        maxY = Math.max(maxY, c.y0 + half, c.y1 + half);
+      }
+    }
+    return new Rectangle(minX, minY, Math.max(0, maxX - minX), Math.max(0, maxY - minY));
+  }
+
+  _renderTo(
+    target: BitmapData,
+    matrix: Matrix,
+    colorTransform: ColorTransform | null,
+    blendMode: string | null,
+    clipRect: Rectangle | null,
+  ): void {
+    const dst = target.rgba;
+    const tw = target.width;
+    const th = target.height;
+    const clipX0 = clipRect ? Math.max(0, Math.floor(clipRect.x)) : 0;
+    const clipY0 = clipRect ? Math.max(0, Math.floor(clipRect.y)) : 0;
+    const clipX1 = clipRect ? Math.min(tw, Math.ceil(clipRect.x + clipRect.width)) : tw;
+    const clipY1 = clipRect ? Math.min(th, Math.ceil(clipRect.y + clipRect.height)) : th;
+    if (clipX0 >= clipX1 || clipY0 >= clipY1) return;
+
+    const inv = matrix.clone();
+    inv.invert();
+
+    const applyCt = (color: number, alpha: number): [number, number, number, number] => {
+      let r = (color >>> 16) & 0xff;
+      let g = (color >>> 8) & 0xff;
+      let b = color & 0xff;
+      let a = clampByte(Math.round(alpha * 255));
+      if (colorTransform) {
+        r = clampByte(r * colorTransform.redMultiplier + colorTransform.redOffset);
+        g = clampByte(g * colorTransform.greenMultiplier + colorTransform.greenOffset);
+        b = clampByte(b * colorTransform.blueMultiplier + colorTransform.blueOffset);
+        a = clampByte(a * colorTransform.alphaMultiplier + colorTransform.alphaOffset);
+      }
+      return [r, g, b, a];
+    };
+
+    for (const c of this.cmds) {
+      const [r, g, b, a] = applyCt(c.color, c.alpha);
+      if (a <= 0) continue;
+      if (c.kind === "rect") {
+        const corners = [
+          [c.x, c.y],
+          [c.x + c.w, c.y],
+          [c.x, c.y + c.h],
+          [c.x + c.w, c.y + c.h],
+        ];
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const [cx, cy] of corners) {
+          const tx = matrix.a * cx! + matrix.c * cy! + matrix.tx;
+          const ty = matrix.b * cx! + matrix.d * cy! + matrix.ty;
+          if (tx < minX) minX = tx;
+          if (ty < minY) minY = ty;
+          if (tx > maxX) maxX = tx;
+          if (ty > maxY) maxY = ty;
+        }
+        const x0 = Math.max(clipX0, Math.floor(minX));
+        const y0 = Math.max(clipY0, Math.floor(minY));
+        const x1 = Math.min(clipX1, Math.ceil(maxX));
+        const y1 = Math.min(clipY1, Math.ceil(maxY));
+        for (let dy = y0; dy < y1; dy++) {
+          const py = dy + 0.5;
+          for (let dx = x0; dx < x1; dx++) {
+            const px = dx + 0.5;
+            const sx = inv.a * px + inv.c * py + inv.tx;
+            const sy = inv.b * px + inv.d * py + inv.ty;
+            if (sx < c.x || sx >= c.x + c.w || sy < c.y || sy >= c.y + c.h) continue;
+            blendPixel(dst, (dy * tw + dx) * 4, r, g, b, a, blendMode);
+          }
+        }
+      } else {
+        const tx0 = matrix.a * c.x0 + matrix.c * c.y0 + matrix.tx;
+        const ty0 = matrix.b * c.x0 + matrix.d * c.y0 + matrix.ty;
+        const tx1 = matrix.a * c.x1 + matrix.c * c.y1 + matrix.tx;
+        const ty1 = matrix.b * c.x1 + matrix.d * c.y1 + matrix.ty;
+        const scale = Math.hypot(matrix.a, matrix.b) || 1;
+        const radius = Math.max(0.5, (c.thickness * scale) / 2);
+        const minX = Math.max(clipX0, Math.floor(Math.min(tx0, tx1) - radius));
+        const minY = Math.max(clipY0, Math.floor(Math.min(ty0, ty1) - radius));
+        const maxX = Math.min(clipX1, Math.ceil(Math.max(tx0, tx1) + radius));
+        const maxY = Math.min(clipY1, Math.ceil(Math.max(ty0, ty1) + radius));
+        const vx = tx1 - tx0;
+        const vy = ty1 - ty0;
+        const len2 = vx * vx + vy * vy;
+        const r2 = radius * radius;
+        for (let dy = minY; dy < maxY; dy++) {
+          const py = dy + 0.5;
+          for (let dx = minX; dx < maxX; dx++) {
+            const px = dx + 0.5;
+            let t = len2 > 0 ? ((px - tx0) * vx + (py - ty0) * vy) / len2 : 0;
+            if (t < 0) t = 0;
+            else if (t > 1) t = 1;
+            const cx = tx0 + t * vx - px;
+            const cy = ty0 + t * vy - py;
+            if (cx * cx + cy * cy <= r2) {
+              blendPixel(dst, (dy * tw + dx) * 4, r, g, b, a, blendMode);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+export class LoaderInfo {
+  url = "";
+  parameters: Record<string, string> = {};
+  bytesLoaded = 1;
+  bytesTotal = 1;
+}
+
+let pendingDocumentStage: Stage | null = null;
+
+/** Internal hook used by `FlxHost` so the document class sees `stage` and `root` during its constructor. */
+export function _setPendingDocumentStage(stage: Stage | null): void {
+  pendingDocumentStage = stage;
 }
 
 export class DisplayObject extends EventDispatcher {
@@ -427,12 +697,25 @@ export class DisplayObject extends EventDispatcher {
   scrollRect: Rectangle | null = null;
   mask: DisplayObject | null = null;
   root: any = null;
-  loaderInfo: { url: string; parameters: Record<string, string> } = { url: "", parameters: {} };
+  loaderInfo: LoaderInfo = new LoaderInfo();
+
+  constructor() {
+    super();
+    if (pendingDocumentStage) {
+      this.stage = pendingDocumentStage;
+      this.root = this;
+      pendingDocumentStage = null;
+    }
+  }
 
   get width(): number { return 0; }
   set width(_v: number) {}
   get height(): number { return 0; }
   set height(_v: number) {}
+
+  getRect(_targetCoordinateSpace: DisplayObject): Rectangle {
+    return new Rectangle(0, 0, this.width, this.height);
+  }
 
   _propagateStage(stage: Stage | null, root: DisplayObject | null = null): void {
     this.stage = stage;
@@ -453,16 +736,19 @@ export class Bitmap extends DisplayObject {
   }
 
   override get width(): number {
-    return (this.bitmapData?.width ?? 0) * this.scaleX;
+    return (this.bitmapData?.width ?? 0) * Math.abs(this.scaleX);
   }
   override set width(v: number) {
     if (this.bitmapData && this.bitmapData.width > 0) this.scaleX = v / this.bitmapData.width;
   }
   override get height(): number {
-    return (this.bitmapData?.height ?? 0) * this.scaleY;
+    return (this.bitmapData?.height ?? 0) * Math.abs(this.scaleY);
   }
   override set height(v: number) {
     if (this.bitmapData && this.bitmapData.height > 0) this.scaleY = v / this.bitmapData.height;
+  }
+  override getRect(_targetCoordinateSpace: DisplayObject): Rectangle {
+    return new Rectangle(0, 0, this.bitmapData?.width ?? 0, this.bitmapData?.height ?? 0);
   }
 }
 
@@ -471,6 +757,38 @@ export class DisplayObjectContainer extends DisplayObject {
   mouseEnabled = true;
   mouseChildren = true;
   tabEnabled = false;
+
+  protected _unscaledBounds(): Rectangle | null {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const c of this.children) {
+      const cw = c.width;
+      const ch = c.height;
+      if (cw === 0 && ch === 0) continue;
+      if (c.x < minX) minX = c.x;
+      if (c.y < minY) minY = c.y;
+      if (c.x + cw > maxX) maxX = c.x + cw;
+      if (c.y + ch > maxY) maxY = c.y + ch;
+    }
+    if (!Number.isFinite(minX)) return null;
+    return new Rectangle(minX, minY, Math.max(0, maxX - minX), Math.max(0, maxY - minY));
+  }
+
+  override get width(): number {
+    const b = this._unscaledBounds();
+    return b ? b.width * Math.abs(this.scaleX) : 0;
+  }
+  override set width(v: number) {
+    const b = this._unscaledBounds();
+    if (b && b.width > 0) this.scaleX = v / b.width;
+  }
+  override get height(): number {
+    const b = this._unscaledBounds();
+    return b ? b.height * Math.abs(this.scaleY) : 0;
+  }
+  override set height(v: number) {
+    const b = this._unscaledBounds();
+    if (b && b.height > 0) this.scaleY = v / b.height;
+  }
 
   get numChildren(): number {
     return this.children.length;
@@ -539,6 +857,38 @@ export class Sprite extends DisplayObjectContainer {
   readonly graphics = new Graphics();
   buttonMode = false;
   useHandCursor = true;
+
+  protected override _unscaledBounds(): Rectangle | null {
+    const cb = super._unscaledBounds();
+    const gb = this.graphics._getBounds();
+    if (!cb) return gb;
+    if (!gb) return cb;
+    const minX = Math.min(cb.x, gb.x);
+    const minY = Math.min(cb.y, gb.y);
+    const maxX = Math.max(cb.x + cb.width, gb.x + gb.width);
+    const maxY = Math.max(cb.y + cb.height, gb.y + gb.height);
+    return new Rectangle(minX, minY, maxX - minX, maxY - minY);
+  }
+}
+
+export class MovieClip extends Sprite {
+  framesLoaded = 2;
+  totalFrames = 2;
+  currentFrame = 1;
+  stop(): void {}
+  play(): void {}
+  nextFrame(): void {
+    if (this.currentFrame < this.totalFrames) this.currentFrame++;
+  }
+  prevFrame(): void {
+    if (this.currentFrame > 1) this.currentFrame--;
+  }
+  gotoAndStop(frame: number): void {
+    this.currentFrame = frame;
+  }
+  gotoAndPlay(frame: number): void {
+    this.currentFrame = frame;
+  }
 }
 
 export class Stage extends DisplayObjectContainer {

@@ -2,6 +2,10 @@
   "name": "@cactusquid/hot-throttle",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./game.ts",
+    "./web": "./src/boot.ts"
+  },
   "dependencies": {
     "@cactusquid/flixel": "workspace:*"
   }

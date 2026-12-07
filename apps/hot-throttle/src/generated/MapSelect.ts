@@ -70,6 +70,7 @@ export class MapSelect extends FlxState {
     this.transitionOut();
   }
   public transitionOut(param1: any = 0.3): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
     TweenLite.to(this.minimap, param1, { "x": this.minimap.x - 220 });
     TweenLite.to(this.raceTitle, param1, { "x": this.raceTitle.x + 350 });
     TweenLite.to(this.bestRaceLabel, param1, { "x": this.bestRaceLabel.x + 250 });

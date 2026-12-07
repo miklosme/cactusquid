@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/PlayState.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { AS3Array, GlobalVarContainer, TweenLite, as3As, as3Bind, as3Global, as3Int, as3SortOn, getClassByName } from "@cactusquid/flixel";
+import { AS3Array, GlobalVarContainer, TweenLite, as3As, as3Bind, as3CoerceString, as3Global, as3Int, as3SortOn, getClassByName } from "@cactusquid/flixel";
 import { PlayState_ASBugSprite, PlayState_ASBugSprite2, PlayState_CityMap16, PlayState_CityMap32, PlayState_CityTiles16, PlayState_CityTiles32, PlayState_JunkYardTiles32, PlayState_JunkYardTiles64, PlayState_JunkyardMap32, PlayState_JunkyardMap64, PlayState_LevelOneMusic, PlayState_LevelTwoMusic } from "./embeds.ts";
 import { Assets } from "./Assets.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
@@ -93,7 +93,7 @@ export class PlayState extends FlxState {
     ++this.framesSinceFPSCalculation;
     if (this.timeSinceFPSCalculation > 0.1) {
       this.fpsDisplay.text = FlxU.floor(this.framesSinceFPSCalculation / this.timeSinceFPSCalculation) + " fps";
-      this.framesSinceFPSCalculation = this.timeSinceFPSCalculation = 0;
+      this.framesSinceFPSCalculation = Number(this.timeSinceFPSCalculation = 0);
     }
   }
   public LoadLevelOne(): any {
@@ -226,7 +226,7 @@ export class PlayState extends FlxState {
     this.racers.add(this.lyrFG.add(this.runner));
   }
   public getPositionText(param1: any): any {
-    var _loc2_: any = param1.position;
+    var _loc2_: any = as3CoerceString(param1.position);
     if (param1.position == 1) {
       _loc2_ += "st";
     } else if (param1.position == 2) {
@@ -236,7 +236,7 @@ export class PlayState extends FlxState {
     } else {
       _loc2_ += "th";
     }
-    return _loc2_;
+    return as3CoerceString(_loc2_);
   }
   public racerHitObstacle(param1: any, param2: any): any {
     if ((as3As(param1, (getClassByName("BEObj") as any))).beType == 1) {
@@ -305,8 +305,8 @@ export class PlayState extends FlxState {
         this.raceFinished = true;
         GameData.updateTrackStats(GameData.currentLevel, this.runner.position, this.runner.totalTime, this.runner.bestLapTime);
         ++GameData.currentLevel;
-        GameData.lastBestLap = this.runner.bestLapTime;
-        GameData.lastPosition = this.runner.position;
+        GameData.lastBestLap = Number(this.runner.bestLapTime);
+        GameData.lastPosition = as3Int(this.runner.position);
         as3Global.camera.stop();
         FlxG.play(Assets.SndWin);
       }
@@ -374,7 +374,7 @@ export class PlayState extends FlxState {
     this.fpsDisplay = new ((getClassByName("FlxText") as any) as any)(10, 48, 40).setFormat(null, 8, 16777215, "left", 0);
     this.fpsDisplay.scrollFactor.x = this.fpsDisplay.scrollFactor.y = 0;
     this.fpsDisplay.alpha = 0;
-    this.framesSinceFPSCalculation = this.timeSinceFPSCalculation = 0;
+    this.framesSinceFPSCalculation = Number(this.timeSinceFPSCalculation = 0);
     this.lyrHUD.add(this.fpsDisplay);
     this.debugDisplay = new ((getClassByName("FlxText") as any) as any)(10, 34, 80).setFormat(null, 8, 16777215, "left", 0);
     this.debugDisplay.alpha = 1;

@@ -1,7 +1,12 @@
 // Minimal faithful implementation of `flash.net.*`.
 
-import { getPlatform } from "../ports.ts";
+import { getPlatform, getPlatformGeneration, tryGetPlatform } from "../ports.ts";
 import { EventDispatcher, IOErrorEvent } from "./events.ts";
+
+export class SharedObjectFlushStatus {
+  static readonly FLUSHED = "flushed";
+  static readonly PENDING = "pending";
+}
 
 export class URLRequestMethod {
   static readonly GET = "GET";
@@ -32,32 +37,44 @@ export function navigateToURL(req: URLRequest, target?: string): void {
 }
 
 export class SharedObject {
-  readonly data: Record<string, any>;
+  private _data: Record<string, any> = {};
+  private _loadedGen = -1;
   private readonly _name: string;
 
-  private constructor(name: string, data: Record<string, any>) {
+  private constructor(name: string) {
     this._name = name;
-    this.data = data;
+    this.syncFromPlatform();
   }
 
-  static getLocal(name: string, _localPath?: string): SharedObject {
-    try {
-      const existing = getPlatform().storage.get(name);
-      return new SharedObject(name, existing ?? {});
-    } catch {
-      // Static field initializer (e.g. `GameData.SaveData = SharedObject.getLocal("userData")`)
-      // may run at module load time before `FlxHost` sets the active platform.
-      return new SharedObject(name, {});
+  private syncFromPlatform(): void {
+    const platform = tryGetPlatform();
+    if (!platform) return;
+    const gen = getPlatformGeneration();
+    if (this._loadedGen !== gen) {
+      const existing = platform.storage.get(this._name);
+      this._data = existing ?? {};
+      this._loadedGen = gen;
     }
   }
 
+  get data(): Record<string, any> {
+    this.syncFromPlatform();
+    return this._data;
+  }
+
+  static getLocal(name: string, _localPath?: string): SharedObject {
+    return new SharedObject(name);
+  }
+
   flush(_minDiskSpace = 0): string {
-    getPlatform().storage.set(this._name, this.data);
-    return "flushed";
+    this.syncFromPlatform();
+    getPlatform().storage.set(this._name, this._data);
+    return SharedObjectFlushStatus.FLUSHED;
   }
 
   clear(): void {
-    for (const k of Object.keys(this.data)) delete this.data[k];
+    const d = this.data;
+    for (const k of Object.keys(d)) delete d[k];
     this.flush();
   }
 }

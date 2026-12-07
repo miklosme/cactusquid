@@ -24,6 +24,13 @@ export function as3String(x: unknown): string {
   return String(x);
 }
 
+/** AS3 `:String` coercion: `null`/`undefined` stay `null`, other values convert via `as3String`. */
+export function as3CoerceString(x: unknown): string | null {
+  if (x === null || x === undefined) return null;
+  if (typeof x === "string") return x;
+  return as3String(x);
+}
+
 /** AS3 `x is T` runtime type check. */
 export function as3Is(val: unknown, type: unknown): boolean {
   if (val === null || val === undefined) return false;

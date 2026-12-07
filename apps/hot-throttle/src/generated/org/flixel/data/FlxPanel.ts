@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/org/flixel/data/FlxPanel.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { Mouse, as3Bind, as3String, getClassByName } from "@cactusquid/flixel";
+import { Mouse, as3Bind, as3CoerceString, getClassByName } from "@cactusquid/flixel";
 import { FlxPanel_ImgClose, FlxPanel_ImgDelicious, FlxPanel_ImgDigg, FlxPanel_ImgDonate, FlxPanel_ImgReddit, FlxPanel_ImgStumble, FlxPanel_ImgTwitter } from "../../../embeds.ts";
 import { FlxG } from "../FlxG.ts";
 import { FlxObject } from "../FlxObject.ts";
@@ -37,7 +37,7 @@ export class FlxPanel extends FlxObject {
   constructor() {
     super();
     this.y = -21;
-    this._ty = this.y;
+    this._ty = Number(this.y);
     this._closed = false;
     this._initialized = false;
     this._topBar = new ((getClassByName("FlxSprite") as any) as any)();
@@ -94,17 +94,18 @@ export class FlxPanel extends FlxObject {
     FlxU.openURL("http://twitter.com/home?status=Playing" + encodeURIComponent(" " + this._gameTitle + " - " + this._gameURL));
   }
   public setup(param1: any, param2: any, param3: any, param4: any, param5: any): any {
-    if (param1 != null && typeof param1 !== "string") param1 = as3String(param1);
-    if (param3 != null && typeof param3 !== "string") param3 = as3String(param3);
-    if (param4 != null && typeof param4 !== "string") param4 = as3String(param4);
-    if (param5 != null && typeof param5 !== "string") param5 = as3String(param5);
-    this._payPalID = param1;
+    if (param1 !== null && typeof param1 !== "string") param1 = as3CoerceString(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (param3 !== null && typeof param3 !== "string") param3 = as3CoerceString(param3);
+    if (param4 !== null && typeof param4 !== "string") param4 = as3CoerceString(param4);
+    if (param5 !== null && typeof param5 !== "string") param5 = as3CoerceString(param5);
+    this._payPalID = as3CoerceString(param1);
     if (this._payPalID.length <= 0) {
       this._donate.visible = false;
     }
-    this._payPalAmount = param2;
-    this._gameTitle = param3;
-    this._gameURL = param4;
+    this._payPalAmount = Number(param2);
+    this._gameTitle = as3CoerceString(param3);
+    this._gameURL = as3CoerceString(param4);
     this._caption.text = param5;
     this._initialized = true;
   }
@@ -166,12 +167,12 @@ export class FlxPanel extends FlxObject {
       if (this.y < this._ty) {
         this.y += FlxG.elapsed * this._s;
         if (this.y > this._ty) {
-          this.y = this._ty;
+          this.y = Number(this._ty);
         }
       } else {
         this.y -= FlxG.elapsed * this._s;
         if (this.y < this._ty) {
-          this.y = this._ty;
+          this.y = Number(this._ty);
         }
       }
     }
@@ -215,6 +216,7 @@ export class FlxPanel extends FlxObject {
     }
   }
   public show(param1: any = true): any {
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
     if (!this._initialized) {
       FlxG.log("SUPPORT PANEL ERROR: Uninitialized.\nYou forgot to call FlxGame.setupSupportPanel()\nfrom your game constructor.");
       return;
@@ -226,8 +228,8 @@ export class FlxPanel extends FlxObject {
       this.y = -21;
       this._ty = -1;
     } else {
-      this.y = FlxG.height;
-      this._ty = FlxG.height - 20;
+      this.y = Number(FlxG.height);
+      this._ty = Number(FlxG.height - 20);
     }
     Mouse.show();
     this.visible = true;
@@ -240,7 +242,7 @@ export class FlxPanel extends FlxObject {
     if (this.y < 0) {
       this._ty = -21;
     } else {
-      this._ty = FlxG.height;
+      this._ty = Number(FlxG.height);
     }
     this.visible = false;
   }

@@ -46,6 +46,10 @@ export class FlxObject extends FlxRect {
   public collideRight: any = false;
   static override toString(): string { return "[class FlxObject]"; }
   constructor(param1: any = 0, param2: any = 0, param3: any = 0, param4: any = 0) {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
     super(param1, param2, param3, param4);
     this.exists = true;
     this.active = true;
@@ -111,6 +115,7 @@ export class FlxObject extends FlxRect {
   public render(): any {
   }
   public hitBottom(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.onFloor = true;
     if (!this.fixed) {
       this.velocity.y = param2;
@@ -120,24 +125,24 @@ export class FlxObject extends FlxRect {
     var _loc10_: any = null;
     var _loc11_: any = null;
     this.getScreenXY(this._point);
-    var _loc2_: any = this._point.x;
-    var _loc3_: any = this._point.y;
-    var _loc4_: any = this.width;
-    var _loc5_: any = this.height;
+    var _loc2_: any = Number(this._point.x);
+    var _loc3_: any = Number(this._point.y);
+    var _loc4_: any = Number(this.width);
+    var _loc5_: any = Number(this.height);
     if (as3Is(this, (getClassByName("FlxSprite") as any))) {
       _loc10_ = as3As(this, (getClassByName("FlxSprite") as any));
-      _loc4_ = _loc10_.frameWidth;
-      _loc5_ = _loc10_.frameHeight;
+      _loc4_ = Number(_loc10_.frameWidth);
+      _loc5_ = Number(_loc10_.frameHeight);
     }
     param1.getScreenXY(this._point);
-    var _loc6_: any = this._point.x;
-    var _loc7_: any = this._point.y;
-    var _loc8_: any = param1.width;
-    var _loc9_: any = param1.height;
+    var _loc6_: any = Number(this._point.x);
+    var _loc7_: any = Number(this._point.y);
+    var _loc8_: any = Number(param1.width);
+    var _loc9_: any = Number(param1.height);
     if (as3Is(param1, (getClassByName("FlxSprite") as any))) {
       _loc11_ = as3As(param1, (getClassByName("FlxSprite") as any));
-      _loc8_ = _loc11_.frameWidth;
-      _loc9_ = _loc11_.frameHeight;
+      _loc8_ = Number(_loc11_.frameWidth);
+      _loc9_ = Number(_loc11_.frameHeight);
     }
     if (_loc6_ <= _loc2_ - _loc8_ || _loc6_ >= _loc2_ + _loc4_ || _loc7_ <= _loc3_ - _loc9_ || _loc7_ >= _loc3_ + _loc5_) {
       return false;
@@ -145,6 +150,9 @@ export class FlxObject extends FlxRect {
     return true;
   }
   public overlapsPoint(param1: any, param2: any, param3: any = false): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "boolean") param3 = Boolean(param3);
     this.getScreenXY(this._point);
     if (param1 <= this._point.x || param1 >= this._point.x + this.width || param2 <= this._point.y || param2 >= this._point.y + this.height) {
       return false;
@@ -152,7 +160,8 @@ export class FlxObject extends FlxRect {
     return true;
   }
   public hurt(param1: any): any {
-    if ((this.health = this.health - param1) <= 0) {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if ((this.health = Number(this.health - param1)) <= 0) {
       this.kill();
     }
   }
@@ -169,16 +178,19 @@ export class FlxObject extends FlxRect {
   public preCollide(param1: any): any {
   }
   public hitLeft(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     if (!this.fixed) {
       this.velocity.x = param2;
     }
   }
   public collide(param1: any = null): any {
-    return FlxU.collide(this, param1 == null ? this : param1);
+    return Boolean(FlxU.collide(this, param1 == null ? this : param1));
   }
   public reset(param1: any, param2: any): any {
-    this.x = param1;
-    this.y = param2;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    this.x = Number(param1);
+    this.y = Number(param2);
     this.exists = true;
     this.dead = false;
   }
@@ -187,6 +199,7 @@ export class FlxObject extends FlxRect {
     this.updateFlickering();
   }
   public hitTop(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     if (!this.fixed) {
       this.velocity.y = param2;
     }
@@ -194,7 +207,7 @@ export class FlxObject extends FlxRect {
   protected updateMotion(): any {
     var _loc1_: any = null;
     var _loc4_: any = null;
-    var _loc5_: any = NaN;
+    var _loc5_: any = Number(NaN);
     if (!this.moves) {
       return;
     }
@@ -202,18 +215,18 @@ export class FlxObject extends FlxRect {
       this.refreshHulls();
     }
     this.onFloor = false;
-    this.angle += (this.angularVelocity = FlxU.computeVelocity(this.angularVelocity, this.angularAcceleration, this.angularDrag, this.maxAngular)) * FlxG.elapsed;
+    this.angle += (this.angularVelocity = Number(FlxU.computeVelocity(this.angularVelocity, this.angularAcceleration, this.angularDrag, this.maxAngular))) * FlxG.elapsed;
     if (this.angle < 0) {
-      this.angle = this.angle % 360 + 360;
+      this.angle = Number(this.angle % 360 + 360);
     }
     if (this.thrust != 0) {
       _loc1_ = FlxU.rotatePoint(-this.thrust, 0, 0, 0, this.angle);
       _loc4_ = FlxU.rotatePoint(-this.maxThrust, 0, 0, 0, this.angle);
-      _loc5_ = _loc4_.x > 0 ? _loc4_.x : -_loc4_.x;
+      _loc5_ = Number(_loc4_.x > 0 ? _loc4_.x : -_loc4_.x);
       if (_loc5_ > (_loc4_.y > 0 ? _loc4_.y : -_loc4_.y)) {
-        _loc4_.y = _loc5_;
+        _loc4_.y = Number(_loc5_);
       } else {
-        _loc5_ = _loc4_.y > 0 ? _loc4_.y : -_loc4_.y;
+        _loc5_ = Number(_loc4_.y > 0 ? _loc4_.y : -_loc4_.y);
       }
       this.maxVelocity.x = this.maxVelocity.y = _loc5_ > 0 ? _loc5_ : -_loc5_;
     } else {
@@ -221,8 +234,8 @@ export class FlxObject extends FlxRect {
     }
     this.velocity.x = FlxU.computeVelocity(this.velocity.x, this.acceleration.x + _loc1_.x, this.drag.x, this.maxVelocity.x);
     this.velocity.y = FlxU.computeVelocity(this.velocity.y, this.acceleration.y + _loc1_.y, this.drag.y, this.maxVelocity.y);
-    var _loc2_: any = this.velocity.x * FlxG.elapsed;
-    var _loc3_: any = this.velocity.y * FlxG.elapsed;
+    var _loc2_: any = Number(this.velocity.x * FlxG.elapsed);
+    var _loc3_: any = Number(this.velocity.y * FlxG.elapsed);
     this.x += _loc2_;
     this.y += _loc3_;
     if (!this.solid) {
@@ -244,9 +257,12 @@ export class FlxObject extends FlxRect {
     return this._flickerTimer >= 0;
   }
   public hitRight(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.hitLeft(param1, param2);
   }
   public setVelocity(param1: any, param2: any): any {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.velocity.x = Math.cos(param1) * param2;
     this.velocity.y = Math.sin(param1) * param2;
   }
@@ -256,12 +272,13 @@ export class FlxObject extends FlxRect {
     if (param1 == null) {
       param1 = new (FlxPoint as any)();
     }
-    param1.x = FlxU.floor(this.x + FlxU.roundingError) + FlxU.floor(FlxG.scroll.x * this.scrollFactor.x);
-    param1.y = FlxU.floor(this.y + FlxU.roundingError) + FlxU.floor(FlxG.scroll.y * this.scrollFactor.y);
+    param1.x = Number(FlxU.floor(this.x + FlxU.roundingError) + FlxU.floor(FlxG.scroll.x * this.scrollFactor.x));
+    param1.y = Number(FlxU.floor(this.y + FlxU.roundingError) + FlxU.floor(FlxG.scroll.y * this.scrollFactor.y));
     return param1;
   }
   public flicker(param1: any = 1): any {
-    this._flickerTimer = param1;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    this._flickerTimer = Number(param1);
     if (this._flickerTimer < 0) {
       this._flicker = false;
       this.visible = true;

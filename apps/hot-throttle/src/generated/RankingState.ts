@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/RankingState.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { AS3Array, GlobalVarContainer, as3Bind, as3SortOn, getClassByName } from "@cactusquid/flixel";
+import { AS3Array, GlobalVarContainer, as3Bind, as3Int, as3SortOn, getClassByName } from "@cactusquid/flixel";
 import { RankingState_ImgCheckerTile, RankingState_ImgMoreGames, RankingState_ImgMoreGames2, RankingState_ImgPlacementBorderOne, RankingState_ImgPlacementBorderTwo } from "./embeds.ts";
 import { ColorUtil } from "./ColorUtil.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
@@ -48,7 +48,7 @@ export class RankingState extends FlxState {
         this.rankText.text += this.i + 1 + ".  " + GameData.contestants[this.i].name + "\n";
         this.pointText.text += GameData.contestants[this.i].totalPoints + "\n";
         if (GameData.contestants[this.i].id == 0) {
-          this.playerRank = this.i + 1;
+          this.playerRank = as3Int(this.i + 1);
           this.playerRankText.text += this.i + 1 + ".  " + GameData.contestants[this.i].name + "\n";
           this.playerPointText.text += GameData.contestants[this.i].totalPoints + "\n";
         } else {

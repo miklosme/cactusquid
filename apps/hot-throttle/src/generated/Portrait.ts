@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Portrait.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3Global } from "@cactusquid/flixel";
+import { as3Global, as3Int } from "@cactusquid/flixel";
 import { Portrait_ImgPortrait1, Portrait_ImgPortrait2, Portrait_ImgPortrait3, Portrait_ImgPortrait4, Portrait_ImgPortraitHurt } from "./embeds.ts";
 import { FlxSprite } from "./org/flixel/FlxSprite.ts";
 import { FlxText } from "./org/flixel/FlxText.ts";
@@ -17,10 +17,12 @@ export class Portrait extends FlxSprite {
   private text: any = null;
   static override toString(): string { return "[class Portrait]"; }
   constructor(param1: any, param2: any, param3: any = null, param4: any = null) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgPortrait1, false, false, 52);
     as3Global._restart = 0;
-    this.scrollFactor.x = this.scrollFactor.y = 0;
+    this.scrollFactor.x = Number(this.scrollFactor.y = 0);
     this.target = param3;
     this.parent = param4;
     this.addAnimation("go", [0, 1, 2, 3, 4, 5], 30);

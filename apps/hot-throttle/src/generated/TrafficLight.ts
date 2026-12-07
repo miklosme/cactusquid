@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/TrafficLight.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { TweenLite, as3Global } from "@cactusquid/flixel";
+import { TweenLite, as3Global, as3Int } from "@cactusquid/flixel";
 import { TrafficLight_ImgLetterboxes, TrafficLight_ImgTrafficLight, TrafficLight_SndDone, TrafficLight_SndTick } from "./embeds.ts";
 import { FlxG } from "./org/flixel/FlxG.ts";
 import { FlxSprite } from "./org/flixel/FlxSprite.ts";
@@ -20,11 +20,13 @@ export class TrafficLight extends FlxSprite {
   public topBar: any = null;
   static override toString(): string { return "[class TrafficLight]"; }
   constructor(param1: any, param2: any, param3: any) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgTrafficLight, false, false, 48);
     as3Global._restart = 0;
     this.layer = param3;
-    this.scrollFactor.x = this.scrollFactor.y = 0;
+    this.scrollFactor.x = Number(this.scrollFactor.y = 0);
     TweenLite.to(this, 0.6, { "y": this.y });
     this.y += 200;
     this.topBar = new (FlxSprite as any)(0, 0);

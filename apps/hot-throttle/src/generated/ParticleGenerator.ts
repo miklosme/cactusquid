@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/ParticleGenerator.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3As, as3Global, getClassByName } from "@cactusquid/flixel";
+import { as3As, as3Global, as3Int, as3Uint, getClassByName } from "@cactusquid/flixel";
 import { ParticleGenerator_ImgBigSmoke, ParticleGenerator_ImgBlood, ParticleGenerator_ImgPuff, ParticleGenerator_ImgSmoke, ParticleGenerator_ImgSplat } from "./embeds.ts";
 import { FlxU } from "./org/flixel/FlxU.ts";
 
@@ -21,10 +21,11 @@ export class ParticleGenerator {
   private ImgSplat: any = ParticleGenerator_ImgSplat;
   static toString(): string { return "[class ParticleGenerator]"; }
   constructor(param1: any, param2: any) {
+    param2 = as3Int(param2);
     this.game = param1;
     this.particles = new ((getClassByName("FlxGroup") as any) as any)();
     this.particles.solid = false;
-    this.maxParticles = param2;
+    this.maxParticles = as3Int(param2);
     this.currentParticle = 0;
   }
   public update(): any {
@@ -39,18 +40,27 @@ export class ParticleGenerator {
       _loc2_ = new ((getClassByName("Particle") as any) as any)();
       _loc2_.loadGraphic(this.ImgBlood, true, false, 32);
       _loc2_.solid = false;
-      _loc2_.width = _loc2_.height = 16;
+      _loc2_.width = Number(_loc2_.height = 16);
       _loc2_.addAnimation("idle", [3]);
-      this.bloodAnimationIndex = _loc2_.addAnimation("blood", [0, 1, 2, 3], 8 + FlxU.random() * 8, false);
-      this.poofAnimationIndex = _loc2_.addAnimation("poof", [0, 1, 2, 3, 4, 5, 6, 7, 8], 8 + FlxU.random() * 18, false);
-      this.smokeAnimationIndex = _loc2_.addAnimation("smoke", [0, 1, 2, 3, 4, 5], 18, false);
-      this.bigSmokeAnimationIndex = _loc2_.addAnimation("bigsmoke", [0, 1, 2, 3, 4, 5, 6, 7], 18, false);
-      this.splatAnimationIndex = _loc2_.addAnimation("splat", [0, 1, 2, 3, 4, 5, 6, 7], 10, false);
+      this.bloodAnimationIndex = as3Uint(_loc2_.addAnimation("blood", [0, 1, 2, 3], 8 + FlxU.random() * 8, false));
+      this.poofAnimationIndex = as3Uint(_loc2_.addAnimation("poof", [0, 1, 2, 3, 4, 5, 6, 7, 8], 8 + FlxU.random() * 18, false));
+      this.smokeAnimationIndex = as3Uint(_loc2_.addAnimation("smoke", [0, 1, 2, 3, 4, 5], 18, false));
+      this.bigSmokeAnimationIndex = as3Uint(_loc2_.addAnimation("bigsmoke", [0, 1, 2, 3, 4, 5, 6, 7], 18, false));
+      this.splatAnimationIndex = as3Uint(_loc2_.addAnimation("splat", [0, 1, 2, 3, 4, 5, 6, 7], 10, false));
       this.particles.add(this.game.lyrGround.add(_loc2_));
       _loc1_++;
     }
   }
   public generate(param1: any, param2: any, param3: any, param4: any, param5: any = 0, param6: any = 0, param7: any = 0, param8: any = 0, param9: any = 4294967295, param10: any = false): any {
+    param1 = as3Int(param1);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
+    if (typeof param5 !== "number") param5 = Number(param5);
+    if (typeof param6 !== "number") param6 = Number(param6);
+    if (typeof param7 !== "number") param7 = Number(param7);
+    if (typeof param8 !== "number") param8 = Number(param8);
+    param9 = as3Uint(param9);
+    if (typeof param10 !== "boolean") param10 = Boolean(param10);
     var _loc11_: any = null;
     var _loc12_: any = 0;
     while (_loc12_ < param1) {
@@ -63,7 +73,7 @@ export class ParticleGenerator {
       if (param2 == (getClassByName("ParticlePattern") as any).BASIC_BLOOD) {
         _loc11_.type = (getClassByName("ParticleType") as any).BLOOD;
         _loc11_.loadGraphic(this.ImgBlood, true, false, 32);
-        _loc11_.width = _loc11_.height = 16;
+        _loc11_.width = Number(_loc11_.height = 16);
         _loc11_.setAnimationFramerate(as3Global.bloodAnimationIndexIndex, 8 + FlxU.random() * 18);
         _loc11_.x += -2 + FlxU.randomInt(4);
         _loc11_.y += -2 + FlxU.randomInt(4);
@@ -86,8 +96,8 @@ export class ParticleGenerator {
         _loc11_.velocity.y = -100 + FlxU.random() * 200;
         _loc11_.acceleration.y = -100;
         _loc11_.maxVelocity.y = 400;
-        _loc11_.angularVelocity = -150 + FlxU.random() * 300;
-        _loc11_.alphaVel = -0.8 - FlxU.random() * 0.7;
+        _loc11_.angularVelocity = Number(-150 + FlxU.random() * 300);
+        _loc11_.alphaVel = Number(-0.8 - FlxU.random() * 0.7);
         _loc11_.play("idle");
         _loc11_.currentAnimation = "poof";
         _loc11_.drag.x = 5;
@@ -120,7 +130,7 @@ export class ParticleGenerator {
         _loc11_.deadOnFinished = true;
         _loc11_.play("idle");
         _loc11_.currentAnimation = "splat";
-        _loc11_.color = param9;
+        _loc11_.color = as3Uint(param9);
         _loc11_.drag.x = 5;
         _loc11_.finished = false;
       }

@@ -18,8 +18,8 @@ export class FlxPause extends FlxGroup {
     this.scrollFactor.y = 0;
     _loc1_ = 200;
     var _loc2_: any = 40;
-    this.x = (FlxG.width - _loc1_) / 2;
-    this.y = (FlxG.height - _loc2_) / 2;
+    this.x = Number((FlxG.width - _loc1_) / 2);
+    this.y = Number((FlxG.height - _loc2_) / 2);
     var _loc3_: any = new ((getClassByName("FlxText") as any) as any)(0, 10, _loc1_, "PAUSED");
     _loc3_.setFormat(null, 32, 16777215, "center");
     _loc3_.shadow = 1;

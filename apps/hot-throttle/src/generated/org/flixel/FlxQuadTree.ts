@@ -36,10 +36,14 @@ export class FlxQuadTree extends FlxRect {
   protected _b: any = NaN;
   static override toString(): string { return "[class FlxQuadTree]"; }
   constructor(param1: any, param2: any, param3: any, param4: any, param5: any = null) {
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    if (typeof param3 !== "number") param3 = Number(param3);
+    if (typeof param4 !== "number") param4 = Number(param4);
     var _loc6_: any = null;
     var _loc7_: any = null;
     super(param1, param2, param3, param4);
-    this._canSubdivide = param3 > FlxQuadTree.MIN || param4 > FlxQuadTree.MIN;
+    this._canSubdivide = Boolean(param3 > FlxQuadTree.MIN || param4 > FlxQuadTree.MIN);
     this._headA = this._tailA = new (FlxList as any)();
     this._headB = this._tailB = new (FlxList as any)();
     if (param5) {
@@ -72,14 +76,14 @@ export class FlxQuadTree extends FlxRect {
     this._ne = null;
     this._se = null;
     this._sw = null;
-    this._l = this.x;
-    this._r = this.x + this.width;
-    this._hw = this.width / 2;
-    this._mx = this._l + this._hw;
-    this._t = this.y;
-    this._b = this.y + this.height;
-    this._hh = this.height / 2;
-    this._my = this._t + this._hh;
+    this._l = Number(this.x);
+    this._r = Number(this.x + this.width);
+    this._hw = Number(this.width / 2);
+    this._mx = Number(this._l + this._hw);
+    this._t = Number(this.y);
+    this._b = Number(this.y + this.height);
+    this._hh = Number(this.height / 2);
+    this._my = Number(this._t + this._hh);
   }
   protected addObject(): any {
     if (!this._canSubdivide || this._l >= FlxQuadTree._ol && this._r <= FlxQuadTree._or && this._t >= FlxQuadTree._ot && this._b <= FlxQuadTree._ob) {
@@ -177,11 +181,12 @@ export class FlxQuadTree extends FlxRect {
     }
   }
   public overlap(param1: any = true, param2: any = null): any {
+    if (typeof param1 !== "boolean") param1 = Boolean(param1);
     var _loc4_: any = null;
     FlxQuadTree._oc = param2;
     var _loc3_: any = false;
     if (param1) {
-      FlxQuadTree._oa = FlxQuadTree.B_LIST;
+      FlxQuadTree._oa = as3Uint(FlxQuadTree.B_LIST);
       if (this._headA.object != null) {
         _loc4_ = this._headA;
         while (_loc4_ != null) {
@@ -192,7 +197,7 @@ export class FlxQuadTree extends FlxRect {
           _loc4_ = _loc4_.next;
         }
       }
-      FlxQuadTree._oa = FlxQuadTree.A_LIST;
+      FlxQuadTree._oa = as3Uint(FlxQuadTree.A_LIST);
       if (this._headB.object != null) {
         _loc4_ = this._headB;
         while (_loc4_ != null) {
@@ -236,17 +241,18 @@ export class FlxQuadTree extends FlxRect {
     if (this._sw != null && this._sw.overlap(param1, FlxQuadTree._oc)) {
       _loc3_ = true;
     }
-    return _loc3_;
+    return Boolean(_loc3_);
   }
   public add(param1: any, param2: any): any {
+    param2 = as3Uint(param2);
     var _loc3_: any = null;
-    FlxQuadTree._oa = param2;
+    FlxQuadTree._oa = as3Uint(param2);
     if (!param1._group) {
       FlxQuadTree._o = param1;
-      FlxQuadTree._ol = FlxQuadTree._o.x;
-      FlxQuadTree._ot = FlxQuadTree._o.y;
-      FlxQuadTree._or = FlxQuadTree._o.x + FlxQuadTree._o.width;
-      FlxQuadTree._ob = FlxQuadTree._o.y + FlxQuadTree._o.height;
+      FlxQuadTree._ol = Number(FlxQuadTree._o.x);
+      FlxQuadTree._ot = Number(FlxQuadTree._o.y);
+      FlxQuadTree._or = Number(FlxQuadTree._o.x + FlxQuadTree._o.width);
+      FlxQuadTree._ob = Number(FlxQuadTree._o.y + FlxQuadTree._o.height);
       this.addObject();
       return;
     }
@@ -260,10 +266,10 @@ export class FlxQuadTree extends FlxRect {
           this.add(_loc3_, param2);
         } else {
           FlxQuadTree._o = _loc3_;
-          FlxQuadTree._ol = FlxQuadTree._o.x;
-          FlxQuadTree._ot = FlxQuadTree._o.y;
-          FlxQuadTree._or = FlxQuadTree._o.x + FlxQuadTree._o.width;
-          FlxQuadTree._ob = FlxQuadTree._o.y + FlxQuadTree._o.height;
+          FlxQuadTree._ol = Number(FlxQuadTree._o.x);
+          FlxQuadTree._ot = Number(FlxQuadTree._o.y);
+          FlxQuadTree._or = Number(FlxQuadTree._o.x + FlxQuadTree._o.width);
+          FlxQuadTree._ob = Number(FlxQuadTree._o.y + FlxQuadTree._o.height);
           this.addObject();
         }
       }
@@ -298,6 +304,6 @@ export class FlxQuadTree extends FlxRect {
         }
       }
     }
-    return _loc2_;
+    return Boolean(_loc2_);
   }
 }

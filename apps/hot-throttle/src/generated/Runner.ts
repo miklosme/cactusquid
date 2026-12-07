@@ -1,6 +1,6 @@
 // Generated from decompiled/hot-throttle/scripts/Runner.as
 // Do not edit by hand; regenerate with `bun scripts/translate-as3.ts`.
-import { as3As, as3Global, as3Int, getClassByName } from "@cactusquid/flixel";
+import { as3As, as3Global, as3Int, as3Uint, getClassByName } from "@cactusquid/flixel";
 import { Runner_ImgArrow, Runner_ImgHitWall, Runner_ImgRunning1, Runner_ImgRunning2_1, Runner_ImgRunning3_1, Runner_ImgRunning4_1, Runner_SndEn1, Runner_SndEn2, Runner_SndEn3, Runner_SndEn4, Runner_SndEn5, Runner_SndEn6, Runner_SndEn7, Runner_SndEn8, Runner_SndEn9, Runner_SndOuch1, Runner_SndOuch2, Runner_SndOuch3, Runner_SndOuch4, Runner_imgWin } from "./embeds.ts";
 import { Assets } from "./Assets.ts";
 import { BEObj } from "./BEObj.ts";
@@ -72,6 +72,8 @@ export class Runner extends BEObj {
   private SndOuch3: any = Runner_SndOuch3;
   static override toString(): string { return "[class Runner]"; }
   constructor(param1: any, param2: any, param3: any, param4: any, param5: any = null, param6: any = null) {
+    param1 = as3Int(param1);
+    param2 = as3Int(param2);
     super(param1, param2);
     this.loadGraphic(this.ImgRunning1, true, true, 33, 38);
     as3Global._restart = 0;
@@ -82,8 +84,8 @@ export class Runner extends BEObj {
     this.waypoints = param3;
     this.target_waypoint = param3[this.target_waypoint_id];
     this.last_waypoint = param3[param3.length - 1];
-    this.target_x = this.target_waypoint.x;
-    this.target_y = this.target_waypoint.y;
+    this.target_x = Number(this.target_waypoint.x);
+    this.target_y = Number(this.target_waypoint.y);
     this.particleGenerator = param4;
     this.position = 1;
     this.beType = 1;
@@ -101,7 +103,7 @@ export class Runner extends BEObj {
     this.addAnimation("finished", [0, 1, 2, 3], 15);
     this.addAnimation("run3", [0, 1, 2, 3, 4, 5], 15);
     this.addAnimation("run4", [0, 1, 2, 3, 4, 5, 6, 7, 8], 15);
-    this.currentAnimationIndex = this.addAnimation("run", [0, 1, 2, 3, 4, 5, 6, 7], 15);
+    this.currentAnimationIndex = as3Uint(this.addAnimation("run", [0, 1, 2, 3, 4, 5, 6, 7], 15));
     this.waypoint_distance_threshold = 250;
     this.engineSounds = new (Array as any)();
     this.engineSounds.push(this.SndEn1);
@@ -119,7 +121,7 @@ export class Runner extends BEObj {
     this.ouchSounds.push(this.SndOuch3);
     this.ouchSounds.push(this.SndOuch4);
     this.move_speed = 0;
-    this.currentLapTime = this.totalTime = 0;
+    this.currentLapTime = Number(this.totalTime = 0);
   }
   public playOuchSound(): any {
     if (this.lastSound != null) {
@@ -138,7 +140,7 @@ export class Runner extends BEObj {
         }
       }
       this.motion_add(Math.atan2(this.y - param1.y, this.x - param1.x), 20);
-      this.hit_time = 0.1 + FlxU.random() * 0.15;
+      this.hit_time = Number(0.1 + FlxU.random() * 0.15);
     }
   }
   public updateEngineSoudn(): any {
@@ -175,9 +177,11 @@ export class Runner extends BEObj {
     }
   }
   public override hitRight(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.hitObject(param1);
   }
   public override hitLeft(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.hitObject(param1);
   }
   public updateInput(): any {
@@ -193,11 +197,11 @@ export class Runner extends BEObj {
       }
     }
     if (FlxG.keys.LEFT) {
-      this.facing = as3Global.LEFT;
+      this.facing = as3Uint(Runner.LEFT);
       this.motion_add(Math.PI, (5 + this.run_level) * 110 * FlxG.elapsed);
     }
     if (FlxG.keys.RIGHT) {
-      this.facing = as3Global.RIGHT;
+      this.facing = as3Uint(Runner.RIGHT);
       this.motion_add(0, (5 + this.run_level) * 110 * FlxG.elapsed);
     }
     if (FlxG.keys.UP) {
@@ -209,7 +213,7 @@ export class Runner extends BEObj {
   }
   public capSpeed(): any {
     if (this.move_speed > (4 + this.run_level) * 40) {
-      this.move_speed = (4 + this.run_level) * 40;
+      this.move_speed = Number((4 + this.run_level) * 40);
     }
   }
   public updateMovement(): any {
@@ -226,19 +230,22 @@ export class Runner extends BEObj {
       this.move_speed = 0;
     }
     this.capSpeed();
-    this.velocity.x = Math.cos(this.move_angle) * this.move_speed;
-    this.velocity.y = Math.sin(this.move_angle) * this.move_speed;
+    this.velocity.x = Number(Math.cos(this.move_angle) * this.move_speed);
+    this.velocity.y = Number(Math.sin(this.move_angle) * this.move_speed);
   }
   public override hitBottom(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.hitObject(param1);
   }
   public motion_add(param1: any, param2: any): any {
-    this.velocity.x = Math.cos(this.move_angle) * this.move_speed;
-    this.velocity.y = Math.sin(this.move_angle) * this.move_speed;
+    if (typeof param1 !== "number") param1 = Number(param1);
+    if (typeof param2 !== "number") param2 = Number(param2);
+    this.velocity.x = Number(Math.cos(this.move_angle) * this.move_speed);
+    this.velocity.y = Number(Math.sin(this.move_angle) * this.move_speed);
     this.velocity.x += Math.cos(param1) * 1.1 * param2;
     this.velocity.y += Math.sin(param1) * 1.1 * param2;
-    this.move_angle = Math.atan2(this.velocity.y, this.velocity.x);
-    this.move_speed = Math.sqrt(Math.pow(this.velocity.x, 2) + Math.pow(this.velocity.y, 2));
+    this.move_angle = Number(Math.atan2(this.velocity.y, this.velocity.x));
+    this.move_speed = Number(Math.sqrt(Math.pow(this.velocity.x, 2) + Math.pow(this.velocity.y, 2)));
   }
   public updateRunLevel(): any {
     this.time_until_next_level -= this.move_speed * FlxG.elapsed;
@@ -370,6 +377,7 @@ export class Runner extends BEObj {
     }
   }
   public override hitTop(param1: any, param2: any): any {
+    if (typeof param2 !== "number") param2 = Number(param2);
     this.hitObject(param1);
   }
   public override update(): any {
@@ -403,13 +411,13 @@ export class Runner extends BEObj {
     }
     this.nextSmokeEmit -= FlxG.elapsed;
     if (this.move_speed > 80 && this.nextSmokeEmit <= 0) {
-      if (this.facing == as3Global.RIGHT) {
+      if (this.facing == Runner.RIGHT) {
         this.particleGenerator.generate(1, ParticlePattern.RUN_SMOKE, this.x, this.y + 24);
       }
-      if (this.facing == as3Global.LEFT) {
+      if (this.facing == Runner.LEFT) {
         this.particleGenerator.generate(1, ParticlePattern.RUN_SMOKE, this.x + 16, this.y + 22);
       }
-      this.nextSmokeEmit = 0.02 + FlxU.random() * 0.1;
+      this.nextSmokeEmit = Number(0.02 + FlxU.random() * 0.1);
     }
     super.update();
     if (this.playerArrow != null) {
@@ -429,19 +437,19 @@ export class Runner extends BEObj {
       if (this.target_waypoint_id >= this.waypoints.length) {
         ++this.currentLap;
         if (this.currentLapTime > 1) {
-          this.lastLapTime = this.currentLapTime;
+          this.lastLapTime = Number(this.currentLapTime);
         }
         this.currentLapTime = 0;
         if (this.lastLapTime < this.bestLapTime) {
-          this.bestLapTime = this.lastLapTime;
+          this.bestLapTime = Number(this.lastLapTime);
         }
         this.didLap = true;
         this.target_waypoint_id = 0;
       }
       this.target_waypoint = this.waypoints[this.target_waypoint_id];
-      this.target_x = this.target_waypoint.x - 24 + FlxU.random() * 48;
-      this.target_y = this.target_waypoint.y - 24 + FlxU.random() * 48;
+      this.target_x = Number(this.target_waypoint.x - 24 + FlxU.random() * 48);
+      this.target_y = Number(this.target_waypoint.y - 24 + FlxU.random() * 48);
     }
-    this.raceCompletion = 10000 * this.currentLap + 100 * this.target_waypoint_id - 100 * (FlxG.getDistance(this.x, this.y, this.target_x, this.target_y) / FlxG.getDistance(this.target_waypoint.x, this.target_waypoint.y, this.last_waypoint.x, this.last_waypoint.y));
+    this.raceCompletion = Number(10000 * this.currentLap + 100 * this.target_waypoint_id - 100 * (FlxG.getDistance(this.x, this.y, this.target_x, this.target_y) / FlxG.getDistance(this.target_waypoint.x, this.target_waypoint.y, this.last_waypoint.x, this.last_waypoint.y)));
   }
 }
