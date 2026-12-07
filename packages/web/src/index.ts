@@ -1,12 +1,12 @@
 import { Game, type GamePack } from "@cactusquid/runner";
 import { WebAudio } from "./audio.ts";
 import { WebGLGfx } from "./gl.ts";
-import { listenKeyboard } from "./input.ts";
+import { listenKeyboard, listenPointer } from "./input.ts";
 import { BrowserStorage, storageKeyFor } from "./storage.ts";
 
 export { WebAudio } from "./audio.ts";
 export { WebGLGfx } from "./gl.ts";
-export { listenKeyboard, virtualKey } from "./input.ts";
+export { listenKeyboard, listenPointer, virtualKey } from "./input.ts";
 export { BrowserStorage } from "./storage.ts";
 
 export interface BootOptions {
@@ -104,6 +104,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
 
   if (!pack.settings.showCursor) canvas.style.cursor = "none";
   cleanup.push(listenKeyboard(game));
+  cleanup.push(listenPointer(canvas, game));
 
   try {
     game.start();
