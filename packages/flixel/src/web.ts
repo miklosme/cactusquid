@@ -21,6 +21,8 @@ export interface FlixelPackManifest {
   sounds: Record<string, string>;
   /** Relative sound path (or assetId) -> duration in ms computed from MP3 frame headers at build time. */
   soundDurations?: Record<string, number>;
+  /** Relative asset path -> byte size on disk, used to drive Preloader byte progress. */
+  assetSizes?: Record<string, number>;
   fonts: { name: string; path: string; isDefault: boolean }[];
 }
 
@@ -141,13 +143,16 @@ export class BrowserAudioPort implements AudioPort {
     this.onAudioError?.(err);
   }
 
-  /** Pre-fetches and decodes every unique sound file so `Sound.length` is ready from frame 0. */
-  async preload(): Promise<void> {
+  /**
+   * Pre-fetches and decodes every unique sound file so `Sound.length` and every `AudioBuffer`
+   * are ready before gameplay starts (no fetch or decode on first play).
+   */
+  async preload(onBytes?: (deltaBytes: number) => void): Promise<void> {
     const paths = [...new Set(Object.values(this.soundPaths))];
-    await Promise.all(paths.map((p) => this.loadBuffer(p)));
+    await Promise.all(paths.map((p) => this.loadBuffer(p, onBytes)));
   }
 
-  private loadBuffer(path: string): Promise<AudioBuffer | null> {
+  private loadBuffer(path: string, onBytes?: (deltaBytes: number) => void): Promise<AudioBuffer | null> {
     const cached = this.buffers.get(path);
     if (cached) return Promise.resolve(cached);
     const inflight = this.pending.get(path);
@@ -161,7 +166,7 @@ export class BrowserAudioPort implements AudioPort {
           this.reportAudioError(path, `HTTP ${res.status}`);
           return null;
         }
-        const arr = await res.arrayBuffer();
+        const arr = await readResponseBytes(res, onBytes);
         if (this.disposed) return null;
         const estMs = mp3DurationMs(new Uint8Array(arr));
         if (estMs > 0) this.durationsMs.set(path, estMs);
@@ -373,10 +378,38 @@ export class BrowserAudioPort implements AudioPort {
   }
 }
 
-async function decodeImageUrl(url: string): Promise<DecodedImage> {
+async function readResponseBytes(res: Response, onBytes?: (deltaBytes: number) => void): Promise<ArrayBuffer> {
+  if (!res.body || typeof res.body.getReader !== "function") {
+    const arr = await res.arrayBuffer();
+    if (arr.byteLength > 0) onBytes?.(arr.byteLength);
+    return arr;
+  }
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value && value.byteLength > 0) {
+      chunks.push(value);
+      total += value.byteLength;
+      onBytes?.(value.byteLength);
+    }
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out.buffer;
+}
+
+async function decodeImageUrl(url: string, onBytes?: (deltaBytes: number) => void): Promise<DecodedImage> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch image ${url} (${res.status})`);
-  const blob = await res.blob();
+  const arr = await readResponseBytes(res, onBytes);
+  const blob = new Blob([arr]);
   const bmp = await createImageBitmap(blob);
   const w = bmp.width;
   const h = bmp.height;
@@ -455,9 +488,9 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   const store = new MemoryAssetStore();
   const fonts = new TtfFontRasterizer();
 
-  // Separate frame-1 preloader images (29.9 KB in Hot Throttle) from the rest of the pack so
-  // the game's own Preloader renders at once while remaining images, binaries, and fonts stream
-  // in the background and drive `loaderInfo.bytesLoaded / bytesTotal`.
+  // Separate frame-1 preloader images (~31 KB in Hot Throttle) from the rest of the pack so
+  // the game's own Preloader renders at once while remaining images, binaries, fonts, and
+  // deduplicated sounds stream in and drive `loaderInfo.bytesLoaded / bytesTotal`.
   const preloaderImageEntries: [string, string][] = [];
   const deferredImageEntries: [string, string][] = [];
   for (const entry of Object.entries(manifest.images)) {
@@ -468,7 +501,10 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   const initialImageEntries = hasStagedPreload ? preloaderImageEntries : deferredImageEntries;
 
   // Deduplicate fetches by relative path so shared assets are fetched and decoded once.
-  const loadImageEntries = async (entries: [string, string][], onItem?: () => void): Promise<void> => {
+  const loadImageEntries = async (
+    entries: [string, string][],
+    onBytes?: (deltaBytes: number) => void,
+  ): Promise<void> => {
     const byPath = new Map<string, string[]>();
     for (const [assetId, path] of entries) {
       let list = byPath.get(path);
@@ -480,14 +516,13 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     }
     await Promise.all(
       [...byPath.entries()].map(async ([path, ids]) => {
-        const img = await decodeImageUrl(`${packUrl}${path}`);
+        const img = await decodeImageUrl(`${packUrl}${path}`, onBytes);
         for (const id of ids) store.images.set(id, img);
-        onItem?.();
       }),
     );
   };
 
-  const loadBinariesAndFonts = async (onItem?: () => void): Promise<void> => {
+  const loadBinariesAndFonts = async (onBytes?: (deltaBytes: number) => void): Promise<void> => {
     const binByPath = new Map<string, string[]>();
     for (const [assetId, path] of Object.entries(manifest.binaries)) {
       let list = binByPath.get(path);
@@ -501,15 +536,13 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
       ...[...binByPath.entries()].map(async ([path, ids]) => {
         const r = await fetch(`${packUrl}${path}`);
         if (!r.ok) throw new Error(`Failed to fetch binary ${path} (${r.status})`);
-        const bytes = new Uint8Array(await r.arrayBuffer());
+        const bytes = new Uint8Array(await readResponseBytes(r, onBytes));
         for (const id of ids) store.binaries.set(id, bytes);
-        onItem?.();
       }),
       ...manifest.fonts.map(async (f) => {
         const r = await fetch(`${packUrl}${f.path}`);
         if (!r.ok) throw new Error(`Failed to fetch font ${f.path} (${r.status})`);
-        fonts.registerFont(f.name, new Uint8Array(await r.arrayBuffer()), f.isDefault);
-        onItem?.();
+        fonts.registerFont(f.name, new Uint8Array(await readResponseBytes(r, onBytes)), f.isDefault);
       }),
     ]);
   };
@@ -540,13 +573,13 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   let stopped = false;
   let rafId = 0;
   let hiddenTimerId: ReturnType<typeof setTimeout> | null = null;
-  const heldKeys = new Set<number>();
+  let deferredStartTimerId: ReturnType<typeof setTimeout> | null = null;
   let pointerDown = false;
   let cleanupListeners = () => {};
 
-  // Sounds are fetched and decoded lazily on first use (deduplicated by content path in the
-  // manifest), while build-time `soundDurations` keep `Sound.length` accurate from frame 0.
-  // Any fetch/decode failure stops the game with the error shown below the canvas.
+  // Deduplicated sounds are fetched and decoded during the Preloader (or before frame 0 when
+  // there is no staged preloader) so every cue plays immediately on its first trigger with no
+  // fetch or decode delay. Any fetch/decode failure stops the game and reports the error.
   const audio = new BrowserAudioPort(packUrl, manifest.sounds, {
     soundDurations: manifest.soundDurations,
     onAudioError: (err) => fail(err),
@@ -561,6 +594,10 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
       clearTimeout(hiddenTimerId);
       hiddenTimerId = null;
     }
+    if (deferredStartTimerId !== null) {
+      clearTimeout(deferredStartTimerId);
+      deferredStartTimerId = null;
+    }
     cleanupListeners();
     audio.dispose();
   };
@@ -571,6 +608,11 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     if (opts.onError) opts.onError(error);
     else showFlixelError(canvas, error);
   };
+
+  if (!hasStagedPreload) {
+    await audio.preload();
+    if (stopped) return { stop };
+  }
 
   const host = new FlxHost(opts.GameCtor, {
     width,
@@ -590,32 +632,66 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     },
   });
 
+  // Prepare staged preload progress state before frame 1 paints; network fetches start
+  // right after frame 1 paints so the Preloader appears immediately.
+  let startDeferredLoad: (() => void) | null = null;
   if (hasStagedPreload) {
-    const uniqueDeferredImages = new Set(deferredImageEntries.map(([, p]) => p)).size;
-    const uniqueBinaries = new Set(Object.values(manifest.binaries)).size;
-    const totalDeferred = Math.max(1, uniqueDeferredImages + uniqueBinaries + manifest.fonts.length);
+    const assetSizes = manifest.assetSizes;
+    const sumUniqueBytes = (paths: Iterable<string>): number => {
+      if (!assetSizes) return 0;
+      let sum = 0;
+      for (const p of new Set(paths)) sum += assetSizes[p] ?? 0;
+      return sum;
+    };
+    const preBytes = sumUniqueBytes(preloaderImageEntries.map(([, p]) => p));
+    const deferredPaths = [
+      ...deferredImageEntries.map(([, p]) => p),
+      ...Object.values(manifest.binaries),
+      ...manifest.fonts.map((f) => f.path),
+      ...Object.values(manifest.sounds),
+    ];
+    const deferredBytes = sumUniqueBytes(deferredPaths);
+    let totalBytes = preBytes + deferredBytes;
+    let loadedBytes = preBytes;
+    const hasExactTotal = totalBytes > 0 && deferredBytes > 0;
+    if (!hasExactTotal) totalBytes = Math.max(1, loadedBytes + 1);
+
     const mc = host.game as any;
     mc.framesLoaded = 1;
     if (mc.root?.loaderInfo) {
-      mc.root.loaderInfo.bytesLoaded = 0;
-      mc.root.loaderInfo.bytesTotal = totalDeferred;
+      mc.root.loaderInfo.bytesLoaded = loadedBytes;
+      mc.root.loaderInfo.bytesTotal = totalBytes;
     }
-    let loadedItems = 0;
-    const bumpProgress = () => {
-      loadedItems++;
-      if (!stopped && mc.root?.loaderInfo) {
-        mc.root.loaderInfo.bytesLoaded = Math.min(totalDeferred, loadedItems);
+    const onBytes = (deltaBytes: number) => {
+      if (stopped || deltaBytes <= 0) return;
+      loadedBytes += deltaBytes;
+      if (!hasExactTotal && loadedBytes >= totalBytes) {
+        totalBytes = loadedBytes + 1;
+        if (mc.root?.loaderInfo) mc.root.loaderInfo.bytesTotal = totalBytes;
+      }
+      if (mc.root?.loaderInfo) {
+        mc.root.loaderInfo.bytesLoaded = Math.min(totalBytes, loadedBytes);
       }
     };
-    void Promise.all([loadImageEntries(deferredImageEntries, bumpProgress), loadBinariesAndFonts(bumpProgress)])
-      .then(() => {
-        if (stopped) return;
-        if (mc.root?.loaderInfo) mc.root.loaderInfo.bytesLoaded = totalDeferred;
-        mc.framesLoaded = mc.totalFrames ?? 2;
-      })
-      .catch((error) => {
-        if (!stopped) fail(error);
-      });
+    startDeferredLoad = () => {
+      if (stopped) return;
+      void Promise.all([
+        loadImageEntries(deferredImageEntries, onBytes),
+        loadBinariesAndFonts(onBytes),
+        audio.preload(onBytes),
+      ])
+        .then(() => {
+          if (stopped) return;
+          if (mc.root?.loaderInfo) {
+            mc.root.loaderInfo.bytesTotal = Math.max(totalBytes, loadedBytes);
+            mc.root.loaderInfo.bytesLoaded = mc.root.loaderInfo.bytesTotal;
+          }
+          mc.framesLoaded = mc.totalFrames ?? 2;
+        })
+        .catch((error) => {
+          if (!stopped) fail(error);
+        });
+    };
   }
 
   const guarded = (fn: () => void) => {
@@ -627,13 +703,17 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     }
   };
 
-  const releaseInputs = () => {
-    for (const code of heldKeys) host.keyUp(code);
-    heldKeys.clear();
-    if (pointerDown) {
-      pointerDown = false;
-      host.mouseUp();
+  // Render initial frame immediately.
+  const present = () => {
+    const frame = host.getFrame();
+    if (frame.width === width && frame.height === height) {
+      imageData.data.set(frame.rgba);
+      ctx.putImageData(imageData, 0, 0);
     }
+  };
+
+  const presentIfRequested = () => {
+    if (!stopped && host.consumeRedrawRequest()) present();
   };
 
   let isActive = !document.hidden;
@@ -651,19 +731,26 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     audio.unlock();
     const code = eventToFlashKeyCode(e);
     if (!code) return;
-    heldKeys.add(code);
-    guarded(() => host.keyDown(code));
+    guarded(() => {
+      host.keyDown(code);
+      presentIfRequested();
+    });
   };
 
   const onKeyUp = (e: KeyboardEvent) => {
     const code = eventToFlashKeyCode(e);
     if (!code) return;
-    heldKeys.delete(code);
-    guarded(() => host.keyUp(code));
+    guarded(() => {
+      host.keyUp(code);
+      presentIfRequested();
+    });
   };
 
+  // Flash Player does not synthesize KEY_UP or MOUSE_UP on focus loss; it dispatches
+  // Event.DEACTIVATE, FlxGame.onFocusLost pauses the game, and FlxGame.unpauseGame calls
+  // FlxG.resetInput() on resume so held keys (like M/P) never falsely trigger key-up toggles.
   const onBlur = () => {
-    guarded(releaseInputs);
+    pointerDown = false;
     setActive(false);
   };
 
@@ -686,7 +773,10 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
 
   const onPointerMove = (e: PointerEvent) => {
     const [gx, gy] = clientToGame(e.clientX, e.clientY);
-    guarded(() => host.mouseMove(gx, gy));
+    guarded(() => {
+      host.mouseMove(gx, gy);
+      presentIfRequested();
+    });
   };
 
   const onPointerDown = (e: PointerEvent) => {
@@ -697,6 +787,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     guarded(() => {
       host.mouseMove(gx, gy);
       host.mouseDown();
+      presentIfRequested();
     });
   };
 
@@ -706,22 +797,24 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     guarded(() => {
       host.mouseMove(gx, gy);
       host.mouseUp();
+      presentIfRequested();
     });
   };
 
   const onPointerCancel = () => {
     if (!pointerDown) return;
     pointerDown = false;
-    guarded(() => host.mouseUp());
+    guarded(() => {
+      host.mouseUp();
+      presentIfRequested();
+    });
   };
 
-  // Render initial frame immediately.
-  const present = () => {
-    const frame = host.getFrame();
-    if (frame.width === width && frame.height === height) {
-      imageData.data.set(frame.rgba);
-      ctx.putImageData(imageData, 0, 0);
-    }
+  const onPointerLeave = () => {
+    guarded(() => {
+      host.mouseOut();
+      presentIfRequested();
+    });
   };
 
   let lastStepTime = performance.now();
@@ -765,7 +858,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   const onVisibilityChange = () => {
     if (stopped) return;
     if (document.hidden) {
-      guarded(releaseInputs);
+      pointerDown = false;
       setActive(false);
       cancelAnimationFrame(rafId);
       rafId = 0;
@@ -787,6 +880,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
     window.removeEventListener("focus", onFocus);
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerdown", onPointerDown);
+    canvas.removeEventListener("pointerleave", onPointerLeave);
     window.removeEventListener("pointerup", onPointerUp);
     window.removeEventListener("pointercancel", onPointerCancel);
     document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -798,6 +892,7 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   window.addEventListener("focus", onFocus);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointerleave", onPointerLeave);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerCancel);
   document.addEventListener("visibilitychange", onVisibilityChange);
@@ -810,6 +905,14 @@ export async function bootFlixel(opts: BootFlixelOptions): Promise<RunningFlixel
   } catch (error) {
     fail(error);
     return { stop };
+  }
+
+  if (startDeferredLoad) {
+    const start = startDeferredLoad;
+    deferredStartTimerId = setTimeout(() => {
+      deferredStartTimerId = null;
+      start();
+    }, 0);
   }
 
   if (document.hidden) scheduleHiddenTick();

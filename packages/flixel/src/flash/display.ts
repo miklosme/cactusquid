@@ -726,11 +726,12 @@ export class Graphics {
   }
 }
 
-export class LoaderInfo {
+export class LoaderInfo extends EventDispatcher {
   url = "";
   parameters: Record<string, string> = {};
   bytesLoaded = 1;
   bytesTotal = 1;
+  content: DisplayObject | null = null;
 }
 
 let pendingDocumentStage: Stage | null = null;
@@ -751,8 +752,8 @@ export class DisplayObject extends EventDispatcher {
   name = "";
   parent: any = null;
   stage: any = null;
-  mouseX = 0;
-  mouseY = 0;
+  protected _mouseX = 0;
+  protected _mouseY = 0;
   blendMode = BlendMode.NORMAL;
   scrollRect: Rectangle | null = null;
   mask: DisplayObject | null = null;
@@ -772,6 +773,28 @@ export class DisplayObject extends EventDispatcher {
   set width(_v: number) {}
   get height(): number { return 0; }
   set height(_v: number) {}
+
+  get mouseX(): number {
+    if (this.parent) {
+      const px = this.parent.mouseX;
+      return this.scaleX !== 0 ? (px - this.x) / this.scaleX : 0;
+    }
+    return this._mouseX;
+  }
+  set mouseX(v: number) {
+    this._mouseX = v;
+  }
+
+  get mouseY(): number {
+    if (this.parent) {
+      const py = this.parent.mouseY;
+      return this.scaleY !== 0 ? (py - this.y) / this.scaleY : 0;
+    }
+    return this._mouseY;
+  }
+  set mouseY(v: number) {
+    this._mouseY = v;
+  }
 
   getRect(_targetCoordinateSpace: DisplayObject): Rectangle {
     return new Rectangle(0, 0, this.width, this.height);
@@ -968,7 +991,7 @@ export class Stage extends DisplayObjectContainer {
 }
 
 export class Loader extends DisplayObjectContainer {
-  readonly contentLoaderInfo = new EventDispatcher();
+  readonly contentLoaderInfo = new LoaderInfo();
   load(_req: any): void {
     // External SWF loading (e.g. Kongregate API) is a no-op on the web; servers are gone.
   }

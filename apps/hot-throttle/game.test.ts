@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FlxHost, getTimer, MemoryStorage, type AudioChannelHandle, type AudioPort } from "@cactusquid/flixel";
+import { as3Global, FlxHost, getTimer, MemoryStorage, type AudioChannelHandle, type AudioPort } from "@cactusquid/flixel";
 import { encodePng } from "@cactusquid/flixel/node";
 import { loadHotThrottleAssets } from "./src/assets.ts";
 import { BurningEnthusiasm, FlxG, GameData, MenuState, Preloader, registerAllClasses } from "./src/generated/index.ts";
@@ -672,5 +672,145 @@ describe("Hot Throttle", () => {
         return new Uint8Array(host.getFrame().rgba);
       });
     expect(run()).toEqual(run());
+  }, { timeout: 30_000 });
+
+  test("mouse interaction across Preloader, MenuState, MapSelect, cutscenes, and PlayState without crashing", () => {
+    withSeed(7, () => {
+      const host = bootGame({ usePreloader: true });
+      host.stepFrames(50); // let moreGamesButton tween into place (y = 278)
+
+      // Click MORE GAMES on Preloader (moreGamesButton.y = 278 => stage.mouseY >= 556).
+      host.mouseMove(200, 285);
+      host.mouseDown();
+      host.mouseUp();
+      expect(host.getOpenedUrls().some((u) => u.includes("splashscreen"))).toBe(true);
+
+      // Click CLICK TO PLAY (y = 245): mouseDown mounts FlxGame, mouseUp triggers FlxMouse.handleMouseUp -> updateAfterEvent().
+      host.mouseMove(200, 250);
+      host.mouseDown();
+      host.step();
+      host.mouseUp();
+      host.stepFrames(5);
+      expect(FlxG.state).toBeInstanceOf(MenuState);
+
+      // Move mouse across MenuState and out of stage (exercises handleMouseOver and handleMouseOut -> updateAfterEvent()).
+      host.mouseMove(120, 90);
+      host.step();
+      expect(FlxG.mouse.screenX).toBe(120);
+      expect(FlxG.mouse.screenY).toBe(90);
+      host.mouseOut();
+      host.step();
+
+      // Advance splash until Cactus logo is visible and click it (MenuState.as:121-126).
+      let waited = 0;
+      while (!(as3Global.cactus?.alpha > 0) && waited < 480) {
+        host.step();
+        waited++;
+      }
+      expect(as3Global.cactus?.alpha).toBeGreaterThan(0);
+      host.mouseMove(200, 150);
+      host.mouseDown();
+      host.step();
+      host.mouseUp();
+      host.step();
+      expect(host.getOpenedUrls()).toContain("http://cactusquid.com");
+
+      // Enter mode select -> Single Race -> MapSelect and click MapSelect's FlxButton (moreGames at 20, 258).
+      openModeSelect(host);
+      tap(host, 40); // DOWN -> SINGLE RACE (menuState == 2)
+      host.stepFrames(10);
+      tap(host, 88); // X -> MapSelect
+      host.stepFrames(20);
+      expect(stateName()).toBe("MapSelect");
+
+      const urlsBeforeMapBtn = host.getOpenedUrls().length;
+      host.mouseMove(200, 265);
+      host.step();
+      host.mouseDown();
+      host.step();
+      host.mouseUp();
+      host.step();
+      expect(host.getOpenedUrls().length).toBe(urlsBeforeMapBtn + 1);
+
+      // Start track 1 from MapSelect -> CityIntroCutscene -> CityIntroCutsceneTwo -> PlayState.
+      tap(host, 88);
+      host.stepFrames(40);
+      expect(stateName()).toBe("CityIntroCutscene");
+
+      // Click CityIntroCutscene's moreGames FlxButton (302, 15).
+      const urlsBeforeCutsceneBtn = host.getOpenedUrls().length;
+      host.mouseMove(330, 22);
+      host.step();
+      host.mouseDown();
+      host.step();
+      host.mouseUp();
+      host.step();
+      expect(host.getOpenedUrls().length).toBe(urlsBeforeCutsceneBtn + 1);
+
+      // Advance CityIntroCutscene and CityIntroCutsceneTwo to PlayState purely by mouse clicks (FlxG.mouse.justPressed()).
+      host.mouseMove(100, 100);
+      let cutsceneFrames = 0;
+      while (stateName() !== "PlayState" && cutsceneFrames < 1500) {
+        host.mouseDown();
+        host.step();
+        host.mouseUp();
+        host.stepFrames(15);
+        cutsceneFrames += 16;
+      }
+      expect(stateName()).toBe("PlayState");
+
+      // Exercise mouse movement, button press/release, asBug FlxButton (centered at x=198, y=285), and mouseOut during a race.
+      const urlsBeforeRaceBtn = host.getOpenedUrls().length;
+      host.mouseMove(200, 150);
+      host.step();
+      host.mouseDown();
+      host.step();
+      host.mouseUp();
+      host.step();
+      host.mouseMove(198, 290);
+      host.step();
+      host.mouseDown();
+      host.step();
+      host.mouseUp();
+      host.step();
+      expect(host.getOpenedUrls().length).toBe(urlsBeforeRaceBtn + 1);
+      host.mouseOut();
+      host.step();
+    });
+  }, { timeout: 30_000 });
+
+  test("focus loss with held M/P keys pauses without toggling mute and clears held keys on focus return", () => {
+    withSeed(11, () => {
+      const host = bootGame();
+      openModeSelect(host);
+      expect(FlxG.mute).toBe(false);
+      expect(FlxG.pause).toBe(false);
+
+      // Hold M (77) and P (80) while window loses focus (Flash dispatches DEACTIVATE without KEY_UP).
+      host.keyDown(77);
+      host.keyDown(80);
+      host.step();
+      expect(FlxG.keys.pressed("M")).toBe(true);
+      expect(FlxG.keys.pressed("P")).toBe(true);
+
+      host.deactivate();
+      host.step();
+      expect(FlxG.pause).toBe(true);
+      expect(FlxG.mute).toBe(false);
+
+      // Focus returns: FlxGame.onFocus unpauses and calls FlxG.resetInput(), clearing held keys without toggling mute.
+      host.activate();
+      host.step();
+      expect(FlxG.pause).toBe(false);
+      expect(FlxG.mute).toBe(false);
+      expect(FlxG.keys.pressed("M")).toBe(false);
+      expect(FlxG.keys.pressed("P")).toBe(false);
+
+      // Normal M key press/release still toggles mute as expected.
+      tap(host, 77);
+      expect(FlxG.mute).toBe(true);
+      tap(host, 77);
+      expect(FlxG.mute).toBe(false);
+    });
   }, { timeout: 30_000 });
 });
