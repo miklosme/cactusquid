@@ -14,7 +14,17 @@
     "@cactusquid/gamma-iv": "workspace:*",
     "@cactusquid/dear-agent": "workspace:*",
     "@cactusquid/minubeat": "workspace:*",
+    "@cactusquid/fractal-fighter": "workspace:*",
+    "@cactusquid/fuck-space": "workspace:*",
+    "@cactusquid/seizuredome": "workspace:*",
+    "@cactusquid/msoids": "workspace:*",
+    "@cactusquid/nordic-game-jam-the-game": "workspace:*",
     "@cactusquid/ted-s-wet-adventure": "workspace:*",
+    "@cactusquid/xwung": "workspace:*",
+    "@cactusquid/decontrologic": "workspace:*",
+    "@cactusquid/the-design": "workspace:*",
+    "@cactusquid/saru-ga-daisuki": "workspace:*",
+    "@cactusquid/stallions-in-america": "workspace:*",
     "@cactusquid/hot-throttle": "workspace:*"
   }
 }
