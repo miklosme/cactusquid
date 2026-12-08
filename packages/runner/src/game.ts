@@ -1399,7 +1399,14 @@ export class Game {
 
   compileActionList(actions: PackAction[], where: string): CompiledAction[] {
     return actions.map((a) => {
-      const src = a.kind === 7 ? a.args[0]! : a.execType === 2 ? a.code : null;
+      const src =
+        a.kind === 7
+          ? a.args[0]!
+          : a.kind === 6
+            ? `${a.args[0]} ${a.relative ? "+=" : "="} ${a.args[1]}`
+            : a.execType === 2
+              ? a.code
+              : null;
       return { a, code: src === null ? null : this.interp.compile(src, where) };
     });
   }
@@ -1419,48 +1426,42 @@ export class Game {
   }
 
   /**
-   * Runs an event's action list. Almost every action in these games is a single code action; the
-   * rest are drag-and-drop actions, whose questions, blocks, `else`, `repeat` and `exit` are handled here.
+   * Runs an event's action list per Game Maker 6/7 (`RunAction` GM 7.0 `0x4b3498` / GM 6.x `0x4a7f90`).
+   * Almost every action in these games is a single code action; the rest are drag-and-drop actions,
+   * whose questions, blocks, `else`, `repeat` and `exit` are handled here. Stops immediately once a
+   * room change, restart, load or end (`sceneChange`) is pending.
    */
   private runActions(list: CompiledAction[], self: Instance, other: Instance, where: string): void {
     let i = 0;
     const n = list.length;
     const frame = (): Frame => ({ self, other, ctx: { locals: Object.create(null), args: [], ret: 0 } });
-    /** Skips one statement: an action with whatever it governs. */
+    /** Skips one statement (`SkipAction`, GM 7.0 `0x4b2fb0` / GM 6.x `0x4a7ac0`). */
     const skip = (): void => {
       const { a } = list[i++] ?? {};
       if (!a) return;
       if (a.kind === 1) {
-        for (let depth = 1; i < n && depth > 0; i++) {
-          if (list[i]!.a.kind === 1) depth++;
-          else if (list[i]!.a.kind === 2) depth--;
-        }
-      } else if (a.kind === 5) {
+        while (i < n && list[i]!.a.kind !== 2) skip();
+        if (i < n) i++;
+      } else if (a.kind === 5 || a.question) {
         skip();
-      } else if (a.question) {
-        skip();
-        if (list[i]?.a.kind === 3) {
-          i++;
-          skip();
-        }
       }
     };
-    /** Runs one statement. Returns true if the event should stop (an Exit action or fatal error). */
+    /** Runs one statement. Returns true if the event should stop (Exit, pending sceneChange, or fatal error). */
     const runOne = (): boolean => {
+      if (this.sceneChange) return true;
       const actionNum = i + 1;
       const item = list[i++];
       if (!item) return false;
       const { a } = item;
       switch (a.kind) {
         case 1:
-          while (i < n && list[i]!.a.kind !== 2) if (runOne()) return true;
-          i++;
-          return false;
+          while (i < n && list[i]!.a.kind !== 2) if (runOne() || this.sceneChange) return true;
+          if (i < n) i++;
+          return !!this.sceneChange;
         case 2:
           return false;
         case 3:
-          // An `else` reached after its question ran the first branch: skip the second.
-          skip();
+          // An `else` reached outside a governing question does nothing (execType === 0 in GM 6/7).
           return false;
         case 4:
           return true;
@@ -1471,20 +1472,21 @@ export class Game {
           } catch (e) {
             if (this.handleGmlError(e, where, actionNum) === "stop") return true;
             skip();
-            return false;
+            return !!this.sceneChange;
           }
+          if (this.sceneChange) return true;
           const start = i;
           if (count <= 0) skip();
           for (let k = 0; k < count; k++) {
             i = start;
-            if (runOne()) return true;
+            if (runOne() || this.sceneChange) return true;
           }
-          return false;
+          return !!this.sceneChange;
         }
       }
-      let result: Value;
+      let cond: boolean;
       try {
-        result = this.runAction(item, self, other);
+        cond = this.runAction(item, self, other);
       } catch (e) {
         // GM 6/7 catches per action: the rest of the failing action is aborted, and after Ignore
         // (or with displayErrors=false) the event continues with the next action.
@@ -1496,11 +1498,12 @@ export class Game {
             skip();
           }
         }
-        return false;
+        return !!this.sceneChange;
       }
+      if (this.sceneChange) return true;
       if (!a.question) return false;
-      if (truthy(result) !== a.not) {
-        if (runOne()) return true;
+      if (cond) {
+        if (runOne() || this.sceneChange) return true;
         if (list[i]?.a.kind === 3) {
           i++;
           skip();
@@ -1509,38 +1512,43 @@ export class Game {
         skip();
         if (list[i]?.a.kind === 3) {
           i++;
-          if (runOne()) return true;
+          if (runOne() || this.sceneChange) return true;
         }
       }
-      return false;
+      return !!this.sceneChange;
     };
     while (i < n) if (runOne()) return;
   }
 
-  private runAction(item: CompiledAction, self: Instance, other: Instance): Value {
+  /**
+   * Executes one Normal (`0`), Variable (`6`), or Code (`7`) action against its `appliesTo` target(s)
+   * per GM 6/7 (`ExecNormal` `0x4b301c` / `0x4a7b2c`, `ExecQuestion` `0x4b316c` / `0x4a7c7c`):
+   * - `-1` (`self`): runs on `(self, other)`
+   * - `-2` (`other`): runs on `(other, self)` (swapped)
+   * - `>= 0` (object index): snapshots `byFamily[obj]`, skips destroyed instances, runs each with
+   *   `(inst, original_other)`, stops on pending `sceneChange`, and for questions short-circuit ANDs
+   *   per-instance results after applying `not` (vacuously true when 0 active instances match).
+   */
+  private runAction(item: CompiledAction, self: Instance, other: Instance): boolean {
     const { a, code } = item;
-    if (a.kind === 7) return this.interp.run(code!, self, other);
-    if (a.execType === 0) return 0;
-    // An action may apply to `other` or to every instance of an object instead of to self.
-    const appliesTo =
-      a.appliesTo === SELF ? [self] : a.appliesTo === OTHER ? [other] : (this.room.byFamily.get(a.appliesTo) ?? []).filter((i) => i.isActive());
-    let result: Value = 0;
-    for (const inst of appliesTo) {
-      const o = a.appliesTo === SELF || a.appliesTo === OTHER ? other : self;
+    const isCodeOrVar = a.kind === 6 || a.kind === 7;
+    if (!isCodeOrVar && a.execType === 0) return false;
+
+    const execOne = (inst: Instance, o: Instance): boolean => {
       const f: Frame = { self: inst, other: o, ctx: { locals: Object.create(null), args: [], ret: 0 } };
-      const args = a.args.slice(0, a.argKinds.length).map((raw, k): Value => {
-        const kind = a.argKinds[k]!;
-        if (kind === 1 || (kind === 2 && !/^\s*['"]/.test(raw))) return raw;
-        if (kind === 0 || kind === 2) return this.interp.eval(this.interp.compileExpr(raw), f);
-        return Number(raw);
-      });
+      const args = isCodeOrVar
+        ? []
+        : a.args.slice(0, a.argKinds.length).map((raw, k): Value => {
+            const kind = a.argKinds[k]!;
+            if (kind === 1 || (kind === 2 && !/^\s*['"]/.test(raw))) return raw;
+            if (kind === 0 || kind === 2) return this.interp.eval(this.interp.compileExpr(raw), f);
+            return Number(raw);
+          });
+      const prevRelative = this.actionRelative;
       this.actionRelative = a.relative;
+      let result: Value = 0;
       try {
-        if (a.kind === 6) {
-          // The Set Variable action.
-          const src = `${a.args[0]} ${a.relative ? "+=" : "="} ${a.args[1]}`;
-          this.interp.run(this.interp.compile(src, "a Set Variable action"), inst, o);
-        } else if (a.execType === 2) {
+        if (isCodeOrVar || a.execType === 2) {
           result = this.interp.run(code!, inst, o, args);
         } else {
           const fn = this.functions[a.function];
@@ -1548,10 +1556,29 @@ export class Game {
           result = fn(this, f, args) ?? 0;
         }
       } finally {
-        this.actionRelative = false;
+        this.actionRelative = prevRelative;
       }
+      return a.question ? truthy(result) !== a.not : false;
+    };
+
+    if (a.appliesTo === SELF) return execOne(self, other);
+    if (a.appliesTo === OTHER) return execOne(other, self);
+    if (a.appliesTo < 0) return a.question;
+
+    const list = this.room.byFamily.get(a.appliesTo);
+    if (!list || list.length === 0) return a.question;
+    const snapshot = list.slice();
+    let allTrue = true;
+    for (const inst of snapshot) {
+      if (!inst.isActive()) continue;
+      const ok = execOne(inst, other);
+      if (a.question && !ok) {
+        allTrue = false;
+        break;
+      }
+      if (this.sceneChange) break;
     }
-    return result;
+    return a.question ? allTrue : false;
   }
 
   /** Calls a script by index with the caller's `self` and `other`. */

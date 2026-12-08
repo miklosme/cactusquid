@@ -1015,10 +1015,7 @@ describe("Akuchizoku", () => {
     }
   }, { timeout: 60_000 });
 
-  test("Free Play by input with woman (choice 2): clears M1 (room0) and M3 (room4) to their ends", () => {
-    // Note: woman in M2 (level2_room) hits a runner fault in packages/runner/src/game.ts:1463,1470
-    // (kind===7 code actions ignore applies_to=-2 on wbullet's collision with piece -> shrink_piece "Unknown variable master").
-    // Reported in faults.md and intentionally not worked around here.
+  test("Free Play by input with woman (choice 2): clears M1 (room0), M2 (level2_room), and M3 (room4) to their ends", () => {
     // M1: 1966 (room0) -> clears through eggboss_center -> eggboss_enigma -> level1_end -> hospital1.
     {
       const t = play(1);
@@ -1034,6 +1031,23 @@ describe("Akuchizoku", () => {
       expect(res.egg.minHp).toBeLessThanOrEqual(0);
       expect(res.egg.sawEnigma).toBe(true);
       expect(res.egg.sawLevel1End).toBe(true);
+      expect(t.game.ignoredErrorCount).toBe(0);
+    }
+    // M2: 2007 (level2_room) -> clears through lvl2_squid -> fade_out returns cleanly to room1 menu.
+    // Exercises wbullet's collision with piece (kind=7 code action with applies_to=-2 / OTHER).
+    {
+      const t = play(1);
+      selectDifficultyFromMenu(t, "easy");
+      enterFreePlayFromMenu(t, 1, 2);
+      const res = driveAkuchizoku(t, { stopRoom: "room1", maxSteps: 25_000 });
+      expect(t.ended()).toBe(false);
+      expect(t.room()).toBe("room1");
+      expect(res.bossesSeen.has("lvl2_enemy1")).toBe(true);
+      expect(res.bossesSeen.has("lvl2_crab")).toBe(true);
+      expect(res.bossesSeen.has("lvl2_barracuda")).toBe(true);
+      expect(res.bossesSeen.has("lvl2_squid")).toBe(true);
+      expect(res.shipStats.sawWomanGaimLatch).toBe(true);
+      expect(res.shipStats.sawWomanWbullet).toBe(true);
       expect(t.game.ignoredErrorCount).toBe(0);
     }
     // M3: 3001 (room4) -> clears through boss2_lvl3 -> fade_out returns cleanly to room1 menu.
