@@ -303,12 +303,36 @@ export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
         throw new NotImplemented(`IsOverlapping expects OBJECT parameter, got ${otherParam?.codeName ?? "none"}`);
       }
       const otherInfo = otherParam.objectInfo;
-      const listA = cond.negated
-        ? engine.getAllInstancesReverse(cond.objectInfo)
-        : engine.getSelectedInstances(cond.objectInfo);
-      const listB = cond.negated
-        ? engine.getAllInstancesReverse(otherInfo)
-        : engine.getSelectedInstances(otherInfo);
+      if (cond.negated) {
+        // MMF2 build 249 stdrt.exe:0x0040e8d0 (matching Chowdren system.py:493-498,
+        // base/overlap.cpp:447-472 on all non-empty cases):
+        // - Tests currently selected instances of object A against all live instances of object B.
+        // - If A has 0 selected/live instances: returns true (stdrt.exe:0x40e931-0x40e94d -> 0x406910).
+        // - If any selected instance of A overlaps any live instance of B: returns false
+        //   (stdrt.exe:0x40eb05-0x40eb16 checks remainingCountA >= initialCountA).
+        // - Otherwise, if B has 0 selected/live instances: returns false (stdrt.exe:0x40eb25-0x40eb38).
+        // - Otherwise: leaves both A's and B's selections unchanged and returns true.
+        const listA = engine.getSelectedInstances(cond.objectInfo);
+        if (listA.length === 0) return true;
+        const allB = engine.getAllInstancesReverse(otherInfo);
+        for (const a of listA) {
+          if (a.destroyed) continue;
+          const shapeA = a.getCollisionShape();
+          if (!shapeA) continue;
+          for (const b of allB) {
+            if (a === b || b.destroyed || a.layerIndex !== b.layerIndex) continue;
+            const shapeB = b.getCollisionShape();
+            if (!shapeB) continue;
+            if (shapesCollide(shapeA, shapeB)) {
+              return false;
+            }
+          }
+        }
+        return engine.getSelectedInstances(otherInfo).length > 0;
+      }
+
+      const listA = engine.getSelectedInstances(cond.objectInfo);
+      const listB = engine.getSelectedInstances(otherInfo);
 
       const matchedA: MmfInstance[] = [];
       const matchedBSet = new Set<MmfInstance>();
@@ -329,12 +353,10 @@ export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
         if (aHit) matchedA.push(a);
       }
 
-      if (!cond.negated) {
-        const matchedB = listB.filter((b) => matchedBSet.has(b));
-        engine.setSelectedInstances(cond.objectInfo, matchedA);
-        engine.setSelectedInstances(otherInfo, matchedB);
-      }
-      return (matchedA.length > 0) !== cond.negated;
+      const matchedB = listB.filter((b) => matchedBSet.has(b));
+      engine.setSelectedInstances(cond.objectInfo, matchedA);
+      engine.setSelectedInstances(otherInfo, matchedB);
+      return matchedA.length > 0;
     },
   ],
   [
@@ -573,8 +595,9 @@ export const BUILTIN_ACTION_HANDLERS = new Map<string, ActionHandler>([
     "2:1", // SetPosition
     // In MMF2, SetPosition never changes the target's layer (POSITION.layer is only used by
     // CreateObject: mmfparser/player/event/actions/extension.pyx:116-127, create.py:53-62;
-    // Chowdren/chowdren/writers/events/system.py:1181-1185,1291-1341). Dungeon Events #14,
-    // #75 (Active 17), and #80 also carry layer=0 in POSITION for Layer-2 objects.
+    // Chowdren/chowdren/writers/events/system.py:1181-1185,1291-1341). Dungeon Frame 2 Events
+    // #14 (Active 3), #74 (Active 17), and #79 (Active 3) also carry layer=0 in POSITION for
+    // Layer-2 objects.
     (action, engine) => {
       const posParam = action.parameters[0];
       if (!posParam || posParam.code !== 16) {

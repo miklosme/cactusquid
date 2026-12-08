@@ -1081,3 +1081,194 @@ describe("R2-R: SetPosition flags and layer semantics", () => {
     ).toThrow(NotImplemented);
   });
 });
+
+describe("R3-J: negated IsOverlapping scoping semantics (MMF2 build 249 stdrt.exe:0x0040e8d0)", () => {
+  const img = solidImage(0, 16, 16, [255, 255, 255, 255]);
+  const objParam = (objectInfo: number, objectType = OBJ_TYPE.ACTIVE): MmfParameter => ({
+    code: 1,
+    codeName: "OBJECT",
+    objectInfo,
+    objectType,
+  });
+
+  test("tests only currently selected instances of A, ignores unselected overlapping A, and keeps selection", () => {
+    // A@10 (selected by CompareX == 10) does NOT overlap B@50; unselected A@50 DOES overlap B@50.
+    // MMF2 (stdrt.exe:0x40e931,0x40eb05) & Chowdren (overlap.cpp:447-472): passes and sets Flag 1 on A@10 only.
+    // (Anaconda extension.pyx:214-216 would test all A and wrongly fail.)
+    const rt = new MmfRuntime(
+      makeGame({
+        width: 200,
+        height: 64,
+        images: [img],
+        objects: [makeActiveDef(1, "A"), makeActiveDef(2, "B")],
+        instances: [
+          { handle: 0, objectInfo: 1, x: 10, y: 10, parentType: 0, layer: 0 },
+          { handle: 1, objectInfo: 1, x: 50, y: 10, parentType: 0, layer: 0 },
+          { handle: 2, objectInfo: 2, x: 50, y: 10, parentType: 0, layer: 0 },
+        ],
+        eventGroups: [
+          {
+            identifier: 1,
+            conditions: [
+              makeCond(2, -17, "CompareX", { objectInfo: 1, parameters: [cmpParam([intTok(10)], 0)] }),
+              makeCond(2, -4, "IsOverlapping", { objectInfo: 1, negated: true, parameters: [objParam(2)] }),
+            ],
+            actions: [makeAct(2, 35, "EnableFlag", { objectInfo: 1, parameters: [exprParam([intTok(1)])] })],
+          },
+        ],
+      }),
+    );
+    rt.step([]);
+    expect(rt.getInstances(1).map((i) => [i.x, i.getFlag(1)])).toEqual([
+      [10, true],
+      [50, false],
+    ]);
+  });
+
+  test("fails if any selected instance of A overlaps any live instance of B (does not filter A to non-overlapping)", () => {
+    // Both A@10 and A@50 are selected; A@50 overlaps B@50 while A@10 does not.
+    // stdrt.exe:0x40eb05-0x40eb16 checks remainingCountA >= initialCountA -> fails, so A@10 does NOT get Flag 1.
+    const rt = new MmfRuntime(
+      makeGame({
+        width: 200,
+        height: 64,
+        images: [img],
+        objects: [makeActiveDef(1, "A"), makeActiveDef(2, "B")],
+        instances: [
+          { handle: 0, objectInfo: 1, x: 10, y: 10, parentType: 0, layer: 0 },
+          { handle: 1, objectInfo: 1, x: 50, y: 10, parentType: 0, layer: 0 },
+          { handle: 2, objectInfo: 2, x: 50, y: 10, parentType: 0, layer: 0 },
+        ],
+        eventGroups: [
+          {
+            identifier: 1,
+            conditions: [
+              makeCond(2, -4, "IsOverlapping", { objectInfo: 1, negated: true, parameters: [objParam(2)] }),
+            ],
+            actions: [makeAct(2, 35, "EnableFlag", { objectInfo: 1, parameters: [exprParam([intTok(1)])] })],
+          },
+        ],
+      }),
+    );
+    rt.step([]);
+    expect(rt.getInstances(1).map((i) => [i.x, i.getFlag(1)])).toEqual([
+      [10, false],
+      [50, false],
+    ]);
+  });
+
+  test("tests selected A against ALL live instances of B even when B was previously filtered", () => {
+    // B is narrowed to B@100, while unselected B@50 overlaps A@50.
+    // stdrt.exe:0x441530 and Chowdren get_object_list(B) test against all live B -> fails.
+    const rt = new MmfRuntime(
+      makeGame({
+        width: 200,
+        height: 64,
+        images: [img],
+        objects: [makeActiveDef(1, "A"), makeActiveDef(2, "B")],
+        instances: [
+          { handle: 0, objectInfo: 1, x: 50, y: 10, parentType: 0, layer: 0 },
+          { handle: 1, objectInfo: 2, x: 50, y: 10, parentType: 0, layer: 0 },
+          { handle: 2, objectInfo: 2, x: 100, y: 10, parentType: 0, layer: 0 },
+        ],
+        eventGroups: [
+          {
+            identifier: 1,
+            conditions: [
+              makeCond(2, -17, "CompareX", { objectInfo: 2, parameters: [cmpParam([intTok(100)], 0)] }),
+              makeCond(2, -4, "IsOverlapping", { objectInfo: 1, negated: true, parameters: [objParam(2)] }),
+            ],
+            actions: [makeAct(2, 35, "EnableFlag", { objectInfo: 1, parameters: [exprParam([intTok(1)])] })],
+          },
+        ],
+      }),
+    );
+    rt.step([]);
+    expect(rt.getInstances(1)[0]!.getFlag(1)).toBe(false);
+  });
+
+  test("returns false when B has 0 instances, true when A has 0 instances, and preserves selections when clear", () => {
+    // 0 instances of B -> returns false (stdrt.exe:0x40eb25-0x40eb38, Chowdren overlap.cpp:468-471).
+    const noB = new MmfRuntime(
+      makeGame({
+        width: 200,
+        height: 64,
+        images: [img],
+        objects: [makeActiveDef(1, "A"), makeActiveDef(2, "B")],
+        instances: [{ handle: 0, objectInfo: 1, x: 10, y: 10, parentType: 0, layer: 0 }],
+        eventGroups: [
+          {
+            identifier: 1,
+            conditions: [
+              makeCond(2, -4, "IsOverlapping", { objectInfo: 1, negated: true, parameters: [objParam(2)] }),
+            ],
+            actions: [makeAct(2, 35, "EnableFlag", { objectInfo: 1, parameters: [exprParam([intTok(1)])] })],
+          },
+        ],
+      }),
+    );
+    noB.step([]);
+    expect(noB.getInstances(1)[0]!.getFlag(1)).toBe(false);
+
+    // 0 instances of A -> returns true (stdrt.exe:0x40e931-0x40e94d -> 0x406910).
+    const noA = new MmfRuntime(
+      makeGame({
+        width: 200,
+        height: 64,
+        images: [img],
+        objects: [makeActiveDef(1, "A"), makeActiveDef(2, "B")],
+        instances: [{ handle: 0, objectInfo: 2, x: 50, y: 10, parentType: 0, layer: 0 }],
+        eventGroups: [
+          {
+            identifier: 1,
+            conditions: [
+              makeCond(2, -4, "IsOverlapping", { objectInfo: 1, negated: true, parameters: [objParam(2)] }),
+            ],
+            actions: [makeAct(2, 35, "EnableFlag", { objectInfo: 2, parameters: [exprParam([intTok(1)])] })],
+          },
+        ],
+      }),
+    );
+    noA.step([]);
+    expect(noA.getInstances(2)[0]!.getFlag(1)).toBe(true);
+
+    // Clear (no overlap): passes and preserves both A's and B's prior selections.
+    const clear = new MmfRuntime(
+      makeGame({
+        width: 200,
+        height: 64,
+        images: [img],
+        objects: [makeActiveDef(1, "A"), makeActiveDef(2, "B")],
+        instances: [
+          { handle: 0, objectInfo: 1, x: 10, y: 10, parentType: 0, layer: 0 },
+          { handle: 1, objectInfo: 1, x: 30, y: 10, parentType: 0, layer: 0 },
+          { handle: 2, objectInfo: 2, x: 80, y: 10, parentType: 0, layer: 0 },
+          { handle: 3, objectInfo: 2, x: 120, y: 10, parentType: 0, layer: 0 },
+        ],
+        eventGroups: [
+          {
+            identifier: 1,
+            conditions: [
+              makeCond(2, -17, "CompareX", { objectInfo: 1, parameters: [cmpParam([intTok(10)], 0)] }),
+              makeCond(2, -17, "CompareX", { objectInfo: 2, parameters: [cmpParam([intTok(80)], 0)] }),
+              makeCond(2, -4, "IsOverlapping", { objectInfo: 1, negated: true, parameters: [objParam(2)] }),
+            ],
+            actions: [
+              makeAct(2, 35, "EnableFlag", { objectInfo: 1, parameters: [exprParam([intTok(1)])] }),
+              makeAct(2, 35, "EnableFlag", { objectInfo: 2, parameters: [exprParam([intTok(1)])] }),
+            ],
+          },
+        ],
+      }),
+    );
+    clear.step([]);
+    expect(clear.getInstances(1).map((i) => [i.x, i.getFlag(1)])).toEqual([
+      [10, true],
+      [30, false],
+    ]);
+    expect(clear.getInstances(2).map((i) => [i.x, i.getFlag(1)])).toEqual([
+      [80, true],
+      [120, false],
+    ]);
+  });
+});
