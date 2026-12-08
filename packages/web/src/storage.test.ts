@@ -5,7 +5,7 @@ import { Game, normalizeProgramPath, NullGfx, NullHost, SilentMusic, type GamePa
 import { FileSystem } from "../../runner/src/files.ts";
 import arcade1Def from "../../../apps/cactus-arcade/game.ts";
 import arcade2Def from "../../../apps/cactus-arcade-ii/game.ts";
-import { BrowserStorage, childStorageKey, storageKeyFor } from "./storage.ts";
+import { BrowserStorage, storageKeyFor } from "./storage.ts";
 
 const ROOT = resolve(import.meta.dir, "../../..");
 const FA_DIRECTORY = 16;
@@ -44,178 +44,248 @@ class FakeStorage implements Storage {
   }
 }
 
-describe("BrowserStorage parent/child isolation", () => {
-  test("parent and child views are isolated on a shared localStorage", () => {
+function round7Key(parentKey: string, childPack: string, fileKey: string): string {
+  return `cactusquid:child:${encodeURIComponent(parentKey)}:${encodeURIComponent(childPack)}:${fileKey}`;
+}
+
+describe("BrowserStorage bundle sharing and isolation", () => {
+  test("launcher and children in one bundle share one namespace while separate bundles and standalones stay isolated", () => {
     const raw = new FakeStorage();
-    const parentId = "/games/cactus-arcade-ii/";
-    const childId = BrowserStorage.childKey(parentId, "programs/adnauseam2/");
+    const arcade1Id = "/games/cactus-arcade/";
+    const arcade2Id = "/games/cactus-arcade-ii/";
+    const standaloneTrashId = "/games/burn-the-trash/";
+    const standaloneDesignId = "/games/the-design/";
 
-    expect(childId).toBe(childStorageKey(parentId, "programs/adnauseam2/"));
+    const arcade1Launcher = new BrowserStorage(arcade1Id, raw);
+    const arcade1ChildA = new BrowserStorage(arcade1Id, raw);
+    const arcade1ChildB = new BrowserStorage(arcade1Id, raw);
+    const arcade2Child = new BrowserStorage(arcade2Id, raw);
+    const standaloneTrash = new BrowserStorage(standaloneTrashId, raw);
+    const standaloneDesign = new BrowserStorage(standaloneDesignId, raw);
 
-    const parent = new BrowserStorage(parentId, raw);
-    const child = new BrowserStorage(childId, raw);
+    arcade1ChildA.set("C:\\game\\profile", "ARCADE1_PLAYER");
+    arcade1ChildA.set("C:\\game\\highscore", "420");
+    arcade2Child.set("C:\\game\\profile", "ARCADE2_PLAYER");
+    standaloneTrash.set("C:\\game\\profile", "SOLO_TRASH");
+    standaloneDesign.set("C:\\game\\_save417121.sav", "SOLO_DESIGN");
 
-    child.set("C:\\game\\profile", "CACTUS");
-    child.set("C:\\game\\times", "99999999");
+    // Sibling child and launcher in Arcade I see the exact same files as plain names under C:\game.
+    expect(arcade1ChildB.get("C:\\game\\profile")).toBe("ARCADE1_PLAYER");
+    expect(arcade1ChildB.get("C:\\game\\highscore")).toBe("420");
+    expect(arcade1Launcher.keys().sort()).toEqual(["C:\\game\\highscore", "C:\\game\\profile"]);
 
-    // Parent must not see any child keys through BrowserStorage or FileSystem.
-    expect(parent.keys()).toEqual([]);
-    expect(parent.get("C:\\game\\profile")).toBeNull();
-    expect(parent.get("programs/adnauseam2/:C:\\game\\profile")).toBeNull();
-
-    const parentFs = new FileSystem(parent);
-    expect(parentFs.listStoredFiles()).toEqual([]);
-    expect(parentFs.fileExists("profile")).toBe(false);
-    expect(parentFs.fileExists("programs/adnauseam2/:C:\\game\\profile")).toBe(false);
-    expect(parentFs.dirExists("programs")).toBe(false);
-    expect(parentFs.findFirst("*", 0)).toBe("");
-    expect(parentFs.findFirst("*", FA_DIRECTORY)).toBe("");
-
-    // Child sees its own files as plain names under C:\game.
-    const childFs = new FileSystem(child);
-    expect(childFs.listStoredFiles().sort()).toEqual(["C:\\game\\profile", "C:\\game\\times"]);
-    expect(childFs.fileExists("profile")).toBe(true);
-    expect(childFs.fileExists("times")).toBe(true);
+    const fs = new FileSystem(arcade1Launcher);
+    expect(fs.listStoredFiles()).toEqual(["C:\\game\\highscore", "C:\\game\\profile"]);
+    expect(fs.fileExists("profile")).toBe(true);
+    expect(fs.fileExists("highscore")).toBe(true);
+    expect(fs.dirExists("programs")).toBe(false);
     const found: string[] = [];
-    for (let f = childFs.findFirst("*", 0); f; f = childFs.findNext()) found.push(f);
-    expect(found).toEqual(["profile", "times"]);
+    for (let f = fs.findFirst("*", 0); f; f = fs.findNext()) found.push(f);
+    expect(found).toEqual(["highscore", "profile"]);
 
-    // Parent's own files stay visible to parent and hidden from child.
-    parent.set("C:\\game\\screenshot100.bmp", "BM");
-    expect(parent.keys()).toEqual(["C:\\game\\screenshot100.bmp"]);
-    expect(child.keys().sort()).toEqual(["C:\\game\\profile", "C:\\game\\times"]);
-    expect(child.get("C:\\game\\screenshot100.bmp")).toBeNull();
+    // Arcade II and standalone apps remain completely separate.
+    expect(arcade2Child.keys()).toEqual(["C:\\game\\profile"]);
+    expect(arcade2Child.get("C:\\game\\profile")).toBe("ARCADE2_PLAYER");
+    expect(arcade2Child.get("C:\\game\\highscore")).toBeNull();
+    expect(standaloneTrash.keys()).toEqual(["C:\\game\\profile"]);
+    expect(standaloneTrash.get("C:\\game\\profile")).toBe("SOLO_TRASH");
+    expect(standaloneDesign.keys()).toEqual(["C:\\game\\_save417121.sav"]);
+    expect(standaloneDesign.get("C:\\game\\_save417121.sav")).toBe("SOLO_DESIGN");
   });
 
-  test("sibling children, deduplicated packs, standalone games, and nested children are isolated", () => {
+  test("migrates round 7 per-child saves (including deduplicated packs and nested grandchildren) into the bundle namespace", () => {
     const raw = new FakeStorage();
     const arcade1 = "/games/cactus-arcade/";
+    const arcade2 = "/games/cactus-arcade-ii/";
     const standaloneDesign = "/games/the-design/";
 
-    const parent = new BrowserStorage(arcade1, raw);
-    const trash = new BrowserStorage(BrowserStorage.childKey(arcade1, "programs/trash/"), raw);
-    const xwung = new BrowserStorage(BrowserStorage.childKey(arcade1, "programs/xwung/"), raw);
-    const bundledDesign = new BrowserStorage(BrowserStorage.childKey(arcade1, "../the-design/"), raw);
-    const standalone = new BrowserStorage(standaloneDesign, raw);
-    const grandchild = new BrowserStorage(
-      BrowserStorage.childKey(BrowserStorage.childKey(arcade1, "programs/trash/"), "programs/sub/"),
-      raw,
-    );
+    const childTrashKey = round7Key(arcade1, "programs/trash/", "C:\\game\\profile");
+    const childDesignKey = round7Key(arcade1, "../the-design/", "C:\\game\\_save417121.sav");
+    const grandchildParent = `cactusquid:child:${encodeURIComponent(arcade1)}:${encodeURIComponent("programs/trash/")}`;
+    const grandchildKey = round7Key(grandchildParent, "programs/sub/", "C:\\game\\deep.dat");
+    const otherBundleKey = round7Key(arcade2, "programs/adnauseam2/", "C:\\game\\profile");
+    const standaloneKey = `cactusquid:fs:${standaloneDesign}:C:\\game\\_save417121.sav`;
 
-    parent.set("C:\\game\\launcher.dat", "P");
-    trash.set("C:\\game\\profile", "TRASH_PLAYER");
-    xwung.set("C:\\game\\profile", "XWUNG_PLAYER");
-    bundledDesign.set("C:\\game\\_save417121.sav", "BUNDLE_SAVE");
-    standalone.set("C:\\game\\_save417121.sav", "STANDALONE_SAVE");
-    grandchild.set("C:\\game\\profile", "GRANDCHILD_PLAYER");
+    raw.setItem(childTrashKey, "R7_BURNER");
+    raw.setItem(childDesignKey, "R7_BUNDLE_DESIGN");
+    raw.setItem(grandchildKey, "R7_DEEP");
+    raw.setItem(otherBundleKey, "R7_ARCADE2");
+    raw.setItem(standaloneKey, "SOLO_DESIGN");
 
-    expect(parent.keys()).toEqual(["C:\\game\\launcher.dat"]);
-    expect(trash.keys()).toEqual(["C:\\game\\profile"]);
-    expect(trash.get("C:\\game\\profile")).toBe("TRASH_PLAYER");
-    expect(xwung.keys()).toEqual(["C:\\game\\profile"]);
-    expect(xwung.get("C:\\game\\profile")).toBe("XWUNG_PLAYER");
-    expect(bundledDesign.keys()).toEqual(["C:\\game\\_save417121.sav"]);
-    expect(bundledDesign.get("C:\\game\\_save417121.sav")).toBe("BUNDLE_SAVE");
-    expect(standalone.keys()).toEqual(["C:\\game\\_save417121.sav"]);
-    expect(standalone.get("C:\\game\\_save417121.sav")).toBe("STANDALONE_SAVE");
-    expect(grandchild.keys()).toEqual(["C:\\game\\profile"]);
-    expect(grandchild.get("C:\\game\\profile")).toBe("GRANDCHILD_PLAYER");
+    const bundle1 = new BrowserStorage(arcade1, raw);
+    expect(bundle1.keys().sort()).toEqual(["C:\\game\\_save417121.sav", "C:\\game\\deep.dat", "C:\\game\\profile"]);
+    expect(bundle1.get("C:\\game\\profile")).toBe("R7_BURNER");
+    expect(bundle1.get("C:\\game\\_save417121.sav")).toBe("R7_BUNDLE_DESIGN");
+    expect(bundle1.get("C:\\game\\deep.dat")).toBe("R7_DEEP");
+
+    // Old round 7 keys for bundle 1 were cleaned up.
+    expect(raw.getItem(childTrashKey)).toBeNull();
+    expect(raw.getItem(childDesignKey)).toBeNull();
+    expect(raw.getItem(grandchildKey)).toBeNull();
+
+    // Other bundle's round 7 keys and standalone saves were left untouched.
+    expect(raw.getItem(otherBundleKey)).toBe("R7_ARCADE2");
+    expect(raw.getItem(standaloneKey)).toBe("SOLO_DESIGN");
+
+    // Opening Arcade II migrates its own round 7 save independently.
+    const bundle2 = new BrowserStorage(arcade2, raw);
+    expect(bundle2.keys()).toEqual(["C:\\game\\profile"]);
+    expect(bundle2.get("C:\\game\\profile")).toBe("R7_ARCADE2");
+    expect(raw.getItem(otherBundleKey)).toBeNull();
   });
 
-  test("legacy child saves are hidden from the parent before migration and carry forward when the child boots", () => {
+  test("migrates pre-round-7 suffix saves into the bundle namespace without leaking bogus directories", () => {
     const raw = new FakeStorage();
     const arcade2 = "/games/cactus-arcade-ii/";
     const arcade1 = "/games/cactus-arcade/";
 
-    // Pre-populate saves in the previous `${parent}:${launch.pack}` layout.
-    raw.setItem(`cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\profile`, "OLD_NAME");
-    raw.setItem(`cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\times`, "4200");
-    raw.setItem(`cactusquid:fs:${arcade1}:../the-design/:C:\\game\\_save417121.sav`, "OLD_DESIGN_SAVE");
-    // A real parent save coexists alongside legacy child saves.
-    raw.setItem(`cactusquid:fs:${arcade2}:C:\\game\\screenshot100.bmp`, "BM_PARENT");
+    const oldAdnProfile = `cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\profile`;
+    const oldAdnTimes = `cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\times`;
+    const oldGrandchild = `cactusquid:fs:${arcade2}:programs/adnauseam2/:programs/sub/:C:\\game\\deep`;
+    const oldDesignSave = `cactusquid:fs:${arcade1}:../the-design/:C:\\game\\_save417121.sav`;
+    const existingShot = `cactusquid:fs:${arcade2}:C:\\game\\screenshot100.bmp`;
 
-    // Before any child has run, the parent must ignore unmigrated legacy child entries.
-    const parent2 = new BrowserStorage(arcade2, raw);
-    expect(parent2.keys()).toEqual(["C:\\game\\screenshot100.bmp"]);
-    expect(parent2.get("programs/adnauseam2/:C:\\game\\profile")).toBeNull();
-    // Parent delete of a legacy child suffix must not touch the child's unmigrated save.
-    parent2.delete("programs/adnauseam2/:C:\\game\\profile");
-    expect(raw.getItem(`cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\profile`)).toBe("OLD_NAME");
+    raw.setItem(oldAdnProfile, "OLD_NAME");
+    raw.setItem(oldAdnTimes, "4200");
+    raw.setItem(oldGrandchild, "OLD_DEEP");
+    raw.setItem(oldDesignSave, "OLD_DESIGN_SAVE");
+    raw.setItem(existingShot, "BM_PARENT");
 
-    const parent2Fs = new FileSystem(parent2);
-    expect(parent2Fs.listStoredFiles()).toEqual(["C:\\game\\screenshot100.bmp"]);
-    expect(parent2Fs.dirExists("programs")).toBe(false);
-    const parent2Entries: string[] = [];
-    for (let f = parent2Fs.findFirst("*", FA_DIRECTORY); f; f = parent2Fs.findNext()) parent2Entries.push(f);
-    expect(parent2Entries).toEqual(["screenshot100.bmp"]);
+    const bundle2 = new BrowserStorage(arcade2, raw);
+    expect(bundle2.keys().sort()).toEqual([
+      "C:\\game\\deep",
+      "C:\\game\\profile",
+      "C:\\game\\screenshot100.bmp",
+      "C:\\game\\times",
+    ]);
+    expect(bundle2.get("C:\\game\\profile")).toBe("OLD_NAME");
+    expect(bundle2.get("C:\\game\\times")).toBe("4200");
+    expect(bundle2.get("C:\\game\\deep")).toBe("OLD_DEEP");
+    expect(bundle2.get("C:\\game\\screenshot100.bmp")).toBe("BM_PARENT");
+    expect(bundle2.get("programs/adnauseam2/:C:\\game\\profile")).toBeNull();
 
-    // Opening the child migrates its legacy saves into the isolated namespace and removes old keys.
-    const adnauseam = new BrowserStorage(BrowserStorage.childKey(arcade2, "programs/adnauseam2/"), raw);
-    expect(adnauseam.keys().sort()).toEqual(["C:\\game\\profile", "C:\\game\\times"]);
-    expect(adnauseam.get("C:\\game\\profile")).toBe("OLD_NAME");
-    expect(adnauseam.get("C:\\game\\times")).toBe("4200");
-    expect(raw.getItem(`cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\profile`)).toBeNull();
-    expect(raw.getItem(`cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\times`)).toBeNull();
+    // Old suffix keys were removed.
+    expect(raw.getItem(oldAdnProfile)).toBeNull();
+    expect(raw.getItem(oldAdnTimes)).toBeNull();
+    expect(raw.getItem(oldGrandchild)).toBeNull();
 
-    // Deduplicated child (`../the-design/`) also migrates cleanly.
-    const parent1 = new BrowserStorage(arcade1, raw);
-    expect(parent1.keys()).toEqual([]);
-    const design = new BrowserStorage(BrowserStorage.childKey(arcade1, "../the-design/"), raw);
-    expect(design.keys()).toEqual(["C:\\game\\_save417121.sav"]);
-    expect(design.get("C:\\game\\_save417121.sav")).toBe("OLD_DESIGN_SAVE");
-    expect(raw.getItem(`cactusquid:fs:${arcade1}:../the-design/:C:\\game\\_save417121.sav`)).toBeNull();
+    const fs2 = new FileSystem(bundle2);
+    expect(fs2.dirExists("programs")).toBe(false);
+    const entries: string[] = [];
+    for (let f = fs2.findFirst("*", FA_DIRECTORY); f; f = fs2.findNext()) entries.push(f);
+    expect(entries).toEqual(["deep", "profile", "screenshot100.bmp", "times"]);
 
-    // Parent's own save was never disturbed.
-    expect(parent2.get("C:\\game\\screenshot100.bmp")).toBe("BM_PARENT");
+    // Arcade I deduplicated pack suffix also migrates cleanly.
+    const bundle1 = new BrowserStorage(arcade1, raw);
+    expect(bundle1.keys()).toEqual(["C:\\game\\_save417121.sav"]);
+    expect(bundle1.get("C:\\game\\_save417121.sav")).toBe("OLD_DESIGN_SAVE");
+    expect(raw.getItem(oldDesignSave)).toBeNull();
   });
 
-  test("newer child saves are not overwritten by stale legacy entries, and legacy grandchildren stay excluded", () => {
-    const raw = new FakeStorage();
-    const arcade = "/games/cactus-arcade-ii/";
-    const childKey = BrowserStorage.childKey(arcade, "programs/adnauseam2/");
+  test("resolves conflicting saves deterministically: canonical > round 7 > pre-round-7 > lexicographical pack order", () => {
+    const arcade1 = "/games/cactus-arcade/";
+    const arcade2 = "/games/cactus-arcade-ii/";
 
-    raw.setItem(`${childKey}:C:\\game\\profile`, "NEW_NAME");
-    raw.setItem(`cactusquid:fs:${arcade}:programs/adnauseam2/:C:\\game\\profile`, "STALE_NAME");
-    raw.setItem(`cactusquid:fs:${arcade}:programs/adnauseam2/:programs/sub/:C:\\game\\deep`, "GRANDCHILD");
+    // 1. Existing canonical bundle file always wins over both round 7 and pre-round-7 legacy entries.
+    {
+      const raw = new FakeStorage();
+      raw.setItem(`cactusquid:fs:${arcade1}:C:\\game\\profile`, "CANONICAL");
+      raw.setItem(round7Key(arcade1, "programs/msoids/", "C:\\game\\profile"), "R7_MSOIDS");
+      raw.setItem(`cactusquid:fs:${arcade1}:programs/trash/:C:\\game\\profile`, "LEGACY_TRASH");
 
-    const child = new BrowserStorage(childKey, raw);
-    expect(child.keys()).toEqual(["C:\\game\\profile"]);
-    expect(child.get("C:\\game\\profile")).toBe("NEW_NAME");
-    // Stale legacy key was cleaned up, while legacy grandchild key was left alone.
-    expect(raw.getItem(`cactusquid:fs:${arcade}:programs/adnauseam2/:C:\\game\\profile`)).toBeNull();
-    expect(raw.getItem(`cactusquid:fs:${arcade}:programs/adnauseam2/:programs/sub/:C:\\game\\deep`)).toBe("GRANDCHILD");
+      const storage = new BrowserStorage(arcade1, raw);
+      expect(storage.get("C:\\game\\profile")).toBe("CANONICAL");
+      expect(raw.getItem(round7Key(arcade1, "programs/msoids/", "C:\\game\\profile"))).toBeNull();
+      expect(raw.getItem(`cactusquid:fs:${arcade1}:programs/trash/:C:\\game\\profile`)).toBeNull();
+    }
+
+    // 2. Round 7 beats pre-round-7 regardless of localStorage insertion order (even if pre-round-7 pack sorts earlier).
+    for (const r7First of [true, false]) {
+      const raw = new FakeStorage();
+      const preR7Key = `cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\profile`;
+      const r7Key = round7Key(arcade2, "programs/silentchain/", "C:\\game\\profile");
+      if (r7First) {
+        raw.setItem(r7Key, "R7_SILENTCHAIN");
+        raw.setItem(preR7Key, "PRE_R7_ADNAUSEAM");
+      } else {
+        raw.setItem(preR7Key, "PRE_R7_ADNAUSEAM");
+        raw.setItem(r7Key, "R7_SILENTCHAIN");
+      }
+
+      const storage = new BrowserStorage(arcade2, raw);
+      expect(storage.get("C:\\game\\profile")).toBe("R7_SILENTCHAIN");
+      expect(raw.getItem(r7Key)).toBeNull();
+      expect(raw.getItem(preR7Key)).toBeNull();
+    }
+
+    // 3. Within the same generation (round 7), lexicographically first pack wins regardless of insertion order.
+    for (const reverseOrder of [false, true]) {
+      const raw = new FakeStorage();
+      const entries: [string, string][] = [
+        [round7Key(arcade1, "programs/msoids/", "C:\\game\\highscore"), "900"],
+        [round7Key(arcade1, "programs/proto/", "C:\\game\\highscore"), "500\r\n250"],
+        [round7Key(arcade1, "programs/trash/", "C:\\game\\highscore"), "300"],
+        [round7Key(arcade1, "programs/xwung/", "C:\\game\\highscore"), "700"],
+      ];
+      if (reverseOrder) entries.reverse();
+      for (const [k, v] of entries) raw.setItem(k, v);
+
+      const storage = new BrowserStorage(arcade1, raw);
+      expect(storage.get("C:\\game\\highscore")).toBe("900");
+      for (const [k] of entries) expect(raw.getItem(k)).toBeNull();
+    }
+
+    // 4. Within pre-round-7 suffix layout, lexicographically first pack wins regardless of insertion order,
+    //    including case-insensitive filename collisions.
+    for (const reverseOrder of [false, true]) {
+      const raw = new FakeStorage();
+      const entries: [string, string][] = [
+        [`cactusquid:fs:${arcade2}:programs/adnauseam2/:C:\\game\\profile`, "ADNAUSEAM"],
+        [`cactusquid:fs:${arcade2}:programs/silentchain/:C:\\game\\Profile`, "SILENTCHAIN"],
+      ];
+      if (reverseOrder) entries.reverse();
+      for (const [k, v] of entries) raw.setItem(k, v);
+
+      const storage = new BrowserStorage(arcade2, raw);
+      expect(storage.keys()).toEqual(["C:\\game\\profile"]);
+      expect(storage.get("C:\\game\\profile")).toBe("ADNAUSEAM");
+      for (const [k] of entries) expect(raw.getItem(k)).toBeNull();
+    }
   });
 
-  test("read-only or quota-full storage preserves legacy saves, supports in-memory overwrites, and prevents delete resurrection", () => {
+  test("read-only or quota-full storage preserves legacy saves, serves winning values, and prevents delete resurrection", () => {
     const raw = new FakeStorage();
     const arcade = "/games/cactus-arcade-ii/";
-    const legacyKey = `cactusquid:fs:${arcade}:programs/adnauseam2/:C:\\game\\profile`;
-    raw.setItem(legacyKey, "SAVED");
+    const preR7Key = `cactusquid:fs:${arcade}:programs/adnauseam2/:C:\\game\\profile`;
+    const r7Key = round7Key(arcade, "programs/silentchain/", "C:\\game\\profile");
+    raw.setItem(preR7Key, "OLDER");
+    raw.setItem(r7Key, "SAVED_R7");
 
     // Simulate quota exceeded / read-only localStorage.
     raw.failSet = true;
     raw.failRemove = true;
 
-    const child = new BrowserStorage(BrowserStorage.childKey(arcade, "programs/adnauseam2/"), raw);
-    // Legacy save remains intact in underlying storage and readable through the child.
-    expect(raw.getItem(legacyKey)).toBe("SAVED");
-    expect(child.keys()).toEqual(["C:\\game\\profile"]);
-    expect(child.get("C:\\game\\profile")).toBe("SAVED");
+    const bundle = new BrowserStorage(arcade, raw);
+    // Both legacy saves remain intact in underlying storage, and the winning value is served.
+    expect(raw.getItem(preR7Key)).toBe("OLDER");
+    expect(raw.getItem(r7Key)).toBe("SAVED_R7");
+    expect(bundle.keys()).toEqual(["C:\\game\\profile"]);
+    expect(bundle.get("C:\\game\\profile")).toBe("SAVED_R7");
 
-    // In-memory write shadows the legacy value for the session.
-    child.set("C:\\game\\profile", "UPDATED");
-    expect(child.get("C:\\game\\profile")).toBe("UPDATED");
-    expect(child.keys()).toEqual(["C:\\game\\profile"]);
+    // In-memory write shadows the unmigrated value for the session.
+    bundle.set("C:\\game\\profile", "UPDATED");
+    expect(bundle.get("C:\\game\\profile")).toBe("UPDATED");
+    expect(bundle.keys()).toEqual(["C:\\game\\profile"]);
 
-    // Delete hides the legacy value without resurrecting it on subsequent reads or keys().
-    child.delete("C:\\game\\profile");
-    expect(child.get("C:\\game\\profile")).toBeNull();
-    expect(child.keys()).toEqual([]);
+    // Delete hides the value without resurrecting it on subsequent reads or keys().
+    bundle.delete("C:\\game\\profile");
+    expect(bundle.get("C:\\game\\profile")).toBeNull();
+    expect(bundle.keys()).toEqual([]);
 
     // Re-writing after delete restores visibility.
-    child.set("C:\\game\\profile", "RESTORED");
-    expect(child.get("C:\\game\\profile")).toBe("RESTORED");
-    expect(child.keys()).toEqual(["C:\\game\\profile"]);
+    bundle.set("C:\\game\\profile", "RESTORED");
+    expect(bundle.get("C:\\game\\profile")).toBe("RESTORED");
+    expect(bundle.keys()).toEqual(["C:\\game\\profile"]);
   });
 
   test("storageKeyFor falls back cleanly when location is unavailable", () => {
@@ -223,18 +293,19 @@ describe("BrowserStorage parent/child isolation", () => {
   });
 });
 
-describe("headless bundle storage integration", () => {
+describe("headless bundle BrowserStorage integration", () => {
   const arcade2LauncherPack = buildPack(resolve(ROOT, "decompiled", arcade2Def.dump)).pack;
   const adnauseam2Pack = buildPack(resolve(ROOT, "decompiled", arcade2Def.programs!.adnauseam2!.dump)).pack;
   const silentchainPack = buildPack(resolve(ROOT, "decompiled", arcade2Def.programs!.silentchain!.dump)).pack;
 
   const arcade1LauncherPack = buildPack(resolve(ROOT, "decompiled", arcade1Def.dump)).pack;
   const trashPack = buildPack(resolve(ROOT, "decompiled", arcade1Def.programs!.trash!.dump)).pack;
+  const msoidsPack = buildPack(resolve(ROOT, "decompiled", arcade1Def.programs!.msoids!.dump)).pack;
 
   function bootArcade2Bundle(raw: FakeStorage, baseStorageKey = "/games/cactus-arcade-ii/") {
-    const childSpecs = new Map<string, { id: string; packUrl: string; pack: GamePack }>([
-      [normalizeProgramPath(arcade2Def.programs!.adnauseam2!.path), { id: "adnauseam2", packUrl: "programs/adnauseam2/", pack: adnauseam2Pack }],
-      [normalizeProgramPath(arcade2Def.programs!.silentchain!.path), { id: "silentchain", packUrl: "programs/silentchain/", pack: silentchainPack }],
+    const childSpecs = new Map<string, { id: string; pack: GamePack }>([
+      [normalizeProgramPath(arcade2Def.programs!.adnauseam2!.path), { id: "adnauseam2", pack: adnauseam2Pack }],
+      [normalizeProgramPath(arcade2Def.programs!.silentchain!.path), { id: "silentchain", pack: silentchainPack }],
     ]);
 
     let activeChild: { id: string; game: Game; storage: BrowserStorage } | null = null;
@@ -242,7 +313,7 @@ describe("headless bundle storage integration", () => {
     host.executeProgram = (prog, _arg, wait, onDone) => {
       const spec = childSpecs.get(normalizeProgramPath(prog));
       if (!spec) return false;
-      const childStorage = new BrowserStorage(BrowserStorage.childKey(baseStorageKey, spec.packUrl), raw);
+      const childStorage = new BrowserStorage(baseStorageKey, raw);
       const child = new Game(spec.pack, {
         gfx: new NullGfx(),
         music: new SilentMusic(spec.pack.music),
@@ -305,7 +376,7 @@ describe("headless bundle storage integration", () => {
     return { launcher, launcherStorage, launchIndex };
   }
 
-  test("Cactus Arcade II: child saves do not appear in launcher listing, persist across relaunch, and stay isolated from sibling children", () => {
+  test("Cactus Arcade II: Ad Nauseam 2 profile is shared with Silent Chain in the bundle working directory", () => {
     const raw = new FakeStorage();
     const { launchIndex } = bootArcade2Bundle(raw);
 
@@ -333,75 +404,71 @@ describe("headless bundle storage integration", () => {
     for (let i = 0; i < 20 && !first.game.ended; i++) first.game.step();
     expect(first.game.ended).toBe(true);
 
-    // 2. Restart the launcher on the SAME persisted storage: child saves must not appear anywhere in launcher's FS.
+    // 2. Restart launcher on the same persisted storage: real working-dir files are visible, no bogus subdirs.
     const restarted = bootArcade2Bundle(raw);
-    expect(restarted.launcherStorage.keys()).toEqual([]);
-    expect(restarted.launcher.files.listStoredFiles()).toEqual([]);
-    expect(restarted.launcher.files.fileExists("profile")).toBe(false);
-    expect(restarted.launcher.files.fileExists("times")).toBe(false);
-    expect(restarted.launcher.files.fileExists("programs/adnauseam2/:C:\\game\\profile")).toBe(false);
+    expect(restarted.launcher.files.listStoredFiles()).toEqual(["C:\\game\\profile", "C:\\game\\times"]);
     expect(restarted.launcher.files.dirExists("programs")).toBe(false);
-    expect(restarted.launcher.files.findFirst("*", 0)).toBe("");
-    expect(restarted.launcher.files.findFirst("*", FA_DIRECTORY)).toBe("");
 
-    // 3. Relaunch adnauseam2 from the restarted launcher: it must find its own saved profile and times.
-    const relaunched = restarted.launchIndex(0);
-    expect(relaunched.id).toBe("adnauseam2");
-    expect(relaunched.game.globals.name).toBe("CACTUS");
-    expect(relaunched.game.globals.besttime).toBe(99999999);
-    expect(relaunched.game.files.fileExists("profile")).toBe(true);
-    // objGameStart draw during start() skipped the name-entry room (room2) straight into room0.
-    expect(adnauseam2Pack.rooms[relaunched.game.room.index]!.name).toBe("room0");
-
-    // Exit relaunched adnauseam2 cleanly so we can launch sibling silentchain (index 11).
-    relaunched.game.keyDown(27);
-    relaunched.game.step();
-    relaunched.game.keyUp(27);
-    for (let i = 0; i < 20 && !relaunched.game.ended; i++) relaunched.game.step();
-    expect(relaunched.game.ended).toBe(true);
-
-    // 4. Launch silentchain (index 11), which also checks `file_exists("profile")`: must NOT see adnauseam2's profile.
+    // 3. Launch silentchain (index 11): finds shared `profile`, skips `create_profile` (room1) straight to room0.
     const sibling = restarted.launchIndex(11);
     expect(sibling.id).toBe("silentchain");
-    expect(sibling.game.files.fileExists("profile")).toBe(false);
-    expect(sibling.game.globals.name).toBe("");
+    expect(sibling.game.files.fileExists("profile")).toBe(true);
+    expect(sibling.game.globals.name).toBe("CACTUS");
+    expect(silentchainPack.rooms[sibling.game.room.index]!.name).toBe("room0");
   });
 
-  test("Cactus Arcade II: legacy adnauseam2 save is invisible to launcher and loads when adnauseam2 launches", () => {
+  test("Cactus Arcade II: migrated round 7 and pre-round-7 saves feed both Ad Nauseam 2 and Silent Chain", () => {
     const raw = new FakeStorage();
     const baseKey = "/games/cactus-arcade-ii/";
-    raw.setItem(`cactusquid:fs:${baseKey}:programs/adnauseam2/:C:\\game\\profile`, "LEGACY");
-    raw.setItem(`cactusquid:fs:${baseKey}:programs/adnauseam2/:C:\\game\\times`, "777");
+    const oldAdnKey = `cactusquid:fs:${baseKey}:programs/adnauseam2/:C:\\game\\profile`;
+    const r7AdnKey = round7Key(baseKey, "programs/adnauseam2/", "C:\\game\\profile");
+    const oldTimesKey = `cactusquid:fs:${baseKey}:programs/adnauseam2/:C:\\game\\times`;
+    raw.setItem(oldAdnKey, "PRE_R7");
+    raw.setItem(r7AdnKey, "MIGRATED");
+    raw.setItem(oldTimesKey, "777");
 
-    // Launcher boots first and sees nothing from the legacy child keys.
+    // Booting the launcher migrates both legacy layouts into the unified bundle namespace.
     const session = bootArcade2Bundle(raw, baseKey);
-    expect(session.launcherStorage.keys()).toEqual([]);
-    expect(session.launcher.files.listStoredFiles()).toEqual([]);
-    expect(session.launcher.files.findFirst("*", 0)).toBe("");
-    expect(session.launcher.files.findFirst("*", FA_DIRECTORY)).toBe("");
+    expect(session.launcher.files.listStoredFiles()).toEqual(["C:\\game\\profile", "C:\\game\\times"]);
+    expect(raw.getItem(oldAdnKey)).toBeNull();
+    expect(raw.getItem(r7AdnKey)).toBeNull();
+    expect(raw.getItem(oldTimesKey)).toBeNull();
 
-    // Launching adnauseam2 loads and migrates the legacy save.
-    const child = session.launchIndex(0);
-    expect(child.game.globals.name).toBe("LEGACY");
-    expect(child.game.globals.besttime).toBe(777);
-    expect(raw.getItem(`cactusquid:fs:${baseKey}:programs/adnauseam2/:C:\\game\\profile`)).toBeNull();
-    expect(raw.getItem(`cactusquid:fs:${baseKey}:programs/adnauseam2/:C:\\game\\times`)).toBeNull();
+    // Silent Chain immediately receives the migrated profile name and skips room1.
+    const sc = session.launchIndex(11);
+    expect(sc.game.globals.name).toBe("MIGRATED");
+    expect(silentchainPack.rooms[sc.game.room.index]!.name).toBe("room0");
+    sc.game.keyDown(27);
+    sc.game.step();
+    sc.game.keyUp(27);
+    for (let i = 0; i < 20 && !sc.game.ended; i++) sc.game.step();
+    expect(sc.game.ended).toBe(true);
+
+    // Ad Nauseam 2 receives both the migrated profile and best time.
+    const adn = session.launchIndex(0);
+    expect(adn.game.globals.name).toBe("MIGRATED");
+    expect(adn.game.globals.besttime).toBe(777);
+    expect(adnauseam2Pack.rooms[adn.game.room.index]!.name).toBe("room0");
   });
 
-  test("Cactus Arcade I: child save does not appear in launcher listing and persists across relaunch", () => {
+  test("Cactus Arcade I: Burn the Trash profile is shared with msoids via BrowserStorage", () => {
     const raw = new FakeStorage();
     const baseKey = "/games/cactus-arcade/";
-    const trashProg = normalizeProgramPath(arcade1Def.programs!.trash!.path);
+    const childSpecs = new Map<string, { id: string; index: number; pack: GamePack }>([
+      [normalizeProgramPath(arcade1Def.programs!.trash!.path), { id: "trash", index: 0, pack: trashPack }],
+      [normalizeProgramPath(arcade1Def.programs!.msoids!.path), { id: "msoids", index: 9, pack: msoidsPack }],
+    ]);
 
     const bootArcade1 = () => {
       let activeChild: Game | null = null;
       const host = new NullHost();
       host.executeProgram = (prog, _arg, wait, onDone) => {
-        if (normalizeProgramPath(prog) !== trashProg) return false;
-        const child = new Game(trashPack, {
+        const spec = childSpecs.get(normalizeProgramPath(prog));
+        if (!spec) return false;
+        const child = new Game(spec.pack, {
           gfx: new NullGfx(),
-          music: new SilentMusic(trashPack.music),
-          storage: new BrowserStorage(BrowserStorage.childKey(baseKey, "programs/trash/"), raw),
+          music: new SilentMusic(spec.pack.music),
+          storage: new BrowserStorage(baseKey, raw),
           seed: 1,
           onEnd: () => {
             if (wait) onDone();
@@ -421,9 +488,9 @@ describe("headless bundle storage integration", () => {
       launcher.start();
       for (let i = 0; i < 15; i++) launcher.step();
 
-      const launchTrash = () => {
+      const launchByIndex = (imgIndex: number) => {
         const games = launcher.room.all.filter((i) => arcade1LauncherPack.objects[i.object]?.name === "game");
-        const target = games.find((i) => i.image_index === 0)!;
+        const target = games.find((i) => i.image_index === imgIndex)!;
         for (let i = 0; i < 600; i++) {
           if (target.x >= 160 && target.x <= 864) break;
           launcher.mouseMove(target.x > 512 ? 950 : 60, 320);
@@ -439,51 +506,39 @@ describe("headless bundle storage integration", () => {
         return activeChild!;
       };
 
-      return { launcher, launcherStorage, launchTrash };
+      return { launcher, launcherStorage, launchByIndex };
     };
 
-    // Launch Burn the Trash, skip introtext, enter profile "BURNER", verify save written.
+    // 1. Launch Burn the Trash, enter profile "BURNER", quit.
     const first = bootArcade1();
-    const trash1 = first.launchTrash();
-    for (let i = 0; i < 150 && !trash1.room.all.some((i) => trashPack.objects[i.object]?.name === "letter"); i++) {
-      trash1.step();
+    const trash = first.launchByIndex(0);
+    for (let i = 0; i < 150 && !trash.room.all.some((i) => trashPack.objects[i.object]?.name === "letter"); i++) {
+      trash.step();
     }
-    trash1.keyDown(13);
-    trash1.step();
-    trash1.keyUp(13);
-    for (let i = 0; i < 200 && trashPack.rooms[trash1.room.index]!.name === "room2"; i++) trash1.step();
-    expect(trashPack.rooms[trash1.room.index]!.name).toBe("room0");
+    trash.keyDown(13);
+    trash.step();
+    trash.keyUp(13);
+    for (let i = 0; i < 200 && trashPack.rooms[trash.room.index]!.name === "room2"; i++) trash.step();
+    expect(trashPack.rooms[trash.room.index]!.name).toBe("room0");
 
     for (const ch of "BURNER") {
-      trash1.keyDown(ch.charCodeAt(0), ch);
-      trash1.step();
-      trash1.keyUp(ch.charCodeAt(0));
+      trash.keyDown(ch.charCodeAt(0), ch);
+      trash.step();
+      trash.keyUp(ch.charCodeAt(0));
     }
-    trash1.keyDown(13);
-    trash1.step();
-    trash1.keyUp(13);
-    const gp1 = trash1.room.all.find((i) => trashPack.objects[i.object]?.name === "gameplay")!;
-    expect(gp1.vars.name).toBe("BURNER");
-    expect(trash1.files.fileExists("profile")).toBe(true);
-    expect(trash1.files.fileExists("highscore")).toBe(true);
+    trash.keyDown(13);
+    trash.step();
+    trash.keyUp(13);
+    const gp = trash.room.all.find((i) => trashPack.objects[i.object]?.name === "gameplay")!;
+    expect(gp.vars.name).toBe("BURNER");
+    expect(trash.files.fileExists("profile")).toBe(true);
+    expect(trash.files.fileExists("highscore")).toBe(true);
 
-    // Fresh launcher on same storage must not enumerate trash's profile or highscore.
+    // 2. Restart launcher and launch msoids: must load "BURNER" immediately without prompting.
     const second = bootArcade1();
-    expect(second.launcherStorage.keys()).toEqual([]);
-    expect(second.launcher.files.listStoredFiles()).toEqual([]);
-    expect(second.launcher.files.findFirst("*", 0)).toBe("");
-    expect(second.launcher.files.findFirst("*", FA_DIRECTORY)).toBe("");
-
-    // Relaunched Burn the Trash must load "BURNER" from its persisted profile.
-    const trash2 = second.launchTrash();
-    for (let i = 0; i < 150 && !trash2.room.all.some((i) => trashPack.objects[i.object]?.name === "letter"); i++) {
-      trash2.step();
-    }
-    trash2.keyDown(13);
-    trash2.step();
-    trash2.keyUp(13);
-    for (let i = 0; i < 200 && trashPack.rooms[trash2.room.index]!.name === "room2"; i++) trash2.step();
-    const gp2 = trash2.room.all.find((i) => trashPack.objects[i.object]?.name === "gameplay")!;
-    expect(gp2.vars.name).toBe("BURNER");
+    expect(second.launcher.files.listStoredFiles()).toEqual(["C:\\game\\highscore", "C:\\game\\profile"]);
+    const msoids = second.launchByIndex(9);
+    expect(msoids.globals.name).toBe("BURNER");
+    expect(msoids.files.fileExists("profile")).toBe(true);
   });
 });

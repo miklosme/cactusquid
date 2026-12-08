@@ -154,6 +154,12 @@ export class BundleHost extends NullHost {
   active: LaunchedChild | null = null;
   readonly history: string[] = [];
   seed = 1;
+  readonly storage: MemoryStorage;
+
+  constructor(storage = new MemoryStorage()) {
+    super();
+    this.storage = storage;
+  }
 
   override executeProgram(prog: string, _arg: string, wait: boolean, onDone: () => void): boolean {
     const key = normalizeProgramPath(prog);
@@ -162,7 +168,7 @@ export class BundleHost extends NullHost {
     const gfx = new SpyGfx();
     const audio = new SpyAudio();
     const music = new SpyMusic(entry.pack.music);
-    const storage = new MemoryStorage();
+    const storage = this.storage;
     let ended = false;
     const child = new Game(entry.pack, {
       gfx,
@@ -259,14 +265,14 @@ export function rotateTo(launcher: Game, targetIndex: number): void {
   }
 }
 
-export function startLauncher(seed = 1): { launcher: Game; host: BundleHost; gfx: NullGfx } {
+export function startLauncher(seed = 1, storage = new MemoryStorage()): { launcher: Game; host: BundleHost; gfx: NullGfx; storage: MemoryStorage } {
   const gfx = new NullGfx();
-  const host = new BundleHost();
+  const host = new BundleHost(storage);
   host.seed = seed;
-  const launcher = new Game(launcherPack, { gfx, host, seed });
+  const launcher = new Game(launcherPack, { gfx, host, storage, seed });
   launcher.start();
   waitReady(launcher);
-  return { launcher, host, gfx };
+  return { launcher, host, gfx, storage };
 }
 
 export function launchChild(launcher: Game, host: BundleHost, id: (typeof EXPECTED_ORDER)[number]): LaunchedChild {

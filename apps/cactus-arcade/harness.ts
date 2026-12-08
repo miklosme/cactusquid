@@ -112,6 +112,12 @@ export class BundleHost extends NullHost {
   active: LaunchedChild | null = null;
   readonly history: string[] = [];
   nextChildSeed = 1;
+  readonly storage: MemoryStorage;
+
+  constructor(storage = new MemoryStorage()) {
+    super();
+    this.storage = storage;
+  }
 
   override executeProgram(prog: string, _arg: string, wait: boolean, onDone: () => void): boolean {
     const key = normalizeProgramPath(prog);
@@ -119,7 +125,7 @@ export class BundleHost extends NullHost {
     if (!entry) return false;
     const gfx = new CountingGfx();
     const music = new SpyMusic(entry.pack.music);
-    const storage = new MemoryStorage();
+    const storage = this.storage;
     let ended = false;
     const child = new Game(entry.pack, {
       gfx,
@@ -172,19 +178,20 @@ export class BundleHost extends NullHost {
   }
 }
 
-export function startLauncher(seed = 1) {
+export function startLauncher(seed = 1, storage = new MemoryStorage()) {
   let launcherEnded = false;
   const gfx = new NullGfx();
-  const host = new BundleHost();
+  const host = new BundleHost(storage);
   const launcher = new Game(launcherPack, {
     gfx,
     host,
+    storage,
     seed,
     onEnd: () => (launcherEnded = true),
   });
   launcher.start();
   for (let i = 0; i < 15; i++) launcher.step();
-  return { launcher, gfx, host, ended: () => launcherEnded };
+  return { launcher, gfx, host, storage, ended: () => launcherEnded };
 }
 
 /** Scrolls the Cactus Arcade I shelf with real mouse movement and clicks the target entry. */
