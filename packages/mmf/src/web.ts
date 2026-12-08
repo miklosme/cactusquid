@@ -1376,12 +1376,20 @@ export class MmfFrameLoop {
       return 0;
     }
 
+    // A step consumes the pending frame change it starts with, so the next one seen pending (even
+    // one queued by that very step) is a new frame entry and asks for its failed audio again.
+    const stepOnce = (): void => {
+      const entering = hooks.getPendingFrame() !== null;
+      hooks.stepOnce();
+      if (entering) this.retriedPending = false;
+    };
+
     if (this.holding) {
       this.holding = false;
       this.pacer.reset();
       hooks.discardPressEdges?.();
       if (!hooks.isStopped() && !hooks.isEnded()) {
-        hooks.stepOnce();
+        stepOnce();
         if (!hooks.isStopped()) hooks.present();
         if (!hooks.isStopped() && !hooks.isEnded() && checkHold()) {
           this.holding = true;
@@ -1392,11 +1400,22 @@ export class MmfFrameLoop {
       return 0;
     }
 
+    // A step that queues a frame change ends the batch: the original draws the departing picture
+    // before it takes the change, so a catch-up step must not enter the next frame over it. The
+    // step owed stays in the pacer and runs on the next tick.
+    let batch = 0;
     const ran = this.pacer.tick(
       dtMs,
       hooks.getFrameRate,
-      () => !hooks.isStopped() && !hooks.isEnded() && !checkHold(),
-      hooks.stepOnce,
+      () =>
+        !hooks.isStopped() &&
+        !hooks.isEnded() &&
+        !(batch > 0 && hooks.getPendingFrame() !== null) &&
+        !checkHold(),
+      () => {
+        batch++;
+        stepOnce();
+      },
     );
     if (ran > 0 && !hooks.isStopped()) {
       hooks.present();
@@ -1507,6 +1526,9 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     canvas.focus({ preventScroll: true });
     audio.unlock();
   };
+  // A touch or pen press gives the page its user activation on release, not on contact, so the
+  // audio context can only resume from `pointerup` there.
+  const onPointerUp = () => audio.unlock();
 
   const stop = () => {
     if (stopped) return;
@@ -1515,6 +1537,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     rafId = 0;
     keyboard.dispose();
     canvas.removeEventListener("pointerdown", onPointerDown);
+    canvas.removeEventListener("pointerup", onPointerUp);
     audio.dispose();
   };
 
@@ -1580,6 +1603,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   };
 
   canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointerup", onPointerUp);
 
   // Run and present Frame 0 now that all effects and Frame 0's own sounds are settled,
   // then prefetch later frames' music sequentially in execution order.

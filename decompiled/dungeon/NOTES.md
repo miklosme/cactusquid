@@ -137,6 +137,7 @@ Actual controls read by `Keyboard` conditions in the events (the app header's de
 - **Title (Frame 0) & Ending (Frame 3):** `Return` (`NextFrame`), `Escape` (`EndApplication`).
 - **Intro Transition Flash (Frame 1):** `Return` (`NextFrame`), or automatic `NextFrame` at `Alt A >= 25`. **No `Escape` event.**
 - **Gameplay (Frame 2):** `Left` / `Right` (move), `Z` (jump), `Escape` (`RestartApplication`).
+- **Two frame changes in one step:** `NextFrame` (`0x408560`), `EndApplication` (`0x4085e0`) and `RestartApplication` (`0x4085f0`) each store into the same `rhQuit` word of `stdrt.exe` without testing it, so the last one run in a step's event pass decides. In Frame 2 the dagger's `NextFrame` runs before `Escape`'s `RestartApplication`: `Escape` pressed on the step that touches the dagger returns to the title instead of showing the ending.
 - **Hidden debug / prank selector (Frame 2):** hold `Shift`+`A`+`R`+`T` to show `Counter`, then `Q` / `E` to decrement / increment mode `Counter`.
 
 ## Engine features used (with counts)

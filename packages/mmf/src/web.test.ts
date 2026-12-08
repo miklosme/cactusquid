@@ -1084,6 +1084,78 @@ describe("@cactusquid/mmf/web", () => {
     expect(calls.filter((c) => c.startsWith("retry"))).toEqual(["retry 2", "retry 0"]);
   });
 
+  test("MmfFrameLoop ends a catch-up batch at a step that queues a frame change, so the departing picture is presented", () => {
+    let pending: number | null = null;
+    let steps = 0;
+    const presented: number[] = [];
+    const hooks: MmfFrameLoopHooks = {
+      getFrameRate: () => 60,
+      getPendingFrame: () => pending,
+      isStopped: () => false,
+      isEnded: () => false,
+      isHidden: () => false,
+      isFrameAudioReady: () => true,
+      prioritizeFrameAudio: () => {},
+      stepOnce: () => {
+        steps++;
+        // Step 1 queues a change (Return on the title); step 2 takes it and runs the next frame.
+        pending = steps === 1 ? 1 : null;
+      },
+      present: () => presented.push(steps),
+    };
+    const loop = new MmfFrameLoop();
+    // 34 ms owes two steps at 60 fps: only the first runs, and its picture is shown.
+    expect(loop.tick(34, hooks)).toBe(1);
+    expect(presented).toEqual([1]);
+    // The step owed is kept: the next display frame runs it and the one it owes itself.
+    expect(loop.tick(17, hooks)).toBe(2);
+    expect(steps).toBe(3);
+    expect(presented).toEqual([1, 3]);
+  });
+
+  test("MmfFrameLoop asks for failed audio again when the step that enters a frame queues the next change", () => {
+    let pending: number | null = 2;
+    const calls: string[] = [];
+    const hooks: MmfFrameLoopHooks = {
+      getFrameRate: () => 60,
+      getPendingFrame: () => pending,
+      isStopped: () => false,
+      isEnded: () => false,
+      isHidden: () => false,
+      isFrameAudioReady: () => true,
+      prioritizeFrameAudio: () => {},
+      retryFrameAudio: (fi) => calls.push(`retry ${fi}`),
+      stepOnce: () => {
+        // Escape on the first step of the game frame: the step that enters frame 2 queues frame 0.
+        pending = pending === 2 ? 0 : null;
+      },
+      present: () => {},
+    };
+    const loop = new MmfFrameLoop();
+    loop.tick(17, hooks);
+    loop.tick(17, hooks);
+    expect(calls).toEqual(["retry 2", "retry 0"]);
+  });
+
+  test("MmfWebAudio.unlock resumes again on a later gesture when the first one could not (touch contact, then release)", async () => {
+    const fake = makeFakeAudioContext("suspended");
+    const resume = fake.ctx.resume.bind(fake.ctx);
+    let gestures = 0;
+    // A touch contact does not activate the page: resume() only takes effect from the release.
+    fake.ctx.resume = () => (++gestures < 2 ? new Promise<void>(() => {}) : resume());
+    const audio = new MmfWebAudio("./pack/", [{ handle: 1, name: "music", format: "OGG", file: "sounds/001_music.ogg" }], {
+      createContext: () => fake.ctx,
+      fetchFn: () => Promise.resolve(new Response(new Uint8Array(2000), { status: 200 })),
+    });
+    await audio.preloadHandles([1]);
+    audio.unlock();
+    expect(fake.ctx.state).toBe("suspended");
+    audio.unlock();
+    await Promise.resolve();
+    expect(fake.ctx.state).toBe("running");
+    audio.dispose();
+  });
+
   test("MmfWebAudio.retryFailedHandles requests a failed sample again so it plays on the next entry", async () => {
     const origWarn = console.warn;
     console.warn = () => {};

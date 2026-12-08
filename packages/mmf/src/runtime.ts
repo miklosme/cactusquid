@@ -355,18 +355,16 @@ export class MmfRuntime {
       randomInt: (max) => this.rng.nextInt(max),
       pickDirection: (mask) => this.rng.pickDirection(mask),
       getExtensionName: (ot) => this.game.extensions.get(ot)?.name,
+      // stdrt.exe: each of the three actions stores into the same `rhQuit` word without testing it
+      // (0x408560 = 1, 0x4085e0 = 0xFFFE, 0x4085f0 = 4), so the last one run in a pass decides.
       requestNextFrame: () => {
-        if (this.pendingTransition.kind === "none") {
-          this.pendingTransition = { kind: "nextFrame" };
-        }
+        this.pendingTransition = { kind: "nextFrame" };
       },
       requestEndApplication: () => {
         this.pendingTransition = { kind: "endApp" };
       },
       requestRestartApplication: () => {
-        if (this.pendingTransition.kind === "none") {
-          this.pendingTransition = { kind: "restartApp" };
-        }
+        this.pendingTransition = { kind: "restartApp" };
       },
       centerDisplayX: (x) => this.centerDisplayX(x),
       getXLeftFrame: () => this.cameraX,

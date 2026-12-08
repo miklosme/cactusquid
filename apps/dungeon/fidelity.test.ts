@@ -622,6 +622,37 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
     expect(audioEnd.calls.some((c) => c.kind === "stopAll")).toBe(true);
   });
 
+  test("Escape pressed on the step that touches the dagger restarts to the title: the last frame-change action of a pass wins", () => {
+    // stdrt.exe: NextFrame (0x408560), EndApplication (0x4085e0) and RestartApplication (0x4085f0)
+    // each store into `rhQuit` without testing it. Frame 2 runs the dagger's NextFrame before
+    // Escape's RestartApplication, so with both on one step the game goes back to the title.
+    const script = JSON.parse(
+      readFileSync(resolve(import.meta.dir, "playthrough.json"), "utf8"),
+    ) as PlaythroughScript;
+    const flat: number[][] = [];
+    for (const [count, keys] of script.runs) for (let i = 0; i < count; i++) flat.push(keys);
+
+    const probe = createDungeonRuntime({ seed: script.seed });
+    let daggerStep = -1;
+    for (let i = 0; i < flat.length; i++) {
+      probe.step(flat[i]!);
+      if (probe.frame === 2 && probe.pendingFrame === 3) {
+        daggerStep = i;
+        break;
+      }
+    }
+    expect(daggerStep).toBeGreaterThan(0);
+
+    const rt = createDungeonRuntime({ seed: script.seed });
+    for (let i = 0; i < daggerStep; i++) rt.step(flat[i]!);
+    rt.step([...flat[daggerStep]!, VK_ESCAPE]);
+    expect(rt.frame).toBe(2);
+    expect(rt.pendingFrame).toBe(0);
+    rt.step([]);
+    expect(rt.frame).toBe(0);
+    expect(rt.ended).toBe(false);
+  });
+
   test("walk animation poses per step from standstill: first pose held 1 step, then a new pose every 2 steps", () => {
     // Capture measurement (reference/INDEX.md, "Walk animation frame duration" + round-2 neon F3 / sol F4):
     //   Sources: 2.0x vaud/motion-run-walk-scroll/frame_023.png..frame_059.png and
