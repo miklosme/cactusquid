@@ -382,7 +382,7 @@ export class BitmapData {
     } else if (source instanceof Bitmap) {
       srcBd = source.bitmapData;
       srcScrollRect = source.scrollRect;
-    } else if (typeof source.toRenderRequest === "function") {
+    } else if (typeof source === "object" && "toRenderRequest" in source && typeof source.toRenderRequest === "function") {
       const img = getPlatform().fonts.rasterize(source.toRenderRequest());
       srcBd = BitmapData.fromRgba(img.width, img.height, img.rgba);
     } else if (source instanceof DisplayObjectContainer) {
