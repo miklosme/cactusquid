@@ -3,31 +3,34 @@
 </p>
 
 <p align="center">
-  <strong>Preserving the games of Jonatan "cactus" Söderström by porting them to the web.</strong><br />
-  All 39 games from the <a href="https://cactusquid.rf.gd">cactusquid archive</a> playable in the browser.
+  <strong>Preserving the games of Jonatan "cactus" Söderström by porting them to the web.</strong>
 </p>
 
+<h2 align="center">
+  <a href="https://miklosme.github.io/cactusquid/">▶ Play all 39 games in your browser ◀</a>
+</h2>
+
 <p align="center">
-  <img src="site/public/thumbs/arcade1.png" width="156" alt="Cactus Arcade" title="Cactus Arcade" />
-  <img src="site/public/thumbs/arcade2.png" width="156" alt="Cactus Arcade II" title="Cactus Arcade II" />
-  <img src="site/public/thumbs/norrland.png" width="156" alt="Norrland" title="Norrland" />
-  <img src="site/public/thumbs/fwa.png" width="156" alt="Keyboard Drumset Fucking Werewolf" title="Keyboard Drumset Fucking Werewolf" />
-  <img src="site/public/thumbs/medicals.png" width="156" alt="Mondo Medicals" title="Mondo Medicals" /><br />
-  <img src="site/public/thumbs/mondoagency.png" width="156" alt="Mondo Agency" title="Mondo Agency" />
-  <img src="site/public/thumbs/cleanasia.png" width="156" alt="Clean Asia!" title="Clean Asia!" />
-  <img src="site/public/thumbs/akuchizoku.png" width="156" alt="Akuchizoku" title="Akuchizoku" />
-  <img src="site/public/thumbs/adnauseam2.png" width="156" alt="Ad Nauseam 2" title="Ad Nauseam 2" />
-  <img src="site/public/thumbs/pingpong.png" width="156" alt="Ping Pong" title="Ping Pong" /><br />
-  <img src="site/public/thumbs/protoganda.png" width="156" alt="Protoganda: Strings" title="Protoganda: Strings" />
-  <img src="site/public/thumbs/shotgunninja.png" width="156" alt="Shotgun Ninja" title="Shotgun Ninja" />
-  <img src="site/public/thumbs/psychosomnium.png" width="156" alt="Psychosomnium" title="Psychosomnium" />
-  <img src="site/public/thumbs/illegalcommunication.png" width="156" alt="Illegal Communication" title="Illegal Communication" />
-  <img src="site/public/thumbs/infinity.png" width="156" alt="This is Infinity" title="This is Infinity" /><br />
-  <img src="site/public/thumbs/xoldiers.png" width="156" alt="xOLDIERS" title="xOLDIERS" />
-  <img src="site/public/thumbs/seizuredome.png" width="156" alt="Seizuredome" title="Seizuredome" />
-  <img src="site/public/thumbs/twa.png" width="156" alt="Ted's Wet Adventure" title="Ted's Wet Adventure" />
-  <img src="site/public/thumbs/gcttc.png" width="156" alt="God Came to the Cave" title="God Came to the Cave" />
-  <img src="site/public/thumbs/hotthrottle.png" width="156" alt="Hot Throttle" title="Hot Throttle" />
+  <a href="https://miklosme.github.io/cactusquid/cactus-arcade/"><img src="site/public/thumbs/arcade1.png" width="156" alt="Cactus Arcade" title="Cactus Arcade" /></a>
+  <a href="https://miklosme.github.io/cactusquid/cactus-arcade-ii/"><img src="site/public/thumbs/arcade2.png" width="156" alt="Cactus Arcade II" title="Cactus Arcade II" /></a>
+  <a href="https://miklosme.github.io/cactusquid/norrland/"><img src="site/public/thumbs/norrland.png" width="156" alt="Norrland" title="Norrland" /></a>
+  <a href="https://miklosme.github.io/cactusquid/keyboard-drumset-fucking-werewolf/"><img src="site/public/thumbs/fwa.png" width="156" alt="Keyboard Drumset Fucking Werewolf" title="Keyboard Drumset Fucking Werewolf" /></a>
+  <a href="https://miklosme.github.io/cactusquid/mondo-medicals/"><img src="site/public/thumbs/medicals.png" width="156" alt="Mondo Medicals" title="Mondo Medicals" /></a><br />
+  <a href="https://miklosme.github.io/cactusquid/mondo-agency/"><img src="site/public/thumbs/mondoagency.png" width="156" alt="Mondo Agency" title="Mondo Agency" /></a>
+  <a href="https://miklosme.github.io/cactusquid/clean-asia/"><img src="site/public/thumbs/cleanasia.png" width="156" alt="Clean Asia!" title="Clean Asia!" /></a>
+  <a href="https://miklosme.github.io/cactusquid/akuchizoku/"><img src="site/public/thumbs/akuchizoku.png" width="156" alt="Akuchizoku" title="Akuchizoku" /></a>
+  <a href="https://miklosme.github.io/cactusquid/ad-nauseam-2/"><img src="site/public/thumbs/adnauseam2.png" width="156" alt="Ad Nauseam 2" title="Ad Nauseam 2" /></a>
+  <a href="https://miklosme.github.io/cactusquid/ping-pong/"><img src="site/public/thumbs/pingpong.png" width="156" alt="Ping Pong" title="Ping Pong" /></a><br />
+  <a href="https://miklosme.github.io/cactusquid/protoganda-strings/"><img src="site/public/thumbs/protoganda.png" width="156" alt="Protoganda: Strings" title="Protoganda: Strings" /></a>
+  <a href="https://miklosme.github.io/cactusquid/shotgun-ninja/"><img src="site/public/thumbs/shotgunninja.png" width="156" alt="Shotgun Ninja" title="Shotgun Ninja" /></a>
+  <a href="https://miklosme.github.io/cactusquid/psychosomnium/"><img src="site/public/thumbs/psychosomnium.png" width="156" alt="Psychosomnium" title="Psychosomnium" /></a>
+  <a href="https://miklosme.github.io/cactusquid/illegal-communication/"><img src="site/public/thumbs/illegalcommunication.png" width="156" alt="Illegal Communication" title="Illegal Communication" /></a>
+  <a href="https://miklosme.github.io/cactusquid/this-is-infinity/"><img src="site/public/thumbs/infinity.png" width="156" alt="This is Infinity" title="This is Infinity" /></a><br />
+  <a href="https://miklosme.github.io/cactusquid/xoldiers/"><img src="site/public/thumbs/xoldiers.png" width="156" alt="xOLDIERS" title="xOLDIERS" /></a>
+  <a href="https://miklosme.github.io/cactusquid/seizuredome/"><img src="site/public/thumbs/seizuredome.png" width="156" alt="Seizuredome" title="Seizuredome" /></a>
+  <a href="https://miklosme.github.io/cactusquid/ted-s-wet-adventure/"><img src="site/public/thumbs/twa.png" width="156" alt="Ted's Wet Adventure" title="Ted's Wet Adventure" /></a>
+  <a href="https://miklosme.github.io/cactusquid/god-came-to-the-cave/"><img src="site/public/thumbs/gcttc.png" width="156" alt="God Came to the Cave" title="God Came to the Cave" /></a>
+  <a href="https://miklosme.github.io/cactusquid/hot-throttle/"><img src="site/public/thumbs/hotthrottle.png" width="156" alt="Hot Throttle" title="Hot Throttle" /></a>
 </p>
 
 ## How it works
