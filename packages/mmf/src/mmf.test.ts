@@ -675,13 +675,18 @@ describe("MMF2 events, scoping, loops, groups, and NotAlways", () => {
 
     const rt = new MmfRuntime(game, { seed: 1 });
     expect(rt.frame).toBe(0);
-    rt.step([13]); // rising edge -> NextFrame -> frame 1
+    rt.step([13]); // rising edge -> queues NextFrame, presents departing Frame 0
+    expect(rt.frame).toBe(0);
+    expect(rt.ended).toBe(false);
+    rt.step([13]); // transitions to Frame 1 while 13 is still held (NOT a rising edge -> stays in Frame 1!)
     expect(rt.frame).toBe(1);
     expect(rt.ended).toBe(false);
-    rt.step([13]); // still held -> NOT a rising edge -> stays in frame 1!
+    rt.step([13]); // still held -> stays in Frame 1
     expect(rt.frame).toBe(1);
     rt.step([]); // release
-    rt.step([13]); // rising edge -> NextFrame past last frame -> ended!
+    rt.step([13]); // rising edge -> queues NextFrame past last frame, presents Frame 1's final step
+    expect(rt.ended).toBe(false);
+    rt.step([]); // applies NextFrame past last frame -> ended!
     expect(rt.ended).toBe(true);
   });
 });
@@ -871,12 +876,16 @@ describe("MMF2 collisions, animations, rendering, and audio", () => {
       });
 
     const rtPersist = new MmfRuntime(mkAudioGame(true), { seed: 1, audio: audioPersist });
-    rtPersist.step([]);
+    rtPersist.step([]); // Frame 0 StartOfFrame plays bgm and queues NextFrame
+    expect(rtPersist.frame).toBe(0);
+    rtPersist.step([]); // Transitions to Frame 1
     expect(rtPersist.frame).toBe(1);
     expect(audioPersist.calls.some((c) => c.kind === "stopAll")).toBe(false);
 
     const audioStop = new RecordingAudioPort();
     const rtStop = new MmfRuntime(mkAudioGame(false), { seed: 1, audio: audioStop });
+    rtStop.step([]);
+    expect(rtStop.frame).toBe(0);
     rtStop.step([]);
     expect(rtStop.frame).toBe(1);
     expect(audioStop.calls.some((c) => c.kind === "stopAll")).toBe(true);

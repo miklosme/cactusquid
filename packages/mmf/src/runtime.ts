@@ -1,5 +1,6 @@
 import { silentMmfAudio, type ChannelState, type MmfAudioPort } from "./audio.ts";
 import { MaskCache } from "./collision.ts";
+import { NotImplemented } from "./errors.ts";
 import { EventEngine, supportsAction, supportsCondition, type EventHost } from "./events.ts";
 import { supportsExpressionToken } from "./expressions.ts";
 import {
@@ -58,6 +59,12 @@ type PendingTransition =
   | { kind: "restartApp" }
   | { kind: "endApp" };
 
+/** Window-inactivation and playfield-kill margins (Chowdren `base/common.cpp:636-639`). */
+const INACTIVE_X = 64;
+const INACTIVE_Y = 16;
+const KILL_X = 480;
+const KILL_Y = 300;
+
 /** Headless Clickteam Multimedia Fusion 2 runtime. */
 export class MmfRuntime {
   readonly game: MmfGameData;
@@ -81,6 +88,8 @@ export class MmfRuntime {
   private initialInstances: MmfInstance[] = [];
   private allInstances: MmfInstance[] = [];
   private instancesByOi = new Map<number, MmfInstance[]>();
+  private sleepingOis = new Set<number>();
+  private killingOis = new Set<number>();
   private eventEngine!: EventEngine;
   private frameStartInstanceId = 1;
   private nextInstanceId = 1;
@@ -168,10 +177,10 @@ export class MmfRuntime {
     this.cameraX = 0;
     this.cameraY = 0;
     this.frameSteps = 0;
-    this.keysPressed?.clear();
     this.initialInstances = [];
     this.allInstances = [];
     this.instancesByOi = new Map();
+    this.computeSleepPolicy(frameData);
     this.layers = frameData.layers.map((l) => new MmfLayer(l));
     if (this.layers.length === 0) {
       this.layers.push(
@@ -190,9 +199,17 @@ export class MmfRuntime {
 
     // Create instances in exact recorded order (not handle order).
     for (const instDef of frameData.instances) {
-      if (instDef.parentType !== 0) continue;
+      if (instDef.parentType !== 0) {
+        throw new NotImplemented(
+          `Frame ${index} instance handle=${instDef.handle} (objectInfo=${instDef.objectInfo}) has unsupported parentType ${instDef.parentType}`,
+        );
+      }
       const objDef = this.game.objects.get(instDef.objectInfo);
-      if (!objDef) continue;
+      if (!objDef) {
+        throw new NotImplemented(
+          `Frame ${index} instance handle=${instDef.handle} references missing objectInfo ${instDef.objectInfo}`,
+        );
+      }
       const layerIdx = Math.max(0, Math.min(instDef.layer, this.layers.length - 1));
       const inst = new MmfInstance(
         this.nextInstanceId++,
@@ -271,6 +288,71 @@ export class MmfRuntime {
     this.eventEngine = new EventEngine(frameData, host);
   }
 
+  /**
+   * Computes which object handles can sleep (`has_sleep`) and auto-destroy outside the
+   * playfield (`has_kill`) for `frameData`.
+   * Matches Chowdren `chowdren/writers/objects/__init__.py:71-91` and
+   * `chowdren/writers/events/system.py:471-528,1008-1018`:
+   *   - Only objects with `canSleep` (`preferences.Sleep` / `OEPREFS_SLEEP`) can sleep.
+   *   - If `ManualSleep`: sleeps iff `!NeverSleep`.
+   *   - If `!ManualSleep` (Automatic): sleeps iff the object has no collision/playfield-border
+   *     events in this frame (`IsOverlapping`, `OnCollision`, `LeavingPlayfield`,
+   *     `EnteringPlayfield`, or `IsOverlappingBackground`/`OnBackgroundCollision` when
+   *     `TotalCollisionMask` is set). Qualifiers resolve to all member object handles.
+   *   - `hasKill` iff `canKill` (`preferences.Kill`), `hasSleep`, and `!NeverKill`.
+   */
+  private computeSleepPolicy(frameData: MmfFrameData): void {
+    this.sleepingOis = new Set();
+    this.killingOis = new Set();
+
+    const qualMembers = new Map<number, number[]>();
+    for (const q of frameData.qualifiers) {
+      qualMembers.set(q.objectInfo, q.members);
+    }
+    const resolve = (oi: number): number[] => qualMembers.get(oi) ?? [oi];
+
+    const totalCollisionMask = frameData.totalCollisionMask ?? true;
+    const collisionOis = new Set<number>();
+    for (const group of frameData.eventGroups) {
+      for (const cond of group.conditions) {
+        if (cond.objectType < 0) continue;
+        if (cond.num === -4 || cond.name === "IsOverlapping" || cond.name === "OnCollision") {
+          for (const h of resolve(cond.objectInfo)) collisionOis.add(h);
+          for (const p of cond.parameters) {
+            if (p.code === 1) {
+              for (const h of resolve(p.objectInfo)) collisionOis.add(h);
+            }
+          }
+        } else if (
+          totalCollisionMask &&
+          (cond.num === -23 ||
+            cond.num === -14 ||
+            cond.name === "IsOverlappingBackground" ||
+            cond.name === "OnBackgroundCollision")
+        ) {
+          for (const h of resolve(cond.objectInfo)) collisionOis.add(h);
+        } else if (cond.name === "LeavingPlayfield" || cond.name === "EnteringPlayfield") {
+          for (const h of resolve(cond.objectInfo)) collisionOis.add(h);
+        }
+      }
+    }
+
+    for (const objDef of this.game.objects.values()) {
+      if (objDef.objectType === OBJ_TYPE.QUICK_BACKDROP || objDef.objectType === OBJ_TYPE.BACKDROP) {
+        continue;
+      }
+      const canSleep = objDef.canSleep ?? objDef.objectType === OBJ_TYPE.ACTIVE;
+      if (!canSleep) continue;
+      const hasSleep = objDef.manualSleep ? !objDef.neverSleep : !collisionOis.has(objDef.handle);
+      if (!hasSleep) continue;
+      this.sleepingOis.add(objDef.handle);
+      const canKill = objDef.canKill ?? objDef.objectType === OBJ_TYPE.ACTIVE;
+      if (canKill && !objDef.neverKill) {
+        this.killingOis.add(objDef.handle);
+      }
+    }
+  }
+
   private destroyInstance(inst: MmfInstance): void {
     if (inst.destroyed) return;
     inst.destroyed = true;
@@ -295,34 +377,55 @@ export class MmfRuntime {
   /**
    * Executes one fixed step of the MMF2 game loop with the given Windows VK codes held down.
    *
-   * Step and frame-transition order (established from Anaconda, Chowdren, and original captures):
+   * Step and frame-transition order (established from Chowdren, Anaconda, and original captures):
    *   1. Input sampling: roll `keysDown` into `prevKeysDown` and record the step's held keys so
    *      `KeyPressed` fires on rising edges (or on the explicit `pressed` edges a host passes)
    *      (Chowdren `base/run.cpp:616-625` `GameManager::update`, `InputList::update`).
-   *   2. Active animations: advance every live Active's animation counter before events on every
-   *      step including the frame's first step (`frameSteps === 0`), using strict `counter > 100`
-   *      with `counter` preserved across `ForceAnimation` and across finite animation completion
-   *      (Anaconda `mmfparser/player/main.pyx:454-464`, `objects/active.pyx:116-142,438-445`;
-   *       Chowdren `base/common.cpp:1284-1311` `Frame::update`, `base/objects/active.cpp:61-78,245-274`;
-   *       confirmed by `vaud/motion-run-walk-scroll` and `vaud/motion-jump`: walk pose onset
-   *       `1,2,2,2,2,2` with footsteps at t=2,8,14 and Active 5/15 cadences 10/4 from step 1).
-   *   3. Event pass: on the frame's first step, run `StartOfFrame` events before regular events;
-   *      then evaluate regular event groups top-to-bottom. Frame-change actions (`NextFrame`,
-   *      `RestartApplication`, `EndApplication`) defer until the pass finishes
-   *      (Anaconda `main.pyx:293-298,469`, `event/player.pyx:430-455`;
-   *       Chowdren `base/common.cpp:1295-1320`, `chowdren/writers/events/system.py:1709-1747`).
-   *   4. Frame transitions before presenting: if `EndApplication` was requested, stop audio and
-   *      mark ended. If `NextFrame` or `RestartApplication` was requested, tear down the old frame
-   *      (on `RestartApplication`, unconditionally stop all samples even when `SamplesOverFrames`
-   *      is set and reset channel volumes to 100 and `frameRate` to the app default, per Chowdren
-   *      `base/run.cpp:405-416` and Anaconda `mmfparser/player/media.py:125-127,217-220`; on
-   *      `NextFrame`, stop samples only when `!samplesOverFrames`, per `run.cpp:398-400` and
-   *      `main.pyx:320-321`), load the destination frame, consume rising-edge key presses from the
-   *      departing frame (keeping held keys down), and immediately run steps 2–3 (`StartOfFrame`
-   *      and the first event pass) for the destination frame so `screenshot()` / presentation never
-   *      shows an uninitialized frame (Chowdren `base/run.cpp:231-266,712-734`; Anaconda
-   *      `main.pyx:293-360,460-482`; confirmed by `vaud`/`billy`/`indiegamer` captures going
-   *      directly from the intro flash to the finished Room 1).
+   *   2. Pending frame transition (from the PREVIOUS step's event pass): both Chowdren and
+   *      Anaconda agree that on the step whose event pass requests `NextFrame` or
+   *      `RestartApplication`, a picture of the departing frame IS drawn before the new frame
+   *      loads, and the destination frame loads and runs its first pass on the NEXT step:
+   *      - Chowdren: `NextFrame` sets `next_frame = index + 1` (`writers/events/system.py:1709-1747`)
+   *        and `RestartApplication` sets `next_frame = -2` (`base/common.cpp:1079-1082`) during
+   *        `Frame::update()` (`base/common.cpp:1314`). `Frame::update()` returns `!has_quit` =
+   *        `true` (`base/common.cpp:1322`), `GameManager::update_frame()` returns `1`
+   *        (`base/run.cpp:263-266`), and `GameManager::update()` calls `draw()` on the departing
+   *        frame (`base/run.cpp:712-734`). At the start of the NEXT `update_frame()`, lines
+   *        `231-235` see `frame->next_frame != -1`, call `set_frame(frame->next_frame)`
+   *        (`base/run.cpp:389-428`), and fall through to line `263` (`frame->update()`, running
+   *        `init()`, `update_objects()`, `on_start()`, `handle_events()`, `update_display_center()`),
+   *        then `draw()` presents the finished first picture of the new frame.
+   *      - Anaconda: `NextFrame` (`actions/application.py:35-39`) and `RestartApplication`
+   *        (`actions/application.py:29-33`, `main.pyx:356-359`) call `set_frame(index)`, which
+   *        defers the switch via `clock.schedule_once(self._update_now, 0, index)` and returns
+   *        without detaching `eventPlayer` (`main.pyx:293-298`). `GamePlayer.update()` completes
+   *        `eventPlayer.loop()` (`main.pyx:469`), sees `not eventPlayer.detached` (`472`) and
+   *        `not self.finished` (`476`), and calls `self.draw(); window.flip()` (`481-482`) on the
+   *        departing frame. `_update_now` (`287-288`) then calls `set_frame(index, forced=True)`
+   *        before the next `update()` runs the new frame's `StartOfFrame` + event pass + `draw()`.
+   *      On `RestartApplication`, unconditionally stop all samples even when `SamplesOverFrames`
+   *      is set and reset channel volumes to 100 and `frameRate` to the app default (Chowdren
+   *      `base/run.cpp:405-416`, Anaconda `mmfparser/player/media.py:125-127,217-220`); on
+   *      `NextFrame`, stop samples only when `!samplesOverFrames` (`run.cpp:398-400`,
+   *      `main.pyx:320-321`). If `NextFrame` advances past the last frame, mark `ended` and stop
+   *      audio without presenting a new frame (`main.pyx:325-329`).
+   *   3. Sleep/kill check and Active animations: before events on every step including the
+   *      frame's first step (`frameSteps === 0`), evaluate window inactivation (`INACTIVE_X=64`,
+   *      `INACTIVE_Y=16`, clamped to `KILL_X=480`/`KILL_Y=300` at frame edges, Chowdren
+   *      `base/common.cpp:636-690,2271-2303`) for sleep-eligible objects (`converter.py:847-864`).
+   *      Sleeping objects skip `updateAnimation()` (and movements) and resume seamlessly on the
+   *      step they re-enter the inactive box. Awake Actives advance their animation counter using
+   *      strict `counter > 100` with `counter` preserved across `ForceAnimation` and across finite
+   *      completion (Chowdren `base/common.cpp:1284-1311`, `base/objects/active.cpp:61-78,225-274`;
+   *      confirmed by `vaud/motion-run-walk-scroll`, `vaud/motion-jump`, and `vaud-r4/`).
+   *   4. Event pass: on the frame's first step, run `StartOfFrame` events before regular events;
+   *      then evaluate regular event groups top-to-bottom. Frame-change actions defer until the
+   *      pass finishes.
+   *   5. Immediate quit on `EndApplication`: both Chowdren (`base/common.cpp:1322`,
+   *      `base/run.cpp:264-266,723-724`) and Anaconda (`main.pyx:366-375,476-482`) terminate on
+   *      the step `EndApplication` ran without drawing the departing step. `NextFrame` and
+   *      `RestartApplication` remain queued in `pendingTransition` so this step's picture of the
+   *      departing frame is presented and step 2 of the next `step()` loads the destination frame.
    */
   step(keys: readonly number[], pressed?: readonly number[]): void {
     if (this.ended) return;
@@ -330,33 +433,23 @@ export class MmfRuntime {
     this.prevKeysDown = this.keysDown;
     this.keysDown = new Set(keys);
     this.keysPressed = pressed ? new Set(pressed) : null;
-    this.pendingTransition = { kind: "none" };
+
+    const pending = this.takePendingTransition();
+    if (pending.kind === "restartApp") {
+      this.resetApplicationForRestart();
+      this.loadFrame(0);
+    } else if (pending.kind === "nextFrame") {
+      if (!this.game.samplesOverFrames) this.stopAllAudio();
+      this.loadFrame(this.frameIndex + 1);
+    }
+    if (this.ended) return;
 
     this.runFrameStep();
 
-    // Apply deferred frame transition or termination and initialize the new frame before returning.
-    const maxChainedTransitions = 16;
-    for (let chain = 0; chain < maxChainedTransitions; chain++) {
-      const trans = this.takePendingTransition();
-      if (trans.kind === "none") break;
-      if (trans.kind === "endApp") {
-        this.ended = true;
-        this.stopAllAudio();
-        break;
-      }
-      if (trans.kind === "restartApp") {
-        this.resetApplicationForRestart();
-        this.loadFrame(0);
-      } else if (trans.kind === "nextFrame") {
-        if (!this.game.samplesOverFrames) this.stopAllAudio();
-        this.loadFrame(this.frameIndex + 1);
-      }
-      if (this.ended) break;
-
-      // Keys that triggered the transition remain held (KeyDown) but are not fresh KeyPressed
-      // rising edges in the newly loaded frame.
-      this.prevKeysDown = new Set(this.keysDown);
-      this.runFrameStep();
+    if (this.pendingTransition.kind === "endApp") {
+      this.pendingTransition = { kind: "none" };
+      this.ended = true;
+      this.stopAllAudio();
     }
   }
 
@@ -366,10 +459,72 @@ export class MmfRuntime {
       ? this.currentFrame.movementTimerBase / (this.frameRate || 60)
       : 1.0;
 
+    // Inactive/kill box in frame coordinates (Chowdren base/common.cpp:636-690).
+    const viewW = Math.min(this.currentFrame.width, this.game.windowWidth);
+    const viewH = Math.min(this.currentFrame.height, this.game.windowHeight);
+    const vw = this.currentFrame.virtualWidth;
+    const vh = this.currentFrame.virtualHeight;
+    let baseX1 = this.cameraX - INACTIVE_X;
+    if (baseX1 < 0) baseX1 = -KILL_X;
+    let baseX2 = this.cameraX + viewW + INACTIVE_X;
+    if (baseX2 > vw) baseX2 = vw + KILL_X;
+    let baseY1 = this.cameraY - INACTIVE_Y;
+    if (baseY1 < 0) baseY1 = -KILL_Y;
+    let baseY2 = this.cameraY + viewH + INACTIVE_Y;
+    if (baseY2 > vh) baseY2 = vh + KILL_Y;
+
+    const toKill: MmfInstance[] = [];
     for (const inst of this.allInstances) {
-      if (!inst.destroyed && inst.active) {
+      if (inst.destroyed) continue;
+      if (this.sleepingOis.has(inst.objectInfo)) {
+        const layer = this.layers[inst.layerIndex];
+        let offX: number;
+        let offY: number;
+        if (inst.followFrame) {
+          offX = this.cameraX - Math.trunc(this.cameraX * (layer?.xCoefficient ?? 1));
+          offY = this.cameraY - Math.trunc(this.cameraY * (layer?.yCoefficient ?? 1));
+        } else {
+          // ScrollingIndependent instances keep screen-relative coordinates in this runtime.
+          offX = this.cameraX;
+          offY = this.cameraY;
+        }
+        const ix1 = baseX1 - offX;
+        const ix2 = baseX2 - offX;
+        const iy1 = baseY1 - offY;
+        const iy2 = baseY2 - offY;
+        const b = inst.getBounds();
+        const inInactive = b.x1 <= ix2 && b.y1 <= iy2 && b.x2 >= ix1 && b.y2 >= iy1;
+
+        if (this.killingOis.has(inst.objectInfo)) {
+          // Chowdren FrameObject::update_kill (base/common.cpp:2282-2303).
+          if (inst.inactive) {
+            if (inInactive) inst.inactive = false;
+          } else if (!inInactive) {
+            inst.inactive = true;
+            const kx1 = -KILL_X - offX;
+            const kx2 = vw + KILL_X - offX;
+            const ky1 = -KILL_Y - offY;
+            const ky2 = vh + KILL_Y - offY;
+            const inKill = b.x1 <= kx2 && b.y1 <= ky2 && b.x2 >= kx1 && b.y2 >= ky1;
+            if (!inKill) {
+              toKill.push(inst);
+              continue;
+            }
+          }
+        } else {
+          // Chowdren FrameObject::update_inactive (base/common.cpp:2271-2280).
+          inst.inactive = !inInactive;
+        }
+
+        if (inst.inactive) continue;
+      }
+
+      if (inst.active) {
         inst.updateAnimation(timerMul);
       }
+    }
+    for (const inst of toKill) {
+      this.destroyInstance(inst);
     }
 
     this.eventEngine.step();

@@ -106,6 +106,8 @@ export class MmfInstance {
   visible: boolean;
   readonly followFrame: boolean;
   destroyed = false;
+  /** True while this instance is sleeping (outside the window inactive box). */
+  inactive = false;
 
   readonly alterableValues: MmfValue[];
   readonly flags: boolean[];
@@ -378,14 +380,30 @@ export class MmfInstance {
 
   /**
    * Advances Active animation counter and frame index for one step.
-   * Matches mmfparser/player/objects/active.pyx:438-446 & Chowdren active.cpp:233-274:
-   * advances while `counter > 100`, and returns without overwriting `a.counter` when a
-   * finite animation finishes (`loopsLeft` reaches 0), preserving the pre-overflow counter
-   * for any subsequent `ForceAnimation`.
+   * Matches Chowdren `base/objects/active.cpp:225-274` (and `vaud/motion-jump/frame_028.png`):
+   *   - If a previously forced finite animation completed on the prior step (`forcedAnimation === -1`
+   *     while `currentAnimIndex !== oldAnimation`), reverts to `oldAnimation` frame 0 before advancing
+   *     (holding the finished forced animation's last frame for one step, per `active.cpp:227-231,260-268`;
+   *      note Anaconda `active.pyx:450-462` reverts synchronously inside `animation_ended()`).
+   *   - Advances while `counter > 100`, and returns without overwriting `a.counter` when a
+   *     finite animation finishes (`loopsLeft` reaches 0), preserving the pre-overflow counter
+   *     for any subsequent `ForceAnimation`.
    */
   updateAnimation(timerMul: number): void {
     const a = this.active;
-    if (!a || a.stopped || !a.currentDir || a.currentDir.frames.length === 0) return;
+    if (!a) return;
+    if (a.forcedAnimation === -1 && a.currentAnimIndex !== a.oldAnimation) {
+      const prev = this.resolveAnimation(a.oldAnimation);
+      if (prev) {
+        a.currentAnimIndex = prev.index;
+        a.currentAnim = prev;
+        const dirData = prev.closestDirections[a.direction & 31] ?? null;
+        a.currentDir = dirData;
+        a.loopsLeft = dirData ? (dirData.repeat === 0 ? -1 : dirData.repeat) : 0;
+        a.frameIndex = 0;
+      }
+    }
+    if (a.stopped || !a.currentDir || a.currentDir.frames.length === 0) return;
     if (a.loopsLeft === 0) return;
     const speed = a.currentDir.minSpeed === a.currentDir.maxSpeed
       ? a.currentDir.minSpeed
@@ -398,18 +416,8 @@ export class MmfInstance {
         if (a.loopsLeft > 0) a.loopsLeft -= 1;
         if (a.loopsLeft === 0) {
           a.frameIndex = a.currentDir.frames.length - 1;
-          // Non-Stopped forced animation reverts to oldAnimation on completion.
-          if (a.forcedAnimation !== -1 && a.currentAnimIndex !== a.oldAnimation) {
+          if (a.forcedAnimation !== -1) {
             a.forcedAnimation = -1;
-            const prev = this.resolveAnimation(a.oldAnimation);
-            if (prev) {
-              a.currentAnimIndex = prev.index;
-              a.currentAnim = prev;
-              const dirData = prev.closestDirections[a.direction & 31] ?? null;
-              a.currentDir = dirData;
-              a.loopsLeft = dirData ? (dirData.repeat === 0 ? -1 : dirData.repeat) : 0;
-              a.frameIndex = 0;
-            }
           }
           return;
         }
@@ -417,6 +425,46 @@ export class MmfInstance {
       }
     }
     a.counter = counter;
+  }
+
+  /** Returns the instance's axis-aligned bounding box in its own coordinate space for sleep/kill checks. */
+  getBounds(): { x1: number; y1: number; x2: number; y2: number } {
+    if (this.def.objectType === OBJ_TYPE.ACTIVE) {
+      const img = this.getCurrentImage();
+      if (!img) return { x1: this.x, y1: this.y, x2: this.x, y2: this.y };
+      const x1 = this.x - img.xHotspot;
+      const y1 = this.y - img.yHotspot;
+      return { x1, y1, x2: x1 + img.width, y2: y1 + img.height };
+    }
+    if (this.def.extensionName === "txtblt" && this.def.txtblt) {
+      return {
+        x1: this.x,
+        y1: this.y,
+        x2: this.x + this.def.txtblt.width,
+        y2: this.y + this.def.txtblt.height,
+      };
+    }
+    if (this.def.objectType === OBJ_TYPE.TEXT && this.def.text) {
+      return {
+        x1: this.x,
+        y1: this.y,
+        x2: this.x + this.def.text.width,
+        y2: this.y + this.def.text.height,
+      };
+    }
+    if (this.def.objectType === OBJ_TYPE.COUNTER && this.def.counter) {
+      if (this.def.counter.displayType === COUNTER_DISPLAY.NUMBERS) {
+        const shape = this.getCollisionShape();
+        if (shape) return { x1: shape.x1, y1: shape.y1, x2: shape.x2, y2: shape.y2 };
+      }
+      return {
+        x1: this.x,
+        y1: this.y,
+        x2: this.x + this.def.counter.width,
+        y2: this.y + this.def.counter.height,
+      };
+    }
+    return { x1: this.x, y1: this.y, x2: this.x, y2: this.y };
   }
 
   /** Builds the current world-space collision shape for this instance. */

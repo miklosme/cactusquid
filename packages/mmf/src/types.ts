@@ -222,6 +222,11 @@ export interface MmfObjectDef {
   visibleAtStart: boolean;
   scrollingIndependent: boolean;
   collisionBox: boolean;
+  neverSleep?: boolean;
+  manualSleep?: boolean;
+  neverKill?: boolean;
+  canSleep?: boolean;
+  canKill?: boolean;
   qualifiers: number[];
   movements: MmfMovementDef[];
   alterableValues: number[];
@@ -344,6 +349,7 @@ export interface MmfFrameData {
   backgroundColor: [number, number, number];
   timedMovements: boolean;
   movementTimerBase: number;
+  totalCollisionMask?: boolean;
   layers: MmfLayerDef[];
   instances: MmfFrameInstanceDef[];
   qualifiers: MmfQualifierDef[];

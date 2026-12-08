@@ -239,6 +239,7 @@ function parseObject(raw: Record<string, unknown>): MmfObjectDef {
   const props = (raw.properties ?? {}) as Record<string, unknown>;
   const flags = (props.flags ?? {}) as Record<string, unknown>;
   const newFlags = (props.new_flags ?? {}) as Record<string, unknown>;
+  const preferences = (props.preferences ?? {}) as Record<string, unknown>;
 
   const qualifiers: number[] = [];
   if (Array.isArray(props.qualifiers)) {
@@ -306,6 +307,11 @@ function parseObject(raw: Record<string, unknown>): MmfObjectDef {
     visibleAtStart: props.new_flags ? Boolean(newFlags.VisibleAtStart) : true,
     scrollingIndependent: Boolean(flags.ScrollingIndependent),
     collisionBox: Boolean(newFlags.CollisionBox),
+    neverSleep: Boolean(flags.NeverSleep),
+    manualSleep: Boolean(flags.ManualSleep),
+    neverKill: Boolean(flags.NeverKill),
+    canSleep: props.preferences ? Boolean(preferences.Sleep) : objectType === 2,
+    canKill: props.preferences ? Boolean(preferences.Kill) : objectType === 2,
     qualifiers,
     movements,
     alterableValues,
@@ -572,6 +578,7 @@ export function parseMmfDump(raw: RawMmfDump): MmfGameData {
       backgroundColor: asRGB(fHeader.background_color),
       timedMovements: Boolean(fFlags.TimedMovements),
       movementTimerBase: Number(frame.movement_timer_base ?? 50),
+      totalCollisionMask: fHeader.flags ? Boolean(fFlags.TotalCollisionMask) : true,
       layers,
       instances,
       qualifiers,

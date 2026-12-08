@@ -30,9 +30,10 @@ function pixelAt(buf: { width: number; data: Uint8Array }, x: number, y: number)
 
 function enterGameFrame(rt: { step(keys: readonly number[]): void; readonly frame: number }): void {
   rt.step([]);
-  rt.step([VK_RETURN]); // Frame 0 -> Frame 1
-  rt.step([]);
-  rt.step([VK_RETURN]); // Frame 1 -> Frame 2
+  rt.step([VK_RETURN]); // Frame 0 queues NextFrame (presents departing Frame 0)
+  rt.step([]); // Enters Frame 1
+  rt.step([VK_RETURN]); // Frame 1 queues NextFrame (presents departing Frame 1)
+  rt.step([]); // Enters Frame 2
   expect(rt.frame).toBe(2);
 }
 
@@ -58,28 +59,33 @@ describe("Dungeon v2.00 headless port", () => {
     expect(pixelAt(shot, 0, 1)).toEqual([0, 117, 0, 255]);
   });
 
-  test("Return advances title -> 25-step flash -> game frame with SamplesOverFrames audio", () => {
+  test("Return advances title -> 26-step flash -> game frame with SamplesOverFrames audio", () => {
     const audio = new RecordingAudioPort();
     const rt = createDungeonRuntime({ seed: 1, audio });
     rt.step([]);
     audio.calls.length = 0;
 
+    // Pressing Return queues NextFrame and presents Frame 0's departing step.
     rt.step([VK_RETURN]);
+    expect(rt.frame).toBe(0);
+
+    // Next step loads Frame 1 and runs its first pass (gameover_0 + die played, Alt A incremented to 1).
+    rt.step([]);
     expect(rt.frame).toBe(1);
     // SamplesOverFrames is enabled: music_0 is NOT stopped on frame transition
     expect(audio.calls.some((c) => c.kind === "stopAll")).toBe(false);
-    // Frame 1's first pass already ran on entry (gameover_0 + die played, Alt A incremented to 1)
     expect(audio.calls.some((c) => c.kind === "play" && c.handle === 4 && c.channel === 1)).toBe(true);
 
     audio.calls.length = 0;
-    let flashSteps = 0;
-    while (rt.frame === 1 && flashSteps < 50) {
+    let flashPictures = 1; // entry step already presented flash picture #1 (Alt A = 1)
+    while (rt.frame === 1 && flashPictures < 50) {
       rt.step([]);
-      flashSteps++;
+      if (rt.frame === 1) flashPictures++;
     }
-    // Frame 1 shows 25 flash pictures (Alt A 1..25); on step 25 Alt A >= 25 triggers NextFrame
-    // and immediately initializes Frame 2 (StartOfFrame starts music_2 handle 8 on ch 32).
-    expect(flashSteps).toBe(25);
+    // Frame 1 presents 26 flash pictures (Alt A 1..26): on step 26 Event #3 sees Alt A >= 25
+    // and queues NextFrame while Event #4 increments Alt A to 26 and presents it; the next step
+    // loads Frame 2 and runs StartOfFrame (starting music_2 handle 8 on ch 32) before presenting.
+    expect(flashPictures).toBe(26);
     expect(rt.frame).toBe(2);
     expect(audio.calls.some((c) => c.kind === "play" && c.handle === 8 && c.channel === 32 && c.loops === 0)).toBe(true);
   });
@@ -205,20 +211,23 @@ describe("Dungeon v2.00 headless port", () => {
     const h1 = createHeadless({ seed: 1 });
     h1.step([]);
     h1.step([VK_RETURN]);
+    h1.step([]);
     expect(h1.frame).toBe(1);
     h1.step([VK_ESCAPE]);
     expect(h1.frame).toBe(1);
     expect(h1.ended).toBe(false);
 
-    // Frame 2: Escape -> RestartApplication -> back to Frame 0
+    // Frame 2: Escape -> RestartApplication -> presents Frame 2's departing step, then enters Frame 0
     const h2 = createHeadless({ seed: 1 });
     enterGameFrame(h2);
     h2.step([]);
     h2.step([VK_ESCAPE]);
+    expect(h2.frame).toBe(2);
+    h2.step([]);
     expect(h2.frame).toBe(0);
     expect(h2.ended).toBe(false);
 
-    // Frame 3 (Ending): Escape ends; Return (NextFrame past last frame) also ends
+    // Frame 3 (Ending): Escape ends immediately; Return (NextFrame past last frame) presents final step then ends
     const full = loadDungeonGameData();
     const endingOnly = { ...full, frames: [full.frames[3]!] };
     const rEsc = new MmfRuntime(endingOnly, { seed: 1 });
@@ -230,6 +239,8 @@ describe("Dungeon v2.00 headless port", () => {
     const rRet = new MmfRuntime(endingOnly, { seed: 1 });
     rRet.step([]);
     rRet.step([VK_RETURN]);
+    expect(rRet.ended).toBe(false);
+    rRet.step([]);
     expect(rRet.ended).toBe(true);
   });
 

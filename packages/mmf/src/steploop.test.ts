@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   MmfRuntime,
+  NotImplemented,
   RecordingAudioPort,
   computeClosestDirections,
   type MmfAction,
@@ -45,6 +46,7 @@ function makeActiveDef(
   handle: number,
   name: string,
   anims: Map<number, { dirs: { dir: number; frames: number[]; speed?: number; repeat?: number; backTo?: number }[] }>,
+  opts: Partial<Pick<MmfObjectDef, "neverSleep" | "manualSleep" | "neverKill" | "canSleep" | "canKill" | "scrollingIndependent">> = {},
 ): MmfObjectDef {
   const animations = new Map();
   for (const [animIdx, cfg] of anims) {
@@ -77,8 +79,13 @@ function makeActiveDef(
     inkEffectParam: 0,
     transparent: true,
     visibleAtStart: true,
-    scrollingIndependent: false,
+    scrollingIndependent: opts.scrollingIndependent ?? false,
     collisionBox: false,
+    neverSleep: opts.neverSleep ?? false,
+    manualSleep: opts.manualSleep ?? false,
+    neverKill: opts.neverKill ?? false,
+    canSleep: opts.canSleep ?? true,
+    canKill: opts.canKill ?? true,
     qualifiers: [],
     movements: [{ type: 0, typeName: "Static", movingAtStart: true, directionAtStart: 0 }],
     alterableValues: [],
@@ -234,6 +241,7 @@ function makeGame(opts: {
     backgroundColor: f.backgroundColor ?? [0, 0, 0],
     timedMovements: f.timedMovements ?? false,
     movementTimerBase: f.movementTimerBase ?? 50,
+    totalCollisionMask: f.totalCollisionMask ?? true,
     layers: f.layers ?? [defaultLayer(0)],
     instances: f.instances ?? [],
     qualifiers: f.qualifiers ?? [],
@@ -260,7 +268,7 @@ function px(buf: { width: number; data: Uint8Array }, x: number, y: number): [nu
 }
 
 describe("MMF2 step loop: frame transitions, input isolation, animation timing, and restart reset", () => {
-  test("frame change runs StartOfFrame and first event pass before screenshot() is presented", () => {
+  test("frame change presents departing frame's last step, then loads and runs StartOfFrame + first pass on next step", () => {
     const audio = new RecordingAudioPort();
     const game = makeGame({
       width: 16,
@@ -283,7 +291,7 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
               conditions: [makeCond(-6, -1, "KeyPressed", { parameters: [{ code: 14, codeName: "KEY", key: 13 }] })],
               actions: [makeAct(-3, 0, "NextFrame")],
             },
-            // Events after NextFrame in the departing frame still execute before the switch.
+            // Events after NextFrame in the departing frame still execute and are drawn on this step.
             {
               identifier: 2,
               conditions: [makeCond(-6, -1, "KeyPressed", { parameters: [{ code: 14, codeName: "KEY", key: 13 }] })],
@@ -291,6 +299,7 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
                 makeAct(-2, 11, "PlayChannelSample", {
                   parameters: [{ code: 6, codeName: "SAMPLE", handle: 1, name: "depart" }, exprParam([intTok(1)])],
                 }),
+                makeAct(-3, 23, "SetFrameBackgroundColor", { parameters: [exprParam([intTok(0x443322)])] }),
               ],
             },
           ],
@@ -328,9 +337,16 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
     const rt = new MmfRuntime(game, { seed: 1, audio });
     rt.step([]);
     expect(rt.frame).toBe(0);
+    expect(px(rt.screenshot(), 0, 0)).toEqual([10, 20, 30, 255]);
 
-    // Pressing Return transitions 0 -> 1, runs remaining Frame 0 events, then initializes Frame 1.
+    // Step asking for NextFrame: remaining Frame 0 events run and Frame 0's final picture is presented.
     rt.step([13]);
+    expect(rt.frame).toBe(0);
+    expect(px(rt.screenshot(), 0, 0)).toEqual([0x22, 0x33, 0x44, 255]);
+    expect(audio.calls.map((c) => (c.kind === "play" ? c.handle : c.kind))).toEqual([1]);
+
+    // Next step: loads Frame 1, runs StartOfFrame + first event pass, and presents the finished Frame 1.
+    rt.step([]);
     expect(rt.frame).toBe(1);
     expect(rt.getLayers()[0]!.visible).toBe(false);
     expect(rt.objects(2)).toEqual([{ x: 4, y: 6 }]);
@@ -364,7 +380,7 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
         {
           instances: [{ handle: 0, objectInfo: 1, x: 0, y: 0, parentType: 0, layer: 0 }],
           eventGroups: [
-            // Must NOT fire when entering Frame 1 via Return!
+            // Must NOT fire when entering Frame 1 while Return is still held!
             {
               identifier: 1,
               conditions: [makeCond(-6, -1, "KeyPressed", { parameters: [{ code: 14, codeName: "KEY", key: 13 }] })],
@@ -390,14 +406,26 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
 
     const rt = new MmfRuntime(game, { seed: 1 });
     rt.step([]);
-    rt.step([13, 39]); // Return transitions 0 -> 1 while Right is held
+    rt.step([13, 39]); // Return requests 0 -> 1; departing Frame 0 is presented
+    expect(rt.frame).toBe(0);
+    rt.step([13, 39]); // Enters Frame 1 with Return & Right still held: KeyPressed(13) false, KeyDown(39) true
     expect(rt.frame).toBe(1);
     expect(rt.objects(1)[0]!.x).toBe(9);
+    rt.step([13, 39]); // Still in Frame 1 (no transition queued)
+    expect(rt.frame).toBe(1);
 
-    // Escape in Frame 1 restarts to Frame 0 without immediately triggering Frame 0's EndApplication.
+    // Escape in Frame 1 requests RestartApplication, presents Frame 1's last step, then enters Frame 0
+    // on the next step without triggering Frame 0's KeyPressed(Escape) -> EndApplication.
+    rt.step([27]);
+    expect(rt.frame).toBe(1);
     rt.step([27]);
     expect(rt.frame).toBe(0);
     expect(rt.ended).toBe(false);
+
+    // Releasing and pressing Escape fresh in Frame 0 triggers EndApplication immediately on that step.
+    rt.step([]);
+    rt.step([27]);
+    expect(rt.ended).toBe(true);
   });
 
   test("animations advance before events on step 1 too, giving exact per-frame durations (10, 4, 2, 1)", () => {
@@ -602,7 +630,9 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
 
     const rt = new MmfRuntime(game, { seed: 1, audio });
     rt.step([]); // Frame 0
-    rt.step([13]); // Frame 0 -> Frame 1
+    rt.step([13]); // Frame 0 requests NextFrame -> presents Frame 0
+    expect(rt.frame).toBe(0);
+    rt.step([]); // Enters Frame 1
     expect(rt.frame).toBe(1);
     expect(rt.frameRate).toBe(10);
     expect(audio.channels.get(1)?.volume).toBe(75);
@@ -610,7 +640,9 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
     expect(audio.channels.get(3)?.volume).toBe(75);
 
     audio.calls.length = 0;
-    rt.step([27]); // RestartApplication -> Frame 0
+    rt.step([27]); // Frame 1 requests RestartApplication -> presents Frame 1
+    expect(rt.frame).toBe(1);
+    rt.step([]); // Restarts to Frame 0
     expect(rt.frame).toBe(0);
     expect(rt.frameRate).toBe(60);
     // stopAll ran unconditionally despite samplesOverFrames=true, BEFORE Frame 0 StartOfFrame played handle 7 & 4.
@@ -625,5 +657,266 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
     expect(audio.channels.get(3)?.handle).toBeNull();
     expect(audio.channels.get(1)?.handle).toBe(4);
     expect(audio.channels.get(32)?.handle).toBe(7);
+  });
+
+  test("R3-A: off-screen sleeping follows ManualSleep/NeverSleep/collision rules, 64x16 margin, wake resume, and event reach", () => {
+    const mkLoop = () =>
+      new Map([[0, { dirs: [{ dir: 0, frames: [0, 1, 2, 3], speed: 50, repeat: 0, backTo: 0 }] }]]);
+    const game = makeGame({
+      width: 320,
+      height: 240,
+      images: [0, 1, 2, 3].map((h) => solidImage(h, 32, 32, [h * 60, 0, 0, 255])),
+      objects: [
+        // #1 Automatic sleep, no collision events -> sleeps outside window +-64x16
+        makeActiveDef(1, "AutoSleeper", mkLoop(), { manualSleep: false, neverSleep: false, neverKill: false }),
+        // #2 ManualSleep=true, NeverSleep=true -> never sleeps
+        makeActiveDef(2, "NeverSleeper", mkLoop(), { manualSleep: true, neverSleep: true, neverKill: true }),
+        // #3 Automatic sleep, referenced by IsOverlapping (via qualifier 32768) -> kept awake!
+        makeActiveDef(3, "ColAutoAwake", mkLoop(), { manualSleep: false, neverSleep: false, neverKill: false }),
+        // #4 ManualSleep=true, NeverSleep=false, ALSO referenced by IsOverlapping -> still sleeps!
+        makeActiveDef(4, "ManualForcedSleep", mkLoop(), { manualSleep: true, neverSleep: false, neverKill: true }),
+        // #5 Target of IsOverlapping
+        makeActiveDef(5, "Probe", mkLoop(), { manualSleep: true, neverSleep: true, neverKill: true }),
+      ],
+      frames: [
+        {
+          width: 3200,
+          height: 240,
+          virtualWidth: 3200,
+          virtualHeight: 240,
+          instances: [
+            // All placed at x=600 (outside room 1 window [0..320] + 64 = 384, inside room 2 [320..640])
+            { handle: 0, objectInfo: 1, x: 600, y: 100, parentType: 0, layer: 0 },
+            { handle: 1, objectInfo: 2, x: 600, y: 100, parentType: 0, layer: 0 },
+            { handle: 2, objectInfo: 3, x: 600, y: 100, parentType: 0, layer: 0 },
+            { handle: 3, objectInfo: 4, x: 600, y: 100, parentType: 0, layer: 0 },
+            { handle: 4, objectInfo: 5, x: 10, y: 100, parentType: 0, layer: 0 },
+          ],
+          qualifiers: [{ objectInfo: 32768, objectType: 2, qualifierId: 0, name: "Group.Q", members: [3] }],
+          eventGroups: [
+            // Reference #3 through qualifier and #4 directly in IsOverlapping
+            {
+              identifier: 1,
+              conditions: [
+                makeCond(2, -4, "IsOverlapping", {
+                  objectInfo: 5,
+                  parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 32768, objectType: 2 }],
+                }),
+              ],
+              actions: [],
+            },
+            {
+              identifier: 2,
+              conditions: [
+                makeCond(2, -4, "IsOverlapping", {
+                  objectInfo: 5,
+                  parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 4, objectType: 2 }],
+                }),
+              ],
+              actions: [],
+            },
+            // Event actions still reach sleeping objects (#1 Alt A increments every step)
+            {
+              identifier: 3,
+              conditions: [makeCond(-1, -1, "Always")],
+              actions: [
+                makeAct(2, 32, "AddToAlterable", {
+                  objectInfo: 1,
+                  parameters: [{ code: 50, codeName: "ALTERABLEVALUE", value: 0 }, exprParam([intTok(1)])],
+                }),
+              ],
+            },
+            // KeyDown(39) scrolls camera to x=320 (window [320..640]); releasing returns to x=0
+            {
+              identifier: 4,
+              conditions: [makeCond(-6, -2, "KeyDown", { parameters: [{ code: 14, codeName: "KEY", key: 39 }] })],
+              actions: [makeAct(-3, 8, "CenterDisplayX", { parameters: [exprParam([intTok(480)])] })],
+            },
+            {
+              identifier: 5,
+              conditions: [
+                makeCond(-6, -2, "KeyDown", {
+                  negated: true,
+                  parameters: [{ code: 14, codeName: "KEY", key: 39 }],
+                }),
+              ],
+              actions: [makeAct(-3, 8, "CenterDisplayX", { parameters: [exprParam([intTok(160)])] })],
+            },
+          ],
+        },
+      ],
+    });
+
+    const rt = new MmfRuntime(game, { seed: 1 });
+    for (let i = 0; i < 6; i++) rt.step([]);
+
+    const autoSleeper = rt.getInstances(1)[0]!;
+    const neverSleeper = rt.getInstances(2)[0]!;
+    const colAutoAwake = rt.getInstances(3)[0]!;
+    const manualForced = rt.getInstances(4)[0]!;
+
+    // #1 and #4 slept through all 6 steps (frameIndex stays 0, counter 0), while #2 and #3 animated.
+    expect(autoSleeper.inactive).toBe(true);
+    expect(autoSleeper.active!.frameIndex).toBe(0);
+    expect(autoSleeper.active!.counter).toBe(0);
+    // Event action still reached sleeping #1 on every step!
+    expect(autoSleeper.getAlterableValue(0).value).toBe(6);
+
+    expect(neverSleeper.inactive).toBe(false);
+    expect(neverSleeper.active!.frameIndex).toBe(2); // 6 steps at speed 50 -> frames 0,0,1,1,2,2
+
+    expect(colAutoAwake.inactive).toBe(false);
+    expect(colAutoAwake.active!.frameIndex).toBe(2);
+
+    expect(manualForced.inactive).toBe(true);
+    expect(manualForced.active!.frameIndex).toBe(0);
+
+    // Scroll camera onto x=600 (Right held): on this step camera updates during events,
+    // so #1 is drawn at frame 0 on entry; on the next step it wakes and resumes animating.
+    rt.step([39]);
+    expect(rt.scrollX).toBe(320);
+    expect(autoSleeper.active!.frameIndex).toBe(0);
+
+    rt.step([39]); // wake step 1: counter 0 -> 50 (frame 0)
+    expect(autoSleeper.inactive).toBe(false);
+    expect(autoSleeper.active!.frameIndex).toBe(0);
+    expect(autoSleeper.active!.counter).toBe(50);
+
+    rt.step([39]); // wake step 2: counter 50 -> 100 (frame 0)
+    rt.step([39]); // wake step 3: counter 150 -> 50 (frame 1)
+    expect(autoSleeper.active!.frameIndex).toBe(1);
+
+    // Scroll away again: #1 goes back to sleep holding frame 1, counter 50, then resumes on return.
+    rt.step([]); // camera snaps back to 0 during events (still awake during top-of-step update -> counter 100)
+    expect(rt.scrollX).toBe(0);
+    expect(autoSleeper.active!.frameIndex).toBe(1);
+    expect(autoSleeper.active!.counter).toBe(100);
+    for (let i = 0; i < 5; i++) rt.step([]);
+    expect(autoSleeper.inactive).toBe(true);
+    expect(autoSleeper.active!.frameIndex).toBe(1);
+    expect(autoSleeper.active!.counter).toBe(100);
+  });
+
+  test("R3-A: auto-kill destroys NeverKill=false objects outside playfield +-480x300, but never kills NeverKill=true", () => {
+    const mkAnim = () => new Map([[0, { dirs: [{ dir: 0, frames: [0, 1], speed: 50, repeat: 0 }] }]]);
+    const game = makeGame({
+      width: 320,
+      height: 240,
+      images: [solidImage(0, 16, 16, [255, 0, 0, 255]), solidImage(1, 16, 16, [0, 255, 0, 255])],
+      objects: [
+        makeActiveDef(1, "Killable", mkAnim(), { manualSleep: false, neverSleep: false, neverKill: false }),
+        makeActiveDef(2, "NoKill", mkAnim(), { manualSleep: false, neverSleep: false, neverKill: true }),
+      ],
+      frames: [
+        {
+          width: 320,
+          height: 240,
+          virtualWidth: 320,
+          virtualHeight: 240,
+          instances: [
+            // Far outside kill box (320 + 480 = 800)
+            { handle: 0, objectInfo: 1, x: 900, y: 100, parentType: 0, layer: 0 },
+            { handle: 1, objectInfo: 2, x: 900, y: 100, parentType: 0, layer: 0 },
+          ],
+        },
+      ],
+    });
+
+    const rt = new MmfRuntime(game, { seed: 1 });
+    rt.step([]);
+    expect(rt.getInstances(1).length).toBe(0);
+    expect(rt.getInstances(2).length).toBe(1);
+    expect(rt.getInstances(2)[0]!.inactive).toBe(true);
+  });
+
+  test("R3-C: loadFrame throws NotImplemented on non-zero parentType or missing objectInfo", () => {
+    const gameBadParent = makeGame({
+      images: [solidImage(0, 4, 4, [255, 255, 255, 255])],
+      objects: [makeActiveDef(1, "A", new Map([[0, { dirs: [{ dir: 0, frames: [0], speed: 50, repeat: 1 }] }]]))],
+      frames: [
+        {
+          instances: [{ handle: 7, objectInfo: 1, x: 0, y: 0, parentType: 2, layer: 0 }],
+        },
+      ],
+    });
+    expect(() => new MmfRuntime(gameBadParent)).toThrow(NotImplemented);
+    expect(() => new MmfRuntime(gameBadParent)).toThrow(/handle=7.*parentType 2/);
+
+    const gameMissingObj = makeGame({
+      frames: [
+        {
+          instances: [{ handle: 12, objectInfo: 99, x: 0, y: 0, parentType: 0, layer: 0 }],
+        },
+      ],
+    });
+    expect(() => new MmfRuntime(gameMissingObj)).toThrow(NotImplemented);
+    expect(() => new MmfRuntime(gameMissingObj)).toThrow(/handle=12.*objectInfo 99/);
+  });
+
+  test("R3-D: forced finite animation holds its last frame for 1 step before reverting to oldAnimation on the next step", () => {
+    const game = makeGame({
+      images: [0, 1, 2].map((h) => solidImage(h, 4, 4, [h * 80, 0, 0, 255])),
+      objects: [
+        makeActiveDef(
+          1,
+          "Actor",
+          new Map([
+            [0, { dirs: [{ dir: 0, frames: [0], speed: 50, repeat: 1 }] }],
+            // Forced finite animation 2: 2 frames, speed 100, repeat 1 (plays once)
+            [2, { dirs: [{ dir: 0, frames: [1, 2], speed: 100, repeat: 1 }] }],
+          ]),
+          { manualSleep: true, neverSleep: true, neverKill: true },
+        ),
+      ],
+      frames: [
+        {
+          timedMovements: false,
+          instances: [{ handle: 0, objectInfo: 1, x: 0, y: 0, parentType: 0, layer: 0 }],
+          eventGroups: [
+            {
+              identifier: 1,
+              conditions: [makeCond(-6, -1, "KeyPressed", { parameters: [{ code: 14, codeName: "KEY", key: 90 }] })],
+              actions: [
+                makeAct(2, 17, "ForceAnimation", {
+                  objectInfo: 1,
+                  parameters: [{ code: 10, codeName: "SHORT", value: 2 }],
+                }),
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const rt = new MmfRuntime(game, { seed: 1 });
+    const inst = rt.getInstances(1)[0]!;
+    // Step 1: Stopped runs (counter 0 -> 50, frame 0); KeyPressed(Z) forces anim 2 frame 0.
+    rt.step([90]);
+    expect(inst.active!.currentAnimIndex).toBe(2);
+    expect(inst.active!.frameIndex).toBe(0);
+    expect(inst.active!.forcedAnimation).toBe(2);
+    expect(inst.active!.counter).toBe(50);
+
+    // Step 2: counter 50 + 100 = 150 > 100 -> counter=50, advances to anim 2 frame 1 (last frame).
+    rt.step([]);
+    expect(inst.active!.currentAnimIndex).toBe(2);
+    expect(inst.active!.frameIndex).toBe(1);
+    expect(inst.active!.forcedAnimation).toBe(2);
+    expect(inst.active!.counter).toBe(50);
+
+    // Step 3: counter 50 + 100 = 150 > 100 -> finishes loop (loopsLeft -> 0).
+    // Per Chowdren active.cpp:260-268, holds anim 2's last frame (frame 1) for this step
+    // and clears forcedAnimation to -1 without overwriting counter (stays 50).
+    rt.step([]);
+    expect(inst.active!.currentAnimIndex).toBe(2);
+    expect(inst.active!.frameIndex).toBe(1);
+    expect(inst.active!.forcedAnimation).toBe(-1);
+    expect(inst.active!.counter).toBe(50);
+
+    // Step 4: top of updateAnimation sees forcedAnimation===-1 && currentAnimIndex!==oldAnimation,
+    // reverts to Stopped (anim 0) frame 0 (Chowdren active.cpp:227-231).
+    rt.step([]);
+    expect(inst.active!.currentAnimIndex).toBe(0);
+    expect(inst.active!.frameIndex).toBe(0);
   });
 });
