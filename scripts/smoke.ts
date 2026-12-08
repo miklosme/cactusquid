@@ -615,11 +615,9 @@ async function waitForLauncherReturn(cdp: Cdp, sessionId: string, exitSteps: Key
   return Number(res?.result?.value ?? 0) === 1;
 }
 
-async function captureTicks(cdp: Cdp, sessionId: string, sampleMs: number): Promise<SampleTick[]> {
-  const res = await cdp.send(
-    "Runtime.evaluate",
-    {
-      expression: `(async () => {
+/** Builds the in-page expression evaluated by `captureTicks` to sample rAF ticks. */
+export function buildCaptureTicksExpression(sampleMs: number): string {
+  return `(async () => {
         const seen = new WeakMap();
         let nextId = 1;
         const idOf = (obj) => {
@@ -655,7 +653,7 @@ async function captureTicks(cdp: Cdp, sessionId: string, sampleMs: number): Prom
               targetSpeed: speed,
               hostMusicHoldMs: typeof stats?.musicHoldMs === "number" ? stats.musicHoldMs : null,
               hostGfxHoldMs: typeof stats?.gfxHoldMs === "number" ? stats.gfxHoldMs : null,
-              musicWaiting: Boolean(gm.music?.isWaiting?.()),
+              musicWaiting: Boolean(gm.music?.isWaiting?.() || gm.audio?.isWaiting?.()),
               gfxSleepWaiting: hasWaitItem || pendingWait > stepBudgetMs + 1,
               errorDialogOpen: activeDialog?.kind === "error" || anyErrorQueued,
               messageDialogOpen: activeDialog?.kind === "message",
@@ -722,7 +720,14 @@ async function captureTicks(cdp: Cdp, sessionId: string, sampleMs: number): Prom
           requestAnimationFrame(onFrame);
         });
         return ticks;
-      })()`,
+      })()`;
+}
+
+async function captureTicks(cdp: Cdp, sessionId: string, sampleMs: number): Promise<SampleTick[]> {
+  const res = await cdp.send(
+    "Runtime.evaluate",
+    {
+      expression: buildCaptureTicksExpression(sampleMs),
       awaitPromise: true,
       returnByValue: true,
     },

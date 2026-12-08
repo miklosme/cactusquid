@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
+  buildCaptureTicksExpression,
   classifyRow,
   FAST_RATIO,
   formatRow,
@@ -365,5 +366,90 @@ describe("smoke instrument row classification, sampling and summary", () => {
   test("site/index.html declares an inline icon link to suppress /favicon.ico 404s", () => {
     const html = readFileSync(join(ROOT, "site", "index.html"), "utf8");
     expect(html).toMatch(/<link\s+rel=["']icon["']\s+href=["']data:/i);
+  });
+
+  test("fallback polling in captureTicks detects MIDI holds via audio.isWaiting() when __gmHostStats is absent", async () => {
+    const runCapture = async (
+      sampleMs: number,
+      onFrameAdvance: (frame: number, gm: { steps: number; midiWaiting: boolean }) => void,
+    ): Promise<SampleTick[]> => {
+      const state = { steps: 10, midiWaiting: true };
+      const canvas = {
+        __gmGame: {
+          room: { speed: 60 },
+          get steps() {
+            return state.steps;
+          },
+          music: { isWaiting: () => false },
+          audio: { isWaiting: () => state.midiWaiting },
+          gfx: { pendingWaitMs: () => 0, queue: { items: [] } },
+          dialogs: { active: null, queue: [] },
+          ended: false,
+        },
+        // Deliberately omit __gmHostStats to exercise the fallback polling path.
+      };
+      let nowMs = 0;
+      let frame = 0;
+      const fakeDocument = { querySelectorAll: () => [canvas] };
+      const fakeGetComputedStyle = () => ({ display: "block" });
+      const fakePerformance = { now: () => nowMs };
+      const fakeRaf = (cb: () => void) => {
+        frame++;
+        nowMs = frame * (1000 / 60);
+        onFrameAdvance(frame, state);
+        queueMicrotask(cb);
+        return frame;
+      };
+      const expr = buildCaptureTicksExpression(sampleMs);
+      const runner = new Function(
+        "document",
+        "getComputedStyle",
+        "performance",
+        "requestAnimationFrame",
+        `return ${expr};`,
+      );
+      return (await runner(fakeDocument, fakeGetComputedStyle, fakePerformance, fakeRaf)) as SampleTick[];
+    };
+
+    // Case 1: full-window MIDI hold (music.isWaiting() === false, audio.isWaiting() === true) -> HELD.
+    const fullHeldTicks = await runCapture(1000, () => {});
+    expect(fullHeldTicks.length).toBeGreaterThan(50);
+    expect(fullHeldTicks.every((t) => t.hostMusicHoldMs === null && t.musicWaiting === true)).toBe(true);
+    const fullSample = integrateSampleTicks(fullHeldTicks);
+    expect(fullSample.musicHoldMs).toBeGreaterThan(950);
+    expect(fullSample.activeMs).toBeLessThan(MIN_ACTIVE_MS);
+    const fullRow = classifyRow({
+      folder: "midi-held",
+      sample: fullSample,
+      threw: false,
+      firstError: null,
+      errorDialogCount: 0,
+      timedOut: false,
+    });
+    expect(fullRow.status).toBe("held");
+    expect(fullRow.held).toBe(true);
+
+    // Case 2: partial MIDI hold (first 1.5 s held by MIDI, next 1.5 s running at 60 fps) -> subtracted, row is ok.
+    const partialTicks = await runCapture(3000, (f, state) => {
+      if (f <= 90) {
+        state.midiWaiting = true;
+      } else {
+        state.midiWaiting = false;
+        state.steps++;
+      }
+    });
+    const partialSample = integrateSampleTicks(partialTicks);
+    expect(partialSample.musicHoldMs).toBeGreaterThan(1400);
+    expect(partialSample.activeMs).toBeGreaterThan(1400);
+    expect(partialSample.ratio).toBeCloseTo(1.0, 1);
+    const partialRow = classifyRow({
+      folder: "midi-partial",
+      sample: partialSample,
+      threw: false,
+      firstError: null,
+      errorDialogCount: 0,
+      timedOut: false,
+    });
+    expect(partialRow.status).toBe("ok");
   });
 });
