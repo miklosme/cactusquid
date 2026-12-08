@@ -178,11 +178,12 @@ export function listenPointer(
     // A button pressed or released while another is held arrives as a `pointermove` naming the
     // changed button (Pointer Events "chorded button interactions"), not as pointerdown/pointerup.
     // It follows the position update, as a pointerdown does. A press counts only when it belongs
-    // to the canvas: a button is already held there, the pointer is locked, or it is over the canvas.
+    // to the canvas: the pointer is locked, or the event targets the canvas (pointer capture, taken
+    // on the first press, routes the rest of that pointer's events there).
     const mb = e.button >= 0 ? gmMouseButton(e.button) : 0;
     if (!mb) return;
     const isDown = (e.buttons & [1, 4, 2][e.button]!) !== 0;
-    if (isDown && !held.has(mb) && (held.size > 0 || locked || e.target === canvas)) {
+    if (isDown && !held.has(mb) && (locked || e.target === canvas)) {
       held.add(mb);
       sink.mouseDown(mb);
     } else if (!isDown && held.has(mb)) {

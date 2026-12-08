@@ -107,18 +107,20 @@ describe("web host fixes (items 14-17)", () => {
       // (aim with right, shoot with left): each change reaches the game once.
       const before = events.length;
       canvas.dispatch("pointerdown", { button: 2, pointerId: 3, clientX: 20, clientY: 40, preventDefault() {} });
-      win.dispatch("pointermove", { button: 0, buttons: 3, clientX: 20, clientY: 40 });
-      win.dispatch("pointermove", { button: -1, buttons: 3, clientX: 22, clientY: 40 });
-      win.dispatch("pointermove", { button: 0, buttons: 2, clientX: 22, clientY: 40 });
+      win.dispatch("pointermove", { button: 0, buttons: 3, clientX: 20, clientY: 40, target: canvas });
+      win.dispatch("pointermove", { button: -1, buttons: 3, clientX: 22, clientY: 40, target: canvas });
+      win.dispatch("pointermove", { button: 0, buttons: 2, clientX: 22, clientY: 40, target: canvas });
       win.dispatch("pointerup", { button: 2, pointerId: 3, clientX: 22, clientY: 40 });
       expect(events.slice(before).filter((e) => !e.startsWith("move:"))).toEqual(["down:2", "down:1", "up:1", "up:2"]);
       // The position reaches the game before the button change of the same event.
       expect(events.slice(before, before + 4)).toEqual(["move:10,20", "down:2", "move:10,20", "down:1"]);
 
-      // Buttons pressed away from the canvas with none held on it are not the game's.
+      // Buttons pressed away from the canvas are not the game's, even while another pointer holds one on it.
+      canvas.dispatch("pointerdown", { button: 0, pointerId: 4, clientX: 20, clientY: 40, preventDefault() {} });
       const idle = events.length;
-      win.dispatch("pointermove", { button: 0, buttons: 3, clientX: 20, clientY: 40, target: win });
+      win.dispatch("pointermove", { button: 2, buttons: 3, clientX: 20, clientY: 40, target: win });
       expect(events.slice(idle).filter((e) => !e.startsWith("move:"))).toEqual([]);
+      win.dispatch("pointerup", { button: 0, pointerId: 4, clientX: 20, clientY: 40 });
 
       // Under pointer lock (scale=2), movementX=10, movementY=-6 -> delta (5, -3).
       doc.pointerLockElement = canvas;
