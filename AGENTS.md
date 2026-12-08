@@ -29,7 +29,7 @@ The games run from their original GML. One shared runtime reimplements the Game 
 - `packages/pack`: build time only. Turns a dump into a pack (`game.json`, texture atlas pages, sounds), the one form in which a game reaches the browser.
 - `packages/web`: the browser host: WebGL2 renderer, Web Audio, keyboard, frame loop.
 - `apps/<folder>/`: one app per game, named by its `folder` in `games.json`. `game.ts` names the dump to run; `index.html` and `main.ts` are the game's standalone page.
-- `site/`: the GitHub Pages site. All games share one script and are played at `#/<folder>`; `site/games.ts` lists the apps.
+- `site/`: the GitHub Pages site. All games share one script and are played at `<folder>/` (the build writes a copy of the page there; old `#/<folder>` links redirect); `site/games.ts` lists the apps.
 
 `bun run build` writes the site to `dist/`; `bun run build:app <folder>` writes one game as a standalone page to `out/<folder>/`.
 

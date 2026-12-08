@@ -8,30 +8,54 @@ const player = document.querySelector<HTMLElement>("#player")!;
 const stage = document.querySelector<HTMLElement>("#stage")!;
 const title = document.querySelector<HTMLElement>("#title")!;
 
-// The list keeps the order of games.json, which is chronological.
+// The list keeps the order of games.json, which is chronological. Each game is a thumbnail that shows
+// its title and credits on hover, as on cactusquid.rf.gd.
 const entries = document.querySelector<HTMLElement>("#games")!;
 for (const game of catalogue) {
-  const item = document.createElement("li");
-  const name = document.createElement(playable.has(game.folder) ? "a" : "span");
-  name.textContent = game.name;
-  if (name instanceof HTMLAnchorElement) name.href = `#/${game.folder}`;
-  else item.className = "pending";
-  item.append(name);
-  if (game.credits.length) {
-    const credits = document.createElement("small");
-    credits.textContent = game.credits.join(", ");
-    item.append(credits);
-  }
-  entries.append(item);
+  // A ported game's whole thumbnail links to it; Dungeon, which has no port, is not a link.
+  const container = document.createElement(playable.has(game.folder) ? "a" : "div");
+  container.className = "container";
+  if (container instanceof HTMLAnchorElement) container.href = `${game.folder}/`;
+  const thumb = document.createElement("img");
+  thumb.src = `thumbs/${game.thumbnail}`;
+  thumb.width = 256;
+  thumb.height = 192;
+  thumb.alt = game.name;
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  const text = document.createElement("div");
+  text.className = "text";
+  const heading = document.createElement("p");
+  heading.className = "impact";
+  heading.textContent = game.name;
+  if (!playable.has(game.folder)) heading.classList.add("pending");
+  text.append(heading);
+  game.credits.forEach((credit, i) => text.append(...(i ? [document.createElement("br")] : []), credit));
+  overlay.append(text);
+  container.append(thumb, overlay);
+  entries.append(container, document.createElement("br"));
 }
-document.querySelector("#count")!.textContent = `${playable.size} of ${catalogue.length} playable`;
 
 let running: { stop(): void } | null = null;
 /** Counts route changes, so a game that finishes loading after the player left is dropped. */
 let visit = 0;
 
-function decodeHash(hash: string): string {
-  const raw = hash.replace(/^#\/?/, "");
+/**
+ * The site's root. A game's page lives at `<root>/<folder>/`: the build writes a copy of this page
+ * there with `<base href="../">`, so relative URLs resolve against the root on every page.
+ */
+const root = new URL("./", document.baseURI);
+// Pin relative URLs to the root, so they still resolve there once the address moves to a game's folder.
+if (!document.querySelector("base")) {
+  const base = document.createElement("base");
+  base.href = root.href;
+  document.head.prepend(base);
+}
+
+/** The folder the address names, or "" for the list. */
+function currentFolder(): string {
+  if (!location.pathname.startsWith(root.pathname)) return "";
+  const raw = location.pathname.slice(root.pathname.length).replace(/\/+$/, "");
   try {
     return decodeURIComponent(raw);
   } catch {
@@ -39,8 +63,13 @@ function decodeHash(hash: string): string {
   }
 }
 
+function navigate(url: URL): void {
+  history.pushState(null, "", url);
+  void route();
+}
+
 async function route(): Promise<void> {
-  const folder = decodeHash(location.hash);
+  const folder = currentFolder();
   const game = catalogue.find((g) => g.folder === folder && playable.has(folder));
   const mine = ++visit;
   running?.stop();
@@ -48,7 +77,7 @@ async function route(): Promise<void> {
   stage.replaceChildren();
   list.hidden = !!game;
   player.hidden = !game;
-  document.title = game ? `${game.name} · cactusquid` : "cactusquid";
+  document.title = game ? `${game.name} · cactusquid` : "cactus // Jonatan Soderstrom";
   if (!game) return;
 
   title.textContent = game.name;
@@ -57,13 +86,15 @@ async function route(): Promise<void> {
   stage.append(canvas);
   try {
     const entry = playableByFolder.get(game.folder);
+    // Absolute, so the per-game storage key is the same whichever page loaded the game.
+    const packUrl = new URL(`games/${game.folder}/`, root).href;
     const started =
       entry && "engine" in entry && entry.engine === "flixel"
-        ? await (await import("@cactusquid/hot-throttle/web")).bootHotThrottle({ canvas, packUrl: `games/${game.folder}/` })
+        ? await (await import("@cactusquid/hot-throttle/web")).bootHotThrottle({ canvas, packUrl })
         : await (await import("@cactusquid/web")).boot({
             canvas,
-            packUrl: `games/${game.folder}/`,
-            onEnd: () => (location.hash = ""),
+            packUrl,
+            onEnd: () => navigate(root),
           });
     if (mine === visit) running = started;
     else started.stop();
@@ -78,5 +109,20 @@ async function route(): Promise<void> {
 }
 
 document.querySelector("#fullscreen")!.addEventListener("click", () => void stage.requestFullscreen());
-window.addEventListener("hashchange", () => void route());
+window.addEventListener("popstate", () => void route());
+// Links inside the site change the address without reloading the page.
+document.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = (event.target as Element).closest?.("a");
+  if (!link || link.target) return;
+  const url = new URL(link.href);
+  if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return;
+  event.preventDefault();
+  if (url.href !== location.href) navigate(url);
+});
+// Old links named the game in the hash (`#/<folder>`).
+if (location.hash.startsWith("#/")) {
+  const folder = location.hash.slice(2).replace(/\/+$/, "");
+  history.replaceState(null, "", folder ? new URL(`${folder}/`, root) : root);
+}
 void route();
