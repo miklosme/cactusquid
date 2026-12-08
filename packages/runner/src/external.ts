@@ -137,6 +137,15 @@ export class ExternalState {
     return id !== undefined ? this.bgmSongs.get(id) : undefined;
   }
 
+  /**
+   * Prunes tracks whose asynchronous browser load (fetch, decode, or module player start-up)
+   * failed after `bgmLoad` already returned a synchronous song ID.
+   *
+   * Accepted difference: files absent from the pack fail synchronously in `bgmLoad` (returning `0`
+   * so the game's missing-file GML branch runs as in the original DLL), whereas a pack-listed file
+   * that fails late over the network or decoder cannot re-run that branch retroactively; the track
+   * stays silent and subsequent `bgm.dll` calls see an unloaded/errored handle.
+   */
   private bgmPruneFailed(): void {
     for (const [id, song] of this.bgmSongs) {
       if (!this.music.isLoaded(song.handle)) {
@@ -559,6 +568,12 @@ export class ExternalState {
     this.jbfmodSpectrumOpen = false;
   }
 
+  /**
+   * Prunes slots whose asynchronous browser load failed after `LoadSong` already returned `1`.
+   * Files absent from the pack fail synchronously in `LoadSong` (`0` + error code/message); late
+   * network/decode/start-up failures leave the track silent (accepted difference) and invalidate
+   * the slot for subsequent calls.
+   */
   private jbfmodPruneFailed(): void {
     for (const [slot, entry] of this.jbfmodSlots) {
       if (!this.music.isLoaded(entry.handle)) {
@@ -601,10 +616,16 @@ export class ExternalState {
       case "PlaySong": {
         const slot = int(args, 0);
         const entry = this.jbfmodSlots.get(slot);
-        if (!entry) return 0;
+        if (!entry) {
+          this.jbfmodLastErrorCode = 1;
+          this.jbfmodLastErrorMessage = "No song in slot";
+          return 0;
+        }
         const cur = this.jbfmodCurrentHandle();
         if (cur && cur !== entry.handle) this.music.stop(cur);
         this.jbfmodCurrentSlot = slot;
+        this.jbfmodLastErrorCode = 0;
+        this.jbfmodLastErrorMessage = "";
         this.music.play(entry.handle, this.jbfmodLooping);
         return 1;
       }
@@ -762,6 +783,11 @@ export class ExternalState {
   }
 
   // ---- supersound.dll --------------------------------------------------------------------------
+  // Files absent from the pack return `"0"` synchronously from `SS_LoadSound` (as the original DLL
+  // does). If a pack-listed file fails asynchronously after a positive handle string was returned,
+  // the game's load-time check cannot re-run and the track stays silent (accepted difference);
+  // subsequent calls observe `valid === false` via `music.isLoaded(h)` and return the DLL's
+  // invalid-handle results (`"-1"`, `"0"`, `"-10001"`, or no-op `""`).
 
   private callSuperSound(fn: string, args: Value[]): Value {
     const h = Number(str(args, 0));
@@ -852,6 +878,12 @@ export class ExternalState {
     return this.sxmsSounds.get(soundIndex)?.handle ?? 0;
   }
 
+  /**
+   * Prunes sounds and channels whose asynchronous browser load failed after
+   * `sxfmod_system_createSound` already returned `1`. Files absent from the pack fail
+   * synchronously (`0` from `createSound`, `-1` from `playSound`); late network/decode failures
+   * leave the track silent (accepted difference) and invalidate the sound/channel for later calls.
+   */
   private sxmsPruneFailed(): void {
     for (const [soundIndex, s] of this.sxmsSounds) {
       if (!this.music.isLoaded(s.handle)) {

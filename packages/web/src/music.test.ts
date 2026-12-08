@@ -5,7 +5,10 @@ import { Game, musicBaseKey, NotImplemented, NullGfx, SilentMusic, SPECTRUM_WIND
 import { parseMusicMeta } from "@cactusquid/pack";
 import { fixturePack, global } from "../../runner/src/fixture.ts";
 import {
+  DEFAULT_MUSIC_DECODE_TIMEOUT_MS,
   DEFAULT_MUSIC_MAX_RETRIES,
+  DEFAULT_MUSIC_MIN_BYTES_PER_SEC,
+  DEFAULT_MUSIC_OPENMPT_INIT_TIMEOUT_MS,
   DEFAULT_MUSIC_STALL_TIMEOUT_MS,
   initLibOpenMpt,
   LibOpenMpt,
@@ -337,6 +340,7 @@ function makeFakeAudioContext(options?: {
   fillLeft?: (out: Float32Array) => void;
   fillRight?: (out: Float32Array) => void;
   decodeDuration?: number;
+  decodeAudioData?: (buf: ArrayBuffer) => Promise<AudioBuffer>;
   state?: AudioContextState;
 }) {
   const gains: FakeGainNode[] = [];
@@ -424,8 +428,9 @@ function makeFakeAudioContext(options?: {
       sources.push(node);
       return node;
     },
-    async decodeAudioData(_buf: ArrayBuffer): Promise<AudioBuffer> {
+    async decodeAudioData(buf: ArrayBuffer): Promise<AudioBuffer> {
       decodeCalls++;
+      if (options?.decodeAudioData) return options.decodeAudioData(buf);
       return {
         duration: options?.decodeDuration ?? 120,
         sampleRate: 44100,
@@ -1260,7 +1265,8 @@ describe("WebMusic lazy loading", () => {
               async start(controller) {
                 for (let i = 0; i < 6; i++) {
                   if (init?.signal?.aborted) return;
-                  controller.enqueue(new Uint8Array([i + 1, i + 2]));
+                  // 1 KB every 25 ms (~40 KB/s): slow-but-healthy link well above the 8 KB/s trickle floor.
+                  controller.enqueue(new Uint8Array(1024).fill(i + 1));
                   await new Promise((r) => setTimeout(r, 25));
                 }
                 controller.close();
@@ -1833,6 +1839,522 @@ describe("WebMusic lazy loading", () => {
     expect(fake.getDecodeCalls()).toBe(1);
     expect(fake.sources).toHaveLength(1);
     expect(fake.sources[0]!.started).toBe(true);
+
+    music.close();
+  });
+
+  test("never-settling decodeAudioData times out, reports error, releases hold, and ignores late rejection", async () => {
+    expect(DEFAULT_MUSIC_DECODE_TIMEOUT_MS).toBeGreaterThanOrEqual(5000);
+    let rejectLateDecode!: (err: Error) => void;
+    const fake = makeFakeAudioContext({
+      decodeAudioData: () =>
+        new Promise<AudioBuffer>((_resolve, reject) => {
+          rejectLateDecode = reject;
+        }),
+    });
+    const errors: { url: string; error: unknown }[] = [];
+
+    const music = await WebMusic.load(
+      [{ name: "Mother.mp3", file: "Mother.mp3", meta: { duration: 209.789 } }],
+      "http://test/pack/",
+      {
+        context: fake.ctx,
+        decodeTimeoutMs: 45,
+        fetchFn: (() =>
+          Promise.resolve(new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 }))) as unknown as typeof fetch,
+        onLoadError: (url, error) => errors.push({ url, error }),
+      },
+    );
+
+    const h = music.load("Mother.mp3");
+    music.play(h, true);
+    expect(music.isWaiting()).toBe(true);
+    expect(music.isPlaying(h)).toBe(true);
+
+    await new Promise((r) => setTimeout(r, 110));
+
+    expect(fake.getDecodeCalls()).toBe(1);
+    expect(music.isWaiting()).toBe(false);
+    expect(music.isLoaded(h)).toBe(false);
+    expect(music.isReady(h)).toBe(false);
+    expect(music.isPlaying(h)).toBe(false);
+    expect(fake.sources).toHaveLength(0);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]!.url).toBe("http://test/pack/music/Mother.mp3");
+    expect(String(errors[0]!.error)).toContain("timed out");
+
+    // Late rejection from the abandoned decode promise must not surface as unhandled.
+    rejectLateDecode(new Error("late browser decode failure"));
+    await new Promise((r) => setTimeout(r, 10));
+    music.close();
+  });
+
+  test("never-settling libopenmpt start-up (custom loader and initLibOpenMpt) times out and releases module hold", async () => {
+    expect(DEFAULT_MUSIC_OPENMPT_INIT_TIMEOUT_MS).toBeGreaterThanOrEqual(5000);
+    const modBytes = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/ultra-mission/music/a_minute.mod")));
+
+    // 1. Direct initLibOpenMpt with Emscripten script that never invokes onRuntimeInitialized.
+    await expect(initLibOpenMpt("// hangs forever", new Uint8Array([0, 97, 115, 109]), 35)).rejects.toThrow(
+      /timed out/i,
+    );
+
+    // 2. WebMusic with custom loadOpenMpt that never settles.
+    {
+      const fake = makeFakeAudioContext();
+      const errors: string[] = [];
+      const music = await WebMusic.load(
+        [{ name: "a_minute.mod", file: "a_minute.mod" }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          libopenmptUrl: "http://test/libopenmpt-custom/",
+          fetchFn: (() =>
+            Promise.resolve(new Response(modBytes.slice().buffer, { status: 200 }))) as unknown as typeof fetch,
+          loadOpenMpt: () => new Promise<LibOpenMpt>(() => {}),
+          openmptInitTimeoutMs: 40,
+          onLoadError: (url) => errors.push(url),
+        },
+      );
+
+      const h = music.load("a_minute.mod");
+      music.play(h, true);
+      expect(music.isWaiting()).toBe(true);
+
+      await new Promise((r) => setTimeout(r, 100));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isLoaded(h)).toBe(false);
+      expect(music.isPlaying(h)).toBe(false);
+      expect(errors).toContain("http://test/libopenmpt-custom/");
+      music.close();
+    }
+
+    // 3. WebMusic fetching a libopenmpt.js whose initialization never calls onRuntimeInitialized.
+    {
+      const fake = makeFakeAudioContext();
+      const errors: string[] = [];
+      const music = await WebMusic.load(
+        [{ name: "a_minute.mod", file: "a_minute.mod" }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          libopenmptUrl: "http://test/libopenmpt-hang/",
+          openmptInitTimeoutMs: 40,
+          fetchFn: ((url: string) => {
+            if (String(url).endsWith("libopenmpt.js")) {
+              return Promise.resolve(new Response("/* never calls onRuntimeInitialized */", { status: 200 }));
+            }
+            if (String(url).endsWith("libopenmpt.wasm")) {
+              return Promise.resolve(new Response(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]), { status: 200 }));
+            }
+            return Promise.resolve(new Response(modBytes.slice().buffer, { status: 200 }));
+          }) as unknown as typeof fetch,
+          onLoadError: (url) => errors.push(url),
+        },
+      );
+
+      const h = music.load("a_minute.mod");
+      music.play(h, true);
+      expect(music.isWaiting()).toBe(true);
+
+      await new Promise((r) => setTimeout(r, 110));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isLoaded(h)).toBe(false);
+      expect(errors).toContain("http://test/libopenmpt-hang/");
+      music.close();
+    }
+  });
+
+  test("module load failure (corrupt module returning null or createModule throwing) fails track cleanly", async () => {
+    const fake = makeFakeAudioContext();
+
+    // 1. Corrupt module bytes -> real openmpt.createModule returns null.
+    {
+      const errors: string[] = [];
+      const music = await WebMusic.load(
+        [{ name: "corrupt.xm", file: "corrupt.xm" }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          fetchFn: (() =>
+            Promise.resolve(new Response(new Uint8Array([0xde, 0xad, 0xbe, 0xef]), { status: 200 }))) as unknown as typeof fetch,
+          loadOpenMpt: async () => openmpt,
+          onLoadError: (url) => errors.push(url),
+        },
+      );
+      const h = music.load("corrupt.xm");
+      music.play(h, true);
+      await new Promise((r) => setTimeout(r, 20));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isLoaded(h)).toBe(false);
+      expect(music.isPlaying(h)).toBe(false);
+      expect(errors).toEqual(["http://test/pack/music/corrupt.xm"]);
+      music.close();
+    }
+
+    // 2. createModule throwing -> caught cleanly, no unhandled rejection, hold released.
+    {
+      const errors: string[] = [];
+      const throwingOpenMpt = {
+        version: 1,
+        createModule: () => {
+          throw new Error("wasm trap");
+        },
+      } as unknown as LibOpenMpt;
+      const music = await WebMusic.load(
+        [{ name: "trap.mod", file: "trap.mod" }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          fetchFn: (() =>
+            Promise.resolve(new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 }))) as unknown as typeof fetch,
+          loadOpenMpt: async () => throwingOpenMpt,
+          onLoadError: (url) => errors.push(url),
+        },
+      );
+      const h = music.load("trap.mod");
+      music.play(h, true);
+      await new Promise((r) => setTimeout(r, 20));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isLoaded(h)).toBe(false);
+      expect(errors).toEqual(["http://test/pack/music/trap.mod"]);
+      music.close();
+    }
+  });
+
+  test("trickling response body aborts via progress floor, retries once, and fails; small complete files succeed", async () => {
+    expect(DEFAULT_MUSIC_MIN_BYTES_PER_SEC).toBeGreaterThanOrEqual(4096);
+    const fake = makeFakeAudioContext({ decodeDuration: 30 });
+
+    // 1. Stream trickling 8 bytes every 15 ms (~533 B/s < 8192 B/s floor): resets the per-byte stall
+    //    timer continuously, yet the progress floor aborts attempt 1 and retry attempt 2.
+    {
+      let trickleAttempts = 0;
+      const errors: { url: string; error: unknown }[] = [];
+      const timers: ReturnType<typeof setInterval>[] = [];
+      const music = await WebMusic.load(
+        [{ name: "trickle.ogg", file: "trickle.ogg", meta: { duration: 30 } }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          stallTimeoutMs: 60,
+          minBytesPerSec: DEFAULT_MUSIC_MIN_BYTES_PER_SEC,
+          maxRetries: 1,
+          onLoadError: (url, error) => errors.push({ url, error }),
+          fetchFn: ((_url: string, init?: RequestInit) => {
+            trickleAttempts++;
+            const stream = new ReadableStream<Uint8Array>({
+              start(controller) {
+                const iv = setInterval(() => {
+                  if (init?.signal?.aborted) {
+                    clearInterval(iv);
+                    return;
+                  }
+                  try {
+                    controller.enqueue(new Uint8Array(8).fill(1));
+                  } catch {
+                    clearInterval(iv);
+                  }
+                }, 15);
+                timers.push(iv);
+              },
+              cancel() {
+                for (const iv of timers) clearInterval(iv);
+              },
+            });
+            return Promise.resolve(new Response(stream, { status: 200 }));
+          }) as unknown as typeof fetch,
+        },
+      );
+
+      const h = music.load("trickle.ogg");
+      music.play(h, true);
+      expect(music.isWaiting()).toBe(true);
+
+      await new Promise((r) => setTimeout(r, 230));
+      for (const iv of timers) clearInterval(iv);
+
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isLoaded(h)).toBe(false);
+      expect(trickleAttempts).toBe(2);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]!.url).toBe("http://test/pack/music/trickle.ogg");
+      expect(String(errors[0]!.error)).toContain("Transfer too slow");
+      music.close();
+    }
+
+    // 2. Small file (64 bytes < minBytesPerWindow) that completes cleanly within the first window succeeds.
+    {
+      const music = await WebMusic.load(
+        [{ name: "tiny.ogg", file: "tiny.ogg", meta: { duration: 30 } }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          stallTimeoutMs: 120,
+          minBytesPerSec: DEFAULT_MUSIC_MIN_BYTES_PER_SEC,
+          fetchFn: (() => {
+            const stream = new ReadableStream<Uint8Array>({
+              async start(controller) {
+                controller.enqueue(new Uint8Array(32).fill(1));
+                await new Promise((r) => setTimeout(r, 10));
+                controller.enqueue(new Uint8Array(32).fill(2));
+                controller.close();
+              },
+            });
+            return Promise.resolve(new Response(stream, { status: 200 }));
+          }) as unknown as typeof fetch,
+        },
+      );
+      const h = music.load("tiny.ogg");
+      music.play(h, true);
+      await new Promise((r) => setTimeout(r, 50));
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isReady(h)).toBe(true);
+      music.close();
+    }
+
+    // 3. Trickling libopenmpt.wasm is also caught by the progress floor and fails the module hold.
+    {
+      const modBytes = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/ultra-mission/music/a_minute.mod")));
+      let wasmAttempts = 0;
+      const errors: string[] = [];
+      const timers: ReturnType<typeof setInterval>[] = [];
+      const music = await WebMusic.load(
+        [{ name: "a_minute.mod", file: "a_minute.mod" }],
+        "http://test/pack/",
+        {
+          context: fake.ctx,
+          libopenmptUrl: "http://test/libopenmpt-trickle/",
+          stallTimeoutMs: 60,
+          minBytesPerSec: DEFAULT_MUSIC_MIN_BYTES_PER_SEC,
+          maxRetries: 1,
+          onLoadError: (url) => errors.push(url),
+          fetchFn: ((url: string, init?: RequestInit) => {
+            if (String(url).endsWith("libopenmpt.wasm")) {
+              wasmAttempts++;
+              const stream = new ReadableStream<Uint8Array>({
+                start(controller) {
+                  const iv = setInterval(() => {
+                    if (init?.signal?.aborted) {
+                      clearInterval(iv);
+                      return;
+                    }
+                    try {
+                      controller.enqueue(new Uint8Array(8).fill(1));
+                    } catch {
+                      clearInterval(iv);
+                    }
+                  }, 15);
+                  timers.push(iv);
+                },
+                cancel() {
+                  for (const iv of timers) clearInterval(iv);
+                },
+              });
+              return Promise.resolve(new Response(stream, { status: 200 }));
+            }
+            if (String(url).endsWith("libopenmpt.js")) {
+              return Promise.resolve(new Response("// js", { status: 200 }));
+            }
+            return Promise.resolve(new Response(modBytes.slice().buffer, { status: 200 }));
+          }) as unknown as typeof fetch,
+        },
+      );
+      const h = music.load("a_minute.mod");
+      music.play(h, true);
+      expect(music.isWaiting()).toBe(true);
+      await new Promise((r) => setTimeout(r, 230));
+      for (const iv of timers) clearInterval(iv);
+      expect(music.isWaiting()).toBe(false);
+      expect(music.isLoaded(h)).toBe(false);
+      expect(wasmAttempts).toBe(2);
+      expect(errors).toContain("http://test/libopenmpt-trickle/");
+      music.close();
+    }
+  });
+
+  test("all four DLL wrappers: absent-from-pack fails synchronously and late decode/start-up timeouts play silent with invalidated handles", async () => {
+    const fake = makeFakeAudioContext({
+      // Never-settling decoder for stream tracks (supersound.dll & SXMS-3.dll).
+      decodeAudioData: () => new Promise<AudioBuffer>(() => {}),
+    });
+    const modBytes = new Uint8Array(readFileSync(resolve(ROOT, "decompiled/ultra-mission/music/a_minute.mod")));
+    const errors: string[] = [];
+
+    const music = await WebMusic.load(
+      [
+        { name: "bgm_late.mod", file: "bgm_late.mod" },
+        { name: "jb_late.mod", file: "jb_late.mod" },
+        { name: "ss_late.ogg", file: "ss_late.ogg" },
+        { name: "sx_late.mp3", file: "sx_late.mp3" },
+      ],
+      "http://test/pack/",
+      {
+        context: fake.ctx,
+        libopenmptUrl: "http://test/libopenmpt-late/",
+        decodeTimeoutMs: 40,
+        openmptInitTimeoutMs: 40,
+        loadOpenMpt: () => new Promise<LibOpenMpt>(() => {}),
+        fetchFn: ((url: string) => {
+          const body = String(url).endsWith(".mod") ? modBytes.slice().buffer : new Uint8Array([1, 2, 3, 4]).buffer;
+          return Promise.resolve(new Response(body, { status: 200 }));
+        }) as unknown as typeof fetch,
+        onLoadError: (url) => errors.push(url),
+      },
+    );
+
+    const pack = fixturePack({
+      objects: {
+        ctrl: {
+          events: {
+            create: `
+              // ---- 1. bgm.dll ----
+              f_bgm_init = external_define("bgm.dll", "bgm_Init", dll_cdecl, ty_real, 0);
+              f_bgm_load = external_define("bgm.dll", "bgm_LoadMod", dll_cdecl, ty_real, 2, ty_string, ty_real);
+              f_bgm_play = external_define("bgm.dll", "bgm_PlayById", dll_cdecl, ty_real, 2, ty_real, ty_real);
+              f_bgm_plfn = external_define("bgm.dll", "bgm_PlayByFname", dll_cdecl, ty_real, 2, ty_string, ty_real);
+              f_bgm_isld = external_define("bgm.dll", "bgm_IsLoadedById", dll_cdecl, ty_real, 1, ty_real);
+              f_bgm_ispl = external_define("bgm.dll", "bgm_IsPlayingById", dll_cdecl, ty_real, 1, ty_real);
+              f_bgm_err  = external_define("bgm.dll", "bgm_Error", dll_cdecl, ty_string, 0);
+              external_call(f_bgm_init);
+              // Absent from pack: fails synchronously like original DLL.
+              global.bgmMissLoad = external_call(f_bgm_load, "missing.xm", 0);
+              global.bgmMissErr = external_call(f_bgm_err);
+              global.bgmMissPlayId = external_call(f_bgm_play, 0, 1);
+              global.bgmMissPlayIdErr = external_call(f_bgm_err);
+              global.bgmMissPlayFn = external_call(f_bgm_plfn, "missing.xm", 1);
+              global.bgmMissPlayFnErr = external_call(f_bgm_err);
+              // Present in pack, fails late (openmpt start-up timeout).
+              s_bgm = external_call(f_bgm_load, "bgm_late.mod", 0);
+              global.bgmLateLoadRet = s_bgm;
+              global.bgmLatePlayRet = external_call(f_bgm_play, s_bgm, 1);
+
+              // ---- 2. jbfmod.dll ----
+              f_jb_init = external_define("jbfmod.dll", "Init", dll_cdecl, ty_real, 2, ty_real, ty_real);
+              f_jb_load = external_define("jbfmod.dll", "LoadSong", dll_cdecl, ty_real, 2, ty_real, ty_string);
+              f_jb_play = external_define("jbfmod.dll", "PlaySong", dll_cdecl, ty_real, 1, ty_real);
+              f_jb_ex   = external_define("jbfmod.dll", "GetSongExists", dll_cdecl, ty_real, 1, ty_real);
+              f_jb_ispl = external_define("jbfmod.dll", "IsPlaying", dll_cdecl, ty_real, 0);
+              f_jb_ec   = external_define("jbfmod.dll", "GetErrorCode", dll_cdecl, ty_real, 0);
+              f_jb_em   = external_define("jbfmod.dll", "GetErrorMessage", dll_cdecl, ty_string, 0);
+              external_call(f_jb_init, 44100, 32);
+              // Absent from pack: fails synchronously.
+              global.jbMissLoad = external_call(f_jb_load, 5, "missing.xm");
+              global.jbMissErrCode = external_call(f_jb_ec);
+              global.jbMissErrMsg = external_call(f_jb_em);
+              global.jbMissPlay = external_call(f_jb_play, 5);
+              global.jbMissPlayMsg = external_call(f_jb_em);
+              // Present in pack, fails late.
+              global.jbLateLoadRet = external_call(f_jb_load, 0, "jb_late.mod");
+              global.jbLatePlayRet = external_call(f_jb_play, 0);
+
+              // ---- 3. supersound.dll ----
+              f_ss_load = external_define("supersound.dll", "SS_LoadSound", dll_stdcall, ty_string, 1, ty_string);
+              f_ss_play = external_define("supersound.dll", "SS_PlaySound", dll_stdcall, ty_string, 1, ty_string);
+              f_ss_loop = external_define("supersound.dll", "SS_LoopSound", dll_stdcall, ty_string, 1, ty_string);
+              f_ss_ispl = external_define("supersound.dll", "SS_IsSoundPlaying", dll_stdcall, ty_string, 1, ty_string);
+              // Absent from pack: fails synchronously.
+              global.ssMissLoad = external_call(f_ss_load, "missing.ogg");
+              global.ssMissPlay = external_call(f_ss_play, global.ssMissLoad);
+              global.ssMissIsPl = external_call(f_ss_ispl, global.ssMissLoad);
+              // Present in pack, fails late (decode timeout).
+              s_ss = external_call(f_ss_load, "ss_late.ogg");
+              global.ssLateLoadRet = s_ss;
+              global.ssLateLoopRet = external_call(f_ss_loop, s_ss);
+
+              // ---- 4. SXMS-3.dll ----
+              f_sx_cs = external_define("SXMS-3.dll", "sxfmod_system_createSound", dll_cdecl, ty_real, 4, ty_string, ty_real, ty_real, ty_real);
+              f_sx_ps = external_define("SXMS-3.dll", "sxfmod_system_playSound", dll_cdecl, ty_real, 3, ty_real, ty_real, ty_real);
+              f_sx_ip = external_define("SXMS-3.dll", "sxfmod_channel_isPlaying", dll_cdecl, ty_real, 1, ty_real);
+              // Absent from pack: fails synchronously.
+              global.sxMissLoad = external_call(f_sx_cs, "missing.mp3", 0, 0, 9);
+              global.sxMissPlay = external_call(f_sx_ps, 9, 0, 0);
+              // Present in pack, fails late (decode timeout).
+              global.sxLateLoadRet = external_call(f_sx_cs, "sx_late.mp3", 0, 0, 1);
+              sx_ch = external_call(f_sx_ps, 1, 0, 0);
+              global.sxLatePlayRet = sx_ch;
+            `,
+            step: `
+              global.bgmLateLoaded = external_call(f_bgm_isld, s_bgm);
+              global.bgmLatePlaying = external_call(f_bgm_ispl, s_bgm);
+              global.bgmLateErr = external_call(f_bgm_err);
+              global.bgmLateReplay = external_call(f_bgm_play, s_bgm, 1);
+
+              global.jbLateExists = external_call(f_jb_ex, 0);
+              global.jbLatePlaying = external_call(f_jb_ispl);
+              global.jbLateErrCode = external_call(f_jb_ec);
+              global.jbLateErrMsg = external_call(f_jb_em);
+              global.jbLateReplay = external_call(f_jb_play, 0);
+
+              global.ssLatePlaying = external_call(f_ss_ispl, s_ss);
+
+              global.sxLatePlaying = external_call(f_sx_ip, sx_ch);
+              global.sxLateReplay = external_call(f_sx_ps, 1, 0, 0);
+            `,
+          },
+        },
+      },
+      rooms: { r0: { speed: 30, instances: [["ctrl", 0, 0]] } },
+    });
+
+    const game = new Game(pack, { gfx: new NullGfx(), music });
+    game.start();
+
+    // Synchronous missing-from-pack results match each original DLL.
+    expect(global(game, "bgmMissLoad")).toBe(0);
+    expect(global(game, "bgmMissErr")).toBe("Failed to load missing.xm");
+    expect(global(game, "bgmMissPlayId")).toBe(0);
+    expect(global(game, "bgmMissPlayIdErr")).toBe("Failed to play song - QP song not loaded.");
+    expect(global(game, "bgmMissPlayFn")).toBe(0);
+    expect(global(game, "bgmMissPlayFnErr")).toBe("Failed to load missing.xm");
+
+    expect(global(game, "jbMissLoad")).toBe(0);
+    expect(global(game, "jbMissErrCode")).toBe(1);
+    expect(global(game, "jbMissErrMsg")).toBe("Failed to load missing.xm");
+    expect(global(game, "jbMissPlay")).toBe(0);
+    expect(global(game, "jbMissPlayMsg")).toBe("No song in slot");
+
+    expect(global(game, "ssMissLoad")).toBe("0");
+    expect(global(game, "ssMissPlay")).toBe("");
+    expect(global(game, "ssMissIsPl")).toBe("-1");
+
+    expect(global(game, "sxMissLoad")).toBe(0);
+    expect(global(game, "sxMissPlay")).toBe(-1);
+
+    // Pack-listed tracks returned synchronous handles/success and are currently holding.
+    expect(Number(global(game, "bgmLateLoadRet"))).toBeGreaterThan(0);
+    expect(global(game, "bgmLatePlayRet")).toBe(1);
+    expect(global(game, "jbLateLoadRet")).toBe(1);
+    expect(global(game, "jbLatePlayRet")).toBe(1);
+    expect(Number(global(game, "ssLateLoadRet"))).toBeGreaterThan(0);
+    expect(global(game, "ssLateLoopRet")).toBe("");
+    expect(global(game, "sxLateLoadRet")).toBe(1);
+    expect(Number(global(game, "sxLatePlayRet"))).toBeGreaterThanOrEqual(0);
+    expect(music.isWaiting()).toBe(true);
+
+    // Wait past 40ms decode + openmpt start-up timeouts.
+    await new Promise((r) => setTimeout(r, 120));
+    expect(music.isWaiting()).toBe(false);
+    expect(errors).toContain("http://test/libopenmpt-late/");
+    expect(errors).toContain("http://test/pack/music/ss_late.ogg");
+    expect(errors).toContain("http://test/pack/music/sx_late.mp3");
+
+    // Game steps silently; subsequent DLL calls see invalidated handles and errors.
+    game.step();
+    expect(global(game, "bgmLateLoaded")).toBe(0);
+    expect(global(game, "bgmLatePlaying")).toBe(-1);
+    expect(global(game, "bgmLateErr")).toBe("Failed to load bgm_late.mod");
+    expect(global(game, "bgmLateReplay")).toBe(0);
+
+    expect(global(game, "jbLateExists")).toBe(0);
+    expect(global(game, "jbLatePlaying")).toBe(0);
+    expect(global(game, "jbLateErrCode")).toBe(1);
+    expect(global(game, "jbLateErrMsg")).toBe("Failed to load jb_late.mod");
+    expect(global(game, "jbLateReplay")).toBe(0);
+
+    expect(global(game, "ssLatePlaying")).toBe("-1");
+
+    expect(global(game, "sxLatePlaying")).toBe(0);
+    expect(global(game, "sxLateReplay")).toBe(-1);
 
     music.close();
   });
