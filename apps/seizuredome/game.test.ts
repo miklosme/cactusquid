@@ -194,57 +194,76 @@ function stepArenaPlanner(t: ReturnType<typeof play>, stepIdx: number) {
     [1, 1],
   ];
 
-  // Predict current velocity carry over 3 steps (player friction = 0.2).
-  const pvX = p.hspeed * 2.2;
-  const pvY = p.vspeed * 2.2;
-
   let bestDir = dirs[0]!;
   let bestScore = -Infinity;
 
   for (const d of dirs) {
-    const nx = p.x + d[0] * 6 + pvX;
-    const ny = p.y + d[1] * 6 + pvY;
-
+    let sx = p.x;
+    let sy = p.y;
+    let vx = p.hspeed;
+    let vy = p.vspeed;
     let score = 0;
-    // Strong border avoidance (court_spr border is lethal around outer ~50-60px).
-    const mx = Math.min(nx, 800 - nx);
-    const my = Math.min(ny, 600 - ny);
-    const margin = Math.min(mx, my);
-    if (margin < 90) score -= 500000 + (90 - margin) * 10000;
-    else if (margin < 155) score -= (155 - margin) * (155 - margin) * 6;
 
-    // Gentle centering preference so escape routes remain open on all sides.
-    score -= Math.hypot(nx - 400, ny - 300) * 0.25;
-
-    // Repel away from enemies (especially close or fast ones like car/woman).
-    for (const e of enemies) {
-      const ex = e.x + e.hspeed * 3;
-      const ey = e.y + e.vspeed * 3;
-      const dist = Math.hypot(nx - ex, ny - ey);
-      if (dist < 170) {
-        const weight = pack.objects[e.object]!.name === "car" ? 2.2 : 1.0;
-        const pen = 170 - dist;
-        score -= pen * pen * 1.4 * weight;
+    for (let k = 1; k <= 6; k++) {
+      const spd = Math.hypot(vx, vy);
+      if (spd > 0.2) {
+        const scale = (spd - 0.2) / spd;
+        vx *= scale;
+        vy *= scale;
+      } else {
+        vx = 0;
+        vy = 0;
       }
-      if (dist < 70) score -= 50000;
-    }
+      sx += d[0] * 6 + vx;
+      sy += d[1] * 6 + vy;
+      const w = 1 / k;
 
-    // Repel away from balls (thrown by baby or fired by tank).
-    for (const b of balls) {
-      const bx = b.x + b.hspeed * 3;
-      const by = b.y + b.vspeed * 3;
-      const dist = Math.hypot(nx - bx, ny - by);
-      if (dist < 130) {
-        const pen = 130 - dist;
-        score -= pen * pen * 1.5;
+      // Strong border and corner avoidance (court_spr border is lethal around outer ~50-60px).
+      const mx = Math.min(sx, 800 - sx);
+      const my = Math.min(sy, 600 - sy);
+      const margin = Math.min(mx, my);
+      if (margin < 95) score -= (500000 + (95 - margin) * 15000) * w;
+      else if (margin < 175) score -= (175 - margin) * (175 - margin) * 10 * w;
+      if (mx + my < 320) score -= (320 - (mx + my)) * (320 - (mx + my)) * 4 * w;
+
+      // Centering preference so escape routes remain open on all sides.
+      score -= Math.hypot(sx - 400, sy - 300) * 0.45 * w;
+
+      // Repel away from enemies (especially large/fast knockback threats like sumolarge/car/tank).
+      for (const e of enemies) {
+        const ename = pack.objects[e.object]!.name;
+        const ex = e.x + e.hspeed * k;
+        const ey = e.y + e.vspeed * k;
+        const dist = Math.hypot(sx - ex, sy - ey);
+        const safeR = ename === "sumolarge" || ename === "tank" ? 210 : ename === "car" ? 220 : 175;
+        const closeR = ename === "sumolarge" ? 105 : 75;
+        if (dist < safeR) {
+          const weight = ename === "car" ? 2.6 : ename === "sumolarge" ? 2.2 : 1.1;
+          const pen = safeR - dist;
+          score -= pen * pen * 1.5 * weight * w;
+        }
+        if (dist < closeR) score -= 80000 * w;
       }
-    }
 
-    // Attract toward pickups inside the safe interior (magnetize within 112-120px).
-    for (const pk of pickups) {
-      if (pk.x > 130 && pk.x < 670 && pk.y > 120 && pk.y < 480) {
-        const dist = Math.hypot(nx - pk.x, ny - pk.y);
-        score -= dist * 0.8;
+      // Repel away from balls (thrown by baby or fired by tank).
+      for (const b of balls) {
+        const bx = b.x + b.hspeed * k;
+        const by = b.y + b.vspeed * k;
+        const dist = Math.hypot(sx - bx, sy - by);
+        if (dist < 135) {
+          const pen = 135 - dist;
+          score -= pen * pen * 1.6 * w;
+        }
+      }
+
+      // Attract toward pickups inside the safe interior (magnetize within 112-120px).
+      if (k === 6) {
+        for (const pk of pickups) {
+          if (pk.x > 160 && pk.x < 640 && pk.y > 140 && pk.y < 460) {
+            const dist = Math.hypot(sx - pk.x, sy - pk.y);
+            score -= dist * 0.7;
+          }
+        }
       }
     }
 

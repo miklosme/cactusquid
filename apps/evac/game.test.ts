@@ -275,12 +275,20 @@ describe("EVAC", () => {
         t.game.keyDown(VK_DOWN);
       } else {
         const dir = wp.x > p!.x ? 1 : -1;
-        if (Math.abs(p!.x - wp.x) > 4) t.game.keyDown(dir > 0 ? VK_RIGHT : VK_LEFT);
         const wallAhead = hasBlockAt(p!.x + dir * 10, p!.y) || hasBlockAt(p!.x + dir * 14, p!.y - 4);
         const fireAhead = hasFireNear(p!.x + dir * 20, p!.y, 18, 18);
         const groundAhead = hasBlockAt(p!.x + dir * 10, p!.y + 12);
         const onGround = hasBlockAt(p!.x, p!.y + 10);
         const lad = onLadder(p!.x, p!.y);
+        // While falling, avoid steering horizontally onto a fire patch below so we land safely first.
+        const landingInFire =
+          !onGround &&
+          !lad &&
+          p!.vspeed > 0 &&
+          (hasFireNear(p!.x + dir * 16, p!.y + 24, 18, 28) || hasFireNear(p!.x + dir * 8, p!.y + p!.vspeed + 8, 16, 18));
+        if (Math.abs(p!.x - wp.x) > 4 && !landingInFire) {
+          t.game.keyDown(dir > 0 ? VK_RIGHT : VK_LEFT);
+        }
         if (lad && Math.abs(p!.y - wp.y) > 8) {
           if (p!.y > wp.y) t.game.keyDown(VK_UP);
           else t.game.keyDown(VK_DOWN);

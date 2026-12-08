@@ -324,8 +324,7 @@ describe("msoids", () => {
     expect(destroyedMedium).toBeGreaterThan(0);
     expect(destroyedSmall).toBeGreaterThan(0);
     expect(sawExplosion).toBe(true);
-    const runScore = Number(t.game.globals.my_score);
-    expect(runScore).toBeGreaterThanOrEqual(100);
+    expect(Number(t.game.globals.my_score)).toBeGreaterThanOrEqual(100);
 
     // Deliberately collide with an approaching comet by WASD input to verify death + restart.
     let guard = 0;
@@ -368,6 +367,10 @@ describe("msoids", () => {
     // Wait for reload=15 countdown -> remaining comets explode -> room_restart -> title pieces restored.
     t.steps(30);
     expect(t.all("cn_piece").length).toBeGreaterThan(0);
+
+    // Snapshot the final run score after death and room_restart (including any in-flight bullet hits).
+    const runScore = Number(t.game.globals.my_score);
+    expect(runScore).toBeGreaterThanOrEqual(100);
 
     // Pressing Enter after a highscore run commits global.highscore, writes "highscore", and starts a new run.
     t.tap(VK_ENTER);

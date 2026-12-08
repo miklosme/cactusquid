@@ -69,18 +69,26 @@ function chooseStringsMove(
   absorbColor: number | null,
   goalY = 125,
 ): [number, number, boolean] {
-  const hazards: { x: number; y: number; vx: number; vy: number; r: number; absorb: boolean }[] = [];
+  const hazards: { x: number; y: number; vx: number; vy: number; r: number; absorb: boolean; isRocket: boolean }[] = [];
+  let interceptRocket: Instance | undefined;
+  let bestRocketY = -1;
+  const enY = en ? en.y : 40;
   for (const inst of game.room.all) {
     if (!inst.isActive() || !isHazard(inst)) continue;
+    const isRocket = pack.objects[inst.object]?.name === "rocket";
+    if (isRocket && inst.y > enY + 14 && inst.y < pl.y - 18 && inst.y > bestRocketY) {
+      bestRocketY = inst.y;
+      interceptRocket = inst;
+    }
     const dx = inst.x - pl.x;
     const dy = inst.y - pl.y;
-    if (dx * dx + dy * dy > 75 * 75) continue;
-    const isRocket = pack.objects[inst.object]?.name === "rocket";
+    if (dx * dx + dy * dy > 80 * 80) continue;
     const absorb = !isRocket && absorbColor !== null && inst.image_blend === absorbColor;
-    hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: isRocket ? 12 : 6.5, absorb });
+    hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: isRocket ? 14 : 6.5, absorb, isRocket });
   }
 
-  const goalX = en ? Math.max(28, Math.min(292, en.x)) : 160;
+  const rawGoalX = interceptRocket ? interceptRocket.x : en ? en.x : 160;
+  const goalX = Math.max(28, Math.min(292, rawGoalX));
 
   let bestDx = 0;
   let bestDy = 0;
@@ -128,8 +136,9 @@ function chooseStringsMove(
           } else {
             const clear = d - h.r;
             if (clear < minClear) minClear = clear;
+            const pad = h.isRocket ? 12 : 9;
             if (clear < 0) score -= 100000 / t;
-            else if (clear < 9) score -= ((9 - clear) * 200) / t;
+            else if (clear < pad) score -= ((pad - clear) * 200) / t;
           }
         }
       }
@@ -595,7 +604,7 @@ describe("Protoganda: Strings", () => {
             t.game.keyDown(VK_X);
             charging = true;
           }
-        } else if (!sawShield && inv === 0 && s > 400) {
+        } else if ((!sawShield && inv === 0 && s > 400) || (danger && inv === 0)) {
           t.game.keyDown(VK_X);
           t.game.keyDown(VK_Z);
           sawShield = true;

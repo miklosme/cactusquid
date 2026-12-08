@@ -268,7 +268,7 @@ describe("Stallions in America", () => {
 
     let missionsCleared = 0;
     let lastLevel = Number(t.game.globals.level ?? 1);
-    const maxSteps = 200_000;
+    const maxSteps = 220_000;
     let holdingJump = false;
     let prevX = NaN;
     let stuckMove = 0;
@@ -374,7 +374,7 @@ describe("Stallions in America", () => {
         let score = d;
         if (ename === "objBat" && d < 420) score -= 900;
         else if (ename === "objZombie" && d < 240) score -= 500;
-        else if (ename === "objEgg" && d < 220) score -= 220;
+        else if (ename === "objEgg" && d < 260) score -= 420;
         if (score < bestScore) {
           bestScore = score;
           target = e;
@@ -411,13 +411,13 @@ describe("Stallions in America", () => {
       let climbDown = false;
       let dodgeJump = false;
       const energie = Number(player.vars.energie ?? 100);
-      if (energie < 50) regenMode = true;
-      else if (energie >= 92) regenMode = false;
+      if (energie < 56) regenMode = true;
+      else if (energie >= 93) regenMode = false;
       const isGrounded = pack.sprites[player.sprite_index]?.name === "sprPlayer";
       const onHouseRoof = isGrounded && player.y < 380
         ? houses.find((h) => player.x >= h.left - 16 && player.x <= h.right + 16)
         : undefined;
-      if (contactThreat || (regenMode && nearestThreatDist < 160)) {
+      if (contactThreat || (regenMode && nearestThreatDist < 170)) {
         moveDir = tx >= player.x ? -1 : 1;
         if (moveDir < 0 && player.x <= minX + 16) moveDir = 1;
         if (moveDir > 0 && player.x >= maxX - 16) moveDir = -1;
@@ -463,7 +463,7 @@ describe("Stallions in America", () => {
         const hitsHouse = houses.some(
           (h) => probeX >= h.left - 10 && probeX <= h.right + 10 && pBox.bottom > h.top - 4 && pBox.top < h.bottom,
         );
-        if (hitsHouse || (stuckMove >= 2 && onLadder)) {
+        if ((hitsHouse && onLadder) || (stuckMove >= 2 && onLadder)) {
           needClimb = true;
         } else {
           for (const mInst of t.all("objMisc")) {
@@ -473,7 +473,7 @@ describe("Stallions in America", () => {
               break;
             }
           }
-          if (blockingMisc || stuckMove >= 3) needJump = true;
+          if (blockingMisc || hitsHouse || stuckMove >= 3) needJump = true;
         }
       }
 

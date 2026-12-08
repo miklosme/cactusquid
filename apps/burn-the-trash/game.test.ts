@@ -83,11 +83,18 @@ function chooseBurnMove(
   const clampAimX = (x: number) => Math.max(16, Math.min(624, x));
 
   if (godhead) {
-    // Stay near the bottom of the room (y ~ 462) under godhead (x ~ 320) firing Z+X double flames so
-    // shots expand to full width before hitting the arm swarm, shredding arms and godhead cleanly.
-    aimX = godhead.x;
-    aimY = 462;
-    wantDouble = true;
+    // Z+X shoots at +-15 deg; offsetting x by ~68px at y=456 sends one wide flame beam straight into
+    // godhead and its root arms at (320, 180) while the other sweeps outer arms. Once few arms remain,
+    // straight Z directly under godhead finishes it without extra time drain.
+    if (arms.length > 36 && Number(gp.vars.time ?? 0) > 600) {
+      aimX = godhead.x + (p.x >= godhead.x ? 68 : -68);
+      aimY = 456;
+      wantDouble = true;
+    } else {
+      aimX = godhead.x;
+      aimY = 435;
+      wantDouble = false;
+    }
   } else if (bgunsVisible.length > 0) {
     // Prefer a nearby dense cluster of open bgun petals without ping-ponging between mirror pairs.
     let bestBgun = bgunsVisible[0]!;
@@ -194,7 +201,7 @@ function chooseBurnMove(
         }
       }
 
-      const aimWeight = godhead ? 6.0 : 3.0;
+      const aimWeight = godhead ? 6.0 : 4.2;
       score -= Math.abs(sx - aimX) * aimWeight + Math.abs(sy - aimY) * (aimWeight * 0.5);
       if (sx < 18 || sx > 622) score -= 50;
       if (sy < 200 || sy > (godhead ? 472 : 458)) score -= 60;
