@@ -9,6 +9,7 @@ const VK_LEFT = 37;
 const VK_UP = 38;
 const VK_RIGHT = 39;
 const VK_DOWN = 40;
+const VK_X = 88;
 const VK_Z = 90;
 
 let pack: GamePack;
@@ -34,7 +35,7 @@ function play(seed = 1) {
     for (let i = 0; i < n; i++) game.step();
   };
   const clearKeys = () => {
-    for (const vk of [VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_Z, VK_ENTER]) game.keyUp(vk);
+    for (const vk of [VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_X, VK_Z, VK_ENTER]) game.keyUp(vk);
   };
   return { game, gfx, storage, names, all, room, tap, steps, clearKeys, ended: () => ended };
 }
@@ -55,7 +56,7 @@ function playIntoForest(t: Harness, visited: Set<string>) {
   expect(t.room()).toBe("rmHouse");
   visited.add(t.room());
 
-  // 3. In rmHouse, walk to each required item (objTrash, objRifle, objFishingRod) and pick it up with Z.
+  // 3. In rmHouse, walk to each required item (objTrash, objRifle, objBeer, objFishingRod) and pick it up with Z.
   const dismissMessage = () => {
     if (t.room() !== "rmMessage") return;
     visited.add("rmMessage");
@@ -114,58 +115,423 @@ function playIntoForest(t: Harness, visited: Set<string>) {
   visited.add(t.room());
 }
 
-/** Plays one step of whatever minigame/message/forest room is currently active, pushing rightward progress. */
-function stepAutoPlay(t: Harness, tick: number, visited: Set<string>, opts?: { loseFight?: boolean }) {
+interface BotState {
+  pornDir: 1 | -1;
+  carTicks: number;
+  fishHold: number;
+  fishCastIndex: number;
+  rouletteHold: number;
+  danceMissDone: boolean;
+  chickenDieDone: boolean;
+  prevPlayerX: number;
+  stuckForestTicks: number;
+  questionWait: number;
+  loseFirstFight: boolean;
+  sawContinueRestore: boolean;
+}
+
+function makeBotState(loseFirstFight = false): BotState {
+  return {
+    pornDir: 1,
+    carTicks: 0,
+    fishHold: 0,
+    fishCastIndex: 0,
+    rouletteHold: 0,
+    danceMissDone: false,
+    chickenDieDone: false,
+    prevPlayerX: NaN,
+    stuckForestTicks: 0,
+    questionWait: 0,
+    loseFirstFight,
+    sawContinueRestore: false,
+  };
+}
+
+/** Plays one step of whichever Norrland room/minigame/dream is active, purely via keyboard input. */
+function stepNorrland(t: Harness, tick: number, visited: Set<string>, st: BotState) {
   const r = t.room();
   visited.add(r);
-  t.clearKeys();
+  if (r !== "rmCar") st.carTicks = 0;
 
   if (r === "rmMessage") {
-    if (tick % 15 === 0) t.game.keyDown(VK_ENTER);
-    t.game.step();
+    t.clearKeys();
+    const msg = t.all("objMessager")[0];
+    if (msg && Number(msg.vars.start ?? 1) === 0) {
+      t.tap(VK_ENTER);
+    } else {
+      t.game.step();
+    }
     return;
   }
 
   if (r === "rmForrest1") {
-    t.game.keyDown(VK_RIGHT);
-    // Periodically jump to get over steep terrain ledges
-    if (tick % 35 === 0) t.game.keyDown(VK_UP);
-    t.game.step();
+    t.clearKeys();
+    const p = t.all("objPlayer")[0];
+    if (!p) {
+      t.game.step();
+      return;
+    }
+    const level = Number(t.game.globals.level ?? 1);
+    const grounded = p.gravity === 0 && p.vspeed === 0;
+    if (Math.abs(p.x - st.prevPlayerX) < 0.5) st.stuckForestTicks++;
+    else st.stuckForestTicks = 0;
+    st.prevPlayerX = p.x;
+
+    const walkToward = (targetX: number, avoidJump = false) => {
+      t.game.keyDown(p.x < targetX ? VK_RIGHT : VK_LEFT);
+      if (!avoidJump && st.stuckForestTicks >= 4 && grounded) t.game.keyDown(VK_UP);
+      t.game.step();
+    };
+
+    // 1. Level 3: shake objTwigTree (current_twig starts at 1) and pick up a fallen twig so Level 4 plays rmStartFire.
+    if (level === 3 && Number(t.game.globals.twigs ?? 0) === 0) {
+      const fallenTwig = t.all("objTwig").find((tw) => Number(tw.vars.on ?? 1) === 0 && tw.gravity === 0);
+      if (fallenTwig) {
+        if (Math.abs(p.x - fallenTwig.x) <= 24 && grounded) {
+          t.tap(VK_DOWN);
+          return;
+        }
+        walkToward(fallenTwig.x);
+        return;
+      }
+      const fallingTwig = t.all("objTwig").find((tw) => tw.gravity > 0);
+      if (fallingTwig) {
+        t.game.step();
+        return;
+      }
+      const tree = t.all("objTwigTree")[0];
+      if (tree && Number(tree.vars.current_twig ?? 1) === 1) {
+        if (Math.abs(p.x - tree.x) <= 24 && grounded) {
+          t.tap(VK_DOWN);
+          return;
+        }
+        walkToward(tree.x);
+        return;
+      }
+    }
+
+    // 2. Level 6 / Level 26 moose encounters: seek a live moose if needed, then press Down over its corpse.
+    const enemyNames = new Set(["objMoose", "objWolf", "objBear", "objBearCub", "objDeer", "objRabbit"]);
+    const deadEnemy = t.game.room.all.find(
+      (i) => enemyNames.has(pack.objects[i.object]!.name) && Number(i.vars.dead) === 1 && Number(i.vars.meated) === 0,
+    );
+    if (deadEnemy && (level === 6 || level === 26)) {
+      if (Math.abs(p.x - deadEnemy.x) <= 28 && grounded) {
+        t.tap(VK_DOWN);
+        return;
+      }
+      walkToward(deadEnemy.x);
+      return;
+    }
+    if ((level === 6 && !visited.has("rmFight")) || (level === 26 && Number(t.game.globals.fucked ?? 0) === 0)) {
+      const liveMoose = t.all("objMoose").find((m) => Number(m.vars.dead ?? 0) === 0);
+      if (liveMoose) {
+        walkToward(liveMoose.x);
+        return;
+      }
+    }
+
+    // 3. Level 13: pick up at least one mushroom so Level 23 plays rmFeed.
+    if (level === 13 && Number(t.game.globals.mushrooms ?? 0) === 0) {
+      const mush = t.all("objMushroom").sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+      if (mush) {
+        if (Math.abs(p.x - mush.x) <= 18 && grounded) {
+          t.tap(VK_DOWN);
+          return;
+        }
+        walkToward(mush.x);
+        return;
+      }
+    }
+
+    // 4. Level 18: climb objClimbTree (origin_x=0, width=32*9=288 -> trunk center at x+144) -> rmClimb.
+    if (level === 18) {
+      const climbTree = t.all("objClimbTree").find((ct) => Number(ct.vars.climbed ?? 0) === 0);
+      if (climbTree) {
+        const trunkX = climbTree.x + 144;
+        if (Math.abs(p.x - trunkX) <= 32 && grounded) {
+          t.tap(VK_DOWN);
+          return;
+        }
+        walkToward(trunkX);
+        return;
+      }
+    }
+
+    // 5. Otherwise walk right; jump if stuck on a steep ledge (and never on top of objGoFishing).
+    const nearFishing = t.all("objGoFishing").some((f) => Math.abs(f.x - p.x) < 40);
+    walkToward(p.x + 1000, nearFishing);
     return;
   }
 
   if (r === "rmFight") {
+    t.clearKeys();
     const punch = t.all("objPlayerPunch")[0];
     if (punch) {
       const dead = Number(punch.vars.dead ?? 0);
       const gameover = Number(punch.vars.gameover ?? 0);
       const dist = Number(punch.vars.distance ?? 1024);
+      const wait = Number(punch.vars.wait ?? 0);
+      const index = Number(punch.vars.index ?? 0);
       if (dead === 1 && gameover === 0) {
-        t.game.keyDown(VK_Z); // select=0 -> CONTINUE -> game_load("checkpoint")
-      } else if (!opts?.loseFight && dead === 0 && dist < 240 && dist > 60) {
-        t.game.keyDown(VK_Z); // punch the enemy!
+        st.loseFirstFight = false;
+        st.sawContinueRestore = true;
+        t.tap(VK_Z); // select=0 -> CONTINUE -> game_load("checkpoint")
+        return;
+      }
+      if (!st.loseFirstFight && dead === 0 && wait === 0 && index === 0 && dist < 240 && dist > 80) {
+        t.tap(VK_Z); // punch the enemy
+        return;
       }
     }
     t.game.step();
     return;
   }
 
-  if (r === "rmBeer" || r === "rmPoop" || r === "rmStartFire" || r === "rmMosquito" || r === "rmPee") {
+  if (r === "rmStartFire" || r === "rmBeer" || r === "rmPoop" || r === "rmRowBoat" || r === "rmFuck") {
+    t.clearKeys();
     if (tick % 2 === 0) t.game.keyDown(VK_Z);
     t.game.step();
     return;
   }
 
-  if (r === "rmDance" || r === "rmChicken" || r === "rmCar" || r === "rmFishes" || r === "rmFeed") {
-    if (tick % 4 === 0) t.game.keyDown(VK_Z);
-    if (tick % 20 < 10) t.game.keyDown(VK_UP);
-    else t.game.keyDown(VK_DOWN);
+  if (r === "rmPee") {
+    t.clearKeys();
+    t.game.keyDown(VK_Z);
     t.game.step();
     return;
   }
 
-  // Fallback for cutscenes / other minigames (rmFallAsleep, rmDrummer, rmDrummerAngry, etc.)
-  if (tick % 10 === 0) t.game.keyDown(VK_Z);
+  if (r === "rmMosquito") {
+    t.clearKeys();
+    const mosq = t.all("objMosquitoBig")[0];
+    if (mosq && mosq.speed > 0 && t.all("objSlap").length === 0) {
+      t.tap(VK_Z);
+      return;
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmDance") {
+    t.clearKeys();
+    const drummer = t.all("objDrummer")[0];
+    if (drummer) {
+      const sprName = pack.sprites[drummer.sprite_index]?.name;
+      const idx = drummer.image_index;
+      const done = Number(drummer.vars.done ?? 0);
+      if (sprName === "sprDrummer") {
+        // Deliberately miss once on first entry so rmDrummer is also visited by natural play.
+        if (!st.danceMissDone && idx > 0.7 && idx < 1.8) {
+          st.danceMissDone = true;
+          t.tap(VK_Z);
+          return;
+        }
+        if (st.danceMissDone && done === 0 && (idx > 2.05 || idx < 0.45)) {
+          t.tap(VK_Z);
+          return;
+        }
+      }
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmChicken") {
+    t.clearKeys();
+    const chicken = t.all("objChicken")[0];
+    const fire = t.all("objFire")[0];
+    if (chicken && fire) {
+      if (!st.chickenDieDone) {
+        // Fly out the top once so rmChickenDie is visited naturally, then rmChicken restarts.
+        if (tick % 2 === 0) t.game.keyDown(VK_Z);
+        t.game.step();
+        return;
+      }
+      const amount = Number(fire.vars.amount ?? 1);
+      if (amount >= 0.2 && chicken.y > 200 && chicken.vspeed > 0.4) {
+        t.tap(VK_Z);
+        return;
+      }
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmChickenDie") {
+    st.chickenDieDone = true;
+    t.clearKeys();
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmFeed") {
+    t.clearKeys();
+    const head = t.all("objHeadEat")[0];
+    const food = t.all("objFood")[0];
+    if (head && food) {
+      if (head.y < food.y - 8) t.game.keyDown(VK_DOWN);
+      else if (head.y > food.y + 8) t.game.keyDown(VK_UP);
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmFishes") {
+    t.clearKeys();
+    if (tick % 40 < 20) t.game.keyDown(VK_RIGHT);
+    else t.game.keyDown(VK_LEFT);
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmPorn") {
+    t.clearKeys();
+    const mast = t.all("objMasturbate")[0];
+    if (mast && Number(mast.vars.over ?? 0) === 0) {
+      const myY = Number(mast.vars.my_y ?? 0);
+      if (myY >= 70) st.pornDir = -1;
+      else if (myY <= -70) st.pornDir = 1;
+      t.game.keyDown(st.pornDir > 0 ? VK_DOWN : VK_UP);
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmCar") {
+    t.clearKeys();
+    st.carTicks++;
+    const car = t.all("objCar")[0];
+    const houses = t.all("objHouse");
+    if (car && houses.length > 0) {
+      const upcoming = houses
+        .filter((h) => h.x > car.x - 40)
+        .sort((a, b) => a.x - b.x)[0];
+      if (upcoming) {
+        if (st.carTicks < 140) {
+          // Dodge houses initially to exercise driving.
+          if (Math.abs(car.y - upcoming.y) < 90) {
+            t.game.keyDown(car.y > 240 ? VK_UP : VK_DOWN);
+          }
+        } else {
+          // Steer into a house so the dream finishes through rmCarCrash.
+          if (car.y < upcoming.y - 6) t.game.keyDown(VK_DOWN);
+          else if (car.y > upcoming.y + 6) t.game.keyDown(VK_UP);
+        }
+      }
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmClimb") {
+    t.clearKeys();
+    t.game.keyDown(VK_UP);
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmBeatYourself") {
+    t.clearKeys();
+    const beat = t.all("objBeatYourself")[0];
+    if (beat && Number(beat.vars.start ?? 0) === 0 && pack.sprites[beat.sprite_index]?.name === "sprBeatYourself") {
+      t.tap(VK_Z);
+      return;
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmFishing") {
+    const hook = t.all("objHook")[0];
+    const targets = [35, 55, 75, 95, 115];
+    const holdTarget = targets[st.fishCastIndex % targets.length]!;
+    if (st.fishHold > 0) {
+      if (st.fishHold < holdTarget) {
+        t.game.keyDown(VK_Z);
+        st.fishHold++;
+        t.game.step();
+      } else {
+        t.game.keyUp(VK_Z);
+        st.fishHold = 0;
+        st.fishCastIndex++;
+        t.game.step();
+      }
+      return;
+    }
+    t.clearKeys();
+    if (!hook || hook.speed === 0) {
+      st.fishHold = 1;
+      t.game.keyDown(VK_Z);
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmRoulette") {
+    const roll = t.all("objRouletteRoll")[0];
+    const roulette = t.all("objRoulette")[0];
+    if (st.rouletteHold > 0) {
+      if (st.rouletteHold < 4) {
+        t.game.keyDown(VK_Z);
+        st.rouletteHold++;
+      } else {
+        t.game.keyUp(VK_Z);
+        st.rouletteHold = 0;
+      }
+      t.game.step();
+      return;
+    }
+    t.clearKeys();
+    if (roll || (roulette && Number(roulette.vars.wait ?? 0) === 0)) {
+      st.rouletteHold = 1;
+      t.game.keyDown(VK_Z);
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmStabHead") {
+    t.clearKeys();
+    const knife = t.all("objKnife")[0];
+    if (knife && Number(knife.vars.done ?? 0) === 0) {
+      t.tap(VK_LEFT);
+      return;
+    }
+    t.game.step();
+    return;
+  }
+
+  if (r === "rmQuestions") {
+    t.clearKeys();
+    const face = t.all("objAngerFace")[0];
+    if (face && Number(face.vars.my_y ?? 0) <= 0) {
+      if (st.questionWait > 0) {
+        st.questionWait--;
+        t.game.step();
+        return;
+      }
+      const q = Number(face.vars.my_question ?? 0);
+      if (q < 9) {
+        t.game.keyType(89, "y");
+        t.game.keyType(69, "e");
+        t.game.keyType(83, "s");
+        t.tap(VK_ENTER);
+        st.questionWait = 12;
+        return;
+      }
+      if (q === 9) {
+        t.tap(VK_ENTER);
+        st.questionWait = 12;
+        return;
+      }
+    }
+    t.game.step();
+    return;
+  }
+
+  // Passive cutscene rooms (rmFallAsleep, rmDrummer, rmDrummerAngry, rmChickenFinish, rmCarCrash, rmEnd, etc.)
+  t.clearKeys();
   t.game.step();
 }
 
@@ -174,9 +540,39 @@ describe("Norrland", () => {
     expect(pack.unsupported).toEqual([]);
   });
 
-  test("natural playthrough: intro -> title -> house -> forest checkpoint -> minigames -> death & Continue restore -> win fight -> level 7+", () => {
+  test("rifle firing and manual X + Up/Left/Right/Down bolt reload work by input", () => {
     const t = play(1);
     const visited = new Set<string>();
+    playIntoForest(t, visited);
+    t.steps(3);
+    expect(Number(t.game.globals.ammo)).toBe(4);
+
+    // Fire one shot: press then release Z.
+    t.game.keyDown(VK_Z);
+    t.steps(3);
+    t.game.keyUp(VK_Z);
+    t.steps(2);
+    expect(Number(t.game.globals.ammo)).toBe(3);
+
+    // Reload with X held: Up (0->2), Left (2->4, sets back=1), Right (4->2), Down (2->0, ammo=4).
+    t.game.keyDown(VK_X);
+    t.steps(10);
+    t.tap(VK_UP);
+    t.steps(12);
+    t.tap(VK_LEFT);
+    t.steps(12);
+    t.tap(VK_RIGHT);
+    t.steps(12);
+    t.tap(VK_DOWN);
+    t.steps(12);
+    t.game.keyUp(VK_X);
+    expect(Number(t.game.globals.ammo)).toBe(4);
+  });
+
+  test("natural playthrough by input visits every minigame and dream and reaches rmEnd", () => {
+    const t = play(1);
+    const visited = new Set<string>();
+    const st = makeBotState(true);
 
     expect(t.room()).toBe("rmStart");
     expect(t.names()).toContain("objMoosehead");
@@ -189,69 +585,32 @@ describe("Norrland", () => {
     expect(t.game.files.fileExists("checkpoint")).toBe(true);
     expect(Number(t.game.globals.level)).toBe(1);
 
-    // Firing the rifle with Z (press then release) decrements global.ammo.
-    const ammoBefore = Number(t.game.globals.ammo);
-    expect(ammoBefore).toBeGreaterThan(0);
-    t.game.keyDown(VK_Z);
-    t.steps(3);
-    t.game.keyUp(VK_Z);
-    t.steps(2);
-    expect(Number(t.game.globals.ammo)).toBe(ammoBefore - 1);
-
-    // Play forward through levels 1 -> 6, hitting rmMosquito, rmFallAsleep/rmDance, rmBeer, and rmFight (moose)!
-    let enteredFight = false;
+    let caughtFish = false;
     let tick = 0;
-    while (!enteredFight && tick < 9000) {
-      stepAutoPlay(t, tick++, visited, { loseFight: true });
-      if (t.room() === "rmFight") enteredFight = true;
+    while (t.room() !== "rmEnd" && tick < 45_000 && !t.ended()) {
+      stepNorrland(t, tick++, visited, st);
+      if (Number(t.game.globals.fishes ?? 0) > 0) caughtFish = true;
     }
-    expect(enteredFight).toBe(true);
-    expect(Number(t.game.globals.level)).toBe(6);
-    expect(visited.has("rmMosquito")).toBe(true);
-    expect(visited.has("rmFallAsleep")).toBe(true);
-    expect(visited.has("rmDance")).toBe(true);
-    expect(visited.has("rmBeer")).toBe(true);
-
-    // Lose the fight deliberately and wait for GAME OVER, then press Z on CONTINUE to invoke game_load("checkpoint")!
-    let sawGameOver = false;
-    for (let i = 0; i < 300 && t.room() === "rmFight"; i++) {
-      const punch = t.all("objPlayerPunch")[0];
-      if (punch && Number(punch.vars.dead) === 1 && Number(punch.vars.gameover) === 0) {
-        sawGameOver = true;
-        t.tap(VK_Z); // CONTINUE -> game_load("checkpoint")
-        break;
-      }
-      t.game.step();
-    }
-    expect(sawGameOver).toBe(true);
-    // game_load("checkpoint") restored rmForrest1 at level 6 with objPlayer back near the start of the level!
-    expect(t.room()).toBe("rmForrest1");
-    expect(Number(t.game.globals.level)).toBe(6);
-    expect(t.all("objPlayer").length).toBe(1);
-
-    // Now play forward again, win the moose fight, and advance past level 6 into level 7 (rmPoop) and level 8!
-    let wonFight = false;
-    for (let i = 0; i < 6000 && Number(t.game.globals.level) < 8; i++) {
-      if (t.room() === "rmFight") {
-        const punch = t.all("objPlayerPunch")[0];
-        if (punch && Number(punch.vars.punched) === 2) wonFight = true;
-      }
-      stepAutoPlay(t, tick++, visited, { loseFight: false });
-    }
-    expect(wonFight).toBe(true);
-    expect(Number(t.game.globals.level)).toBeGreaterThanOrEqual(8);
-    expect(visited.has("rmPoop")).toBe(true);
+    t.clearKeys();
+    visited.add(t.room());
+    expect(t.room()).toBe("rmEnd");
+    expect(t.all("objEnd").length).toBe(1);
+    expect(Number(t.game.globals.level)).toBe(28);
+    expect(st.sawContinueRestore).toBe(true);
+    expect(caughtFish).toBe(true);
     expect(t.ended()).toBe(false);
-  });
 
-  test("room sweep: every room in the pack runs 600 steps of mixed input without error", () => {
-    // Rooms reached by natural play above:
-    //   rmStart, rmTitleScreen, rmHouse, rmMessage, rmCarGo, rmForrest1, rmMosquito,
-    //   rmFallAsleep, rmDance, rmDrummer, rmDrummerAngry, rmBeer, rmFight, rmPoop.
-    // Remaining rooms swept below with initialized globals from rmTitleScreen/rmStart:
-    //   rmQuestions, rmPee, rmPorn, rmRowBoat, rmStartFire, rmFishing, rmFeed, rmClimb,
-    //   rmBeatYourself, rmCarCrash, rmFishes, rmChicken, rmChickenDie, rmChickenFinish,
-    //   rmRoulette, rmCar, rmStabHead, rmFuck, rmEnd.
+    // Every single room in the pack (all 33 rooms, every minigame, dream, and ending) was reached by input.
+    const allPackRooms = pack.roomOrder.map((i) => pack.rooms[i]!.name);
+    expect(visited).toEqual(new Set(allPackRooms));
+
+    // Run rmEnd for 300 steps to verify the ending loops cleanly without error.
+    t.steps(300);
+    expect(t.room()).toBe("rmEnd");
+    expect(t.ended()).toBe(false);
+  }, 60000);
+
+  test("room sweep (seeded): every room in the pack runs 600 steps of mixed input without error", () => {
     for (const roomIdx of pack.roomOrder) {
       const rdef = pack.rooms[roomIdx]!;
       const t = play(1);
@@ -291,26 +650,5 @@ describe("Norrland", () => {
       }
       t.clearKeys();
     }
-  });
-
-  test("long session: 20,000+ steps of scripted play reaches multiple levels and minigames without error", () => {
-    const t = play(3);
-    const visited = new Set<string>();
-    playIntoForest(t, visited);
-
-    let maxLevel = 1;
-    let totalSteps = 0;
-    while (totalSteps < 20_000 && !t.ended()) {
-      stepAutoPlay(t, totalSteps, visited, { loseFight: false });
-      const lvl = Number(t.game.globals.level ?? 0);
-      if (lvl > maxLevel) maxLevel = lvl;
-      totalSteps++;
-    }
-
-    expect(totalSteps).toBe(20_000);
-    expect(t.ended()).toBe(false);
-    expect(maxLevel).toBeGreaterThanOrEqual(8);
-    expect(visited.size).toBeGreaterThanOrEqual(10);
-    expect(t.game.files.fileExists("checkpoint")).toBe(true);
   });
 });
