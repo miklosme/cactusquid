@@ -45,7 +45,7 @@ function setupProfileAndStartKeyboard(c: LaunchedChild): void {
 describe("cactus-arcade: retro (bundle-only)", () => {
   test("natural progression: profile creation, all 3 music tracks, plays to difficulty floor (level=10) & max weapon tier (powerup=2), dies saving retro2.bh to title, and quits to launcher", () => {
     const { launcher, gfx, host } = startLauncher(1);
-    const c = selectAndLaunch(launcher, gfx, host, "retro", 1);
+    const c = selectAndLaunch(launcher, gfx, host, "retro", 2);
 
     expect(c.room()).toBe("gameplay");
     expect(c.one("setup_profile")).toBeDefined();

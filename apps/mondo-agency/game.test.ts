@@ -436,9 +436,10 @@ describe("Mondo Agency", () => {
     expect(Number(t.game.globals.gun ?? 0)).toBe(0);
   });
 
-  test("natural progression: plays by input from menuroom through shields_level and climbs tower_level to the tower switch", () => {
+  test("full playthrough by input: plays from menuroom through tower_level switch/door, village, infected, relativity, president, and credits_level to game_end", () => {
     const t = play(1);
     const res = playToShieldsLevel(t);
+    const visited = res.visited;
 
     expect(res.shortDistanceDoorOn).toBe(true);
     expect(res.gotGun).toBe(true);
@@ -448,31 +449,9 @@ describe("Mondo Agency", () => {
     expect(res.gunDoorOn).toBe(true);
     expect(res.shieldsDoorOn).toBe(true);
     expect(t.room()).toBe("tower_level");
-    for (const r of [
-      "menuroom",
-      "startroom",
-      "toptobottom_talk",
-      "toptobottom_title",
-      "toptobottom_level",
-      "shortdistance_talk",
-      "shortdistance_title",
-      "shortdistance_level",
-      "getgun_talk",
-      "getgun_title",
-      "getgun_level",
-      "shields_talk",
-      "shields_title",
-      "shields_level",
-      "tower_talk",
-      "tower_title",
-      "tower_level",
-    ]) {
-      expect(res.visited.has(r)).toBe(true);
-    }
 
-    // Climb all four elevators in tower_level to the top of the tower (z >= 1000) and land on switch (312, 160).
-    // Note: switch depression stops at z2 = 1002.5 (needs 1002.0 to open door) due to a runner collision-order
-    // fault where switch (object 16) runs before tower (object 33) instead of instance creation order.
+    // Climb all four elevators in tower_level to the top of the tower (z >= 1000), depress the switch
+    // to open the door, and walk through the door into village_talk -> village_title -> village_level.
     t.steps(20);
     steerTo(t, 58, 160, "tower_level", 200, 2);
     steerTo(t, 112, 160, "tower_level", 200, 3, true);
@@ -493,28 +472,21 @@ describe("Mondo Agency", () => {
 
     steerTo(t, 312, 160, "tower_level", 400, 2, true);
     const sw = t.all("switch")[0]!;
-    const z2Before = Number(sw.vars.z2);
-    expect(z2Before).toBe(1004);
-    for (let i = 0; i < 400 && Number(sw.vars.z2) > 1002.6; i++) t.game.step();
-    expect(Number(sw.vars.z2)).toBeLessThanOrEqual(1002.6);
-    expect(Math.hypot(312 - t.all("player")[0]!.x, 160 - t.all("player")[0]!.y)).toBeLessThan(6);
-    expect(t.gfx.totalD3dDraws).toBeGreaterThan(5000);
-    expect(t.game.ignoredErrorCount).toBe(0);
-  }, { timeout: 60000 });
-
-  test("second half (seeded state): plays by input from village_level through infected, relativity, president, and credits_level to game_end", () => {
-    const t = play(1);
-    const villageIdx = pack.rooms.findIndex((r) => r?.name === "village_level");
-    t.exec(`global.gun = 1; global.start = 1; room_goto(${villageIdx});`);
-    t.steps(1);
+    expect(Number(sw.vars.z2)).toBe(1004);
+    for (let i = 0; i < 200 && Number(sw.vars.done) !== 1; i++) t.game.step();
+    expect(Number(sw.vars.done)).toBe(1);
+    expect(Number(sw.vars.z2)).toBeLessThanOrEqual(1002);
+    expect(Number(t.all("door")[0]?.vars.on)).toBe(1);
+    expect(Number(t.all("tower")[0]?.vars.on)).toBe(1);
+    enterDoor(t, 800);
+    waitForRoom(t, "village_level", visited);
     expect(t.room()).toBe("village_level");
 
     const active = (name: string) =>
       t.game.room.all.filter((i) => i.isActive() && pack.objects[i.object]?.name === name);
     const one = (name: string) => active(name)[0];
-    const visited = new Set<string>([t.room()]);
 
-    // 1. village_level: wait for gundir to settle from 90 -> -45, aim with RMB, shoot all 24 natives, enter center door.
+    // 6. village_level: wait for gundir to settle from 90 -> -45, aim with RMB, shoot all 24 natives, enter center door.
     t.steps(35);
     const sprNativeDie = t.game.constants.get("native_die");
     t.game.mouseDown(MB_RIGHT);
@@ -559,7 +531,7 @@ describe("Mondo Agency", () => {
     waitForRoom(t, "infected_level", visited);
     expect(t.room()).toBe("infected_level");
 
-    // 2. infected_level: trigger infected dialogue, shoot all 12 legballs aiming downward (+zdir), enter door.
+    // 7. infected_level: trigger infected dialogue, shoot all 12 legballs aiming downward (+zdir), enter door.
     t.steps(40);
     steerTo(t, 128, 80, "infected_level", 400, 3);
     steerTo(t, 702, 112, "infected_level", 800, 3);
@@ -611,7 +583,7 @@ describe("Mondo Agency", () => {
     waitForRoom(t, "relativity_level", visited);
     expect(t.room()).toBe("relativity_level");
 
-    // 3. relativity_level: jump across all xblock/yblock moving platforms to door at (624, 112).
+    // 8. relativity_level: jump across all xblock/yblock moving platforms to door at (624, 112).
     t.steps(20);
     const hopToBlock = (targetName: string, sx: number, sy: number) => {
       const b = active(targetName).find(
@@ -655,7 +627,7 @@ describe("Mondo Agency", () => {
     waitForRoom(t, "president_level", visited);
     expect(t.room()).toBe("president_level");
 
-    // 4. president_level: cross the bridge, depress all 3 switches (president.state === 3), return to door.
+    // 9. president_level: cross the bridge, depress all 3 switches (president.state === 3), return to door.
     t.steps(20);
     steerTo(t, 64, 112, "president_level", 200, 2);
     steerTo(t, 80, 100, "president_level", 200, 2);
@@ -693,12 +665,31 @@ describe("Mondo Agency", () => {
     expect(t.room()).toBe("credits_level");
     expect(active("credits").length).toBe(10);
 
-    // 5. credits_level: walk down the credits hallway to the final door -> end_game() -> game_end().
+    // 10. credits_level: walk down the credits hallway to the final door -> end_game() -> game_end().
     t.steps(20);
     steerTo(t, 784, 112, "credits_level", 800, 2);
     enterDoor(t);
     expect(t.ended()).toBe(true);
     for (const r of [
+      "menuroom",
+      "startroom",
+      "toptobottom_talk",
+      "toptobottom_title",
+      "toptobottom_level",
+      "shortdistance_talk",
+      "shortdistance_title",
+      "shortdistance_level",
+      "getgun_talk",
+      "getgun_title",
+      "getgun_level",
+      "shields_talk",
+      "shields_title",
+      "shields_level",
+      "tower_talk",
+      "tower_title",
+      "tower_level",
+      "village_talk",
+      "village_title",
       "village_level",
       "infected_talk",
       "infected_title",
@@ -715,6 +706,7 @@ describe("Mondo Agency", () => {
     ]) {
       expect(visited.has(r)).toBe(true);
     }
+    expect(t.gfx.totalD3dDraws).toBeGreaterThan(5000);
     expect(t.game.ignoredErrorCount).toBe(0);
   }, { timeout: 60000 });
 
