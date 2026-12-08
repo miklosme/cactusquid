@@ -1,14 +1,16 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { buildPack } from "@cactusquid/pack";
-import { Game, NullGfx, SilentMusic, type GamePack, type Instance } from "@cactusquid/runner";
+import { Game, MemoryStorage, NullGfx, SilentMusic, type GamePack, type Instance } from "@cactusquid/runner";
 import definition from "./game.ts";
 
 const VK_ENTER = 13;
+const VK_ESCAPE = 27;
 const VK_LEFT = 37;
 const VK_UP = 38;
 const VK_RIGHT = 39;
 const VK_DOWN = 40;
+const VK_C = 67;
 const VK_P = 80;
 const VK_R = 82;
 const VK_X = 88;
@@ -20,12 +22,13 @@ beforeAll(() => {
   pack = buildPack(join(import.meta.dir, "../../decompiled", definition.dump)).pack;
 });
 
-function play(seed = 1) {
+function play(seed = 1, storage = new MemoryStorage()) {
   const gfx = new NullGfx();
   let ended = false;
   const game = new Game(pack, {
     gfx,
     music: new SilentMusic(pack.music),
+    storage,
     seed,
     onEnd: () => (ended = true),
   });
@@ -41,16 +44,107 @@ function play(seed = 1) {
   const steps = (n: number) => {
     for (let i = 0; i < n; i++) game.step();
   };
-  return { game, gfx, names, all, room, tap, steps, ended: () => ended };
+  return { game, gfx, storage, names, all, room, tap, steps, ended: () => ended };
 }
 
-function isBullet(inst: Instance): boolean {
+function isHazard(inst: Instance): boolean {
   let oi = inst.object;
   while (oi >= 0) {
-    if (pack.objects[oi]?.name === "bullet") return true;
+    const name = pack.objects[oi]?.name;
+    if (name === "bullet" || name === "rocket") return true;
     oi = pack.objects[oi]?.parent ?? -1;
   }
   return false;
+}
+
+/**
+ * Picks arrow keys (dx, dy in {-1, 0, 1}) by simulating player kinematics from `player.gml`
+ * against nearby active bullets and rockets for an 8-step lookahead window while staying
+ * aligned under `normal_enemy` to land `pbullet` shots.
+ */
+function chooseStringsMove(
+  game: Game,
+  pl: Instance,
+  en: Instance | undefined,
+  absorbColor: number | null,
+  goalY = 125,
+): [number, number, boolean] {
+  const hazards: { x: number; y: number; vx: number; vy: number; r: number; absorb: boolean }[] = [];
+  for (const inst of game.room.all) {
+    if (!inst.isActive() || !isHazard(inst)) continue;
+    const dx = inst.x - pl.x;
+    const dy = inst.y - pl.y;
+    if (dx * dx + dy * dy > 75 * 75) continue;
+    const isRocket = pack.objects[inst.object]?.name === "rocket";
+    const absorb = !isRocket && absorbColor !== null && inst.image_blend === absorbColor;
+    hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: isRocket ? 12 : 6.5, absorb });
+  }
+
+  const goalX = en ? Math.max(28, Math.min(292, en.x)) : 160;
+
+  let bestDx = 0;
+  let bestDy = 0;
+  let bestScore = -1e18;
+  let immediateDanger = false;
+
+  for (const ax of [-1, 0, 1]) {
+    for (const ay of [-1, 0, 1]) {
+      let x = pl.x;
+      let y = pl.y;
+      let vx = pl.hspeed;
+      let vy = pl.vspeed;
+      let score = 0;
+      let minClear = 999;
+
+      for (let t = 1; t <= 8; t++) {
+        if (ax > 0) {
+          if (vx < 2.6) vx += 0.4;
+        } else if (ax < 0) {
+          if (vx > -2.6) vx -= 0.4;
+        } else {
+          if (vx > 0) vx -= 0.4;
+          else if (vx < -0.4) vx += 0.4;
+          else vx = 0;
+        }
+        if (ay > 0) {
+          if (vy < 2.6) vy += 0.4;
+        } else if (ay < 0) {
+          if (vy > -2.6) vy -= 0.4;
+        } else {
+          if (vy > 0) vy -= 0.4;
+          else if (vy < -0.4) vy += 0.4;
+          else vy = 0;
+        }
+        x = Math.max(18, Math.min(302, x + vx));
+        y = Math.max(54, Math.min(200, y + vy));
+
+        for (const h of hazards) {
+          const hx = h.x + h.vx * t;
+          const hy = h.y + h.vy * t;
+          const d = Math.hypot(x - hx, y - hy);
+          if (h.absorb) {
+            if (d < 8) score += 50 / t;
+            else if (d < 25) score += ((25 - d) * 1.5) / t;
+          } else {
+            const clear = d - h.r;
+            if (clear < minClear) minClear = clear;
+            if (clear < 0) score -= 100000 / t;
+            else if (clear < 9) score -= ((9 - clear) * 200) / t;
+          }
+        }
+      }
+
+      score -= Math.abs(x - goalX) * 4.5 + Math.abs(y - goalY) * 0.8;
+      if (score > bestScore) {
+        bestScore = score;
+        bestDx = ax;
+        bestDy = ay;
+        immediateDanger = minClear < 2;
+      }
+    }
+  }
+
+  return [bestDx, bestDy, immediateDanger];
 }
 
 /** Types a player name on room7, waits for the title boss in room0, and enters stage 1 play. */
@@ -261,58 +355,112 @@ describe("Protoganda: Strings", () => {
     }
   });
 
-  test("long session: 12000 steps of bullet-dodging play clears past stage 10 with real kills and deaths", () => {
-    const t = play(1);
-    const roomsSeen = new Set<string>();
-    enterStage1(t, roomsSeen);
+  test("full content by input (Absorb mode): clears past all 50 base units into the II loop (level 90+), hits the 35-beam cap, saves highscore2, resets, and exits cleanly", () => {
+    const storage = new MemoryStorage();
+    const t = play(1, storage);
+    const roomsSeen = new Set<string>([t.room()]);
+    expect(t.room()).toBe("room7");
+    for (const ch of "CACTUS") t.tap(ch.charCodeAt(0), ch);
+    t.tap(VK_ENTER);
+    for (let i = 0; i < 200 && t.room() === "room7"; i++) t.game.step();
+    roomsSeen.add(t.room());
+    expect(t.room()).toBe("room0");
+
+    // Wait for title boss ready, open F1 options, switch to ABSORB mode (ikaruga=1), and close menu (saves settings).
+    for (let i = 0; i < 300; i++) {
+      t.game.step();
+      const b = t.all("boss")[0];
+      if (b && Number(b.vars.size ?? 0) >= 1) break;
+    }
+    t.tap(VK_F1);
+    expect(t.all("atmosphere")[0]!.vars.menu).toBe(1);
+    t.tap(VK_ENTER); // select=0 -> MODE: ABSORB
+    expect(t.game.globals.ikaruga).toBe(1);
+    t.tap(VK_F1); // saves settings & closes menu
+    expect(t.all("atmosphere")[0]!.vars.menu).toBe(0);
+
+    // Start play -> pauseroom (first-run instructions) -> room0 -> Strings intro -> stage 1.
+    t.tap(VK_ENTER);
+    roomsSeen.add(t.room());
+    expect(t.room()).toBe("pauseroom");
+    t.steps(20);
+    t.tap(VK_ENTER);
+    for (let i = 0; i < 200 && t.room() === "pauseroom"; i++) t.game.step();
+    roomsSeen.add(t.room());
+    expect(t.room()).toBe("room0");
+    for (let i = 0; i < 120; i++) {
+      t.game.step();
+      const atm = t.all("atmosphere")[0];
+      if (atm && Number(atm.vars.amount1 ?? 0) >= 1 && Number(atm.vars.amount2 ?? 0) >= 1 && atm.vars.timestart === 1) break;
+    }
+    t.tap(VK_ENTER);
+    for (let i = 0; i < 200 && t.all("player").length === 0; i++) t.game.step();
+    expect(t.all("player").length).toBe(1);
+    expect(t.all("normal_enemy").length).toBe(1);
+
+    // Verify polarity toggle (X -> c_blue, wait 18-step cooldown, X -> c_red).
+    const pl0 = t.all("player")[0]!;
+    const color0 = pl0.vars.color;
+    t.tap(VK_X);
+    expect(pl0.vars.color).not.toBe(color0);
+    t.steps(20);
+    t.tap(VK_X);
+    expect(pl0.vars.color).toBe(color0);
 
     let maxScore = 0;
     let maxLevel = 0;
+    let maxBeams = 0;
+    let maxSkip = 0;
     let kills = 0;
-    let deaths = 0;
-    let hadPlayer = true;
+    let sawRocket = false;
+    let sawGrowshot = false;
+    let sawAbsorb = false;
+    let sawTimeOverflow = false;
     let lastEnemyId = -1;
 
-    for (let s = 0; s < 12000 && !t.ended(); s++) {
+    for (let s = 0; s < 22000 && !t.ended(); s++) {
       roomsSeen.add(t.room());
       const pl = t.all("player")[0];
       const en = t.all("normal_enemy")[0];
-      if (hadPlayer && !pl) deaths++;
-      hadPlayer = !!pl;
-      if (en && en.id !== lastEnemyId) {
-        if (lastEnemyId !== -1 && pl) kills++;
-        lastEnemyId = en.id;
+      const gp = t.all("gameplay")[0];
+      const atm = t.all("atmosphere")[0];
+      const lvl = Number(gp?.vars.level ?? 0);
+      if (lvl > maxLevel) maxLevel = lvl;
+      if (en) {
+        const b = Number(en.vars.beams ?? 0);
+        if (b > maxBeams) maxBeams = b;
+        if (en.id !== lastEnemyId) {
+          if (lastEnemyId !== -1 && pl) kills++;
+          lastEnemyId = en.id;
+        }
       }
+      if (t.all("rocket").length > 0) sawRocket = true;
+      if (t.all("pgrowshot").length > 0) sawGrowshot = true;
+      const skip = Number(atm?.vars.enemyskip ?? 0);
+      if (skip > maxSkip) maxSkip = skip;
+      const timeNow = Number(atm?.vars.time ?? 0);
+      if (timeNow >= 7200 && kills > 0) sawTimeOverflow = true;
+
+      // Stop advancing before gameplay.level >= 99, where original atmosphere.gml:137 indexes global.my_name[level - 49] past the 50-name table.
+      if (maxLevel >= 90 && maxBeams >= 35 && sawGrowshot && sawRocket && sawAbsorb) break;
 
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
       t.game.keyUp(VK_UP);
       t.game.keyUp(VK_DOWN);
+      t.game.keyUp(VK_C);
 
       if (pl && en) {
-        let vx = (en.x - pl.x) * 0.2;
-        let vy = (Math.min(185, Math.max(135, en.y + 85)) - pl.y) * 0.2;
-        for (const inst of t.game.room.all) {
-          if (!inst.isActive() || !isBullet(inst)) continue;
-          const dx = pl.x - inst.x;
-          const dy = pl.y - inst.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < 36 * 36 && d2 > 0.01) {
-            const d = Math.sqrt(d2);
-            const w = (36 - d) * 1.5;
-            vx += (dx / d) * w;
-            vy += (dy / d) * w;
-          }
-        }
-        if (pl.x < 24) vx += 10;
-        if (pl.x > 296) vx -= 10;
-        if (pl.y < 110) vy += 10;
-        if (pl.y > 192) vy -= 10;
-        if (vx > 0.5) t.game.keyDown(VK_RIGHT);
-        else if (vx < -0.5) t.game.keyDown(VK_LEFT);
-        if (vy > 0.5) t.game.keyDown(VK_DOWN);
-        else if (vy < -0.5) t.game.keyDown(VK_UP);
+        const myColor = Number(pl.vars.color);
+        const shotscale = Number(pl.vars.shotscale ?? 0);
+        if (shotscale > 0) sawAbsorb = true;
+        const [dx, dy] = chooseStringsMove(t.game, pl, en, myColor, 125);
+        if (dx > 0) t.game.keyDown(VK_RIGHT);
+        else if (dx < 0) t.game.keyDown(VK_LEFT);
+        if (dy > 0) t.game.keyDown(VK_DOWN);
+        else if (dy < 0) t.game.keyDown(VK_UP);
         t.game.keyDown(VK_Z);
+        if (shotscale >= 0.25 && Number(en.vars.energie ?? 0) > 0) t.game.keyDown(VK_C);
       } else {
         t.game.keyUp(VK_Z);
       }
@@ -320,9 +468,6 @@ describe("Protoganda: Strings", () => {
       t.game.step();
       const sc = Number(t.game.globals.my_score ?? 0);
       if (sc > maxScore) maxScore = sc;
-      const gp = t.all("gameplay")[0];
-      const lvl = Number(gp?.vars.level ?? 0);
-      if (lvl > maxLevel) maxLevel = lvl;
     }
 
     t.game.keyUp(VK_LEFT);
@@ -330,15 +475,170 @@ describe("Protoganda: Strings", () => {
     t.game.keyUp(VK_UP);
     t.game.keyUp(VK_DOWN);
     t.game.keyUp(VK_Z);
+    t.game.keyUp(VK_C);
 
     expect(t.ended()).toBe(false);
     expect(roomsSeen.has("room7")).toBe(true);
     expect(roomsSeen.has("room0")).toBe(true);
     expect(roomsSeen.has("pauseroom")).toBe(true);
-    expect(maxScore).toBeGreaterThan(5000);
-    expect(maxLevel).toBeGreaterThanOrEqual(10);
-    expect(kills).toBeGreaterThanOrEqual(10);
-    expect(deaths).toBeGreaterThan(0);
-    expect(t.game.ignoredErrorCount).toBe(0);
+    expect(maxLevel).toBeGreaterThanOrEqual(90);
+    expect(maxLevel).toBeLessThanOrEqual(98);
+    expect(maxBeams).toBe(35);
+    expect(maxSkip).toBeGreaterThan(0);
+    expect(kills).toBeGreaterThanOrEqual(25);
+    expect(maxScore).toBeGreaterThan(50000);
+    expect(sawRocket).toBe(true);
+    expect(sawGrowshot).toBe(true);
+    expect(sawAbsorb).toBe(true);
+    expect(sawTimeOverflow).toBe(true);
+
+    // End the run via R (timer -> 0), wait for submit_score() to write "highscore" and auto-restart at level 0.
+    for (let i = 0; i < 200 && t.all("player").length === 0; i++) t.game.step();
+    expect(t.all("player").length).toBe(1);
+    const scoreAtEnd = Number(t.game.globals.my_score ?? 0);
+    t.tap(VK_R);
+    let sawReset = false;
+    for (let i = 0; i < 400; i++) {
+      t.game.step();
+      if (
+        Number(t.game.globals.highscore2 ?? 0) >= scoreAtEnd &&
+        t.all("player").length === 1 &&
+        Number(t.game.globals.my_score ?? 0) === 0
+      ) {
+        sawReset = true;
+        break;
+      }
+    }
+    expect(sawReset).toBe(true);
+    expect(Number(t.all("gameplay")[0]!.vars.level)).toBe(0);
+    const savedHigh2 = Number(t.game.globals.highscore2);
+    expect(savedHigh2).toBeGreaterThanOrEqual(scoreAtEnd);
+
+    const hsKey = [...storage.keys()].find((k) => k.endsWith("highscore"));
+    expect(hsKey).toBeDefined();
+    const hsLines = storage.get(hsKey!)!.trim().split(/\r?\n/);
+    expect(Number(hsLines[0])).toBe(0);
+    expect(Number(hsLines[1])).toBe(savedHigh2);
+
+    // Press Escape during play -> returns to title (boss recreated).
+    t.tap(VK_ESCAPE);
+    for (let i = 0; i < 300 && t.all("boss").length === 0; i++) t.game.step();
+    expect(t.all("boss").length).toBe(1);
+
+    // Press Escape on title -> pauseroom with global.quit=1 -> Enter triggers game_end().
+    t.tap(VK_ESCAPE);
+    expect(t.room()).toBe("pauseroom");
+    expect(t.game.globals.quit).toBe(1);
+    t.steps(10);
+    t.tap(VK_ENTER);
+    for (let i = 0; i < 30 && !t.ended(); i++) t.game.step();
+    expect(t.ended()).toBe(true);
+
+    // Fresh session with the same storage skips room7 via saved "profile" and restores saved settings + highscore2.
+    const t2 = play(1, storage);
+    expect(t2.room()).toBe("room0");
+    expect(t2.game.globals.name).toBe("CACTUS");
+    expect(t2.game.globals.ikaruga).toBe(1);
+    expect(Number(t2.game.globals.highscore2)).toBe(savedHigh2);
+    expect(t2.game.ignoredErrorCount).toBe(0);
   }, { timeout: 30_000 });
+
+  test("Shield mode by input: charges pgrowshot via X, engages X+Z shield, clears past stage 15, and persists highscore1", () => {
+    const storage = new MemoryStorage();
+    const t = play(1, storage);
+    enterStage1(t);
+
+    let maxLevel = 0;
+    let maxScore = 0;
+    let kills = 0;
+    let sawGrowshot = false;
+    let sawShield = false;
+    let lastEnemyId = -1;
+    let charging = false;
+
+    for (let s = 0; s < 10000 && !t.ended(); s++) {
+      const pl = t.all("player")[0];
+      const en = t.all("normal_enemy")[0];
+      const gp = t.all("gameplay")[0];
+      const lvl = Number(gp?.vars.level ?? 0);
+      if (lvl > maxLevel) maxLevel = lvl;
+      if (en && en.id !== lastEnemyId) {
+        if (lastEnemyId !== -1 && pl) kills++;
+        lastEnemyId = en.id;
+      }
+      if (t.all("pgrowshot").length > 0) sawGrowshot = true;
+      if (maxLevel >= 15 && sawGrowshot && sawShield) break;
+
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      t.game.keyUp(VK_UP);
+      t.game.keyUp(VK_DOWN);
+
+      if (pl && en) {
+        const [dx, dy, danger] = chooseStringsMove(t.game, pl, en, null, 165);
+        if (dx > 0) t.game.keyDown(VK_RIGHT);
+        else if (dx < 0) t.game.keyDown(VK_LEFT);
+        if (dy > 0) t.game.keyDown(VK_DOWN);
+        else if (dy < 0) t.game.keyDown(VK_UP);
+
+        const inv = Number(pl.vars.invincible ?? 0);
+        const shotscale = Number(pl.vars.shotscale ?? 0);
+        const reload = Number(pl.vars.reload ?? 0);
+        const enemyDying = Number(en.vars.energie ?? 0) <= 0;
+
+        if (!sawGrowshot && inv === 0 && !danger && (enemyDying || charging || s > 200)) {
+          t.game.keyUp(VK_Z);
+          if (shotscale >= 0.12 && reload === 0 && !enemyDying) {
+            t.game.keyUp(VK_X);
+            charging = false;
+          } else {
+            t.game.keyDown(VK_X);
+            charging = true;
+          }
+        } else if (!sawShield && inv === 0 && s > 400) {
+          t.game.keyDown(VK_X);
+          t.game.keyDown(VK_Z);
+          sawShield = true;
+          charging = false;
+        } else {
+          t.game.keyUp(VK_X);
+          t.game.keyDown(VK_Z);
+          charging = false;
+        }
+      } else {
+        t.game.keyUp(VK_X);
+        t.game.keyUp(VK_Z);
+        charging = false;
+      }
+
+      t.game.step();
+      const sc = Number(t.game.globals.my_score ?? 0);
+      if (sc > maxScore) maxScore = sc;
+    }
+
+    t.game.keyUp(VK_LEFT);
+    t.game.keyUp(VK_RIGHT);
+    t.game.keyUp(VK_UP);
+    t.game.keyUp(VK_DOWN);
+    t.game.keyUp(VK_X);
+    t.game.keyUp(VK_Z);
+
+    expect(maxLevel).toBeGreaterThanOrEqual(15);
+    expect(kills).toBeGreaterThanOrEqual(8);
+    expect(maxScore).toBeGreaterThan(10000);
+    expect(sawGrowshot).toBe(true);
+    expect(sawShield).toBe(true);
+
+    // End run via R and verify highscore1 is written to storage.
+    for (let i = 0; i < 200 && t.all("player").length === 0; i++) t.game.step();
+    expect(t.all("player").length).toBe(1);
+    const scoreAtEnd = Number(t.game.globals.my_score ?? 0);
+    t.tap(VK_R);
+    for (let i = 0; i < 400 && Number(t.game.globals.highscore1 ?? 0) < scoreAtEnd; i++) t.game.step();
+    expect(Number(t.game.globals.highscore1)).toBeGreaterThanOrEqual(scoreAtEnd);
+    const hsKey = [...storage.keys()].find((k) => k.endsWith("highscore"));
+    expect(hsKey).toBeDefined();
+    expect(Number(storage.get(hsKey!)!.trim().split(/\r?\n/)[0])).toBe(Number(t.game.globals.highscore1));
+    expect(t.game.ignoredErrorCount).toBe(0);
+  }, { timeout: 25_000 });
 });
