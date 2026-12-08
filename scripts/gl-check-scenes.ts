@@ -837,6 +837,41 @@ async function runAll(): Promise<SceneResult[]> {
         const m60_144 = measurePixels(60, 144, 72);
         assert(m60_144.steps === 30, `60Hz@144Hz steps: got ${m60_144.steps}, want 30`);
         assert(m60_144.share5 >= 0.35 && m60_144.share5 <= 0.5, `60Hz@144Hz pixel mix: share5=${m60_144.share5}`);
+
+        // 60 Hz room under >5% jittered 60 Hz display (neon pattern): phase-locked 1 step/frame and 100% MAGENTA.
+        {
+          const loop = new FrameLoop();
+          const neonSeq = [1000 / 60, 17.6, 1000 / 60, 2000 / 60 - 17.6];
+          let steps = 0;
+          let magenta = 0;
+          let red = 0;
+          let irregular = 0;
+          const hooks = {
+            roomSpeed: () => 60,
+            isStopped: () => false,
+            isBlocked: () => false,
+            step: () => {
+              steps++;
+              for (const c of burstColors) {
+                gfx.clear(c, 1);
+                gfx.screenRefresh();
+              }
+            },
+            isPlaybackWaiting: () => gfx.isWaiting(),
+            advancePlayback: (ms: number) => gfx.advancePlaybackBy(ms),
+          };
+          for (let f = 0; f < 32; f++) {
+            const s0 = steps;
+            loop.tick(neonSeq[f % neonSeq.length]!, hooks);
+            if (steps - s0 !== 1) irregular++;
+            const px = readCanvasRgb(gl, canvas, 8, 8);
+            if (eqRgb(px, [255, 0, 255])) magenta++;
+            if (eqRgb(px, [255, 0, 0])) red++;
+          }
+          gfx.advancePlayback(50);
+          assert(steps === 32 && irregular === 0, `60Hz@neon steps=${steps}, irregular=${irregular}`);
+          assert(magenta === 32 && red === 0, `60Hz@neon pixel mix: magenta=${magenta}/32, red=${red}`);
+        }
       } finally {
         gfx.dispose();
         canvas.remove();
