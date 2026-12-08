@@ -722,12 +722,16 @@ describe("FrameLoop chronological step and burst presentation (fake clock)", () 
     expect(advanceCalls).toBe(0);
   });
 
-  test("neon's >5% jitter sequence [16.6667, 17.6, 16.6667, 15.7333] runs 60 steps/s, not 75", () => {
+  test("neon's >5% jitter sequence [16.6667, 17.6, 16.6667, 15.7333] runs phase-locked 1 step/frame at 60 steps/s, not 75", () => {
     const seq = [1000 / 60, 17.6, 1000 / 60, 2000 / 60 - 17.6]; // exact 60.00 Hz mean (sum = 66.6667 ms)
     for (const refreshesPerStep of [0, 5]) {
       const q = new PlaybackQueue<number, number>();
       const loop = new FrameLoop();
       let steps = 0;
+      let shown = 0;
+      let zeroStepFrames = 0;
+      let multiStepFrames = 0;
+      let frame5Count = 0;
       const hooks = {
         roomSpeed: () => 60,
         isStopped: () => false,
@@ -739,26 +743,47 @@ describe("FrameLoop chronological step and burst presentation (fake clock)", () 
           }
         },
         isPlaybackWaiting: () => q.isWaiting(),
-        advancePlayback: (ms: number) => q.advance(ms, { onOps: () => {}, onSnapshot: () => {} }),
+        advancePlayback: (ms: number) =>
+          q.advance(ms, {
+            onOps: (d, p) => {
+              if (p) shown = d;
+            },
+            onSnapshot: (d) => {
+              shown = d;
+            },
+          }),
       };
 
       let elapsedMs = 0;
       for (let i = 0; i < 60; i++) {
         const dt = seq[i % seq.length]!;
         elapsedMs += dt;
+        const s0 = steps;
         loop.tick(dt, hooks);
+        const ran = steps - s0;
+        if (ran === 0) zeroStepFrames++;
+        if (ran >= 2) multiStepFrames++;
+        if (shown === 5) frame5Count++;
       }
       expect(elapsedMs).toBeCloseTo(1000, 5);
       expect(steps).toBe(60);
 
-      // Over 10 seconds (600 ticks): still exact 600 steps, zero cumulative drift.
+      // Over 10 seconds (600 ticks): still exact 600 steps, zero irregular frames, 100% frame 5 on bursts.
       for (let i = 0; i < 540; i++) {
         const dt = seq[i % seq.length]!;
         elapsedMs += dt;
+        const s0 = steps;
         loop.tick(dt, hooks);
+        const ran = steps - s0;
+        if (ran === 0) zeroStepFrames++;
+        if (ran >= 2) multiStepFrames++;
+        if (shown === 5) frame5Count++;
       }
       expect(elapsedMs).toBeCloseTo(10000, 4);
       expect(steps).toBe(600);
+      expect(zeroStepFrames).toBe(0);
+      expect(multiStepFrames).toBe(0);
+      if (refreshesPerStep === 5) expect(frame5Count).toBe(600);
     }
   });
 
@@ -1013,6 +1038,286 @@ describe("FrameLoop chronological step and burst presentation (fake clock)", () 
       // Next frame runs exactly 1 step (no 15-step catch-up burst!).
       loop.tick(dt, hooks);
       expect(steps).toBe(2);
+    }
+  });
+
+  test("phase-locked 1:1 pacing under ±1, 4, 5, 10 and 25% timestamp jitter at 60/60, 30/30 and 40/40", () => {
+    const makeRng = (seed: number) => {
+      let s = seed >>> 0;
+      return () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return ((s >>> 0) / 0x100000000) * 2 - 1;
+      };
+    };
+
+    const runTimestampJitter = (
+      speed: number,
+      jitterFrac: number,
+      amplitudeMode: "dt" | "timestamp",
+      refreshesPerStep: number,
+      seed: number,
+    ) => {
+      const rand = makeRng(seed);
+      const nom = 1000 / speed;
+      const totalFrames = speed * 10; // 10 seconds
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let steps = 0;
+      let shown = 0;
+      let zeroStepFrames = 0;
+      let multiStepFrames = 0;
+      let irregAfterWarmup = 0;
+      let frame5Count = 0;
+      const hooks = {
+        roomSpeed: () => speed,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+          for (let i = 1; i <= refreshesPerStep; i++) {
+            q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+          }
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) =>
+          q.advance(ms, {
+            onOps: (d, p) => {
+              if (p) shown = d;
+            },
+            onSnapshot: (d) => {
+              shown = d;
+            },
+          }),
+      };
+
+      let elapsedMs = 0;
+      let prevTimeMs = amplitudeMode === "timestamp" ? rand() * jitterFrac * nom : 0;
+      const posAmp = amplitudeMode === "dt" ? jitterFrac * 0.5 : jitterFrac;
+      for (let f = 1; f <= totalFrames; f++) {
+        const t = f * nom + rand() * posAmp * nom;
+        const dt = Math.max(0.1, t - prevTimeMs);
+        prevTimeMs = t;
+        elapsedMs += dt;
+        const s0 = steps;
+        loop.tick(dt, hooks);
+        const ran = steps - s0;
+        if (ran === 0) zeroStepFrames++;
+        if (ran >= 2) multiStepFrames++;
+        if (f > 16 && ran !== 1) irregAfterWarmup++;
+        if (shown === 5) frame5Count++;
+      }
+      const expected = (elapsedMs * speed) / 1000;
+      const trueRateDiffFrames = Math.floor(Math.abs(expected - totalFrames));
+      return {
+        steps,
+        expected,
+        diff: Math.abs(steps - expected),
+        irreg: zeroStepFrames + multiStepFrames,
+        irregAfterWarmup,
+        trueRateDiffFrames,
+        frame5Count,
+        totalFrames,
+      };
+    };
+
+    // Bounded-dt timestamp jitter (dt varies by ±1, 4, 5, 10, 25% around nominal):
+    // 0 irregular frames up to ±10%; at ±25% at most 4 during the 16-frame cold-start warmup and 0 afterward.
+    let seed = 0x20260001;
+    for (const speed of [60, 30, 40]) {
+      for (const jitterFrac of [0.01, 0.04, 0.05, 0.1, 0.25]) {
+        for (const refreshes of [0, 5]) {
+          for (let trial = 0; trial < 5; trial++) {
+            const res = runTimestampJitter(speed, jitterFrac, "dt", refreshes, seed++);
+            expect(res.diff).toBeLessThanOrEqual(1 + 1e-6);
+            const warmupBound = jitterFrac <= 0.1 ? 0 : 4;
+            expect(res.irreg).toBeLessThanOrEqual(res.trueRateDiffFrames + warmupBound);
+            expect(res.irregAfterWarmup).toBe(0);
+            if (refreshes === 5 && jitterFrac <= 0.1) {
+              expect(res.frame5Count).toBe(res.totalFrames);
+            }
+          }
+        }
+      }
+    }
+
+    // Full timestamp-position jitter (t[f] itself varies by ±1, 4, 5, 10, 25%, so dt varies up to ±50%):
+    // still phase-locked after warmup with at most 6 irregular frames total across 10 s (warmup + at most 1 compensating frame).
+    for (const speed of [60, 30, 40]) {
+      for (const jitterFrac of [0.01, 0.04, 0.05, 0.1, 0.25]) {
+        for (let trial = 0; trial < 5; trial++) {
+          const res = runTimestampJitter(speed, jitterFrac, "timestamp", 0, seed++);
+          expect(res.diff).toBeLessThanOrEqual(1 + 1e-6);
+          const bound = jitterFrac <= 0.01 ? 0 : jitterFrac <= 0.1 ? 4 : 6;
+          expect(res.irreg).toBeLessThanOrEqual(res.trueRateDiffFrames + bound);
+        }
+      }
+    }
+  });
+
+  test("slow drift (59.94 Hz and 60.05 Hz against a 60-step room for 60 s) has at most one irregular frame per beat period", () => {
+    const makeRng = (seed: number) => {
+      let s = seed >>> 0;
+      return () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return ((s >>> 0) / 0x100000000) * 2 - 1;
+      };
+    };
+
+    const runDrift = (displayHz: number, seconds: number, jitterFrac: number, seed: number) => {
+      const totalFrames = Math.round(displayHz * seconds);
+      const nom = 1000 / displayHz;
+      const rand = makeRng(seed);
+      const loop = new FrameLoop();
+      let steps = 0;
+      let elapsedMs = 0;
+      let zeroStepFrames = 0;
+      let multiStepFrames = 0;
+      const irregIndices: number[] = [];
+      const hooks = {
+        roomSpeed: () => 60,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+        },
+        isPlaybackWaiting: () => false,
+        advancePlayback: () => ({ waiting: false, consumedMs: 0, sleepConsumedMs: 0 }),
+      };
+
+      let prev = 0;
+      for (let f = 1; f <= totalFrames; f++) {
+        const dt =
+          jitterFrac === 0
+            ? nom
+            : (() => {
+                const t = f * nom + rand() * (jitterFrac * 0.5) * nom;
+                const d = Math.max(0.1, t - prev);
+                prev = t;
+                return d;
+              })();
+        elapsedMs += dt;
+        const s0 = steps;
+        loop.tick(dt, hooks);
+        const ran = steps - s0;
+        if (ran === 0) {
+          zeroStepFrames++;
+          irregIndices.push(f);
+        } else if (ran >= 2) {
+          multiStepFrames++;
+          irregIndices.push(f);
+        }
+      }
+      const expected = (elapsedMs * 60) / 1000;
+      const beatPeriodFrames = displayHz / Math.abs(displayHz - 60);
+      const minGap =
+        irregIndices.length >= 2
+          ? Math.min(...irregIndices.slice(1).map((v, i) => v - irregIndices[i]!))
+          : Infinity;
+      return { steps, expected, zeroStepFrames, multiStepFrames, irregIndices, beatPeriodFrames, minGap };
+    };
+
+    // 59.94 Hz vs 60 Hz for 60 s: beat period is 999 frames -> 3 doubled frames, 0 skipped frames.
+    const ntsc = runDrift(59.94, 60, 0, 1);
+    expect(Math.abs(ntsc.steps - ntsc.expected)).toBeLessThanOrEqual(1);
+    expect(ntsc.zeroStepFrames).toBe(0);
+    expect(ntsc.multiStepFrames).toBeLessThanOrEqual(Math.ceil(60 * Math.abs(60 - 59.94)));
+    expect(ntsc.multiStepFrames).toBe(3);
+    expect(ntsc.minGap).toBeGreaterThanOrEqual(Math.floor(ntsc.beatPeriodFrames));
+
+    // 60.05 Hz vs 60 Hz for 60 s: beat period is 1201 frames -> 3 skipped frames, 0 doubled frames.
+    const fast = runDrift(60.05, 60, 0, 2);
+    expect(Math.abs(fast.steps - fast.expected)).toBeLessThanOrEqual(1);
+    expect(fast.multiStepFrames).toBe(0);
+    expect(fast.zeroStepFrames).toBeLessThanOrEqual(Math.ceil(60 * Math.abs(60.05 - 60)));
+    expect(fast.zeroStepFrames).toBe(3);
+    expect(fast.minGap).toBeGreaterThanOrEqual(Math.floor(fast.beatPeriodFrames));
+
+    // Even with ±10% timestamp jitter on top of 59.94 / 60.05 Hz, no boundary chatter occurs.
+    const ntscJitter = runDrift(59.94, 60, 0.1, 42);
+    expect(Math.abs(ntscJitter.steps - ntscJitter.expected)).toBeLessThanOrEqual(1);
+    expect(ntscJitter.zeroStepFrames).toBe(0);
+    expect(ntscJitter.multiStepFrames).toBeLessThanOrEqual(4);
+
+    const fastJitter = runDrift(60.05, 60, 0.1, 43);
+    expect(Math.abs(fastJitter.steps - fastJitter.expected)).toBeLessThanOrEqual(1);
+    expect(fastJitter.multiStepFrames).toBe(0);
+    expect(fastJitter.zeroStepFrames).toBeLessThanOrEqual(4);
+  });
+
+  test("75 Hz display against a 60-step room is detected as non-matching within 6 frames, and isolated dropped frames do not break 1:1 lock", () => {
+    const noopHooks = (onStep: () => void) => ({
+      roomSpeed: () => 60,
+      isStopped: () => false,
+      isBlocked: () => false,
+      step: onStep,
+      isPlaybackWaiting: () => false,
+      advancePlayback: () => ({ waiting: false, consumedMs: 0, sleepConsumedMs: 0 }),
+    });
+
+    // 1. Cold start at 75 Hz against 60 Hz: detected immediately (frame 1) and runs exact 600 steps over 750 frames.
+    {
+      const loop = new FrameLoop();
+      let steps = 0;
+      let firstMismatchFrame = -1;
+      let falseMatches = 0;
+      const hooks = noopHooks(() => {
+        steps++;
+      });
+      for (let f = 1; f <= 750; f++) {
+        loop.tick(1000 / 75, hooks);
+        if (!loop.isRateMatching(60) && firstMismatchFrame < 0) firstMismatchFrame = f;
+        if (loop.isRateMatching(60)) falseMatches++;
+      }
+      expect(firstMismatchFrame).toBe(1);
+      expect(falseMatches).toBe(0);
+      expect(steps).toBe(600);
+    }
+
+    // 2. Switching mid-run from steady 60 Hz (20 frames) to 75 Hz: detected within 6 frames (5 with 1-trimmed mean of 16).
+    {
+      const loop = new FrameLoop();
+      let steps = 0;
+      const hooks = noopHooks(() => {
+        steps++;
+      });
+      for (let f = 0; f < 20; f++) loop.tick(1000 / 60, hooks);
+      expect(loop.isRateMatching(60)).toBe(true);
+
+      let switchDetectFrame = -1;
+      for (let f = 1; f <= 60; f++) {
+        loop.tick(1000 / 75, hooks);
+        if (switchDetectFrame < 0 && !loop.isRateMatching(60)) switchDetectFrame = f;
+        if (switchDetectFrame > 0) expect(loop.isRateMatching(60)).toBe(false);
+      }
+      expect(switchDetectFrame).toBeGreaterThan(0);
+      expect(switchDetectFrame).toBeLessThanOrEqual(6);
+    }
+
+    // 3. 60 Hz display with a dropped frame (2 * nominal) every 37th frame: only the 16 dropped frames run 2 steps.
+    {
+      const loop = new FrameLoop();
+      let steps = 0;
+      let zero = 0;
+      let multi = 0;
+      const hooks = noopHooks(() => {
+        steps++;
+      });
+      for (let i = 0; i < 600; i++) {
+        const dt = i % 37 === 36 ? 2000 / 60 : 1000 / 60;
+        const s0 = steps;
+        loop.tick(dt, hooks);
+        const ran = steps - s0;
+        if (ran === 0) zero++;
+        if (ran >= 2) multi++;
+        expect(loop.isRateMatching(60)).toBe(true);
+      }
+      expect(zero).toBe(0);
+      expect(multi).toBe(16);
+      expect(steps).toBe(616);
     }
   });
 });

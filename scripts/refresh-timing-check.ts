@@ -288,12 +288,16 @@ if (mode === "infinity" || mode === "infinity60") {
     const neonPattern = [1000 / 60, 17.6, 1000 / 60, 2000 / 60 - 17.6];
     const neonDeltas = Array.from({ length: 240 }, (_, i) => neonPattern[i % neonPattern.length]!);
     const neon = await measureDeltas(neonDeltas);
-    // Reset to a clean frame boundary between jitter patterns.
-    await stepFramesHeld(g, 60, 10);
+    // Reset to a clean 16-frame 60 Hz window between jitter patterns.
+    await stepFramesHeld(g, 60, 16);
     const jitter4 = await measureDeltas(makeTimestampJitter(240, 0.04, 0x12345678));
-    await stepFramesHeld(g, 60, 10);
+    await stepFramesHeld(g, 60, 16);
+    const jitter5 = await measureDeltas(makeTimestampJitter(240, 0.05, 0x23456789));
+    await stepFramesHeld(g, 60, 16);
     const jitter10 = await measureDeltas(makeTimestampJitter(240, 0.1, 0x87654321));
-    return { neon, jitter4, jitter10 };
+    await stepFramesHeld(g, 60, 16);
+    const jitter25 = await measureDeltas(makeTimestampJitter(240, 0.25, 0x3456789a));
+    return { neon, jitter4, jitter5, jitter10, jitter25 };
   };
 }
 `;
@@ -477,12 +481,16 @@ async function main(): Promise<void> {
     const jitter = await runCase("jitter60", 60);
     console.log("gamma-iv jitter60 (neon):", JSON.stringify(jitter.neon));
     console.log("gamma-iv jitter60 (±4%):", JSON.stringify(jitter.jitter4));
+    console.log("gamma-iv jitter60 (±5%):", JSON.stringify(jitter.jitter5));
     console.log("gamma-iv jitter60 (±10%):", JSON.stringify(jitter.jitter10));
+    console.log("gamma-iv jitter60 (±25%):", JSON.stringify(jitter.jitter25));
     check(() => {
       for (const [label, r] of [
         ["neon", jitter.neon],
         ["±4%", jitter.jitter4],
+        ["±5%", jitter.jitter5],
         ["±10%", jitter.jitter10],
+        ["±25%", jitter.jitter25],
       ] as const) {
         assert(r.roomSpeed === 60, `gamma-iv ${label}: expected roomSpeed 60, got ${r.roomSpeed}`);
         assert(r.ignored === 0, `gamma-iv ${label}: ignored errors = ${r.ignored}`);
@@ -490,11 +498,11 @@ async function main(): Promise<void> {
           Math.abs(r.steps - r.expected) <= 1.01,
           `gamma-iv ${label}: got ${r.steps} steps (${r.stepsPerSec}/s), expected ${r.expected}`,
         );
+        assert(
+          r.zeroStepFrames === 0 && r.multiStepFrames === 0,
+          `gamma-iv ${label}: expected strictly 1 step/frame once phase-locked, got zero=${r.zeroStepFrames}, multi=${r.multiStepFrames}`,
+        );
       }
-      assert(
-        jitter.jitter4.zeroStepFrames === 0 && jitter.jitter4.multiStepFrames === 0,
-        `gamma-iv ±4% (<5%): expected strictly 1 step/frame, got zero=${jitter.jitter4.zeroStepFrames}, multi=${jitter.jitter4.multiStepFrames}`,
-      );
     });
 
     if (failures.length > 0) {
