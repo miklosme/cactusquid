@@ -426,40 +426,348 @@ function stepPlayer2(t: Harness, pl: Instance) {
   t.game.step();
 }
 
-/** One gameplay step for player1: safe-landing invincible dash slicing + X magnet debris sling + dodge. */
-function stepPlayer1(t: Harness, pl: Instance, st: { magnetTicks: number; sawSlung: boolean; dashStopIn: number }) {
+/** Plans an invincible dash across 8 directions to hit targets (or escape) and land safely. */
+function planPlayer1Dash(
+  pl: Instance,
+  hazards: Hazard[],
+  beams: BeamHazard[],
+  opts: {
+    pieces?: Instance[];
+    targets?: { x: number; y: number; r: number; weight: number }[];
+    bossCenter?: [number, number] | null;
+    minBossClear?: number;
+    emergency?: boolean;
+  },
+): { dir: [number, number]; stop: number } | null {
+  const dirs: [number, number][] = [
+    [0, -1], [0, 1], [-1, 0], [1, 0],
+    [-1, -1], [1, -1], [-1, 1], [1, 1],
+  ];
+  const pieces = opts.pieces ?? [];
+  const targets = opts.targets ?? [];
+  const bossCenter = opts.bossCenter ?? null;
+  const minBossClear = opts.minBossClear ?? 0;
+
+  if (opts.emergency) {
+    let safeDir: [number, number] | null = null;
+    let lowest = Infinity;
+    let safeStop = 8;
+    for (const [dx, dy] of dirs) {
+      for (const step of [5, 8, 11, 13]) {
+        const px = pl.x + dx * 10 * step;
+        const py = pl.y + dy * 10 * step;
+        if (px < 48 || px > 592 || py < 56 || py > 420) continue;
+        const shifted = hazards.map((h) => ({ x: h.x + h.vx * step, y: h.y + h.vy * step, vx: h.vx, vy: h.vy, r: h.r }));
+        let ld = evalTrajectory(px, py, 0, 0, 12, shifted, beams);
+        if (bossCenter) {
+          const bd = Math.hypot(px - bossCenter[0], py - bossCenter[1]);
+          if (bd < 130) ld += (130 - bd) * 40;
+        }
+        if (ld < lowest) {
+          lowest = ld;
+          safeDir = [dx, dy];
+          safeStop = step;
+        }
+      }
+    }
+    return safeDir ? { dir: safeDir, stop: safeStop } : null;
+  }
+
+  let bestDir: [number, number] | null = null;
+  let bestScore = 0;
+  let bestStop = 0;
+  for (const [dx, dy] of dirs) {
+    const vx = dx * 10;
+    const vy = dy * 10;
+    const slicedPieces = new Set<Instance>();
+    let targetScore = 0;
+    for (let step = 1; step <= 13; step++) {
+      const px = pl.x + vx * step;
+      const py = pl.y + vy * step;
+      if (px < 48 || px > 592 || py < 56 || py > 432) break;
+      for (const pc of pieces) {
+        const pcx = pc.x + (pc.x - pc.xprevious) * step;
+        const pcy = pc.y + (pc.y - pc.yprevious) * step;
+        const sliceR = pack.objects[pc.object]!.name === "block" ? 20 : 12;
+        if (!slicedPieces.has(pc) && Math.hypot(pcx - px, pcy - py) < sliceR) slicedPieces.add(pc);
+      }
+      for (const tg of targets) {
+        if (Math.hypot(tg.x - px, tg.y - py) < tg.r) targetScore += tg.weight;
+      }
+      const hitScore = slicedPieces.size * 10 + targetScore;
+      if (hitScore > 0 && step >= 3) {
+        if (bossCenter && minBossClear > 0 && Math.hypot(px - bossCenter[0], py - bossCenter[1]) < minBossClear) {
+          continue;
+        }
+        let safe = true;
+        for (let look = 0; look <= 10 && safe; look++) {
+          const ts = step + look;
+          for (const pc of pieces) {
+            if (slicedPieces.has(pc)) continue;
+            const d = Math.hypot(pc.x + (pc.x - pc.xprevious) * ts - px, pc.y + (pc.y - pc.yprevious) * ts - py);
+            const pr = pack.objects[pc.object]!.name === "block" ? 56 : 40;
+            if (d < pr) {
+              safe = false;
+              break;
+            }
+          }
+          if (safe) {
+            for (let i = 0; i < hazards.length; i++) {
+              const h = hazards[i]!;
+              if (pieces.length > 0 && h.r >= 27 && h.r <= 50) continue; // pieces checked above excluding sliced ones
+              const d = Math.hypot(h.x + h.vx * ts - px, h.y + h.vy * ts - py);
+              if (d < h.r + 18) {
+                safe = false;
+                break;
+              }
+            }
+          }
+          if (safe) {
+            for (const bm of beams) {
+              if (!bm.hot && bm.alpha < 0.45) continue;
+              const bdx = px - bm.x;
+              const bdy = py - bm.y;
+              const along = bdx * bm.ca + bdy * bm.sa;
+              if (along >= -16 && along <= 1300 && Math.abs(-bdx * bm.sa + bdy * bm.ca) < bm.halfW + 10) {
+                safe = false;
+                break;
+              }
+            }
+          }
+        }
+        if (safe && hitScore > bestScore) {
+          bestScore = hitScore;
+          bestDir = [dx, dy];
+          bestStop = step;
+        }
+      }
+    }
+  }
+  return bestDir ? { dir: bestDir, stop: bestStop } : null;
+}
+
+/** One gameplay step for player1: safe-landing invincible dash slicing + X magnet debris sling + dodge across all 3 countries. */
+function stepPlayer1(
+  t: Harness,
+  pl: Instance,
+  st: { magnetTicks: number; sawSlung: boolean; sawSquidSlung: boolean; dashStopIn: number; holdingX: boolean },
+) {
   const reload = Number(pl.vars.reload ?? 0);
   const speed = pl.speed;
   const hasGun = Number(pl.vars.gun ?? 0) > 0;
   const pieces = [...t.all("block"), ...t.all("sblock")].filter((b) => b.y > 0 && b.y < 460 && b.x > 16 && b.x < 624);
+  const squid = t.all("squid")[0];
+  const squidAlive = squid !== undefined && Number(squid.vars.imdead ?? 0) === 0;
   const { hazards, beams } = collectHazards(t, pl.x, pl.y);
+  // Ticking grenades (parent -100) burst into 12 grenade_shots when their animation ends; keep clear of them.
+  for (const g of t.all("grenade")) {
+    if (g.image_speed > 0 || (g.alarm[0] ?? 99) <= 25) {
+      hazards.push({ x: g.x, y: g.y, vx: g.hspeed, vy: g.vspeed, r: 52 });
+    }
+  }
+  // China enemies with wide sprites or offset bullet emitters need extra clearance.
+  for (const inst of t.game.room.all) {
+    const oname = pack.objects[inst.object]!.name;
+    if (oname === "bulletring") hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 60 });
+    else if (oname === "copter") hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 54 });
+    else if (oname === "small_plane1" || oname === "small_plane2" || oname === "small_plane3") {
+      hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 46 });
+    }
+  }
 
-  // If currently dashing (invincible!), keep Z held continuously until our planned stop frame (and stop at the safest spot before alarm[0] expires).
+  // If currently dashing (invincible!), keep Z held until we've sliced our target (dashStopIn <= 0),
+  // then release Z on the single safest remaining frame before alarm[0] expires or hitting a wall.
   if (speed > 0) {
-    const hereDanger = evalTrajectory(pl.x, pl.y, 0, 0, 8, hazards, beams);
-    const alarm0 = pl.alarm[0] ?? 0;
+    st.holdingX = false;
+    const alarm0 = Math.max(1, Math.round(pl.alarm[0] ?? 1));
     if (st.dashStopIn > 0) st.dashStopIn--;
-    if (((st.dashStopIn === 0 || alarm0 <= 4) && hereDanger < 250) || (alarm0 <= 2 && hereDanger < 4000)) {
-      t.setKeys([]); // release Z cleanly to stop at this safe spot
-      t.game.step();
-      return;
+    if (st.dashStopIn <= 0) {
+      const stopCost = (k: number) => {
+        const cx = pl.x + pl.hspeed * k;
+        const cy = pl.y + pl.vspeed * k;
+        const shifted = k === 0 ? hazards : hazards.map((h) => ({ x: h.x + h.vx * k, y: h.y + h.vy * k, vx: h.vx, vy: h.vy, r: h.r }));
+        // On the release frame player1 stands still at (cx, cy) while hazards advance 1 step, so check s=0..2 stationary first!
+        let imm = evalTrajectory(cx, cy, 0, 0, 2, shifted, beams);
+        for (let i = 0; i < shifted.length; i++) {
+          const h = shifted[i]!;
+          const d2 = (h.x - cx) * (h.x - cx) + (h.y - cy) * (h.y - cy);
+          if (d2 < (h.r + 4) * (h.r + 4)) imm += 100_000;
+        }
+        const shifted1 = shifted.map((h) => ({ x: h.x + h.vx, y: h.y + h.vy, vx: h.vx, vy: h.vy, r: h.r }));
+        return imm + chooseSafeMove(cx, cy, cx, cy, shifted1, beams, null, 0).danger;
+      };
+      const nowCost = stopCost(0);
+      let bestFuture = Infinity;
+      for (let k = 1; k < alarm0; k++) {
+        const cx = pl.x + pl.hspeed * k;
+        const cy = pl.y + pl.vspeed * k;
+        if (cx < 20 || cx > 620 || cy < 20 || cy > 460) break;
+        const c = stopCost(k);
+        if (c < bestFuture) bestFuture = c;
+      }
+      if (nowCost < 500 || (nowCost < 20_000 && nowCost <= bestFuture)) {
+        t.setKeys([]);
+        t.game.step();
+        return;
+      }
     }
     t.setKeys([VK_Z]);
     t.game.step();
     return;
   }
 
-  // Exercise X magnet + release debris slinging once when plenty of shot debris exists and no immediate danger.
+  const startDash = (plan: { dir: [number, number]; stop: number }) => {
+    st.holdingX = false;
+    st.magnetTicks = 0;
+    const keys: number[] = [VK_Z];
+    if (plan.dir[0] < 0) keys.push(VK_LEFT);
+    else if (plan.dir[0] > 0) keys.push(VK_RIGHT);
+    if (plan.dir[1] < 0) keys.push(VK_UP);
+    else if (plan.dir[1] > 0) keys.push(VK_DOWN);
+    t.setKeys(keys);
+    // startDash itself takes 1 dash step; subtract 1 so release happens right at the planned landing frame.
+    st.dashStopIn = Math.max(0, plan.stop - 1);
+    t.game.step();
+  };
+
+  // --- Squid boss (China finale) ---
+  if (squidAlive) {
+    const stage = Number(squid.vars.stage ?? 0);
+    const squidWait = Number(squid.vars.wait ?? 0);
+    const musicReady = Number(squid.vars.music_change ?? 0) === 1;
+    const bossCenter: [number, number] = [squid.x, squid.y];
+
+    // Stage 0 while squid is paused (wait > 0, no bullets): safely dash horizontally across lower tentacles (never into squid body).
+    if (musicReady && stage === 0 && squidWait > 15 && reload === 0 && !hasGun) {
+      const lowLegs = [...t.all("armed_tentacle"), ...t.all("tentacle")].filter(
+        (l) => l.y > squid.y + 55 && l.y < 410 && l.x > 64 && l.x < 576,
+      );
+      if (lowLegs.length > 0) {
+        const dashTargets = lowLegs.map((l) => ({ x: l.x, y: l.y, r: 28, weight: 5 }));
+        const plan = planPlayer1Dash(pl, hazards, beams, { targets: dashTargets, bossCenter, minBossClear: 110 });
+        if (plan) {
+          startDash(plan);
+          return;
+        }
+      }
+    }
+
+    // All three stages: stay safely below the squid/tentacles, attract outlet debris with X, and sling clouds upward!
+    // In Stage 1 (player1.gml:62 quirk), slinging debris is the only way player1 can damage tentacles.
+    let aimX = squid.x;
+    let aimY = squid.y;
+    let alignTol = 58;
+    if (stage === 1 || stage === 0) {
+      const armed = t.all("armed_tentacle").filter((l) => l.y > 0 && l.y < 410);
+      const legs = armed.length > 0 ? armed : t.all("tentacle").filter((l) => l.y > 0 && l.y < 410);
+      const leg = legs.sort(
+        (a, b) => Number(a.vars.energie ?? 200) - Number(b.vars.energie ?? 200) || Math.abs(a.x - pl.x) - Math.abs(b.x - pl.x),
+      )[0];
+      if (leg) {
+        aimX = leg.x;
+        aimY = leg.y;
+        alignTol = stage === 1 ? 42 : 55;
+      }
+    }
+
+    const readyShots = t.all("shot").filter(
+      (s) => Number(s.vars.dangerous ?? 0) === 0 && Math.hypot(s.x - pl.x, s.y - pl.y) < 94,
+    );
+    const goalX = Math.max(48, Math.min(592, aimX));
+    const goalY = Math.max(335, Math.min(445, aimY + 140));
+    const move = chooseSafeMove(pl.x, pl.y, goalX, goalY, hazards, beams, bossCenter, 0.55);
+
+    if (reload === 0 && !hasGun && move.danger > 8_000) {
+      const esc = planPlayer1Dash(pl, hazards, beams, { emergency: true, bossCenter });
+      if (esc) {
+        startDash(esc);
+        return;
+      }
+    }
+
+    const keys: number[] = [];
+    if (move.dx < 0) keys.push(VK_LEFT);
+    else if (move.dx > 0) keys.push(VK_RIGHT);
+    if (move.dy < 0) keys.push(VK_UP);
+    else if (move.dy > 0) keys.push(VK_DOWN);
+
+    const aligned = Math.abs(pl.x - aimX) < alignTol && pl.y > aimY + 35;
+    if (st.holdingX && musicReady && squidWait === 0 && aligned && readyShots.length >= 6) {
+      // Release X for one frame to sling the whole attracted debris cloud straight up!
+      st.holdingX = false;
+      st.sawSlung = true;
+      if (stage === 1) st.sawSquidSlung = true;
+    } else {
+      keys.push(VK_X);
+      st.holdingX = true;
+    }
+    t.setKeys(keys);
+    t.game.step();
+    return;
+  }
+
+  // --- China pre-squid waves (protect outlets from rockets + survive safely in lower arena until squid arrives) ---
+  const chinaEnemies = t.game.room.all.filter(
+    (i) => isChildOf(i.object, "new_enemy") && i.y > 0 && i.y < 450 && i.x > 16 && i.x < 624,
+  );
+  if (pieces.length === 0 && (chinaEnemies.length > 0 || t.all("outlet").length > 0)) {
+    const rockets = t.all("rocket").filter((rk) => rk.y > 40 && rk.y < 450 && rk.x > 24 && rk.x < 616);
+    if (reload === 0 && !hasGun && rockets.length > 0) {
+      const dashTargets = rockets.map((rk) => ({ x: rk.x, y: rk.y, r: 28, weight: 20 }));
+      const plan = planPlayer1Dash(pl, hazards, beams, { targets: dashTargets });
+      if (plan) {
+        startDash(plan);
+        return;
+      }
+    }
+    const target =
+      rockets[0] ??
+      chinaEnemies.sort((a, b) => Math.abs(a.x - pl.x) - Math.abs(b.x - pl.x))[0];
+    const goalX = target ? Math.max(64, Math.min(576, target.x)) : 320;
+    const goalY = 400;
+    const move = chooseSafeMove(pl.x, pl.y, goalX, goalY, hazards, beams, null, 0.35);
+    if (reload === 0 && !hasGun && move.danger > 8_000) {
+      const esc = planPlayer1Dash(pl, hazards, beams, { emergency: true });
+      if (esc) {
+        startDash(esc);
+        return;
+      }
+    }
+    const keys: number[] = [];
+    if (move.dx < 0) keys.push(VK_LEFT);
+    else if (move.dx > 0) keys.push(VK_RIGHT);
+    if (move.dy < 0) keys.push(VK_UP);
+    else if (move.dy > 0) keys.push(VK_DOWN);
+    const readyShots = t.all("shot").filter(
+      (s) => Number(s.vars.dangerous ?? 0) === 0 && Math.hypot(s.x - pl.x, s.y - pl.y) < 94,
+    );
+    const aligned = target !== undefined && Math.abs(pl.x - target.x) < 48 && pl.y > target.y + 30;
+    if (st.holdingX && aligned && readyShots.length >= 5) {
+      st.holdingX = false;
+      st.sawSlung = true;
+    } else if (t.all("shot").some((s) => Number(s.vars.dangerous ?? 0) === 0)) {
+      keys.push(VK_X);
+      st.holdingX = true;
+    }
+    t.setKeys(keys);
+    t.game.step();
+    return;
+  }
+
+  // --- Thailand & Korea (piece-based bosses) ---
+  // Exercise X magnet + release debris slinging when shot debris exists and no immediate danger.
   const hereDanger = evalTrajectory(pl.x, pl.y, 0, 0, 10, hazards, beams);
   const nearbyShots = t.all("shot").filter((s) => Number(s.vars.dangerous ?? 0) === 0 && Math.hypot(s.x - pl.x, s.y - pl.y) < 160);
   if (!st.sawSlung && !hasGun && hereDanger < 300 && nearbyShots.length >= 4 && pieces.length > 0) {
     if (st.magnetTicks < 16) {
-      t.setKeys([VK_X]); // hold X continuously without releasing!
+      t.setKeys([VK_X]);
+      st.holdingX = true;
       st.magnetTicks++;
       t.game.step();
       return;
     } else {
-      t.setKeys([]); // release X once to fire all attracted debris upward!
+      t.setKeys([]);
+      st.holdingX = false;
       st.sawSlung = true;
       st.magnetTicks = 0;
       t.game.step();
@@ -467,81 +775,25 @@ function stepPlayer1(t: Harness, pl: Instance, st: { magnetTicks: number; sawSlu
     }
   }
   st.magnetTicks = 0;
+  st.holdingX = false;
+
+  const boss = t.game.room.all.find((i) => isChildOf(i.object, "enemy"));
+  const bossName = boss ? pack.objects[boss.object]!.name : "";
+  const bossCenter: [number, number] | null = boss ? [boss.x, boss.y] : null;
+  const sqBigFiring = bossName === "squares_big" && Number(boss!.vars.shoot ?? 0) === 1;
+  const ringShooterSoon =
+    (bossName === "squares" || bossName === "squares_big") &&
+    (Number(boss!.vars.shoot ?? 0) === 1 || ((boss!.alarm[1] ?? 999) > 0 && (boss!.alarm[1] ?? 999) <= 25));
 
   // Plan a safe invincible dash across the 8 cardinal/diagonal directions that slices >= 1 piece and lands safely!
-  if (reload === 0 && !hasGun && pieces.length > 0) {
-    const dirs: [number, number][] = [
-      [0, -1], [0, 1], [-1, 0], [1, 0],
-      [-1, -1], [1, -1], [-1, 1], [1, 1],
-    ];
-    let bestDir: [number, number] | null = null;
-    let bestHits = 0;
-    let bestStop = 0;
-    for (const [dx, dy] of dirs) {
-      const vx = dx * 10;
-      const vy = dy * 10;
-      const sliced = new Set<Instance>();
-      for (let step = 1; step <= 13; step++) {
-        const px = pl.x + vx * step;
-        const py = pl.y + vy * step;
-        if (px < 48 || px > 592 || py < 56 || py > 420) break;
-        for (const pc of pieces) {
-          if (!sliced.has(pc) && Math.hypot(pc.x - px, pc.y - py) < 22) sliced.add(pc);
-        }
-        if (sliced.size > 0 && step >= 3) {
-          let safe = true;
-          for (let look = 0; look <= 10 && safe; look++) {
-            const ts = step + look;
-            for (const pc of pieces) {
-              if (sliced.has(pc)) continue;
-              const d = Math.hypot(pc.x + (pc.x - pc.xprevious) * ts - px, pc.y + (pc.y - pc.yprevious) * ts - py);
-              const pr = pack.objects[pc.object]!.name === "block" ? 56 : 40;
-              if (d < pr) {
-                safe = false;
-                break;
-              }
-            }
-            if (safe) {
-              for (let i = 0; i < hazards.length; i++) {
-                const h = hazards[i]!;
-                if (h.r >= 27) continue; // pieces checked above excluding sliced ones
-                const d = Math.hypot(h.x + h.vx * ts - px, h.y + h.vy * ts - py);
-                if (d < h.r + 18) {
-                  safe = false;
-                  break;
-                }
-              }
-            }
-            if (safe) {
-              for (const bm of beams) {
-                if (bm.alpha < 0.45) continue;
-                const bdx = px - bm.x;
-                const bdy = py - bm.y;
-                const along = bdx * bm.ca + bdy * bm.sa;
-                if (along >= -16 && along <= 1300 && Math.abs(-bdx * bm.sa + bdy * bm.ca) < 34) {
-                  safe = false;
-                  break;
-                }
-              }
-            }
-          }
-          if (safe && sliced.size > bestHits) {
-            bestHits = sliced.size;
-            bestDir = [dx, dy];
-            bestStop = step;
-          }
-        }
-      }
-    }
-    if (bestDir) {
-      const keys: number[] = [VK_Z];
-      if (bestDir[0] < 0) keys.push(VK_LEFT);
-      else if (bestDir[0] > 0) keys.push(VK_RIGHT);
-      if (bestDir[1] < 0) keys.push(VK_UP);
-      else if (bestDir[1] > 0) keys.push(VK_DOWN);
-      t.setKeys(keys);
-      st.dashStopIn = bestStop;
-      t.game.step();
+  if (reload === 0 && !hasGun && !sqBigFiring && pieces.length > 0) {
+    const plan = planPlayer1Dash(pl, hazards, beams, {
+      pieces,
+      bossCenter,
+      minBossClear: ringShooterSoon ? 120 : 0,
+    });
+    if (plan) {
+      startDash(plan);
       return;
     }
   }
@@ -554,37 +806,11 @@ function stepPlayer1(t: Harness, pl: Instance, st: { magnetTicks: number; sawSlu
     goalY = nearest.y < 300 ? Math.min(390, nearest.y + 85) : Math.max(90, nearest.y - 85);
   }
 
-  const move = chooseSafeMove(pl.x, pl.y, goalX, goalY, hazards, beams, null, 0.3);
-  // Emergency invincible dash toward the safest landing spot if boxed in.
+  const move = chooseSafeMove(pl.x, pl.y, goalX, goalY, hazards, beams, sqBigFiring ? bossCenter : null, 0.3);
   if (reload === 0 && !hasGun && move.danger > 8_000) {
-    const dirs: [number, number][] = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
-    let safeDir: [number, number] | null = null;
-    let lowest = Infinity;
-    let safeStop = 8;
-    for (const [dx, dy] of dirs) {
-      for (const step of [5, 8, 11, 13]) {
-        const px = pl.x + dx * 10 * step;
-        const py = pl.y + dy * 10 * step;
-        if (px < 48 || px > 592 || py < 56 || py > 420) continue;
-        // Shift hazards forward by `step` frames to evaluate landing safety.
-        const shifted = hazards.map((h) => ({ x: h.x + h.vx * step, y: h.y + h.vy * step, vx: h.vx, vy: h.vy, r: h.r }));
-        const ld = evalTrajectory(px, py, 0, 0, 10, shifted, beams);
-        if (ld < lowest) {
-          lowest = ld;
-          safeDir = [dx, dy];
-          safeStop = step;
-        }
-      }
-    }
-    if (safeDir) {
-      const keys: number[] = [VK_Z];
-      if (safeDir[0] < 0) keys.push(VK_LEFT);
-      else if (safeDir[0] > 0) keys.push(VK_RIGHT);
-      if (safeDir[1] < 0) keys.push(VK_UP);
-      else if (safeDir[1] > 0) keys.push(VK_DOWN);
-      t.setKeys(keys);
-      st.dashStopIn = safeStop;
-      t.game.step();
+    const esc = planPlayer1Dash(pl, hazards, beams, { emergency: true, bossCenter: sqBigFiring ? bossCenter : null });
+    if (esc) {
+      startDash(esc);
       return;
     }
   }
@@ -594,7 +820,8 @@ function stepPlayer1(t: Harness, pl: Instance, st: { magnetTicks: number; sawSlu
   else if (move.dx > 0) keys.push(VK_RIGHT);
   if (move.dy < 0) keys.push(VK_UP);
   else if (move.dy > 0) keys.push(VK_DOWN);
-  if (hasGun) keys.push(VK_Z);
+  // Drop weapon pickups via X (gun_pick_up.gml:73) so invincible dash stays available!
+  if (hasGun) keys.push(VK_X);
   t.setKeys(keys);
   t.game.step();
 }
@@ -745,27 +972,82 @@ describe("Clean Asia!", () => {
     expect(t.ended()).toBe(false);
   }, 60000);
 
-  test("natural playthrough by input with player1 dashes, slings debris, clears Korea, and switches ship on map", () => {
-    const t = play(2);
-    advanceIntoPlay(t, { ship: 0, country: 1 });
+  test("natural playthrough by input with player1 clears Thailand, Korea, and China to end_credits", () => {
+    const t = play(1);
+    advanceIntoPlay(t, { ship: 0, country: 0 });
     expect(t.all("player1").length).toBe(1);
 
-    const seenKorea = new Set<string>();
-    const koreaBosses = ["metal_ship1", "metal_ship2", "metal_ship3", "metal_ship4", "metal_ship5", "metal_ship6"];
-    const p1State = { magnetTicks: 0, sawSlung: false, dashStopIn: 0 };
-    let sawResults = false;
+    const seenBosses = new Set<string>();
+    const seenSquidStages = new Set<number>();
+    const p1State = { magnetTicks: 0, sawSlung: false, sawSquidSlung: false, dashStopIn: 0, holdingX: false };
+    let sawResults = 0;
+    let sawClearChina = false;
     let sawDangerousShot = false;
+    let verifiedShipSwitch = false;
+    let mapWait = 0;
 
-    for (let s = 0; s < 25_000 && t.all("map").length === 0 && !t.ended(); s++) {
-      for (const b of koreaBosses) {
-        if (t.all(b).length > 0) seenKorea.add(b);
+    const trackedBosses = [
+      "cross", "heart", "small_cross", "ring", "squares_big", "satellite", "squares",
+      "metal_ship1", "metal_ship2", "metal_ship3", "metal_ship4", "metal_ship5", "metal_ship6",
+      "squid",
+    ];
+
+    for (let s = 0; s < 65_000 && t.all("end_credits").length === 0 && !t.ended(); s++) {
+      for (const b of trackedBosses) {
+        if (t.all(b).length > 0) seenBosses.add(b);
       }
-      if (t.all("results").length > 0) sawResults = true;
+      const sq = t.all("squid")[0];
+      if (sq) seenSquidStages.add(Number(sq.vars.stage ?? 0));
+      if (t.all("clear_china").length > 0) sawClearChina = true;
+      if (t.all("results").length > 0 && Number(t.all("results")[0]!.vars.on ?? 0) === 1 && Number(t.all("results")[0]!.vars.fade ?? 0) === 499) {
+        sawResults++;
+      }
       if (t.all("shot").some((sh) => Number(sh.vars.dangerous ?? 0) === 1)) sawDangerousShot = true;
 
-      const pl = t.all("player1")[0];
-      if (!pl || t.all("results").length > 0) {
+      // On map screen: verify mid-campaign ship switching once after Thailand, then enter the next unfinished country with player1.
+      const m = t.all("map")[0];
+      if (m) {
         t.clearKeys();
+        p1State.holdingX = false;
+        if (Number(m.vars.my_dir2 ?? 90) <= 0 && Number(m.vars.selected ?? 0) === 0 && mapWait++ > 5) {
+          if (!verifiedShipSwitch && Number(t.game.globals.finished_thailand) === 1) {
+            // Press Escape on map -> player_select -> switch to player2 -> map -> Escape -> back to player1.
+            t.tap(VK_ESCAPE);
+            for (let i = 0; i < 120 && t.all("player_select").length === 0; i++) t.game.step();
+            expect(t.all("player_select").length).toBe(1);
+            t.steps(35);
+            t.tap(VK_RIGHT);
+            t.steps(40);
+            t.tap(VK_ENTER);
+            for (let i = 0; i < 120 && t.all("map").length === 0; i++) t.game.step();
+            expect(t.all("map").length).toBe(1);
+            expect(pack.objects[Number(t.game.globals.my_player)]?.name).toBe("player2");
+            t.steps(95);
+            t.tap(VK_ESCAPE);
+            for (let i = 0; i < 120 && t.all("player_select").length === 0; i++) t.game.step();
+            expect(t.all("player_select").length).toBe(1);
+            t.steps(35);
+            t.tap(VK_ENTER);
+            for (let i = 0; i < 120 && t.all("map").length === 0; i++) t.game.step();
+            expect(t.all("map").length).toBe(1);
+            expect(pack.objects[Number(t.game.globals.my_player)]?.name).toBe("player1");
+            verifiedShipSwitch = true;
+            mapWait = 0;
+          } else {
+            t.tap(VK_ENTER);
+            mapWait = 0;
+          }
+        } else {
+          t.game.step();
+        }
+        continue;
+      }
+      mapWait = 0;
+
+      const pl = t.all("player1")[0];
+      if (!pl || t.all("results").length > 0 || t.all("clear_china").length > 0 || t.all("new_area").length > 0) {
+        t.clearKeys();
+        p1State.holdingX = false;
         if (t.all("credits").length > 0) break;
         t.game.step();
         continue;
@@ -775,25 +1057,21 @@ describe("Clean Asia!", () => {
     }
 
     t.clearKeys();
-    expect(sawResults).toBe(true);
+    expect(t.all("end_credits").length).toBe(1);
+    expect(Number(t.game.globals.finished_thailand)).toBe(1);
     expect(Number(t.game.globals.finished_korea)).toBe(1);
-    expect(seenKorea).toEqual(new Set(koreaBosses));
+    expect(Number(t.game.globals.finished_china)).toBe(1);
+    expect(verifiedShipSwitch).toBe(true);
+    expect(sawResults).toBe(2);
+    expect(sawClearChina).toBe(true);
+    expect(seenBosses).toEqual(new Set(trackedBosses));
+    expect(seenSquidStages).toEqual(new Set([0, 1, 2]));
     expect(p1State.sawSlung).toBe(true);
+    expect(p1State.sawSquidSlung).toBe(true);
     expect(sawDangerousShot).toBe(true);
-    expect(t.all("map").length).toBe(1);
-
-    // Press Escape on map to return to player_select and verify switching ships works mid-campaign.
-    t.steps(95);
-    t.tap(VK_ESCAPE);
-    for (let i = 0; i < 120 && t.all("player_select").length === 0; i++) t.game.step();
-    expect(t.all("player_select").length).toBe(1);
-    t.steps(35);
-    t.tap(VK_RIGHT);
-    t.steps(40);
-    t.tap(VK_ENTER);
-    for (let i = 0; i < 120 && t.all("map").length === 0; i++) t.game.step();
-    expect(t.all("map").length).toBe(1);
-    expect(pack.objects[Number(t.game.globals.my_player)]?.name).toBe("player2");
+    expect(Number(t.game.globals.game_score)).toBeGreaterThan(0);
+    expect(t.game.files.fileExists("clean_asia.dat")).toBe(true);
+    expect(t.ended()).toBe(false);
   }, 60000);
 
   test("room sweep (seeded): every room plays 600 steps without error", () => {

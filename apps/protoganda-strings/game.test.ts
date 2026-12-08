@@ -156,6 +156,242 @@ function chooseStringsMove(
   return [bestDx, bestDy, immediateDanger];
 }
 
+/**
+ * 12-step lookahead dodger for Shield mode (every bullet is lethal, no color absorption).
+ * Models bullet gravity and exact rocket homing acceleration (`0.0675/step`, max speed `1.6`),
+ * keeps clear of arena edges so rockets cannot trap the player, and triggers `X+Z` shield
+ * only when the best trajectory still has an unavoidable bullet collision within 8 steps.
+ */
+function chooseShieldMove(
+  game: Game,
+  pl: Instance,
+  goalY = 155,
+): [number, number, boolean] {
+  const bullets: { x: number; y: number; vx: number; vy: number; gx: number; gy: number; r: number }[] = [];
+  const rockets: { x: number; y: number; vx: number; vy: number }[] = [];
+  for (const inst of game.room.all) {
+    if (!inst.isActive() || !isHazard(inst)) continue;
+    const isRocket = pack.objects[inst.object]?.name === "rocket";
+    const dx = inst.x - pl.x;
+    const dy = inst.y - pl.y;
+    if (isRocket) {
+      if (dx * dx + dy * dy <= 160 * 160) {
+        rockets.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed });
+      }
+    } else if (dx * dx + dy * dy <= 115 * 115) {
+      const gr = inst.gravity || 0;
+      const gRad = ((inst.gravity_direction || 270) * Math.PI) / 180;
+      // Bullets with friction > 0 snap toward player/angle2 when slowing down; give them a slightly wider radius.
+      const r = inst.friction > 0 ? 8.5 : 6.8;
+      bullets.push({
+        x: inst.x,
+        y: inst.y,
+        vx: inst.hspeed,
+        vy: inst.vspeed,
+        gx: gr * Math.cos(gRad),
+        gy: -gr * Math.sin(gRad),
+        r,
+      });
+    }
+  }
+
+  let bestDx = 0;
+  let bestDy = 0;
+  let bestScore = -1e18;
+  let bulletHitImminent = false;
+
+  for (const ax of [-1, 0, 1]) {
+    for (const ay of [-1, 0, 1]) {
+      let x = pl.x;
+      let y = pl.y;
+      let vx = pl.hspeed;
+      let vy = pl.vspeed;
+      let score = 0;
+      let bHit = false;
+      const rks = rockets.map((r) => ({ x: r.x, y: r.y, vx: r.vx, vy: r.vy }));
+
+      for (let t = 1; t <= 12; t++) {
+        if (ax > 0) {
+          if (vx < 2.6) vx += 0.4;
+        } else if (ax < 0) {
+          if (vx > -2.6) vx -= 0.4;
+        } else {
+          if (vx > 0) vx -= 0.4;
+          else if (vx < -0.4) vx += 0.4;
+          else vx = 0;
+        }
+        if (ay > 0) {
+          if (vy < 2.6) vy += 0.4;
+        } else if (ay < 0) {
+          if (vy > -2.6) vy -= 0.4;
+        } else {
+          if (vy > 0) vy -= 0.4;
+          else if (vy < -0.4) vy += 0.4;
+          else vy = 0;
+        }
+        x = Math.max(18, Math.min(302, x + vx));
+        y = Math.max(54, Math.min(200, y + vy));
+        const halfT2 = 0.5 * t * t;
+
+        for (let i = 0; i < bullets.length; i++) {
+          const h = bullets[i]!;
+          const hx = h.x + h.vx * t + h.gx * halfT2;
+          const hy = h.y + h.vy * t + h.gy * halfT2;
+          const clear = Math.hypot(x - hx, y - hy) - h.r;
+          if (clear < 0) {
+            score -= 200000 / t;
+            if (t <= 5) bHit = true;
+          } else if (clear < 11) {
+            score -= ((11 - clear) * 280) / t;
+          }
+        }
+
+        for (let i = 0; i < rks.length; i++) {
+          const r = rks[i]!;
+          const d = Math.hypot(x - r.x, y - r.y) || 1;
+          r.vx += ((x - r.x) / d) * 0.0675;
+          r.vy += ((y - r.y) / d) * 0.0675;
+          const sp = Math.hypot(r.vx, r.vy);
+          if (sp > 1.6) {
+            r.vx = (r.vx / sp) * 1.6;
+            r.vy = (r.vy / sp) * 1.6;
+          }
+          r.x += r.vx;
+          r.y += r.vy;
+          const clear = Math.hypot(x - r.x, y - r.y) - 16;
+          if (clear < 0) score -= 300000 / t;
+          else if (clear < 28) score -= ((28 - clear) * 350) / t;
+        }
+      }
+
+      if (x < 52) score -= (52 - x) * (52 - x) * 4;
+      if (x > 268) score -= (x - 268) * (x - 268) * 4;
+      if (y > 180) score -= (y - 180) * (y - 180) * 5;
+      if (y < 90) score -= (90 - y) * (90 - y) * 5;
+      score -= Math.abs(x - 160) * 0.5 + Math.abs(y - goalY) * 0.8;
+      if (score > bestScore) {
+        bestScore = score;
+        bestDx = ax;
+        bestDy = ay;
+        bulletHitImminent = bHit;
+      }
+    }
+  }
+
+  // If all 9 constant-acceleration trajectories face a collision, fall back to a 2-stage (5+7) escape search.
+  if (bestScore < -5000) {
+    const stepKin = (v: number, a: number) => {
+      if (a > 0) return v < 2.6 ? v + 0.4 : v;
+      if (a < 0) return v > -2.6 ? v - 0.4 : v;
+      if (v > 0) return v - 0.4;
+      if (v < -0.4) return v + 0.4;
+      return 0;
+    };
+    const dirs5: [number, number][] = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+    bestScore = -1e18;
+    for (const ax1 of [-1, 0, 1]) {
+      for (const ay1 of [-1, 0, 1]) {
+        let x1 = pl.x;
+        let y1 = pl.y;
+        let vx1 = pl.hspeed;
+        let vy1 = pl.vspeed;
+        let s1 = 0;
+        let bHit1 = false;
+        const rks1 = rockets.map((r) => ({ x: r.x, y: r.y, vx: r.vx, vy: r.vy }));
+        for (let t = 1; t <= 5; t++) {
+          vx1 = stepKin(vx1, ax1);
+          vy1 = stepKin(vy1, ay1);
+          x1 = Math.max(18, Math.min(302, x1 + vx1));
+          y1 = Math.max(54, Math.min(200, y1 + vy1));
+          const halfT2 = 0.5 * t * t;
+          for (let i = 0; i < bullets.length; i++) {
+            const h = bullets[i]!;
+            const clear = Math.hypot(x1 - (h.x + h.vx * t + h.gx * halfT2), y1 - (h.y + h.vy * t + h.gy * halfT2)) - h.r;
+            if (clear < 0) {
+              s1 -= 250000 / t;
+              bHit1 = true;
+            } else if (clear < 10) {
+              s1 -= ((10 - clear) * 260) / t;
+            }
+          }
+          for (let i = 0; i < rks1.length; i++) {
+            const r = rks1[i]!;
+            const d = Math.hypot(x1 - r.x, y1 - r.y) || 1;
+            r.vx += ((x1 - r.x) / d) * 0.0675;
+            r.vy += ((y1 - r.y) / d) * 0.0675;
+            const sp = Math.hypot(r.vx, r.vy);
+            if (sp > 1.6) {
+              r.vx = (r.vx / sp) * 1.6;
+              r.vy = (r.vy / sp) * 1.6;
+            }
+            r.x += r.vx;
+            r.y += r.vy;
+            const clear = Math.hypot(x1 - r.x, y1 - r.y) - 16;
+            if (clear < 0) s1 -= 300000 / t;
+            else if (clear < 24) s1 -= ((24 - clear) * 320) / t;
+          }
+        }
+        let bestCont = -1e18;
+        let bestContHit = bHit1;
+        for (const [ax2, ay2] of dirs5) {
+          let x = x1;
+          let y = y1;
+          let vx = vx1;
+          let vy = vy1;
+          let sc = 0;
+          let bHit = bHit1;
+          const rks2 = rks1.map((r) => ({ x: r.x, y: r.y, vx: r.vx, vy: r.vy }));
+          for (let t = 6; t <= 12; t++) {
+            vx = stepKin(vx, ax2);
+            vy = stepKin(vy, ay2);
+            x = Math.max(18, Math.min(302, x + vx));
+            y = Math.max(54, Math.min(200, y + vy));
+            const halfT2 = 0.5 * t * t;
+            for (let i = 0; i < bullets.length; i++) {
+              const h = bullets[i]!;
+              const clear = Math.hypot(x - (h.x + h.vx * t + h.gx * halfT2), y - (h.y + h.vy * t + h.gy * halfT2)) - h.r;
+              if (clear < 0) sc -= 150000 / t;
+              else if (clear < 9) sc -= ((9 - clear) * 160) / t;
+            }
+            for (let i = 0; i < rks2.length; i++) {
+              const r = rks2[i]!;
+              const d = Math.hypot(x - r.x, y - r.y) || 1;
+              r.vx += ((x - r.x) / d) * 0.0675;
+              r.vy += ((y - r.y) / d) * 0.0675;
+              const sp = Math.hypot(r.vx, r.vy);
+              if (sp > 1.6) {
+                r.vx = (r.vx / sp) * 1.6;
+                r.vy = (r.vy / sp) * 1.6;
+              }
+              r.x += r.vx;
+              r.y += r.vy;
+              const clear = Math.hypot(x - r.x, y - r.y) - 16;
+              if (clear < 0) sc -= 200000 / t;
+            }
+          }
+          if (x < 52) sc -= (52 - x) * (52 - x) * 4;
+          if (x > 268) sc -= (x - 268) * (x - 268) * 4;
+          if (y > 180) sc -= (y - 180) * (y - 180) * 5;
+          if (y < 90) sc -= (90 - y) * (90 - y) * 5;
+          if (sc > bestCont) {
+            bestCont = sc;
+            bestContHit = bHit;
+          }
+        }
+        const total = s1 + bestCont - Math.abs(x1 - 160) * 0.5 - Math.abs(y1 - goalY) * 0.8;
+        if (total > bestScore) {
+          bestScore = total;
+          bestDx = ax1;
+          bestDy = ay1;
+          bulletHitImminent = bestContHit;
+        }
+      }
+    }
+  }
+
+  return [bestDx, bestDy, bulletHitImminent];
+}
+
 /** Types a player name on room7, waits for the title boss in room0, and enters stage 1 play. */
 function enterStage1(t: ReturnType<typeof play>, roomsSeen?: Set<string>) {
   const record = () => roomsSeen?.add(t.room());
@@ -552,31 +788,46 @@ describe("Protoganda: Strings", () => {
     expect(t2.game.ignoredErrorCount).toBe(0);
   }, { timeout: 30_000 });
 
-  test("Shield mode by input: charges pgrowshot via X, engages X+Z shield, clears past stage 15, and persists highscore1", () => {
+  test("full content by input (Shield mode): clears past all 50 base units into the II loop (level 90+), hits the 35-beam cap, uses pgrowshot and X+Z shield, and persists highscore1", () => {
     const storage = new MemoryStorage();
     const t = play(1, storage);
-    enterStage1(t);
+    const roomsSeen = new Set<string>();
+    enterStage1(t, roomsSeen);
+    expect(t.game.globals.ikaruga).toBe(0);
 
     let maxLevel = 0;
+    let maxBeams = 0;
+    let maxSkip = 0;
     let maxScore = 0;
     let kills = 0;
+    let sawRocket = false;
     let sawGrowshot = false;
     let sawShield = false;
     let lastEnemyId = -1;
-    let charging = false;
 
-    for (let s = 0; s < 10000 && !t.ended(); s++) {
+    for (let s = 0; s < 35000 && !t.ended(); s++) {
+      roomsSeen.add(t.room());
       const pl = t.all("player")[0];
       const en = t.all("normal_enemy")[0];
       const gp = t.all("gameplay")[0];
+      const atm = t.all("atmosphere")[0];
       const lvl = Number(gp?.vars.level ?? 0);
       if (lvl > maxLevel) maxLevel = lvl;
-      if (en && en.id !== lastEnemyId) {
-        if (lastEnemyId !== -1 && pl) kills++;
-        lastEnemyId = en.id;
+      if (en) {
+        const b = Number(en.vars.beams ?? 0);
+        if (b > maxBeams) maxBeams = b;
+        if (en.id !== lastEnemyId) {
+          if (lastEnemyId !== -1 && pl) kills++;
+          lastEnemyId = en.id;
+        }
       }
+      if (t.all("rocket").length > 0) sawRocket = true;
       if (t.all("pgrowshot").length > 0) sawGrowshot = true;
-      if (maxLevel >= 15 && sawGrowshot && sawShield) break;
+      const skip = Number(atm?.vars.enemyskip ?? 0);
+      if (skip > maxSkip) maxSkip = skip;
+
+      // Stop advancing before gameplay.level >= 99, where original atmosphere.gml:137 indexes global.my_name[level - 49] past the 50-name table.
+      if (maxLevel >= 90 && maxBeams >= 35 && sawGrowshot && sawShield && sawRocket) break;
 
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
@@ -584,7 +835,7 @@ describe("Protoganda: Strings", () => {
       t.game.keyUp(VK_DOWN);
 
       if (pl && en) {
-        const [dx, dy, danger] = chooseStringsMove(t.game, pl, en, null, 165);
+        const [dx, dy, bulletDanger] = chooseShieldMove(t.game, pl, 155);
         if (dx > 0) t.game.keyDown(VK_RIGHT);
         else if (dx < 0) t.game.keyDown(VK_LEFT);
         if (dy > 0) t.game.keyDown(VK_DOWN);
@@ -593,31 +844,29 @@ describe("Protoganda: Strings", () => {
         const inv = Number(pl.vars.invincible ?? 0);
         const shotscale = Number(pl.vars.shotscale ?? 0);
         const reload = Number(pl.vars.reload ?? 0);
-        const enemyDying = Number(en.vars.energie ?? 0) <= 0;
+        const enHp = Number(en.vars.energie ?? 0);
+        // pgrowshot grows at +0.05/step before locking direction onto normal_enemy (pgrowshot.gml:17),
+        // so releasing once en.y >= 45 lands the lock right as normal_enemy settles at y ~= 65-70.
+        const enReady = enHp > 0 && en.y >= 45;
+        const neededScale = Math.min(0.4975, Math.max(0.11, enHp / 750 + 0.01));
 
-        if (!sawGrowshot && inv === 0 && !danger && (enemyDying || charging || s > 200)) {
-          t.game.keyUp(VK_Z);
-          if (shotscale >= 0.12 && reload === 0 && !enemyDying) {
-            t.game.keyUp(VK_X);
-            charging = false;
-          } else {
-            t.game.keyDown(VK_X);
-            charging = true;
-          }
-        } else if ((!sawShield && inv === 0 && s > 400) || (danger && inv === 0)) {
+        if ((bulletDanger && inv === 0) || (!sawShield && inv === 0 && s > 350 && shotscale < 0.05)) {
+          // Engage X+Z shield to repel imminent bullets (only when necessary so we avoid spamming rockets/timer drain).
           t.game.keyDown(VK_X);
           t.game.keyDown(VK_Z);
           sawShield = true;
-          charging = false;
-        } else {
+        } else if (inv === 0 && reload === 0 && enReady && shotscale >= neededScale) {
+          // Release X to launch a full-power homing pgrowshot straight into normal_enemy.
+          t.game.keyUp(VK_Z);
           t.game.keyUp(VK_X);
-          t.game.keyDown(VK_Z);
-          charging = false;
+        } else {
+          // Hold X continuously (even across boss death/spawn) to charge homing pgrowshot from safe space.
+          t.game.keyUp(VK_Z);
+          t.game.keyDown(VK_X);
         }
       } else {
         t.game.keyUp(VK_X);
         t.game.keyUp(VK_Z);
-        charging = false;
       }
 
       t.game.step();
@@ -632,22 +881,52 @@ describe("Protoganda: Strings", () => {
     t.game.keyUp(VK_X);
     t.game.keyUp(VK_Z);
 
-    expect(maxLevel).toBeGreaterThanOrEqual(15);
-    expect(kills).toBeGreaterThanOrEqual(8);
-    expect(maxScore).toBeGreaterThan(10000);
+    expect(t.ended()).toBe(false);
+    expect(roomsSeen.has("room7")).toBe(true);
+    expect(roomsSeen.has("room0")).toBe(true);
+    expect(roomsSeen.has("pauseroom")).toBe(true);
+    expect(maxLevel).toBeGreaterThanOrEqual(90);
+    expect(maxLevel).toBeLessThanOrEqual(98);
+    expect(maxBeams).toBe(35);
+    expect(maxSkip).toBeGreaterThan(0);
+    expect(kills).toBeGreaterThanOrEqual(25);
+    expect(maxScore).toBeGreaterThan(50000);
+    expect(sawRocket).toBe(true);
     expect(sawGrowshot).toBe(true);
     expect(sawShield).toBe(true);
 
-    // End run via R and verify highscore1 is written to storage.
+    // End run via R and verify highscore1 is written to storage and resets cleanly to level 0.
     for (let i = 0; i < 200 && t.all("player").length === 0; i++) t.game.step();
     expect(t.all("player").length).toBe(1);
     const scoreAtEnd = Number(t.game.globals.my_score ?? 0);
     t.tap(VK_R);
-    for (let i = 0; i < 400 && Number(t.game.globals.highscore1 ?? 0) < scoreAtEnd; i++) t.game.step();
-    expect(Number(t.game.globals.highscore1)).toBeGreaterThanOrEqual(scoreAtEnd);
+    let sawReset = false;
+    for (let i = 0; i < 400; i++) {
+      t.game.step();
+      if (
+        Number(t.game.globals.highscore1 ?? 0) >= scoreAtEnd &&
+        t.all("player").length === 1 &&
+        Number(t.game.globals.my_score ?? 0) === 0
+      ) {
+        sawReset = true;
+        break;
+      }
+    }
+    expect(sawReset).toBe(true);
+    expect(Number(t.all("gameplay")[0]!.vars.level)).toBe(0);
+    const savedHigh1 = Number(t.game.globals.highscore1);
+    expect(savedHigh1).toBeGreaterThanOrEqual(scoreAtEnd);
     const hsKey = [...storage.keys()].find((k) => k.endsWith("highscore"));
     expect(hsKey).toBeDefined();
-    expect(Number(storage.get(hsKey!)!.trim().split(/\r?\n/)[0])).toBe(Number(t.game.globals.highscore1));
-    expect(t.game.ignoredErrorCount).toBe(0);
-  }, { timeout: 25_000 });
+    const hsLines = storage.get(hsKey!)!.trim().split(/\r?\n/);
+    expect(Number(hsLines[0])).toBe(savedHigh1);
+    expect(Number(hsLines[1])).toBe(0);
+
+    // Fresh session with the same storage skips room7 via saved "profile" and restores highscore1.
+    const t2 = play(1, storage);
+    expect(t2.room()).toBe("room0");
+    expect(t2.game.globals.ikaruga).toBe(0);
+    expect(Number(t2.game.globals.highscore1)).toBe(savedHigh1);
+    expect(t2.game.ignoredErrorCount).toBe(0);
+  }, { timeout: 45_000 });
 });
