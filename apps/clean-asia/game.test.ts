@@ -170,7 +170,7 @@ function collectHazards(t: Harness, px: number, py: number, maxRange = 320) {
     if (dx * dx + dy * dy > r2) continue;
     if (isChildOf(inst.object, "enemy_projectile")) {
       // big_new_bullet is 8x8 (radius 4 + player2 mask radius 3 = 7); keeping r tight lets us weave dense curtains.
-      const r = oname === "big_new_bullet" ? 10 : oname === "cross_shot" ? 21 : 18;
+      const r = oname === "big_new_bullet" ? 10 : oname === "heart_shot" ? 23 : oname === "cross_shot" ? 22 : 18;
       hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r });
     } else if (isChildOf(inst.object, "piece")) {
       const r = oname === "block" ? 50 : 31;
@@ -363,8 +363,8 @@ function stepPlayer2(t: Harness, pl: Instance) {
     const charge = Number(pl.vars.charge ?? 0);
     const needTicks = Math.max(2, 47 - charge);
     const aligned = Math.abs(pl.x - targetX) < (stage === 1 ? 20 : 48) && pl.y > aimTopY + 35;
-    if (aligned && elec >= 400 && (Number(squid.vars.wait ?? 0) > needTicks || evalTrajectory(pl.x, pl.y, 0, 0, Math.min(needTicks, 24), hazards, beams) < 200)) {
-      const stayDanger = evalTrajectory(pl.x, pl.y, 0, 0, Math.min(needTicks, 26), hazards, beams);
+    if (aligned && elec >= 400 && (Number(squid.vars.wait ?? 0) > needTicks || evalTrajectory(pl.x, pl.y, 0, 0, Math.max(12, Math.min(needTicks, 24)), hazards, beams) < 200)) {
+      const stayDanger = evalTrajectory(pl.x, pl.y, 0, 0, Math.max(12, Math.min(needTicks, 26)), hazards, beams);
       if (stayDanger < 100) {
         t.setKeys([VK_C]);
         t.game.step();
@@ -386,8 +386,13 @@ function stepPlayer2(t: Harness, pl: Instance) {
     }
   }
 
+  const move = chooseSafeMove(pl.x, pl.y, targetX, targetY, hazards, beams, bossCenter, 0.5);
+
   // Engage X shield early for charging/active/fading beams (sound=1 stays lethal until beam is destroyed),
-  // or during squares_big's rotating pinwheel volley once no cross_shot is already on top of us.
+  // or whenever all 9 escape moves face a predicted collision in the 24-step window and standing still
+  // for the remaining ramp-up ticks (9 - image_index) is safe.
+  const rampTicks = Math.max(1, 9 - Math.floor(pl.image_index));
+  const safeToRamp = pl.image_index >= 8 || evalTrajectory(pl.x, pl.y, 0, 0, rampTicks, hazards, beams) < 25_000;
   const onChargingBeam = beams.some((bm) => {
     if (!bm.hot && bm.alpha < 0.45) return false;
     const dx = pl.x - bm.x;
@@ -397,19 +402,19 @@ function stepPlayer2(t: Harness, pl: Instance) {
   });
   const shieldUpAndBusy =
     pl.image_index >= 8 &&
-    evalTrajectory(pl.x, pl.y, 0, 0, 6, hazards, beams) >= 15_000;
+    evalTrajectory(pl.x, pl.y, 0, 0, 8, hazards, beams) >= 10_000;
   const sqBig = t.all("squares_big")[0];
   const sqPinwheel =
     sqBig !== undefined &&
     (Number(sqBig.vars.shoot ?? 0) === 1 || t.all("cross_shot").some((cs) => Math.hypot(cs.x - pl.x, cs.y - pl.y) < 120)) &&
-    (pl.image_index >= 8 || evalTrajectory(pl.x, pl.y, 0, 0, 10, hazards, beams) < 20_000);
-  if (startInvuln === 0 && elec >= 15 && (onChargingBeam || shieldUpAndBusy || (sqPinwheel && elec >= 60))) {
+    safeToRamp;
+  const panicShield = move.danger >= 10_000 && safeToRamp;
+  if (startInvuln === 0 && elec >= 15 && (onChargingBeam || shieldUpAndBusy || (sqPinwheel && elec >= 25) || panicShield)) {
     t.setKeys([VK_X]);
     t.game.step();
     return;
   }
 
-  const move = chooseSafeMove(pl.x, pl.y, targetX, targetY, hazards, beams, bossCenter, 0.5);
   const keys: number[] = [];
   if (move.dx < 0) keys.push(VK_LEFT);
   else if (move.dx > 0) keys.push(VK_RIGHT);
@@ -417,7 +422,8 @@ function stepPlayer2(t: Harness, pl: Instance) {
   else if (move.dy > 0) keys.push(VK_DOWN);
 
   const bombReload = Number(pl.vars.bomb_reload ?? 0);
-  if (elec >= 960 && bombReload === 0 && Math.abs(pl.x - targetX) < 140) {
+  const bombThreshold = squid && Number(squid.vars.imdead ?? 0) === 0 ? 600 : 900;
+  if (elec >= bombThreshold && bombReload === 0 && Math.abs(pl.x - targetX) < 150) {
     keys.push(VK_V);
   } else {
     keys.push(VK_Z);
@@ -565,13 +571,20 @@ function stepPlayer1(
       hazards.push({ x: g.x, y: g.y, vx: g.hspeed, vy: g.vspeed, r: 52 });
     }
   }
-  // China enemies with wide sprites or offset bullet emitters need extra clearance.
+  // Enemies with wide sprites or close-range bullet emitters need extra clearance so player1 never parks on a muzzle.
   for (const inst of t.game.room.all) {
     const oname = pack.objects[inst.object]!.name;
     if (oname === "bulletring") hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 60 });
     else if (oname === "copter") hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 54 });
     else if (oname === "small_plane1" || oname === "small_plane2" || oname === "small_plane3") {
       hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 46 });
+    } else if (oname === "enemy_gun" || oname === "enemy_wgun" || oname === "enemy_shotgun" || oname === "grenader") {
+      hazards.push({ x: inst.x, y: inst.y, vx: inst.x - inst.xprevious, vy: inst.y - inst.yprevious, r: 48 });
+    } else if (
+      (oname === "squares" || oname === "squares_big") &&
+      (Number(inst.vars.shoot ?? 0) === 1 || ((inst.alarm[1] ?? 999) > 0 && (inst.alarm[1] ?? 999) <= 30))
+    ) {
+      hazards.push({ x: inst.x, y: inst.y, vx: inst.x - inst.xprevious, vy: inst.y - inst.yprevious, r: 72 });
     }
   }
 

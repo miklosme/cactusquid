@@ -68,7 +68,7 @@ function chooseStringsMove(
   en: Instance | undefined,
   absorbColor: number | null,
   goalY = 125,
-): [number, number, boolean] {
+): [number, number, boolean, number] {
   const hazards: { x: number; y: number; vx: number; vy: number; r: number; absorb: boolean; isRocket: boolean }[] = [];
   let interceptRocket: Instance | undefined;
   let bestRocketY = -1;
@@ -153,7 +153,7 @@ function chooseStringsMove(
     }
   }
 
-  return [bestDx, bestDy, immediateDanger];
+  return [bestDx, bestDy, immediateDanger, bestScore];
 }
 
 /**
@@ -264,10 +264,10 @@ function chooseShieldMove(
         }
       }
 
-      if (x < 52) score -= (52 - x) * (52 - x) * 4;
-      if (x > 268) score -= (x - 268) * (x - 268) * 4;
-      if (y > 180) score -= (y - 180) * (y - 180) * 5;
-      if (y < 90) score -= (90 - y) * (90 - y) * 5;
+      if (x < 56) score -= (56 - x) * (56 - x) * 10;
+      if (x > 264) score -= (x - 264) * (x - 264) * 10;
+      if (y > 176) score -= (y - 176) * (y - 176) * 12;
+      if (y < 86) score -= (86 - y) * (86 - y) * 10;
       score -= Math.abs(x - 160) * 0.5 + Math.abs(y - goalY) * 0.8;
       if (score > bestScore) {
         bestScore = score;
@@ -287,7 +287,10 @@ function chooseShieldMove(
       if (v < -0.4) return v + 0.4;
       return 0;
     };
-    const dirs5: [number, number][] = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+    const dirs9: [number, number][] = [
+      [0, 0], [-1, 0], [1, 0], [0, -1], [0, 1],
+      [-1, -1], [1, -1], [-1, 1], [1, 1],
+    ];
     bestScore = -1e18;
     for (const ax1 of [-1, 0, 1]) {
       for (const ay1 of [-1, 0, 1]) {
@@ -333,7 +336,7 @@ function chooseShieldMove(
         }
         let bestCont = -1e18;
         let bestContHit = bHit1;
-        for (const [ax2, ay2] of dirs5) {
+        for (const [ax2, ay2] of dirs9) {
           let x = x1;
           let y = y1;
           let vx = vx1;
@@ -369,10 +372,10 @@ function chooseShieldMove(
               if (clear < 0) sc -= 200000 / t;
             }
           }
-          if (x < 52) sc -= (52 - x) * (52 - x) * 4;
-          if (x > 268) sc -= (x - 268) * (x - 268) * 4;
-          if (y > 180) sc -= (y - 180) * (y - 180) * 5;
-          if (y < 90) sc -= (90 - y) * (90 - y) * 5;
+          if (x < 56) sc -= (56 - x) * (56 - x) * 10;
+          if (x > 264) sc -= (x - 264) * (x - 264) * 10;
+          if (y > 176) sc -= (y - 176) * (y - 176) * 12;
+          if (y < 86) sc -= (86 - y) * (86 - y) * 10;
           if (sc > bestCont) {
             bestCont = sc;
             bestContHit = bHit;
@@ -694,12 +697,23 @@ describe("Protoganda: Strings", () => {
       t.game.keyUp(VK_UP);
       t.game.keyUp(VK_DOWN);
       t.game.keyUp(VK_C);
+      t.game.keyUp(VK_X);
 
       if (pl && en) {
         const myColor = Number(pl.vars.color);
         const shotscale = Number(pl.vars.shotscale ?? 0);
         if (shotscale > 0) sawAbsorb = true;
-        const [dx, dy] = chooseStringsMove(t.game, pl, en, myColor, 125);
+        let [dx, dy, , curScore] = chooseStringsMove(t.game, pl, en, myColor, 125);
+        // Flip polarity via X when the opposite color offers a substantially safer/higher-absorption path.
+        if (Number(pl.vars.change ?? 0) === 0) {
+          const altColor = myColor === 255 ? 16711680 : 255;
+          const [adx, ady, , altScore] = chooseStringsMove(t.game, pl, en, altColor, 125);
+          if (altScore > curScore + 1500) {
+            t.game.keyDown(VK_X);
+            dx = adx;
+            dy = ady;
+          }
+        }
         if (dx > 0) t.game.keyDown(VK_RIGHT);
         else if (dx < 0) t.game.keyDown(VK_LEFT);
         if (dy > 0) t.game.keyDown(VK_DOWN);
@@ -721,6 +735,7 @@ describe("Protoganda: Strings", () => {
     t.game.keyUp(VK_DOWN);
     t.game.keyUp(VK_Z);
     t.game.keyUp(VK_C);
+    t.game.keyUp(VK_X);
 
     expect(t.ended()).toBe(false);
     expect(roomsSeen.has("room7")).toBe(true);
@@ -851,7 +866,7 @@ describe("Protoganda: Strings", () => {
         const neededScale = Math.min(0.4975, Math.max(0.11, enHp / 750 + 0.01));
 
         if ((bulletDanger && inv === 0) || (!sawShield && inv === 0 && s > 350 && shotscale < 0.05)) {
-          // Engage X+Z shield to repel imminent bullets (only when necessary so we avoid spamming rockets/timer drain).
+          // Activate X+Z shield (repels bullets and charges shotscale 5x faster).
           t.game.keyDown(VK_X);
           t.game.keyDown(VK_Z);
           sawShield = true;
@@ -860,7 +875,7 @@ describe("Protoganda: Strings", () => {
           t.game.keyUp(VK_Z);
           t.game.keyUp(VK_X);
         } else {
-          // Hold X continuously (even across boss death/spawn) to charge homing pgrowshot from safe space.
+          // Hold X alone to passively charge shotscale at +0.0025/step without spawning extra shield rockets.
           t.game.keyUp(VK_Z);
           t.game.keyDown(VK_X);
         }
