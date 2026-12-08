@@ -1,0 +1,177 @@
+{
+  "handle": 42,
+  "object_type": 2,
+  "object_type_name": "Active",
+  "is_extension": false,
+  "flags_raw": 0,
+  "flags": {
+    "LoadOnCall": false,
+    "Discardable": false,
+    "Global": false,
+    "Reserved_1": false
+  },
+  "reserved": 0,
+  "ink_effect_raw": 268435456,
+  "ink_effect": 0,
+  "ink_effect_name": "None",
+  "transparent": true,
+  "antialias": false,
+  "ink_effect_param": 0,
+  "name": "Active 15",
+  "properties": {
+    "version": 0,
+    "flags_raw": 820,
+    "flags": {
+      "DisplayInFront": false,
+      "Background": false,
+      "Backsave": true,
+      "RunBeforeFadeIn": false,
+      "Movements": true,
+      "Animations": true,
+      "TabStop": false,
+      "WindowProc": false,
+      "Values": true,
+      "Sprites": true,
+      "InternalBacksave": false,
+      "ScrollingIndependent": false,
+      "QuickDisplay": false,
+      "NeverKill": false,
+      "NeverSleep": false,
+      "ManualSleep": false,
+      "Text": false,
+      "DoNotCreateAtStart": false,
+      "FakeSprite": false,
+      "FakeCollisions": false
+    },
+    "new_flags_raw": 8,
+    "new_flags": {
+      "DoNotSaveBackground": false,
+      "SolidBackground": false,
+      "CollisionBox": false,
+      "VisibleAtStart": true,
+      "ObstacleSolid": false,
+      "ObstaclePlatform": false,
+      "AutomaticRotation": false
+    },
+    "preferences_raw": 1275,
+    "preferences": {
+      "Backsave": true,
+      "ScrollingIndependent": true,
+      "QuickDisplay": false,
+      "Sleep": true,
+      "LoadOnCall": true,
+      "Global": true,
+      "BackEffects": true,
+      "Kill": true,
+      "InkEffects": false,
+      "Transitions": false,
+      "FineCollisions": true,
+      "AppletProblems": false
+    },
+    "qualifiers": [],
+    "identifier": 1230131283,
+    "back_color": [
+      255,
+      255,
+      255
+    ],
+    "back_color_hex": "#ffffff",
+    "movements": [
+      {
+        "player": 0,
+        "type": 0,
+        "type_name": "Static",
+        "moving_at_start": true,
+        "direction_at_start": 0,
+        "directions_at_start": [],
+        "params": {}
+      }
+    ],
+    "animations": {
+      "0": {
+        "index": 0,
+        "name": "Stopped",
+        "directions": {
+          "0": {
+            "direction": 0,
+            "min_speed": 25,
+            "max_speed": 25,
+            "repeat": 0,
+            "back_to": 0,
+            "frames": [
+              75,
+              65,
+              67,
+              68,
+              69,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              69,
+              68,
+              67,
+              65,
+              66,
+              71,
+              72,
+              73,
+              72,
+              73,
+              72,
+              73,
+              72,
+              71
+            ]
+          }
+        }
+      }
+    }
+  },
+  "chunks": [
+    {
+      "id": 17476,
+      "hex_id": "0x4444",
+      "name": "OBJINFOHEADER",
+      "flags": 1,
+      "size": 16,
+      "decoded": true,
+      "sha256": "3b45e8e1af427860241ff1aa77e2f746231428ffeee37f7763c54cb4d7c756f6"
+    },
+    {
+      "id": 17477,
+      "hex_id": "0x4445",
+      "name": "OBJINFONAME",
+      "flags": 1,
+      "size": 10,
+      "decoded": true,
+      "sha256": "9cb6d1327b7b3395620f47d9492084092b750932c4796d678dcd259fe2c2e1a6"
+    },
+    {
+      "id": 17478,
+      "hex_id": "0x4446",
+      "name": "OBJECTSCOMMON",
+      "flags": 1,
+      "size": 286,
+      "decoded": true,
+      "sha256": "623f518fd8a8962047f3081efa8fe7d6b226a9aa136ad9ae2333c82e74e9c0d6"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

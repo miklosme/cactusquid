@@ -534,6 +534,22 @@ describe("smoke instrument row classification, sampling and summary", () => {
     });
     expect(rowFlx.status).toBe("ok");
     expect(rowFlx.ratio).toBeCloseTo(1.0, 2);
+
+    // When __mmfHost is present (60 fps normal gameplay):
+    const mmfSample = integrateSampleTicks(
+      makeTicks(180, 1000 / 60, (i) => ({ engine: "mmf2", steps: i, targetSpeed: 60 })),
+    );
+    const rowMmf = classifyRow({
+      folder: "dungeon",
+      sample: mmfSample,
+      startupMs: 300,
+      threw: false,
+      firstError: null,
+      errorDialogCount: 0,
+      timedOut: false,
+    });
+    expect(rowMmf.status).toBe("ok");
+    expect(rowMmf.ratio).toBeCloseTo(1.0, 2);
   });
 
   test("zero rows always fails the run, and --report-only suppresses non-zero exit for non-ok rows", () => {

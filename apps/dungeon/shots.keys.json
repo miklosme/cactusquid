@@ -1,0 +1,5 @@
+[
+  { "key": "Enter", "after": 1100 },
+  { "key": "z", "hold": 80, "after": 350 },
+  { "key": "ArrowRight", "hold": 550, "after": 200 }
+]

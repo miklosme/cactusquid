@@ -7,6 +7,7 @@ import glob
 import json
 import os
 import re
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEC = os.path.join(ROOT, "decompiled")
@@ -48,9 +49,25 @@ def analyse(dump):
     return feats, music, loc
 
 
+def vendor_files(folder, zip_entries):
+    vdir = os.path.join(VENDOR, folder)
+    if os.path.isdir(vdir):
+        files = [p for p in glob.glob(os.path.join(vdir, "**", "*"), recursive=True) if os.path.isfile(p)]
+        return [os.path.basename(p) for p in files]
+    return [os.path.basename(p) for p in zip_entries.get(folder, ())]
+
+
 def main():
     with open(os.path.join(ROOT, "games.json"), encoding="utf-8") as fh:
         games = json.load(fh)
+    zip_entries = {}
+    zpath = os.path.join(ROOT, "games.zip")
+    if os.path.isfile(zpath):
+        with zipfile.ZipFile(zpath) as zf:
+            for name in zf.namelist():
+                if not name.endswith("/"):
+                    top = name.split("/", 1)[0]
+                    zip_entries.setdefault(top, []).append(name)
     rows = []
     counts = {}
     details = []
@@ -68,26 +85,29 @@ def main():
             with open(sp, encoding="utf-8") as fh:
                 status = json.load(fh)
         multi = len(status) > 1
+        vfiles = vendor_files(folder, zip_entries)
         for s in status:
             counts[s["status"]] = counts.get(s["status"], 0) + 1
             notes = [s["notes"]] if s["notes"] else []
-            srcproj = [os.path.basename(x) for x in glob.glob(os.path.join(VENDOR, folder, "**", "*.gm[6k]"), recursive=True)
-                       + glob.glob(os.path.join(VENDOR, folder, "**", "*.gm81"), recursive=True)]
+            srcproj = [x for x in vfiles if x.endswith((".gm6", ".gmk", ".gm81"))]
             if srcproj:
                 notes.append("the download also ships the original source project " + ", ".join(f"`{x}`" for x in srcproj))
             dump = os.path.join(DEC, folder, (re.sub(r"[^A-Za-z0-9_.-]", "_", os.path.splitext(os.path.basename(s["exe"]))[0]) if multi else ""), "dump")
             gj = os.path.join(dump, "game.json")
+            if not os.path.exists(gj) and not multi:
+                gj = os.path.join(DEC, folder, "game.json")
             summary = ""
             if os.path.exists(gj):
                 with open(gj, encoding="utf-8") as fh:
                     info = json.load(fh)
                 c = info["counts"]
                 summary = ", ".join(f"{v} {k}" for k, v in c.items())
-                feats, music, loc = analyse(dump)
-                incs = [i["name"] for i in info.get("included_files", [])]
-                ext = [os.path.basename(p) for p in glob.glob(os.path.join(VENDOR, folder, "**", "*"), recursive=True)
-                       if os.path.isfile(p) and os.path.splitext(p)[1].lower() in (".mp3", ".ogg", ".mod", ".xm", ".it", ".s3m", ".wav", ".mid")]
-                details.append((g["name"], folder, info["gm_version"], summary, loc, feats, music, incs, ext))
+                if "gm_version" in info:
+                    feats, music, loc = analyse(dump)
+                    incs = [i["name"] for i in info.get("included_files", [])]
+                    ext = [x for x in vfiles
+                           if os.path.splitext(x)[1].lower() in (".mp3", ".ogg", ".mod", ".xm", ".it", ".s3m", ".wav", ".mid")]
+                    details.append((g["name"], folder, info["gm_version"], summary, loc, feats, music, incs, ext))
             engine = s["engine"]
             label = {"gm6": "Game Maker 6.x", "gm7": "Game Maker 7.0", "gm8": "Game Maker 8.x", "gm5": "Game Maker 5.x",
                      "mmf": "Clickteam Multimedia Fusion 2", "flash": "Flash (.swf)"}.get(engine, engine)
@@ -114,7 +134,11 @@ def main():
                "generated project file loads (`scripts/java/LgmValidate.java`).")
     out.append("- **OpenGMK gm8decompiler** v2.2.0 (https://github.com/OpenGMK/OpenGMK, rev f65189f, built with Rust 1.77): "
                "supports GM 8.0/8.1 only. It rejects every game here because they are GM6/GM7. The script still "
-               "uses it as a fallback for GM8 exes.\n")
+               "uses it as a fallback for GM8 exes.")
+    out.append("- **mmf2dump.py** (`scripts/mmf2dump.py`, written for this project): reads Clickteam Multimedia Fusion 2 "
+               "executables (`PAME`, build 249) purely as data using Python 3 stdlib and writes `decompiled/<folder>/` "
+               "(application header, objects, frames, lossless JSON + readable MMF2 event sheets, RGBA PNG image bank, "
+               "original sound/font banks, and full chunk/pack inventory). Format knowledge comes from Anaconda/mmfparser and CTFAK 2.0.\n")
     out.append("## Output layout\n")
     out.append("```\ndecompiled/<folder>/\n"
                "  status.json, decompile.log\n"

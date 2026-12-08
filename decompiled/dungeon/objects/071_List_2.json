@@ -1,0 +1,221 @@
+{
+  "handle": 71,
+  "object_type": 37,
+  "object_type_name": "kclist",
+  "is_extension": true,
+  "flags_raw": 0,
+  "flags": {
+    "LoadOnCall": false,
+    "Discardable": false,
+    "Global": false,
+    "Reserved_1": false
+  },
+  "reserved": 0,
+  "ink_effect_raw": 268435456,
+  "ink_effect": 0,
+  "ink_effect_name": "None",
+  "transparent": true,
+  "antialias": false,
+  "ink_effect_param": 0,
+  "name": "List 2",
+  "properties": {
+    "version": 0,
+    "flags_raw": 66001,
+    "flags": {
+      "DisplayInFront": true,
+      "Background": false,
+      "Backsave": false,
+      "RunBeforeFadeIn": false,
+      "Movements": true,
+      "Animations": false,
+      "TabStop": true,
+      "WindowProc": true,
+      "Values": true,
+      "Sprites": false,
+      "InternalBacksave": false,
+      "ScrollingIndependent": false,
+      "QuickDisplay": false,
+      "NeverKill": false,
+      "NeverSleep": false,
+      "ManualSleep": false,
+      "Text": true,
+      "DoNotCreateAtStart": false,
+      "FakeSprite": false,
+      "FakeCollisions": false
+    },
+    "new_flags_raw": 12,
+    "new_flags": {
+      "DoNotSaveBackground": false,
+      "SolidBackground": false,
+      "CollisionBox": true,
+      "VisibleAtStart": true,
+      "ObstacleSolid": false,
+      "ObstaclePlatform": false,
+      "AutomaticRotation": false
+    },
+    "preferences_raw": 34,
+    "preferences": {
+      "Backsave": false,
+      "ScrollingIndependent": true,
+      "QuickDisplay": false,
+      "Sleep": false,
+      "LoadOnCall": false,
+      "Global": true,
+      "BackEffects": false,
+      "Kill": false,
+      "InkEffects": false,
+      "Transitions": false,
+      "FineCollisions": false,
+      "AppletProblems": false
+    },
+    "qualifiers": [],
+    "identifier": 1280529456,
+    "back_color": [
+      255,
+      255,
+      255
+    ],
+    "back_color_hex": "#ffffff",
+    "movements": [
+      {
+        "player": 0,
+        "type": 0,
+        "type_name": "Static",
+        "moving_at_start": true,
+        "direction_at_start": 0,
+        "directions_at_start": [],
+        "params": {}
+      }
+    ],
+    "extension": {
+      "extension_name": "kclist",
+      "version": 1,
+      "id": 32997568,
+      "private": 0,
+      "max_size": 0,
+      "data_size": 751,
+      "data_sha256": "eed23b1e4f2499ab17a88cf1b2f993fa814dfd05b40f037b8a5bf153211e85c1",
+      "data_hex": "80008000f3ff00000000000090010000000100000002417269616c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff004a0000001e00010000000000000000000000000000005448452046414c4c204f46204d414e004120434f4e535452554354204f46205341464554590042524f4b454e20444f574e3b205945542049205052455353204f4e004143434944454e54414c005452414e5343454e44454e54414c00414e204553434150495354204f46205245414c495459004120534f4349455459204f4620534144204d454e0041204d414e204953205341442055504f4e20534f434945545900494e544f20544845205245414c4d204f462054484520554e5245414c00494e544f2054484520455048454d4552414c20504c414e45204f4620544845204d494e44004920414d20544845204245415354004920414d20495445524154494f4e004920414d205245495445524154494f4e004920414d205245495445525441494f4e004920414d0057484f004920414d0041205245435552534956452053454c46204944454e54494649434154494f4e00412044455354525543544956452053454c46205245504c49434154494f4e005448524f554748205245495445524154494f4e20414e4420524543555253494f4e005749544820535542544c452050455256455253494f4e53204f46205041535400414e2045434f4c4f4759204255494c542055504f4e20434f5252555054494f4e00434f5252555054494f4e3b2044454154483b2052454249525448005448495320495320544845205741592054484520574f524c4420454e4453004e4f54205749544820412042414e47004255540041005748494d504552002e2e2e00002053",
+      "decoded": {
+        "kind": "kclist",
+        "width": 128,
+        "height": 128,
+        "font": {
+          "height": -13,
+          "width": 0,
+          "escapement": 0,
+          "orientation": 0,
+          "weight": 400,
+          "bold": false,
+          "point_size": 10,
+          "italic": false,
+          "underline": false,
+          "strike_out": false,
+          "char_set": 1,
+          "out_precision": 0,
+          "clip_precision": 0,
+          "quality": 0,
+          "pitch_and_family": 2,
+          "face_name": "Arial"
+        },
+        "font_color": [
+          0,
+          0,
+          0
+        ],
+        "font_color_hex": "#000000",
+        "back_color": [
+          255,
+          255,
+          255
+        ],
+        "back_color_hex": "#ffffff",
+        "flags_raw": 74,
+        "flags": {
+          "FreeFlag": false,
+          "VerticalScrollbar": true,
+          "Sort": false,
+          "Border": true,
+          "HideOnStart": false,
+          "SystemColor": false,
+          "3DLook": true,
+          "ScrollToNewline": false
+        },
+        "one_based_index": true,
+        "lines": [
+          "THE FALL OF MAN",
+          "A CONSTRUCT OF SAFETY",
+          "BROKEN DOWN; YET I PRESS ON",
+          "ACCIDENTAL",
+          "TRANSCENDENTAL",
+          "AN ESCAPIST OF REALITY",
+          "A SOCIETY OF SAD MEN",
+          "A MAN IS SAD UPON SOCIETY",
+          "INTO THE REALM OF THE UNREAL",
+          "INTO THE EPHEMERAL PLANE OF THE MIND",
+          "I AM THE BEAST",
+          "I AM ITERATION",
+          "I AM REITERATION",
+          "I AM REITERTAION",
+          "I AM",
+          "WHO",
+          "I AM",
+          "A RECURSIVE SELF IDENTIFICATION",
+          "A DESTRUCTIVE SELF REPLICATION",
+          "THROUGH REITERATION AND RECURSION",
+          "WITH SUBTLE PERVERSIONS OF PAST",
+          "AN ECOLOGY BUILT UPON CORRUPTION",
+          "CORRUPTION; DEATH; REBIRTH",
+          "THIS IS THE WAY THE WORLD ENDS",
+          "NOT WITH A BANG",
+          "BUT",
+          "A",
+          "WHIMPER",
+          "...",
+          ""
+        ],
+        "consumed_bytes": 749,
+        "total_bytes": 751,
+        "trailing_hex": "2053"
+      }
+    }
+  },
+  "chunks": [
+    {
+      "id": 17476,
+      "hex_id": "0x4444",
+      "name": "OBJINFOHEADER",
+      "flags": 1,
+      "size": 16,
+      "decoded": true,
+      "sha256": "2c40673d18c39895698028ad14dba8872353cd039d006631dc6e63b1008fdbbe"
+    },
+    {
+      "id": 17477,
+      "hex_id": "0x4445",
+      "name": "OBJINFONAME",
+      "flags": 0,
+      "size": 7,
+      "decoded": true,
+      "sha256": "cefe90d3b4d5cb6bb096c5af888736a92a2f503825a3ad06d3e5a0df4253960c"
+    },
+    {
+      "id": 17478,
+      "hex_id": "0x4446",
+      "name": "OBJECTSCOMMON",
+      "flags": 1,
+      "size": 887,
+      "decoded": true,
+      "sha256": "0bd08045fbd9739c84f054b3312f9538687d04512a8ad9e0ba192cccdd5f54ac"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

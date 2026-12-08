@@ -1,0 +1,971 @@
+{
+  "engine": "mmf2",
+  "source_exe": "Dungeon v2.exe",
+  "exe_size": 3655978,
+  "exe_sha256": "0982b119c34279251bf4f3ca4db5f157d9a2dcb63a99135e0aca19df0615a32d",
+  "overlay_offset": 94208,
+  "pame_offset": 540960,
+  "trailing_bytes": 0,
+  "pack": {
+    "header_size": 32,
+    "data_size": 446784,
+    "format_version": 1242968,
+    "reserved": [
+      0,
+      0
+    ],
+    "has_bingo": true,
+    "files": [
+      {
+        "filename": "stdrt.exe",
+        "bingo": 0,
+        "compressed": true,
+        "raw_size": 169277,
+        "size": 372736,
+        "sha256": "9725779be79b9a719426eb6efc3acee6de79a2bc34816377304e2ad18f6b424b"
+      },
+      {
+        "filename": "mmfs2.dll",
+        "bingo": 0,
+        "compressed": true,
+        "raw_size": 141014,
+        "size": 307200,
+        "sha256": "e449944b0c40d7c6190f62278b5eb851c7947820a92d74b4703fc15b2c004615"
+      },
+      {
+        "filename": "Layer.mfx",
+        "bingo": 1727024838,
+        "compressed": true,
+        "raw_size": 11284,
+        "size": 40960,
+        "sha256": "80910a4e076cfcc5677a6627e6600535bf6a182eaa4da302b63fcc8c5503f16d"
+      },
+      {
+        "filename": "txtblt.mfx",
+        "bingo": 29221319,
+        "compressed": true,
+        "raw_size": 14275,
+        "size": 36352,
+        "sha256": "7977b32a65a353a0fc62b02fb401a49ff7036b87c67349c260218b9525d4bfbf"
+      },
+      {
+        "filename": "kclist.mfx",
+        "bingo": 3447207640,
+        "compressed": true,
+        "raw_size": 7481,
+        "size": 32768,
+        "sha256": "74ddd91fb79e863153a38a29e3507d64f0e486e33f8cbd9e3418f5373c076184"
+      },
+      {
+        "filename": "parser.mfx",
+        "bingo": 1138269412,
+        "compressed": true,
+        "raw_size": 14721,
+        "size": 31232,
+        "sha256": "ad732aa6537ee159eded3edafacb204ba00b34d7d211214c1a2b74ffe591260f"
+      },
+      {
+        "filename": "kcwctrl.mfx",
+        "bingo": 4132932897,
+        "compressed": true,
+        "raw_size": 5038,
+        "size": 12288,
+        "sha256": "958b94fa32248134c4c340ba8786f182844bc01abe98ede474fc082ba03e42d4"
+      },
+      {
+        "filename": "waveflt.sft",
+        "bingo": 0,
+        "compressed": true,
+        "raw_size": 3634,
+        "size": 8192,
+        "sha256": "08b80d07df4f743f8b69ec139679e9b502dd3db07b588bba5fc4219fdfd775ed"
+      },
+      {
+        "filename": "oggflt.sft",
+        "bingo": 0,
+        "compressed": true,
+        "raw_size": 79817,
+        "size": 133632,
+        "sha256": "b657a279f1bbcc121401d21889161c873c7f98f76faa51ead8db00ac2d814526"
+      }
+    ]
+  },
+  "game_header": {
+    "magic": "PAME",
+    "unicode": false,
+    "runtime_version": "0x0302",
+    "runtime_subversion": 0,
+    "product_version": 3,
+    "product_build": 249
+  },
+  "application": {
+    "name": "Dungeon 2.0",
+    "author": "cactus & mr. podunkian",
+    "copyright": null,
+    "about_text": null,
+    "doc": null,
+    "editor_filename": "C:\\Documents and Settings\\Arthur Lee.MRPODUNKIAN\\My Documents\\My Received Files\\cactus_tragedy\\game20.mfa",
+    "target_filename": "C:\\Documents and Settings\\Arthur Lee.MRPODUNKIAN\\My Documents\\My Received Files\\cactus_tragedy\\Dungeon v2.exe",
+    "exe_only": 0,
+    "header": {
+      "flags_raw": 42128,
+      "flags": {
+        "BorderMax": false,
+        "NoHeading": false,
+        "Panic": false,
+        "SpeedIndependent": false,
+        "Stretch": true,
+        "MusicOn": false,
+        "SoundOn": false,
+        "MenuHidden": true,
+        "MenuBar": false,
+        "Maximize": false,
+        "MultiSamples": true,
+        "FullscreenAtStart": false,
+        "FullscreenSwitch": false,
+        "Protected": true,
+        "Copyright": false,
+        "OneFile": true
+      },
+      "new_flags_raw": 2057,
+      "new_flags": {
+        "SamplesOverFrames": true,
+        "RelocFiles": false,
+        "RunFrame": false,
+        "SamplesWhenNotFocused": true,
+        "NoMinimizeBox": false,
+        "NoMaximizeBox": false,
+        "NoThickFrame": false,
+        "DoNotCenterFrame": false,
+        "ScreensaverAutostop": false,
+        "DisableClose": false,
+        "HiddenAtStart": false,
+        "XPVisualThemes": true,
+        "VSync": false,
+        "RunWhenMinimized": false,
+        "MDI": false,
+        "RunWhileResizing": false
+      },
+      "mode": 4,
+      "graphic_mode": "16 million colors",
+      "other_flags_raw": 4225,
+      "other_flags": {
+        "DebuggerShortcuts": true,
+        "DirectX": false,
+        "VRAM": false,
+        "Obsolete": false,
+        "AutoImageFilter": false,
+        "AutoSoundFilter": false,
+        "AllInOne": false,
+        "ShowDebugger": true,
+        "Reserved1": false,
+        "Reserved2": false,
+        "_unknown_bits": "0x1000"
+      },
+      "window_width": 320,
+      "window_height": 240,
+      "initial_score": 0,
+      "initial_lives": 3,
+      "controls": [
+        {
+          "player": 1,
+          "control_type": 5,
+          "control_type_name": "Keyboard",
+          "keys": {
+            "up": {
+              "code": 38,
+              "name": "Up"
+            },
+            "down": {
+              "code": 40,
+              "name": "Down"
+            },
+            "left": {
+              "code": 37,
+              "name": "Left"
+            },
+            "right": {
+              "code": 39,
+              "name": "Right"
+            },
+            "button1": {
+              "code": 16,
+              "name": "Shift"
+            },
+            "button2": {
+              "code": 17,
+              "name": "Control"
+            },
+            "button3": {
+              "code": 32,
+              "name": "Space"
+            },
+            "button4": {
+              "code": 13,
+              "name": "Return"
+            }
+          }
+        },
+        {
+          "player": 2,
+          "control_type": 5,
+          "control_type_name": "Keyboard",
+          "keys": {
+            "up": {
+              "code": 38,
+              "name": "Up"
+            },
+            "down": {
+              "code": 40,
+              "name": "Down"
+            },
+            "left": {
+              "code": 37,
+              "name": "Left"
+            },
+            "right": {
+              "code": 39,
+              "name": "Right"
+            },
+            "button1": {
+              "code": 16,
+              "name": "Shift"
+            },
+            "button2": {
+              "code": 17,
+              "name": "Control"
+            },
+            "button3": {
+              "code": 32,
+              "name": "Space"
+            },
+            "button4": {
+              "code": 13,
+              "name": "Return"
+            }
+          }
+        },
+        {
+          "player": 3,
+          "control_type": 5,
+          "control_type_name": "Keyboard",
+          "keys": {
+            "up": {
+              "code": 38,
+              "name": "Up"
+            },
+            "down": {
+              "code": 40,
+              "name": "Down"
+            },
+            "left": {
+              "code": 37,
+              "name": "Left"
+            },
+            "right": {
+              "code": 39,
+              "name": "Right"
+            },
+            "button1": {
+              "code": 16,
+              "name": "Shift"
+            },
+            "button2": {
+              "code": 17,
+              "name": "Control"
+            },
+            "button3": {
+              "code": 32,
+              "name": "Space"
+            },
+            "button4": {
+              "code": 13,
+              "name": "Return"
+            }
+          }
+        },
+        {
+          "player": 4,
+          "control_type": 5,
+          "control_type_name": "Keyboard",
+          "keys": {
+            "up": {
+              "code": 38,
+              "name": "Up"
+            },
+            "down": {
+              "code": 40,
+              "name": "Down"
+            },
+            "left": {
+              "code": 37,
+              "name": "Left"
+            },
+            "right": {
+              "code": 39,
+              "name": "Right"
+            },
+            "button1": {
+              "code": 16,
+              "name": "Shift"
+            },
+            "button2": {
+              "code": 17,
+              "name": "Control"
+            },
+            "button3": {
+              "code": 32,
+              "name": "Space"
+            },
+            "button4": {
+              "code": 13,
+              "name": "Return"
+            }
+          }
+        }
+      ],
+      "border_color": [
+        255,
+        255,
+        255
+      ],
+      "border_color_hex": "#ffffff",
+      "number_of_frames": 4,
+      "frame_rate": 60,
+      "windows_menu_index": 0,
+      "reserved_pad": "000000"
+    },
+    "extended_header": {
+      "flags_raw": 1,
+      "flags": {
+        "KeepScreenRatio": true,
+        "FrameTransition": false,
+        "ResampleStretch": false,
+        "GlobalRefresh": false
+      },
+      "build_type": 0,
+      "build_flags": 0,
+      "screen_ratio_tolerance": 8,
+      "screen_angle": 0,
+      "unused": 0
+    },
+    "menu": {
+      "menu_header": 0,
+      "items": [
+        {
+          "flags": 16,
+          "id": null,
+          "name": "&File",
+          "mnemonic": "F",
+          "children": [
+            {
+              "flags": 0,
+              "id": 1010,
+              "name": "&New\tF2",
+              "mnemonic": "N"
+            },
+            {
+              "flags": 0,
+              "id": 0,
+              "name": "",
+              "mnemonic": null
+            },
+            {
+              "flags": 0,
+              "id": 1011,
+              "name": "Pass&word",
+              "mnemonic": "W"
+            },
+            {
+              "flags": 0,
+              "id": 1012,
+              "name": "&Pause\tCtrl+P",
+              "mnemonic": "P"
+            },
+            {
+              "flags": 0,
+              "id": 1013,
+              "name": "Pla&yers\tCtrl+Y",
+              "mnemonic": "Y"
+            },
+            {
+              "flags": 0,
+              "id": 0,
+              "name": "",
+              "mnemonic": null
+            },
+            {
+              "flags": 128,
+              "id": 1009,
+              "name": "&Quit\tAlt+F4",
+              "mnemonic": "Q"
+            }
+          ]
+        },
+        {
+          "flags": 16,
+          "id": null,
+          "name": "&Options",
+          "mnemonic": "O",
+          "children": [
+            {
+              "flags": 0,
+              "id": 1020,
+              "name": "Play &samples\tCtrl+S",
+              "mnemonic": "S"
+            },
+            {
+              "flags": 0,
+              "id": 1021,
+              "name": "Play &musics\tCtrl+M",
+              "mnemonic": "M"
+            },
+            {
+              "flags": 0,
+              "id": 0,
+              "name": "",
+              "mnemonic": null
+            },
+            {
+              "flags": 0,
+              "id": 1022,
+              "name": "&Hide the menu\tF8",
+              "mnemonic": "H"
+            },
+            {
+              "flags": 0,
+              "id": 0,
+              "name": "",
+              "mnemonic": null
+            },
+            {
+              "flags": 128,
+              "id": 1025,
+              "name": "&Full Screen\tAlt+Enter",
+              "mnemonic": "F"
+            }
+          ]
+        },
+        {
+          "flags": 144,
+          "id": null,
+          "name": "&Help",
+          "mnemonic": "H",
+          "children": [
+            {
+              "flags": 0,
+              "id": 1023,
+              "name": "&Contents\tF1",
+              "mnemonic": "C"
+            },
+            {
+              "flags": 0,
+              "id": 0,
+              "name": "",
+              "mnemonic": null
+            },
+            {
+              "flags": 128,
+              "id": 1024,
+              "name": "&About...",
+              "mnemonic": "A"
+            }
+          ]
+        }
+      ],
+      "accelerators": [
+        {
+          "shift": 17,
+          "key": 13,
+          "key_name": "Return",
+          "id": 1025
+        },
+        {
+          "shift": 9,
+          "key": 80,
+          "key_name": "P",
+          "id": 1012
+        },
+        {
+          "shift": 9,
+          "key": 89,
+          "key_name": "Y",
+          "id": 1013
+        },
+        {
+          "shift": 9,
+          "key": 83,
+          "key_name": "S",
+          "id": 1020
+        },
+        {
+          "shift": 9,
+          "key": 77,
+          "key_name": "M",
+          "id": 1021
+        },
+        {
+          "shift": 1,
+          "key": 112,
+          "key_name": "F1",
+          "id": 1023
+        },
+        {
+          "shift": 1,
+          "key": 113,
+          "key_name": "F2",
+          "id": 1010
+        },
+        {
+          "shift": 17,
+          "key": 115,
+          "key_name": "F4",
+          "id": 1009
+        },
+        {
+          "shift": 129,
+          "key": 119,
+          "key_name": "F8",
+          "id": 1022
+        }
+      ]
+    },
+    "global_values": [],
+    "global_strings": [],
+    "extensions": {
+      "preload": 8,
+      "items": [
+        {
+          "handle": 3,
+          "object_type": 35,
+          "filename": "Layer.mfx",
+          "name": "Layer",
+          "extension": "mfx",
+          "sub_type": "",
+          "magic_number": 1493706006,
+          "version_ls": 1,
+          "version_ms": 4294901760
+        },
+        {
+          "handle": 4,
+          "object_type": 36,
+          "filename": "txtblt.mfx",
+          "name": "txtblt",
+          "extension": "mfx",
+          "sub_type": "",
+          "magic_number": 1493706006,
+          "version_ls": 0,
+          "version_ms": 0
+        },
+        {
+          "handle": 5,
+          "object_type": 37,
+          "filename": "kclist.mfx",
+          "name": "kclist",
+          "extension": "mfx",
+          "sub_type": "",
+          "magic_number": 1493706006,
+          "version_ls": 3,
+          "version_ms": 4294901760
+        },
+        {
+          "handle": 6,
+          "object_type": 38,
+          "filename": "parser.mfx",
+          "name": "parser",
+          "extension": "mfx",
+          "sub_type": "",
+          "magic_number": 1493706006,
+          "version_ls": 0,
+          "version_ms": 0
+        },
+        {
+          "handle": 7,
+          "object_type": 39,
+          "filename": "kcwctrl.mfx",
+          "name": "kcwctrl",
+          "extension": "mfx",
+          "sub_type": "",
+          "magic_number": 1493706006,
+          "version_ls": 1,
+          "version_ms": 4294901760
+        }
+      ]
+    },
+    "ext_data": {
+      "id": 0,
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sec_num": {
+      "tick_count": 140479328,
+      "serial_slice": 10001165
+    },
+    "protection": {
+      "checksum": 1052974117
+    },
+    "frame_handles": [
+      2,
+      1,
+      3,
+      0
+    ],
+    "binary_files": []
+  },
+  "icon": {
+    "file": "icon.png",
+    "width": 16,
+    "height": 16,
+    "bpp": 8,
+    "planes": 1,
+    "compression": 0
+  },
+  "frames": [
+    {
+      "index": 0,
+      "handle": 3,
+      "name": "Frame 2",
+      "width": 320,
+      "height": 240,
+      "virtual_rect": {
+        "left": 0,
+        "top": 0,
+        "right": 320,
+        "bottom": 240
+      },
+      "layer_count": 3,
+      "instance_count": 6,
+      "event_group_count": 9,
+      "file": "frames/00_Frame_2.json",
+      "events_json": "frames/00_Frame_2_events.json",
+      "events_txt": "frames/00_Frame_2_events.txt"
+    },
+    {
+      "index": 1,
+      "handle": 1,
+      "name": "Frame 2",
+      "width": 320,
+      "height": 240,
+      "virtual_rect": {
+        "left": 0,
+        "top": 0,
+        "right": 320,
+        "bottom": 240
+      },
+      "layer_count": 3,
+      "instance_count": 2,
+      "event_group_count": 4,
+      "file": "frames/01_Frame_2.json",
+      "events_json": "frames/01_Frame_2_events.json",
+      "events_txt": "frames/01_Frame_2_events.txt"
+    },
+    {
+      "index": 2,
+      "handle": 0,
+      "name": "Frame 1",
+      "width": 32000,
+      "height": 480,
+      "virtual_rect": {
+        "left": 0,
+        "top": 0,
+        "right": 32000,
+        "bottom": 480
+      },
+      "layer_count": 4,
+      "instance_count": 1572,
+      "event_group_count": 101,
+      "file": "frames/02_Frame_1.json",
+      "events_json": "frames/02_Frame_1_events.json",
+      "events_txt": "frames/02_Frame_1_events.txt"
+    },
+    {
+      "index": 3,
+      "handle": 2,
+      "name": "Frame 2",
+      "width": 320,
+      "height": 240,
+      "virtual_rect": {
+        "left": 0,
+        "top": 0,
+        "right": 320,
+        "bottom": 240
+      },
+      "layer_count": 3,
+      "instance_count": 5,
+      "event_group_count": 6,
+      "file": "frames/03_Frame_2.json",
+      "events_json": "frames/03_Frame_2_events.json",
+      "events_txt": "frames/03_Frame_2_events.txt"
+    }
+  ],
+  "counts": {
+    "frames": 4,
+    "objects": 78,
+    "images": 110,
+    "sounds": 8,
+    "fonts": 1,
+    "event_groups": 120
+  },
+  "chunks": [
+    {
+      "id": 8739,
+      "hex_id": "0x2223",
+      "name": "APPHEADER",
+      "flags": 1,
+      "raw_size": 68,
+      "size": 112,
+      "decoded": true,
+      "sha256": "ff12b89ffd9ca9091d3e58f90c7f6ab2793a598ffde4ca5f2155ee88619eaa66"
+    },
+    {
+      "id": 8740,
+      "hex_id": "0x2224",
+      "name": "APPNAME",
+      "flags": 1,
+      "raw_size": 28,
+      "size": 12,
+      "decoded": true,
+      "sha256": "3f753476507ba0648f8d5ee214bc515dc2289230643c978102f75047679ce277"
+    },
+    {
+      "id": 8741,
+      "hex_id": "0x2225",
+      "name": "APPAUTHOR",
+      "flags": 1,
+      "raw_size": 39,
+      "size": 23,
+      "decoded": true,
+      "sha256": "fd80dc9c8ba80289e8cd985b1fabda980b55e3f793fd2feb0ba41587431d0aca"
+    },
+    {
+      "id": 8751,
+      "hex_id": "0x222f",
+      "name": "APPTARGETFILENAME",
+      "flags": 1,
+      "raw_size": 116,
+      "size": 110,
+      "decoded": true,
+      "sha256": "5b6593587d62e7d1af56027186651b10945fb39914c81c403be5d21e87a8b16f"
+    },
+    {
+      "id": 8750,
+      "hex_id": "0x222e",
+      "name": "APPEDITORFILENAME",
+      "flags": 1,
+      "raw_size": 112,
+      "size": 106,
+      "decoded": true,
+      "sha256": "ff64865dffaa89848249dea9a52e303c44987087f289717260b620479367037e"
+    },
+    {
+      "id": 8757,
+      "hex_id": "0x2235",
+      "name": "APPICON_16x16x8",
+      "flags": 1,
+      "raw_size": 613,
+      "size": 1352,
+      "decoded": true,
+      "sha256": "818eebcd038d0aea1f307fed7c4003907937763a21493f15b2de12f58e7f2dd3"
+    },
+    {
+      "id": 8773,
+      "hex_id": "0x2245",
+      "name": "APPHEADER2",
+      "flags": 1,
+      "raw_size": 22,
+      "size": 20,
+      "decoded": true,
+      "sha256": "92ba2c71bde7f578a93a248e189d0cb72c44dff7b0647aff12e3b5b99c431c56"
+    },
+    {
+      "id": 8742,
+      "hex_id": "0x2226",
+      "name": "APPMENU",
+      "flags": 1,
+      "raw_size": 309,
+      "size": 550,
+      "decoded": true,
+      "sha256": "aa3dba7f364380c91ad8d6fd39695e83f2f468a83c153966c03ae3fddd1635ef"
+    },
+    {
+      "id": 8748,
+      "hex_id": "0x222c",
+      "name": "EXTDATA",
+      "flags": 0,
+      "raw_size": 4,
+      "size": 4,
+      "decoded": true,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "id": 8756,
+      "hex_id": "0x2234",
+      "name": "EXTENSIONS2",
+      "flags": 1,
+      "raw_size": 96,
+      "size": 144,
+      "decoded": true,
+      "sha256": "e8261717070af2aaa245119cfdd57d5d8ebc0f76260a1d3437d589a1fb34ce2a"
+    },
+    {
+      "id": 8745,
+      "hex_id": "0x2229",
+      "name": "FRAMEITEMS",
+      "flags": 0,
+      "raw_size": 14633,
+      "size": 14633,
+      "decoded": true,
+      "sha256": "f81faf6f04e3cdd13d326d64f6e9c77f4eecfe6b6faa7128c576c1962e89f3ae"
+    },
+    {
+      "id": 8759,
+      "hex_id": "0x2237",
+      "name": "SECNUM",
+      "flags": 1,
+      "raw_size": 24,
+      "size": 8,
+      "decoded": true,
+      "sha256": "7b0d53b00729163cce5680654576fb19aef3c1a12ec8d6f93f00ae2d5b51d2b0"
+    },
+    {
+      "id": 8747,
+      "hex_id": "0x222b",
+      "name": "FRAMEHANDLES",
+      "flags": 1,
+      "raw_size": 24,
+      "size": 8,
+      "decoded": true,
+      "sha256": "5caf804685e1cfcefee5743b68e3cf41a8577b26e2e9799315e2fc5b50b70b1e"
+    },
+    {
+      "id": 8768,
+      "hex_id": "0x2240",
+      "name": "EXEONLY",
+      "flags": 0,
+      "raw_size": 1,
+      "size": 1,
+      "decoded": true,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "id": 13107,
+      "hex_id": "0x3333",
+      "name": "FRAME",
+      "flags": 0,
+      "raw_size": 1478,
+      "size": 1478,
+      "decoded": true,
+      "sha256": "0ce0dda6a5a956f0b876586db53ff37c2301d4f5d463688e49096e847c93a3f0"
+    },
+    {
+      "id": 13107,
+      "hex_id": "0x3333",
+      "name": "FRAME",
+      "flags": 0,
+      "raw_size": 1280,
+      "size": 1280,
+      "decoded": true,
+      "sha256": "5e80bb424219aa425f78e188df4b5651153aa77dc8638386214bbee974d02f27"
+    },
+    {
+      "id": 13107,
+      "hex_id": "0x3333",
+      "name": "FRAME",
+      "flags": 0,
+      "raw_size": 12053,
+      "size": 12053,
+      "decoded": true,
+      "sha256": "142ef1d0911d77d2cbcb9a4ae667ed7df42f1cae962d8b3842d1dcd1d92ca3ad"
+    },
+    {
+      "id": 13107,
+      "hex_id": "0x3333",
+      "name": "FRAME",
+      "flags": 0,
+      "raw_size": 1347,
+      "size": 1347,
+      "decoded": true,
+      "sha256": "22290af93ebd8a314b72cbb3f7006c67459c89d91d3c3e4186a1316a87942c37"
+    },
+    {
+      "id": 8770,
+      "hex_id": "0x2242",
+      "name": "PROTECTION",
+      "flags": 0,
+      "raw_size": 4,
+      "size": 4,
+      "decoded": true,
+      "sha256": "d29aadd5af281d702fdc9d33f5f96d0a999dfd367a02098a26a859da8f8223a6"
+    },
+    {
+      "id": 26214,
+      "hex_id": "0x6666",
+      "name": "IMAGES",
+      "flags": 0,
+      "raw_size": 16201,
+      "size": 16201,
+      "decoded": true,
+      "sha256": "cd0c6be9b9999f8ac8b0c054f78d8b901414c2c1bfa9428d76f79c5ccd8cdaf3"
+    },
+    {
+      "id": 21845,
+      "hex_id": "0x5555",
+      "name": "IMAGESOFFSETS",
+      "flags": 1,
+      "raw_size": 307,
+      "size": 444,
+      "decoded": true,
+      "sha256": "4ffd66e91f2ffc4211d91448a8814ed9c12fa02e40232324673b5dfc97b35737"
+    },
+    {
+      "id": 26215,
+      "hex_id": "0x6667",
+      "name": "FONTS",
+      "flags": 0,
+      "raw_size": 52,
+      "size": 52,
+      "decoded": true,
+      "sha256": "774ba4a7e6119f8a9b2357100353f6a2f2e2a330b4cfffd1c168744d54e02172"
+    },
+    {
+      "id": 21846,
+      "hex_id": "0x5556",
+      "name": "FONTSOFFSETS",
+      "flags": 0,
+      "raw_size": 4,
+      "size": 4,
+      "decoded": true,
+      "sha256": "dc765660b06ee03dd16fd7ca5b957e8c805161ac2c4af28c5a100ab2ab432ca1"
+    },
+    {
+      "id": 26216,
+      "hex_id": "0x6668",
+      "name": "SOUNDS",
+      "flags": 0,
+      "raw_size": 3065929,
+      "size": 3065929,
+      "decoded": true,
+      "sha256": "2a9a91907e2dd44f5de3b3db493c46beb3f1ddabd380bbd1454e7f306d238f5b"
+    },
+    {
+      "id": 21847,
+      "hex_id": "0x5557",
+      "name": "SOUNDSOFFSETS",
+      "flags": 1,
+      "raw_size": 50,
+      "size": 36,
+      "decoded": true,
+      "sha256": "60054074b5b6dd4d3561058f6f5582c454a8ea5ad1dde94e1891e92376de3e87"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "raw_size": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

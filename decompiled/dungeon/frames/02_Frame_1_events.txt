@@ -1,0 +1,507 @@
+// Event sheet for frame: Frame 1
+
+Event #1
+  + Game: StartOfFrame
+      Active 5: SpreadValue(Alterable Value C, 0)
+      List: Hide
+      List 2: Hide
+      List 3: Hide
+
+Event #2
+  + Game: StartOfFrame
+      System: StartLoop("InitFires", ObjectCount(Active 5))
+
+Event #3
+  + Game: StartOfFrame
+      Active 2: SetPosition((0, 0) relative to Active 3 layer=2)
+      Layer object: HideLayerByIndex(1)
+
+Event #4
+  + Active 2: FlagOn(2)
+      System: DeactivateGroup(Group "GameLogic" (id=0))
+      Active 5: StopAnimation
+      Active: StopAnimation
+      Active 16: StopAnimation
+      Active 17: StopAnimation
+
+Event #5
+  + Active 2: FlagOff(2)
+      System: ActivateGroup(Group "GameLogic" (id=0))
+      Active 5: StartAnimation
+      Active: StartAnimation
+      Active 16: StartAnimation
+      Active 17: StartAnimation
+
+Event #6
+  + List: HasFocus
+      List: LoseFocus
+
+Event #7
+  + List 2: HasFocus
+      List 2: LoseFocus
+
+Event #8
+  + List 3: HasFocus
+      List 3: LoseFocus
+
+Event #9
+  + Game: StartOfFrame
+      System: StartLoop("FindGameNum", StringLength(CurrentText(String)))
+
+Event #10
+  + System: OnLoop("FindGameNum")
+      Counter: SetCounterValue(0)
+
+Event #11
+  + Game: StartOfFrame
+      Speaker: SetChannelVolume(32, 100)
+      Speaker: PlayLoopingChannelSample("music_2" (handle=8), 32, 0)
+
+=== GROUP #0: GameLogic ===
+  Event #12
+    + Counter: CompareCounter(<> 5)
+        Active 7: SetDirection(Dir[0])
+
+  Event #13
+    + Counter: CompareCounter(= 5)
+        Active 7: SetDirection(Dir[8])
+
+  Event #14
+    + Counter: CompareCounter(= 4)
+        Active 3: SetPosition((0, 0) relative to Active 10)
+
+  Event #15
+    + Counter: CompareCounter(= 3)
+        Active 2: SetAlterableValue(Alterable Value K, 10)
+
+  Event #16
+    + Counter: CompareCounter(<> 3)
+        Active 2: SetAlterableValue(Alterable Value K, 0)
+
+  Event #17
+    + System: Always
+        Active 2: DisableFlag(0)
+
+  Event #18
+    + System: Always
+        Active 2: SetY(YPosition(Active 2) + 1)
+
+  Event #19
+    + Active 2: IsOverlappingBackground
+        Active 2: EnableFlag(0)
+
+  Event #20
+    + System: Always
+        Active 2: SetY(YPosition(Active 2) - 1)
+
+  Event #21
+    + Keyboard: KeyDown(Key(Right))
+        Active 2: AddToAlterable(Alterable Value A, 1)
+
+  Event #22
+    + Keyboard: KeyDown(Key(Left))
+        Active 2: AddToAlterable(Alterable Value A, -1)
+
+  Event #23
+    + Active 2: CompareAlterableValue(Alterable Value A, > (Alterable Value E(Active 2) * Alterable Value C(Active 2)))
+        Active 2: SetAlterableValue(Alterable Value A, Alterable Value E(Active 2) * Alterable Value C(Active 2))
+
+  Event #24
+    + Active 2: CompareAlterableValue(Alterable Value A, < 0 - (Alterable Value E(Active 2) * Alterable Value C(Active 2)))
+        Active 2: SetAlterableValue(Alterable Value A, 0 - (Alterable Value E(Active 2) * Alterable Value C(Active 2)))
+
+  Event #25
+    + System: Always
+        Active 2: SetX(XPosition(Active 2) + Alterable Value A(Active 2) / Alterable Value C(Active 2))
+
+  Event #26
+    + Active 2: IsOverlappingBackground
+        System: StartLoop("FixX", Ceil(Abs(Alterable Value A(Active 2) / Alterable Value C(Active 2))))
+
+  Event #27
+    + System: OnLoop("FixX")
+    + Active 2: IsOverlappingBackground
+        Active 2: SetX(XPosition(Active 2) - (Alterable Value A(Active 2) / Abs(Alterable Value A(Active 2))))
+
+  Event #28
+    + System: OnLoop("FixX")
+    + NOT Active 2: IsOverlappingBackground
+        System: StopLoop("FixX")
+
+  Event #29
+    + Active 2: CompareAlterableValue(Alterable Value J, > 0)
+        Active 2: SubtractFromAlterable(Alterable Value J, 1)
+
+  Event #30
+    + NOT Keyboard: KeyDown(Key(Left))
+    + NOT Keyboard: KeyDown(Key(Right))
+    + Active 2: CompareAlterableValue(Alterable Value A, <> 0)
+    + Active 2: CompareAlterableValue(Alterable Value J, = 0)
+        Active 2: SubtractFromAlterable(Alterable Value A, (Alterable Value A(Active 2) / Abs(Alterable Value A(Active 2))))
+        Active 2: SetAlterableValue(Alterable Value J, Alterable Value K(Active 2))
+
+  Event #31
+    + System: Always
+        Active 2: AddToAlterable(Alterable Value B, 1)
+
+  Event #32
+    + Keyboard: KeyPressed(Key(Z))
+    + Active 2: FlagOn(0)
+        Active 2: SetAlterableValue(Alterable Value B, Alterable Value H(Active 2))
+        Speaker: PlayChannelSample("jump" (handle=0), 1)
+
+  Event #33
+    + System: Always
+        Active 2: SetY(YPosition(Active 2) + Alterable Value B(Active 2) / Alterable Value D(Active 2))
+
+  Event #34
+    + Active 2: IsOverlappingBackground
+        System: StartLoop("FixY", Ceil(Abs(Alterable Value B(Active 2) / Alterable Value D(Active 2))))
+        Active 2: SetAlterableValue(Alterable Value B, 0)
+
+  Event #35
+    + System: OnLoop("FixY")
+    + Active 2: IsOverlappingBackground
+        Active 2: SetY(YPosition(Active 2) - (Alterable Value B(Active 2) / Abs(Alterable Value B(Active 2))))
+
+  Event #36
+    + System: OnLoop("FixY")
+    + NOT Active 2: IsOverlappingBackground
+        System: StopLoop("FixY")
+
+  Event #37
+    + Active 2: CompareAlterableValue(Alterable Value A, > 0)
+        Active: SetDirection(Dir[0])
+
+  Event #38
+    + Active 2: CompareAlterableValue(Alterable Value A, < 0)
+        Active: SetDirection(Dir[16])
+
+  Event #39
+    + Active 2: CompareAlterableValue(Alterable Value A, <> 0)
+    + Active 2: FlagOn(0)
+    + NOT Active: AnimationPlaying(1 ("Walking"))
+        Active: ForceAnimation(1 ("Walking"))
+
+  Event #40
+    + Active 2: CompareAlterableValue(Alterable Value A, = 0)
+    + Active 2: FlagOn(0)
+    + NOT Active: AnimationPlaying(0 ("Stopped"))
+        Active: ForceAnimation(0 ("Stopped"))
+
+  Event #41
+    + Active 2: CompareAlterableValue(Alterable Value B, < 0)
+    + Active 2: FlagOff(0)
+        Active: ForceAnimation(7 ("Jumping"))
+
+  Event #42
+    + Active 2: CompareAlterableValue(Alterable Value B, > 0)
+    + Active 2: FlagOff(0)
+        Active: ForceAnimation(8 ("Falling"))
+
+  Event #43
+    + Active 2: CompareX(< 12)
+        Active 2: SetX(12)
+        Active 2: SetAlterableValue(Alterable Value A, 0)
+
+  Event #44
+    + System: Always
+        Game: CenterDisplayX(XPosition(Active 2) / 320 * 320 + 160)
+
+  Event #45
+    + System: Always
+        Active 4: AddToAlterable(Alterable Value A, 1)
+        Active 4: SetX(XLeftFrame - Alterable Value A(Active 4) mod 32)
+
+  Event #46
+    + System: OnLoop("InitFires")
+    + Active 5: CompareAlterableValue(Alterable Value C, = LoopIndex("InitFires"))
+        Active 5: SetAlterableValue(Alterable Value B, YPosition(Active 5))
+
+  Event #47
+    + Active 2: CompareY(> 240 + 64)
+    + Active 2: FlagOff(2)
+    OR (filtered)
+    + Active 2: FlagOff(2)
+    + Active 2: IsOverlapping(Group.Bad)
+    OR (filtered)
+    + Counter: CompareCounter(= 10)
+    + Active 2: FlagOff(2)
+    + Active 2: CompareY(>= YPosition(Active 4) + 8)
+        Active 2: EnableFlag(2)
+
+  Event #48
+    + Counter: CompareCounter(<> 2)
+        System: StartLoop("DoEnemyMove", 1)
+
+  Event #49
+    + Counter: CompareCounter(= 2)
+        System: StartLoop("DoEnemyMove", 4)
+
+  Event #50
+    + System: OnLoop("DoEnemyMove")
+        Active 5: SetY(YPosition(Active 5) + Alterable Value A(Active 5))
+
+  Event #51
+    + System: OnLoop("DoEnemyMove")
+    + Active 5: IsOverlappingBackground
+        Active 5: SetAlterableValue(Alterable Value A, Alterable Value A(Active 5) * -1)
+        Active 5: SetY(YPosition(Active 5) + Alterable Value A(Active 5))
+
+  Event #52
+    + System: OnLoop("DoEnemyMove")
+    + Active 5: CompareY(> 240 - 16)
+        Active 5: SetAlterableValue(Alterable Value A, Alterable Value A(Active 5) * -1)
+        Active 5: SetY(240 - 16)
+
+  Event #53
+    + System: OnLoop("DoEnemyMove")
+    + Active 5: CompareY(< 16)
+        Active 5: SetAlterableValue(Alterable Value A, Alterable Value A(Active 5) * -1)
+        Active 5: SetY(16)
+
+  Event #54
+    + Active: AnimationPlaying(1 ("Walking"))
+    + System: NotAlways [only one action when event loops]
+    + Active: AnimationFrame(= 1)
+        Speaker: PlayChannelSample("step1" (handle=1), 2)
+
+  Event #55
+    + Counter: CompareCounter(= 8)
+    + Active: AnimationPlaying(1 ("Walking"))
+    + System: NotAlways [only one action when event loops]
+    + Active: AnimationFrame(= 2)
+        Speaker: PlayChannelSample("step1" (handle=1), 2)
+
+  Event #56
+    + Active: AnimationPlaying(1 ("Walking"))
+    + System: NotAlways [only one action when event loops]
+    + Active: AnimationFrame(= 4)
+        Speaker: PlayChannelSample("step2" (handle=2), 2)
+
+  Event #57
+    + Counter: CompareCounter(= 8)
+    + Active: AnimationPlaying(1 ("Walking"))
+    + System: NotAlways [only one action when event loops]
+    + Active: AnimationFrame(= 5)
+        Speaker: PlayChannelSample("step2" (handle=2), 2)
+
+  Event #58
+    + Active 2: CompareY(> 240)
+        Active 2: SetAlterableValue(Alterable Value A, 0)
+
+  Event #59
+    + Active 17: CompareX(<= XPosition(Active 2) + 24)
+    + Active 17: ObjectVisible
+        Active 17: SetAlterableValue(Alterable Value A, 20)
+
+  Event #60
+    + Active 17: ObjectVisible
+    + Active 17: CompareAlterableValue(Alterable Value A, > 0)
+        Active 17: SubtractFromAlterable(Alterable Value A, 1)
+
+  Event #61
+    + Active 17: ObjectVisible
+        Active 17: SetX(XPosition(Active 17) + Alterable Value A(Active 17) / 4)
+
+  Event #62
+    + Active 17: ObjectVisible
+    + Active 17: CompareAlterableValue(Alterable Value A, <> 0)
+    + NOT Active 17: AnimationPlaying(1 ("Walking"))
+        Active 17: ForceAnimation(1 ("Walking"))
+
+  Event #63
+    + Active 17: ObjectVisible
+    + Active 17: CompareAlterableValue(Alterable Value A, = 0)
+        Active 17: ForceAnimation(0 ("Stopped"))
+
+  Event #64
+    + Active 17: IsOverlapping(Active 19)
+        Active 17: Hide
+
+  Event #65
+    + Active 6: CompareAlterableValue(Alterable Value A, > 0)
+        Active 6: SubtractFromAlterable(Alterable Value A, 1)
+
+  Event #66
+    + Active 6: CompareAlterableValue(Alterable Value A, = 0)
+        Active 6: SetDirection(Dir[0,8,16])
+        Active 6: SetAlterableValue(Alterable Value A, 5)
+
+=== END GROUP ===
+
+Event #67
+  + Active 8: CompareAlterableValue(Alterable Value A, > 0)
+      Active 8: SubtractFromAlterable(Alterable Value A, 1)
+
+Event #68
+  + System: OnLoop("Restart")
+      Active 5: SpreadValue(Alterable Value C, 0)
+
+Event #69
+  + System: OnLoop("Restart")
+      System: StartLoop("RestartFires", ObjectCount(Active 5))
+
+Event #70
+  + System: OnLoop("RestartFires")
+  + Active 5: CompareAlterableValue(Alterable Value C, = LoopIndex("RestartFires"))
+      Active 5: SetY(Alterable Value B(Active 5))
+      Active 5: SetAlterableValue(Alterable Value A, 1)
+
+Event #71
+  + Active 8: CompareAlterableValue(Alterable Value A, > Alterable Value B(Active 8) - Alterable Value C(Active 8))
+  + System: Compare(Alterable Value A(Active 8) mod 4, = 0)
+      Game: SetFrameBackgroundColor(GetColorAt(Active 8, Random(5), 0))
+
+Event #72
+  + Active 8: CompareAlterableValue(Alterable Value A, > 0)
+  + Active 8: CompareAlterableValue(Alterable Value A, <= Alterable Value B(Active 8) - Alterable Value C(Active 8))
+      Game: SetFrameBackgroundColor(0)
+
+Event #73
+  + System: NotAlways [only one action when event loops]
+  + Active 2: FlagOn(2)
+      Speaker: PlayChannelSample("die" (handle=3), 3)
+      Active 8: SetAlterableValue(Alterable Value A, Alterable Value B(Active 8))
+
+Event #74
+  + Active 8: CompareAlterableValue(Alterable Value A, = 0)
+  + System: NotAlways [only one action when event loops]
+  + Active 2: FlagOn(2)
+      Game: SetFrameBackgroundColor(GetColorAt(Active 8, 0, 0))
+      Active 2: DisableFlag(2)
+      Active 2: SetPosition((0, 0) relative to Active 3 layer=2)
+      Active 2: SetAlterableValue(Alterable Value A, 0)
+      Active 2: SetAlterableValue(Alterable Value B, 0)
+      System: StartLoop("Restart", 1)
+      Active 17: SetPosition((0, 0) relative to Active 18)
+      Active 17: Show
+      Active 17: SetAlterableValue(Alterable Value A, 0)
+
+Event #75
+  + Keyboard: KeyPressed(Key(E))
+  + Counter: ObjectVisible
+      Counter: AddCounterValue(1)
+
+Event #76
+  + Keyboard: KeyPressed(Key(Q))
+  + Counter: ObjectVisible
+      Counter: AddCounterValue(-1)
+
+Event #77
+  + System: Always
+      Active: SetPosition((0, 0) relative to Active 2 layer=2)
+
+Event #78
+  + Counter: CompareCounter(<> 7)
+  + Counter: CompareCounter(<> 9)
+      Text Blitter: SetText(GetLine(List, XPosition(Active 2) / 320 + 1))
+
+Event #79
+  + Active 9: IsOverlapping(Active 2)
+      Active 3: SetPosition((0, 0) relative to Active 9)
+
+Event #80
+  + Active 2: FlagOn(0)
+      Active 2: SetAlterableValue(Alterable Value H, -8)
+      Active 2: SetAlterableValue(Alterable Value D, 2)
+
+Event #81
+  + Counter: CompareCounter(= 1)
+  + Active 2: FlagOn(0)
+  + Active 2: IsOverlapping(Active 22)
+  + System: Compare(XPosition(Active 2) / 320, = 2)
+      Active 2: SetAlterableValue(Alterable Value H, -6)
+      Active 2: SetAlterableValue(Alterable Value D, 2)
+
+Event #82
+  + Counter: CompareCounter(= 6)
+  + System: Compare(XPosition(Active 2) / 320, = 18)
+  + Active 2: FlagOn(0)
+  + Active 2: IsOverlapping(Active 22)
+      Active 2: SetAlterableValue(Alterable Value H, -6)
+      Active 2: SetAlterableValue(Alterable Value D, 2)
+
+Event #83
+  + Counter: CompareCounter(= 14)
+      Active 2: SetAlterableValue(Alterable Value H, -13)
+      Active 2: SetAlterableValue(Alterable Value D, 4)
+
+Event #84
+  + Active 5: IsOverlapping(Active 14)
+      Active 5: SetDirection(Dir[0])
+
+Event #85
+  + System: Compare(XPosition(Active 2) / 320, <> Alterable Value L(Active 2))
+      Active 2: SetAlterableValue(Alterable Value L, XPosition(Active 2) / 320)
+      System: StartLoop("Restart", 1)
+
+Event #86
+  + Counter: CompareCounter(= 13)
+  + Active 20: IsOverlapping(Active 2)
+      Game: RestartApplication
+
+Event #87
+  + Counter: CompareCounter(<> 13)
+  + Active 20: IsOverlapping(Active 2)
+      Game: NextFrame
+
+Event #88
+  + Keyboard: KeyPressed(Key(Escape))
+      Game: RestartApplication
+
+Event #89
+  + System: Always
+      Counter 2: SetCounterValue(XPosition(Active 2) / 320)
+
+Event #90
+  + Counter: CompareCounter(= 7)
+      Text Blitter: SetText(GetLine(List 2, XPosition(Active 2) / 320 + 1))
+
+Event #91
+  + Counter: CompareCounter(= 9)
+      Text Blitter: SetText(GetLine(List 3, XPosition(Active 2) / 320 + 1))
+
+Event #92
+  + Counter: CompareCounter(= 11)
+      Game: SetFrameRate(5 + Random(10))
+
+Event #93
+  + System: NotAlways [only one action when event loops]
+  + Counter: CompareCounter(<> 11)
+      Game: SetFrameRate(60)
+
+Event #94
+  + Active 2: FlagOff(2)
+  + Counter: CompareCounter(<> 8)
+      Speaker: SetChannelVolume(1, 75)
+      Speaker: SetChannelVolume(2, 20)
+      Speaker: SetChannelVolume(3, 75)
+      Speaker: SetChannelVolume(32, 100)
+
+Event #95
+  + Active 2: FlagOff(2)
+  + Counter: CompareCounter(= 8)
+      Speaker: SetChannelVolume(1, 100)
+      Speaker: SetChannelVolume(2, 100)
+      Speaker: SetChannelVolume(3, 100)
+      Speaker: SetChannelVolume(32, 50)
+
+Event #96
+  + System: Always
+      Active 8: SetAlterableValue(Alterable Value B, 100)
+
+Event #97
+  + Counter: CompareCounter(= 12)
+      Active 8: SetAlterableValue(Alterable Value B, 400)
+
+Event #98
+  + Active 2: FlagOn(2)
+      Speaker: SetChannelVolume(32, 0)
+
+Event #99
+  + Keyboard: KeyDown(Key(Shift))
+  + Keyboard: KeyDown(Key(A))
+  + Keyboard: KeyDown(Key(R))
+  + Keyboard: KeyDown(Key(T))
+      Counter: Show

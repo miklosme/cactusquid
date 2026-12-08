@@ -192,6 +192,12 @@ export const controls: Record<string, Control[]> = {
     { keys: ["Z"], action: "shoot" },
     { keys: ["1", "2", "3", "4"], action: "choose gun" },
   ],
+  dungeon: [
+    { keys: ["Enter"], action: "start the game" },
+    { keys: ["←", "→"], action: "walk" },
+    { keys: ["Z"], action: "jump" },
+    { keys: ["Esc"], action: "back to the title, quit" },
+  ],
   evac: [
     { keys: ["Enter"], action: "start the game" },
     { keys: ["←", "→"], action: "walk" },

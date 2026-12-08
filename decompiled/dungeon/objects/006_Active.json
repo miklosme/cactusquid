@@ -1,0 +1,235 @@
+{
+  "handle": 6,
+  "object_type": 2,
+  "object_type_name": "Active",
+  "is_extension": false,
+  "flags_raw": 0,
+  "flags": {
+    "LoadOnCall": false,
+    "Discardable": false,
+    "Global": false,
+    "Reserved_1": false
+  },
+  "reserved": 152,
+  "ink_effect_raw": 268435456,
+  "ink_effect": 0,
+  "ink_effect_name": "None",
+  "transparent": true,
+  "antialias": false,
+  "ink_effect_param": 0,
+  "name": "Active",
+  "properties": {
+    "version": 0,
+    "flags_raw": 58164,
+    "flags": {
+      "DisplayInFront": false,
+      "Background": false,
+      "Backsave": true,
+      "RunBeforeFadeIn": false,
+      "Movements": true,
+      "Animations": true,
+      "TabStop": false,
+      "WindowProc": false,
+      "Values": true,
+      "Sprites": true,
+      "InternalBacksave": false,
+      "ScrollingIndependent": false,
+      "QuickDisplay": false,
+      "NeverKill": true,
+      "NeverSleep": true,
+      "ManualSleep": true,
+      "Text": false,
+      "DoNotCreateAtStart": false,
+      "FakeSprite": false,
+      "FakeCollisions": false
+    },
+    "new_flags_raw": 8,
+    "new_flags": {
+      "DoNotSaveBackground": false,
+      "SolidBackground": false,
+      "CollisionBox": false,
+      "VisibleAtStart": true,
+      "ObstacleSolid": false,
+      "ObstaclePlatform": false,
+      "AutomaticRotation": false
+    },
+    "preferences_raw": 1275,
+    "preferences": {
+      "Backsave": true,
+      "ScrollingIndependent": true,
+      "QuickDisplay": false,
+      "Sleep": true,
+      "LoadOnCall": true,
+      "Global": true,
+      "BackEffects": true,
+      "Kill": true,
+      "InkEffects": false,
+      "Transitions": false,
+      "FineCollisions": true,
+      "AppletProblems": false
+    },
+    "qualifiers": [],
+    "identifier": 1230131283,
+    "back_color": [
+      255,
+      255,
+      255
+    ],
+    "back_color_hex": "#ffffff",
+    "movements": [
+      {
+        "player": 0,
+        "type": 0,
+        "type_name": "Static",
+        "moving_at_start": true,
+        "direction_at_start": 0,
+        "directions_at_start": [],
+        "params": {}
+      }
+    ],
+    "animations": {
+      "0": {
+        "index": 0,
+        "name": "Stopped",
+        "directions": {
+          "0": {
+            "direction": 0,
+            "min_speed": 50,
+            "max_speed": 50,
+            "repeat": 1,
+            "back_to": 0,
+            "frames": [
+              1
+            ]
+          }
+        }
+      },
+      "1": {
+        "index": 1,
+        "name": "Walking",
+        "directions": {
+          "0": {
+            "direction": 0,
+            "min_speed": 50,
+            "max_speed": 50,
+            "repeat": 0,
+            "back_to": 0,
+            "frames": [
+              3,
+              5,
+              4,
+              6,
+              7,
+              4
+            ]
+          },
+          "16": {
+            "direction": 16,
+            "min_speed": 50,
+            "max_speed": 50,
+            "repeat": 0,
+            "back_to": 0,
+            "frames": [
+              0,
+              8,
+              13,
+              14,
+              15,
+              13
+            ]
+          }
+        }
+      },
+      "7": {
+        "index": 7,
+        "name": "Jumping",
+        "directions": {
+          "0": {
+            "direction": 0,
+            "min_speed": 50,
+            "max_speed": 50,
+            "repeat": 0,
+            "back_to": 0,
+            "frames": [
+              3
+            ]
+          },
+          "16": {
+            "direction": 16,
+            "min_speed": 50,
+            "max_speed": 50,
+            "repeat": 0,
+            "back_to": 0,
+            "frames": [
+              0
+            ]
+          }
+        }
+      },
+      "8": {
+        "index": 8,
+        "name": "Falling",
+        "directions": {
+          "0": {
+            "direction": 0,
+            "min_speed": 50,
+            "max_speed": 50,
+            "repeat": 0,
+            "back_to": 0,
+            "frames": [
+              5
+            ]
+          },
+          "16": {
+            "direction": 16,
+            "min_speed": 50,
+            "max_speed": 50,
+            "repeat": 0,
+            "back_to": 0,
+            "frames": [
+              8
+            ]
+          }
+        }
+      }
+    }
+  },
+  "chunks": [
+    {
+      "id": 17476,
+      "hex_id": "0x4444",
+      "name": "OBJINFOHEADER",
+      "flags": 1,
+      "size": 16,
+      "decoded": true,
+      "sha256": "a9d3b0f967e4de7b05c56b65d6b445a290f8f271d096fe3c525a9bc9d5d3edfe"
+    },
+    {
+      "id": 17477,
+      "hex_id": "0x4445",
+      "name": "OBJINFONAME",
+      "flags": 0,
+      "size": 7,
+      "decoded": true,
+      "sha256": "b9616c8843842bb71bac93b956afde7a5056be5c97a8d73e4c62274c37b14673"
+    },
+    {
+      "id": 17478,
+      "hex_id": "0x4446",
+      "name": "OBJECTSCOMMON",
+      "flags": 1,
+      "size": 498,
+      "decoded": true,
+      "sha256": "6714d887c55207cb84c09919087c8ff5da456cac2277a2cb747f74b845565351"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

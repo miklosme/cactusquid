@@ -48,6 +48,12 @@ export interface FlixelSmokeResult {
   error: string | null;
 }
 
+export interface MmfSmokeResult {
+  clean: boolean;
+  frames: number;
+  error: string | null;
+}
+
 export interface StatusTotals {
   ported: number;
   games: number;
@@ -248,6 +254,58 @@ async function smokeFlixelInChild(folder: string): Promise<FlixelSmokeResult> {
   return { clean: false, frames: 0, error: `Flixel smoke ${why}`.slice(0, 300) };
 }
 
+/** Runs an MMF2 app's headless boot and gameplay smoke path. */
+export async function smokeMmf(folder: string): Promise<MmfSmokeResult> {
+  if (folder !== "dungeon") {
+    return { clean: false, frames: 0, error: `no MMF2 smoke path for ${folder}` };
+  }
+  try {
+    const { createHeadless } = await import("../apps/dungeon/headless.ts");
+    const h = createHeadless({ seed: 1 });
+    let frames = 0;
+    const step = (keys: readonly number[]) => {
+      h.step(keys);
+      frames++;
+    };
+    const currentFrame = (): number => h.frame;
+    for (let i = 0; i < 30; i++) step([]);
+    if (currentFrame() !== 0 || h.ended) {
+      return { clean: false, frames, error: `unexpected title state frame=${currentFrame()} ended=${h.ended}` };
+    }
+    // Press Return to leave title -> 26-step flash -> Frame 2 gameplay.
+    step([13]);
+    for (let i = 0; i < 40 && currentFrame() !== 2; i++) step([]);
+    if (currentFrame() !== 2) {
+      return { clean: false, frames, error: `expected gameplay frame 2 after title, got ${currentFrame()}` };
+    }
+    // Land, jump, and walk right.
+    for (let i = 0; i < 30; i++) step([]);
+    step([90]);
+    for (let i = 0; i < 30; i++) step([]);
+    for (let i = 0; i < 40; i++) step([39]);
+    if (h.ended) return { clean: false, frames, error: "game ended unexpectedly during smoke" };
+    const shot = h.screenshot();
+    let nonBlack = 0;
+    for (let i = 0; i < shot.data.length; i += 4) {
+      if (shot.data[i]! | shot.data[i + 1]! | shot.data[i + 2]!) nonBlack++;
+    }
+    if (nonBlack === 0) return { clean: false, frames, error: "blank frame after gameplay smoke" };
+    return { clean: true, frames, error: null };
+  } catch (error) {
+    const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    return { clean: false, frames: 0, error: message.split("\n")[0]!.slice(0, 300) };
+  }
+}
+
+async function smokeMmfInChild(folder: string): Promise<MmfSmokeResult> {
+  const child = Bun.spawn(["bun", import.meta.path, "--mmf", folder], { stdout: "pipe", stderr: "pipe", timeout: DUMP_TIMEOUT_MS });
+  const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+  const line = out.split("\n").find((l) => l.startsWith("{"));
+  if (code === 0 && line) return JSON.parse(line) as MmfSmokeResult;
+  const why = code === 0 ? "no result" : child.signalCode ? `timed out after ${DUMP_TIMEOUT_MS / 1000} s` : `crashed: ${err.trim().split("\n").pop()}`;
+  return { clean: false, frames: 0, error: `MMF2 smoke ${why}`.slice(0, 300) };
+}
+
 function inspect(dump: string): DumpStatus {
   const a = auditDump(dump);
   const s = smoke(dump);
@@ -277,6 +335,10 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(await smokeFlixel(args[1]!)));
     return;
   }
+  if (args[0] === "--mmf") {
+    console.log(JSON.stringify(await smokeMmf(args[1]!)));
+    return;
+  }
   let outDir = join(ROOT, "out", "status");
   let only: string | undefined;
   for (let i = 0; i < args.length; i++) {
@@ -295,6 +357,7 @@ async function main(): Promise<void> {
   );
 
   const flixelResults = new Map<string, FlixelSmokeResult>();
+  const mmfResults = new Map<string, MmfSmokeResult>();
   for (const g of games) {
     if ((dumpsOf.get(g.folder)?.length ?? 0) > 0) continue;
     const gameTs = join(ROOT, "apps", g.folder, "game.ts");
@@ -302,6 +365,8 @@ async function main(): Promise<void> {
     const src = readFileSync(gameTs, "utf8");
     if (/\bengine\s*:\s*["']flixel["']/.test(src)) {
       flixelResults.set(g.folder, await smokeFlixelInChild(g.folder));
+    } else if (/\bengine\s*:\s*["']mmf2["']/.test(src)) {
+      mmfResults.set(g.folder, await smokeMmfInChild(g.folder));
     }
   }
 
@@ -314,14 +379,15 @@ async function main(): Promise<void> {
     const test = existsSync(join(appDir, "game.test.ts"));
     const hasSource = hasAppSource(appDir, DECOMPILED, dumps.length);
     const flixel = flixelResults.get(g.folder) ?? null;
+    const mmf = mmfResults.get(g.folder) ?? null;
     const { runs, ported } = evaluateGamePorted({
       app,
       test,
       hasSource,
       dumps,
-      nonGmRuns: flixel ? flixel.clean : null,
+      nonGmRuns: flixel ? flixel.clean : mmf ? mmf.clean : null,
     });
-    return { folder: g.folder, name: g.name, app, test, runs, ported, dumps, ...(flixel ? { flixel } : {}) };
+    return { folder: g.folder, name: g.name, app, test, runs, ported, dumps, ...(flixel ? { flixel } : {}), ...(mmf ? { mmf } : {}) };
   });
 
   lines.push("ported app test  missing  steps  game / dump: first error");
@@ -333,7 +399,9 @@ async function main(): Promise<void> {
       ? ""
       : r.flixel
         ? `  (Flixel smoke: ${r.flixel.clean ? `clean, ${r.flixel.frames} frames` : r.flixel.error})`
-        : "  (no Game Maker dump)";
+        : r.mmf
+          ? `  (MMF2 smoke: ${r.mmf.clean ? `clean, ${r.mmf.frames} frames` : r.mmf.error})`
+          : "  (no Game Maker dump)";
     lines.push(`${flag(r.ported).padStart(6)} ${flag(r.app)} ${flag(r.test).padStart(4)} ${String(missing).padStart(8)} ${String(steps).padStart(6)}  ${r.folder}${nonGmNote}`);
     for (const d of r.dumps) {
       const notes: string[] = [];

@@ -1,0 +1,166 @@
+{
+  "handle": 69,
+  "object_type": 7,
+  "object_type_name": "Counter",
+  "is_extension": false,
+  "flags_raw": 0,
+  "flags": {
+    "LoadOnCall": false,
+    "Discardable": false,
+    "Global": false,
+    "Reserved_1": false
+  },
+  "reserved": 0,
+  "ink_effect_raw": 268435456,
+  "ink_effect": 0,
+  "ink_effect_name": "None",
+  "transparent": true,
+  "antialias": false,
+  "ink_effect_param": 0,
+  "name": "Counter 2",
+  "properties": {
+    "version": 0,
+    "flags_raw": 123412,
+    "flags": {
+      "DisplayInFront": false,
+      "Background": false,
+      "Backsave": true,
+      "RunBeforeFadeIn": false,
+      "Movements": true,
+      "Animations": false,
+      "TabStop": false,
+      "WindowProc": false,
+      "Values": false,
+      "Sprites": true,
+      "InternalBacksave": false,
+      "ScrollingIndependent": false,
+      "QuickDisplay": false,
+      "NeverKill": true,
+      "NeverSleep": true,
+      "ManualSleep": true,
+      "Text": true,
+      "DoNotCreateAtStart": false,
+      "FakeSprite": false,
+      "FakeCollisions": false
+    },
+    "new_flags_raw": 4,
+    "new_flags": {
+      "DoNotSaveBackground": false,
+      "SolidBackground": false,
+      "CollisionBox": true,
+      "VisibleAtStart": false,
+      "ObstacleSolid": false,
+      "ObstaclePlatform": false,
+      "AutomaticRotation": false
+    },
+    "preferences_raw": 119,
+    "preferences": {
+      "Backsave": true,
+      "ScrollingIndependent": true,
+      "QuickDisplay": true,
+      "Sleep": false,
+      "LoadOnCall": true,
+      "Global": true,
+      "BackEffects": true,
+      "Kill": false,
+      "InkEffects": false,
+      "Transitions": false,
+      "FineCollisions": false,
+      "AppletProblems": false
+    },
+    "qualifiers": [],
+    "identifier": 1381256771,
+    "back_color": [
+      255,
+      255,
+      255
+    ],
+    "back_color_hex": "#ffffff",
+    "movements": [
+      {
+        "player": 0,
+        "type": 0,
+        "type_name": "Static",
+        "moving_at_start": true,
+        "direction_at_start": 0,
+        "directions_at_start": [],
+        "params": {}
+      }
+    ],
+    "counter": {
+      "initial": 0,
+      "minimum": -999999999,
+      "maximum": 999999999
+    },
+    "counters": {
+      "width": 96,
+      "height": 32,
+      "player": 0,
+      "display_type": 1,
+      "display_type_name": "Numbers",
+      "flags_raw": 0,
+      "integer_digits": 0,
+      "format_float": false,
+      "float_digits": 1,
+      "use_decimals": false,
+      "decimals": 0,
+      "add_nulls": false,
+      "inverse": false,
+      "font": 0,
+      "frames": [
+        9,
+        21,
+        29,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ]
+    }
+  },
+  "chunks": [
+    {
+      "id": 17476,
+      "hex_id": "0x4444",
+      "name": "OBJINFOHEADER",
+      "flags": 1,
+      "size": 16,
+      "decoded": true,
+      "sha256": "3602fb85325d5b94da2322d90ef96d7cf9e58adf04aeb431975773a10a1c872f"
+    },
+    {
+      "id": 17477,
+      "hex_id": "0x4445",
+      "name": "OBJINFONAME",
+      "flags": 1,
+      "size": 10,
+      "decoded": true,
+      "sha256": "687453bc2963059a300019e6d1122eae168d8966b9326f28530f81d661a9e739"
+    },
+    {
+      "id": 17478,
+      "hex_id": "0x4446",
+      "name": "OBJECTSCOMMON",
+      "flags": 1,
+      "size": 180,
+      "decoded": true,
+      "sha256": "8dabc28e492ed90e73e2ecdb65e21d32a3dafbb7e9cfffce07280180821be88b"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

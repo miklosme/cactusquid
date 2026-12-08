@@ -95,6 +95,12 @@
         "@cactusquid/pack": "workspace:*",
       },
     },
+    "apps/dungeon": {
+      "name": "@cactusquid/dungeon",
+      "dependencies": {
+        "@cactusquid/mmf": "workspace:*",
+      },
+    },
     "apps/evac": {
       "name": "@cactusquid/evac",
       "dependencies": {
@@ -397,6 +403,9 @@
     "packages/gml": {
       "name": "@cactusquid/gml",
     },
+    "packages/mmf": {
+      "name": "@cactusquid/mmf",
+    },
     "packages/pack": {
       "name": "@cactusquid/pack",
       "dependencies": {
@@ -427,6 +436,7 @@
         "@cactusquid/clean-asia": "workspace:*",
         "@cactusquid/dear-agent": "workspace:*",
         "@cactusquid/decontrologic": "workspace:*",
+        "@cactusquid/dungeon": "workspace:*",
         "@cactusquid/evac": "workspace:*",
         "@cactusquid/fractal-fighter": "workspace:*",
         "@cactusquid/fuck-space": "workspace:*",
@@ -479,6 +489,8 @@
 
     "@cactusquid/decontrologic": ["@cactusquid/decontrologic@workspace:apps/decontrologic"],
 
+    "@cactusquid/dungeon": ["@cactusquid/dungeon@workspace:apps/dungeon"],
+
     "@cactusquid/evac": ["@cactusquid/evac@workspace:apps/evac"],
 
     "@cactusquid/flixel": ["@cactusquid/flixel@workspace:packages/flixel"],
@@ -502,6 +514,8 @@
     "@cactusquid/krebswelte": ["@cactusquid/krebswelte@workspace:apps/krebswelte"],
 
     "@cactusquid/minubeat": ["@cactusquid/minubeat@workspace:apps/minubeat"],
+
+    "@cactusquid/mmf": ["@cactusquid/mmf@workspace:packages/mmf"],
 
     "@cactusquid/mondo-agency": ["@cactusquid/mondo-agency@workspace:apps/mondo-agency"],
 

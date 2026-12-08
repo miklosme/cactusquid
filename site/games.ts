@@ -24,6 +24,7 @@ import minubeat from "@cactusquid/minubeat";
 import xoldiers from "@cactusquid/xoldiers";
 import fractalFighter from "@cactusquid/fractal-fighter";
 import fuckSpace from "@cactusquid/fuck-space";
+import dungeon from "@cactusquid/dungeon";
 import evac from "@cactusquid/evac";
 import seizuredome from "@cactusquid/seizuredome";
 import msoids from "@cactusquid/msoids";
@@ -38,7 +39,7 @@ import saruGaDaisuki from "@cactusquid/saru-ga-daisuki";
 import stallionsInAmerica from "@cactusquid/stallions-in-america";
 import hotThrottle from "@cactusquid/hot-throttle";
 
-export type SiteGame = GameDefinition | typeof hotThrottle;
+export type SiteGame = GameDefinition | typeof hotThrottle | typeof dungeon;
 
 /** The games that are playable on the site, in the order of `games.json`. Add each new app in `apps/` here. */
 export const ported: SiteGame[] = [
@@ -67,6 +68,7 @@ export const ported: SiteGame[] = [
   xoldiers,
   fractalFighter,
   fuckSpace,
+  dungeon,
   evac,
   seizuredome,
   msoids,

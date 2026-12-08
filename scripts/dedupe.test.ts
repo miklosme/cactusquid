@@ -77,4 +77,22 @@ describe("site asset deduplication and standalone packaging", () => {
       expect(existsSync(join(packDir, "sounds", s.file))).toBe(true);
     }
   });
+
+  test("buildApp for Dungeon produces a minimal self-contained MMF2 standalone folder", async () => {
+    const outdir = await buildApp("dungeon", false);
+    const packDir = join(outdir, "pack");
+    const pack = await Bun.file(join(packDir, "game.json")).json();
+
+    expect(existsSync(join(outdir, "index.html"))).toBe(true);
+    // MMF2 standalone build does not ship Game Maker runtime assets.
+    expect(existsSync(join(outdir, "libopenmpt"))).toBe(false);
+    expect(existsSync(join(outdir, "soundfont"))).toBe(false);
+    expect(existsSync(join(outdir, "audio-fx"))).toBe(false);
+    expect(pack.format).toBe(1);
+    expect(existsSync(join(packDir, pack.atlas.file))).toBe(true);
+    for (const s of pack.sounds) {
+      if (!s?.file) continue;
+      expect(existsSync(join(packDir, s.file))).toBe(true);
+    }
+  });
 });

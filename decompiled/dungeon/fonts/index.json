@@ -1,0 +1,26 @@
+[
+  {
+    "handle": 0,
+    "checksum": 19185,
+    "references": 1,
+    "offset": 8,
+    "logfont": {
+      "height": -13,
+      "width": 0,
+      "escapement": 0,
+      "orientation": 0,
+      "weight": 400,
+      "bold": false,
+      "point_size": 10,
+      "italic": false,
+      "underline": false,
+      "strike_out": false,
+      "char_set": 1,
+      "out_precision": 0,
+      "clip_precision": 0,
+      "quality": 0,
+      "pitch_and_family": 2,
+      "face_name": "Arial"
+    }
+  }
+]

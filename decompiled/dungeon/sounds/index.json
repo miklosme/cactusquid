@@ -1,0 +1,162 @@
+[
+  {
+    "handle": 0,
+    "name": "jump",
+    "format": "WAV",
+    "ext": ".wav",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 33272,
+    "references": 1,
+    "size": 7056,
+    "sha256": "eb9b4aed2f6000867f8e623a010b0ef6acabc0e6d7f4d6033dee31a3ba2fca62",
+    "offset": 8,
+    "file": "sounds/000_jump.wav"
+  },
+  {
+    "handle": 1,
+    "name": "step1",
+    "format": "WAV",
+    "ext": ".wav",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 43921,
+    "references": 1,
+    "size": 7034,
+    "sha256": "f53379551bfce81adb7c81270ac88e3b4b9aafa8d39a15926aee183a2f9f5b29",
+    "offset": 6742,
+    "file": "sounds/001_step1.wav"
+  },
+  {
+    "handle": 2,
+    "name": "step2",
+    "format": "WAV",
+    "ext": ".wav",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 31016,
+    "references": 1,
+    "size": 7034,
+    "sha256": "0ffbe13b0e44962adfd208297839e5e9d2df07d71fd68b857adbbf573c7aefc7",
+    "offset": 13551,
+    "file": "sounds/002_step2.wav"
+  },
+  {
+    "handle": 3,
+    "name": "die",
+    "format": "WAV",
+    "ext": ".wav",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 37237,
+    "references": 1,
+    "size": 74602,
+    "sha256": "a1b1c864ed5b7daee5f942aa58e4392712ee9dd8394126c4d14447fbf438016a",
+    "offset": 18119,
+    "file": "sounds/003_die.wav"
+  },
+  {
+    "handle": 4,
+    "name": "gameover_0",
+    "format": "WAV",
+    "ext": ".wav",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 16622,
+    "references": 1,
+    "size": 53986,
+    "sha256": "0f4e72457eb2d8c4781b81483af0af3a8d8b785da2684b4ae93698b15dd69d88",
+    "offset": 40358,
+    "file": "sounds/004_gameover_0.wav"
+  },
+  {
+    "handle": 5,
+    "name": "music_1",
+    "format": "OGG",
+    "ext": ".ogg",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 36180,
+    "references": 1,
+    "size": 180327,
+    "sha256": "2340a90c423f46a942f20d476a57e6ce18587729ef8223e61f9ed775f6c84f5c",
+    "offset": 80899,
+    "file": "sounds/005_music_1.ogg"
+  },
+  {
+    "handle": 7,
+    "name": "music_0",
+    "format": "OGG",
+    "ext": ".ogg",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 8063,
+    "references": 1,
+    "size": 1823648,
+    "sha256": "e13f425b183f78ff8523ded6e54d7a4f6d2143f848244b172cca1cb5a769188e",
+    "offset": 246792,
+    "file": "sounds/007_music_0.ogg"
+  },
+  {
+    "handle": 8,
+    "name": "music_2",
+    "format": "OGG",
+    "ext": ".ogg",
+    "flags_raw": 1,
+    "flags": {
+      "Wave": true,
+      "MIDI": false,
+      "LoadOnCall": false,
+      "PlayFromDisk": false,
+      "Loaded": false
+    },
+    "checksum": 18169,
+    "references": 1,
+    "size": 1085125,
+    "sha256": "0d8d68209d559b90007589dfe16001be00464e06fa290b012948c7d2ea654298",
+    "offset": 1993294,
+    "file": "sounds/008_music_2.ogg"
+  }
+]

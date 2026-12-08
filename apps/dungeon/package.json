@@ -1,0 +1,13 @@
+{
+  "name": "@cactusquid/dungeon",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./game.ts",
+    "./headless": "./headless.ts",
+    "./web": "./web.ts"
+  },
+  "dependencies": {
+    "@cactusquid/mmf": "workspace:*"
+  }
+}

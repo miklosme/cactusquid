@@ -1,0 +1,77 @@
+{
+  "handle": 21,
+  "object_type": 0,
+  "object_type_name": "QuickBackdrop",
+  "is_extension": false,
+  "flags_raw": 0,
+  "flags": {
+    "LoadOnCall": false,
+    "Discardable": false,
+    "Global": false,
+    "Reserved_1": false
+  },
+  "reserved": 0,
+  "ink_effect_raw": 268435456,
+  "ink_effect": 0,
+  "ink_effect_name": "None",
+  "transparent": true,
+  "antialias": false,
+  "ink_effect_param": 0,
+  "name": "",
+  "properties": {
+    "obstacle_type": 0,
+    "obstacle_type_name": "None",
+    "collision_mode": 1,
+    "collision_mode_name": "Box",
+    "width": 32000,
+    "height": 16,
+    "shape": {
+      "border_size": 0,
+      "border_color": [
+        0,
+        0,
+        0
+      ],
+      "border_color_hex": "#000000",
+      "shape": 2,
+      "shape_name": "Rectangle",
+      "fill_type": 1,
+      "fill_type_name": "Solid",
+      "color1": [
+        0,
+        0,
+        255
+      ],
+      "color1_hex": "#0000ff"
+    }
+  },
+  "chunks": [
+    {
+      "id": 17476,
+      "hex_id": "0x4444",
+      "name": "OBJINFOHEADER",
+      "flags": 1,
+      "size": 16,
+      "decoded": true,
+      "sha256": "53be819448b540354d8d1a9c364343c43dc91a1a85f380ffdc12266349710483"
+    },
+    {
+      "id": 17478,
+      "hex_id": "0x4446",
+      "name": "OBJECTSCOMMON",
+      "flags": 1,
+      "size": 38,
+      "decoded": true,
+      "sha256": "fb785835e8f4c950164e9991e84de0e33bb545b18de9b3de3a83e1951c105b49"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
