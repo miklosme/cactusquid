@@ -800,25 +800,59 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
     expect(rtSkip.frame).toBe(2);
   });
 
-  test("off-screen animation: room 4's figure sleeps until room 4 appears, showing frame 0 then the 48-step held picture 20 +-2 steps later", () => {
-    // Capture measurement (vaud 17.0-22.0 s, round-3/opus/king4.txt; Chowdren converter.py:847-855,
-    // base/common.cpp:636-690):
+  test("off-screen animation & sleeping sprite: room 4's figure is absent from the first picture, appears at frame 0 on the second, and starts its 48-step held picture 20 +-2 steps later", () => {
+    // Capture measurement (vaud 17.0-22.0 s, round-3/opus/king4.txt, round-4/sol/capture-r4.txt,
+    // round-4/neon/vaud_r4/f_013.png..f_014.png; stdrt.exe 0x401de0..0x401fb6):
     //   Active 15 (#42, Room 4 at (1072, 190)) has NeverSleep=false, ManualSleep=false and no
-    //   collision events, so MMF2 puts it to sleep while outside the window inactive box (+-64/16 px).
-    //   Its 31-frame Stopped animation (speed 25 = 4 steps/frame) has frame 0 = img 75 and frames
-    //   5..16 = img 70 (12 identical frames = 48 steps held). In the original capture, room 4 first
-    //   appears with the figure on frame 0 (img 75) and enters the 48-step held picture 10 video
-    //   frames (20 +-2 game steps) later.
+    //   collision events, so MMF2 puts it to sleep while outside the window inactive box (+-64/16 px),
+    //   deleting its sprite (DelSprite, 0x401ef1..0x401f2b). On the camera-snap step into Room 4,
+    //   0x401de0 ran before CenterDisplayX, so Active 15 is still asleep and ABSENT from Room 4's
+    //   first picture (0 px diff vs hidden; 20 background white pixels in x=104..135, y=176..207).
+    //   On Room 4's second picture it wakes (AddSprite, 0x401fa7) without advancing animation,
+    //   drawing frame 0 (img 75: 72 figure pixels appear in the region), and enters the 48-step
+    //   held picture (frames 5..16, img 70) 20 +-2 steps after Room 4 appears.
     const script = JSON.parse(
       readFileSync(resolve(import.meta.dir, "playthrough.json"), "utf8"),
     ) as PlaythroughScript;
     const rt = createDungeonRuntime({ seed: script.seed });
 
     const sigs: string[] = [];
+    const regionRgb: Uint8Array[] = [];
     let entered = false;
     let sleptBeforeRoom4 = false;
-    let entryFrameIndex = -1;
-    let entryImageHandle = -1;
+    let firstPictureInactive = false;
+    let firstPictureDiffVsHidden = -1;
+    let secondPictureInactive = true;
+    let secondPictureFrameIndex = -1;
+    let secondPictureImageHandle = -1;
+    let secondPictureDiffVsHidden = -1;
+
+    const captureRegion = (shot: { width: number; data: Uint8Array }): { sig: string; rgb: Uint8Array } => {
+      let sig = "";
+      const rgb = new Uint8Array(32 * 32 * 3);
+      let k = 0;
+      for (let y = 176; y <= 207; y++) {
+        for (let x = 104; x <= 135; x++) {
+          const o = (y * shot.width + x) * 4;
+          const r = shot.data[o]!;
+          const g = shot.data[o + 1]!;
+          const b = shot.data[o + 2]!;
+          sig += r > 200 ? "#" : ".";
+          rgb[k++] = r;
+          rgb[k++] = g;
+          rgb[k++] = b;
+        }
+      }
+      return { sig, rgb };
+    };
+
+    const countRgbDiff = (a: Uint8Array, b: Uint8Array): number => {
+      let diff = 0;
+      for (let i = 0; i < a.length; i += 3) {
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) diff++;
+      }
+      return diff;
+    };
 
     outer: for (const [count, keys] of script.runs) {
       for (let i = 0; i < count; i++) {
@@ -833,18 +867,29 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
         }
         if (!entered && p && p.x >= 3 * ROOM_WIDTH) {
           entered = true;
-          entryFrameIndex = king.active!.frameIndex;
-          entryImageHandle = king.getCurrentImage()!.handle;
+          firstPictureInactive = king.inactive;
         }
         if (entered) {
           const shot = rt.screenshot();
-          let sig = "";
-          for (let y = 176; y <= 207; y++) {
-            for (let x = 104; x <= 135; x++) {
-              sig += shot.data[(y * shot.width + x) * 4]! > 200 ? "#" : ".";
-            }
+          const { sig, rgb } = captureRegion(shot);
+          if (sigs.length === 0) {
+            const prevVis = king.visible;
+            king.visible = false;
+            const hiddenRgb = captureRegion(rt.screenshot()).rgb;
+            king.visible = prevVis;
+            firstPictureDiffVsHidden = countRgbDiff(rgb, hiddenRgb);
+          } else if (sigs.length === 1) {
+            secondPictureInactive = king.inactive;
+            secondPictureFrameIndex = king.active!.frameIndex;
+            secondPictureImageHandle = king.getCurrentImage()!.handle;
+            const prevVis = king.visible;
+            king.visible = false;
+            const hiddenRgb = captureRegion(rt.screenshot()).rgb;
+            king.visible = prevVis;
+            secondPictureDiffVsHidden = countRgbDiff(rgb, hiddenRgb);
           }
           sigs.push(sig);
+          regionRgb.push(rgb);
           if (sigs.length >= 140) break outer;
         }
       }
@@ -852,8 +897,22 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
 
     expect(sleptBeforeRoom4).toBe(true);
     expect(entered).toBe(true);
-    expect(entryFrameIndex).toBe(0);
-    expect(entryImageHandle).toBe(75);
+
+    // First picture of Room 4 (camera-snap step): figure is still asleep and contributes 0 pixels.
+    expect(firstPictureInactive).toBe(true);
+    expect(firstPictureDiffVsHidden).toBe(0);
+
+    // Second picture of Room 4 (wake step): figure wakes at frame 0 (img 75) and draws its pixels.
+    expect(secondPictureInactive).toBe(false);
+    expect(secondPictureFrameIndex).toBe(0);
+    expect(secondPictureImageHandle).toBe(75);
+    expect(secondPictureDiffVsHidden).toBeGreaterThanOrEqual(40);
+    expect(countRgbDiff(regionRgb[0]!, regionRgb[1]!)).toBe(secondPictureDiffVsHidden);
+    // And frame 0 holds for 4 steps (t=1..4) before advancing to frame 1 on t=5.
+    expect(sigs[1]).toBe(sigs[2]);
+    expect(sigs[1]).toBe(sigs[3]);
+    expect(sigs[1]).toBe(sigs[4]);
+    expect(sigs[5]).not.toBe(sigs[1]);
 
     // Find the first step at which the figure's picture holds steady for at least 40 steps (48-step img 70 hold).
     let heldStart = -1;

@@ -274,7 +274,9 @@ function drawInstance(
   scrollY: number,
   game: MmfGameData,
 ): void {
-  if (inst.destroyed || !inst.visible) return;
+  // In stdrt.exe (0x401ef1..0x401f2b), sleeping deletes the object's sprite (DelSprite, rcSprite = NULL)
+  // until waking calls AddSprite (0x401fa7), so sleeping instances are not drawn.
+  if (inst.destroyed || !inst.visible || inst.inactive) return;
   const sx = inst.followFrame ? inst.x - scrollX : inst.x;
   const sy = inst.followFrame ? inst.y - scrollY : inst.y;
   const ink = inst.def.inkEffect;

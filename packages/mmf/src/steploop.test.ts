@@ -14,6 +14,7 @@ import {
   type MmfObjectDef,
   type MmfParameter,
 } from "./index.ts";
+import { computeSleepPolicy } from "./runtime.ts";
 
 function solidImage(
   handle: number,
@@ -755,10 +756,13 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
     const colAutoAwake = rt.getInstances(3)[0]!;
     const manualForced = rt.getInstances(4)[0]!;
 
-    // #1 and #4 slept through all 6 steps (frameIndex stays 0, counter 0), while #2 and #3 animated.
+    // Per stdrt.exe 0x401de0..0x401fb6: awake objects run movement/animation (0x401e66) BEFORE
+    // checking the inactive box (0x401ef1). So #1 and #4 advance counter 0 -> 50 on step 1, then
+    // go to sleep (DelSprite, rcSprite = NULL) and hold frame 0 / counter 50 through steps 2..6,
+    // while #2 and #3 stay awake and animate every step.
     expect(autoSleeper.inactive).toBe(true);
     expect(autoSleeper.active!.frameIndex).toBe(0);
-    expect(autoSleeper.active!.counter).toBe(0);
+    expect(autoSleeper.active!.counter).toBe(50);
     // Event action still reached sleeping #1 on every step!
     expect(autoSleeper.getAlterableValue(0).value).toBe(6);
 
@@ -770,34 +774,46 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
 
     expect(manualForced.inactive).toBe(true);
     expect(manualForced.active!.frameIndex).toBe(0);
+    expect(manualForced.active!.counter).toBe(50);
 
-    // Scroll camera onto x=600 (Right held): on this step camera updates during events,
-    // so #1 is drawn at frame 0 on entry; on the next step it wakes and resumes animating.
+    // Scroll camera onto x=600 (Right held): sleep handler ran before CenterDisplayX, so #1 is
+    // still asleep (sprite absent from screenshot) on the camera-snap step.
     rt.step([39]);
     expect(rt.scrollX).toBe(320);
+    expect(autoSleeper.inactive).toBe(true);
     expect(autoSleeper.active!.frameIndex).toBe(0);
+    expect(autoSleeper.active!.counter).toBe(50);
 
-    rt.step([39]); // wake step 1: counter 0 -> 50 (frame 0)
+    // Next step: #1 wakes (0x401f9c..0x401fa7, AddSprite) and returns WITHOUT updating animation,
+    // so it now draws at frame 0 with counter still 50.
+    rt.step([39]);
     expect(autoSleeper.inactive).toBe(false);
     expect(autoSleeper.active!.frameIndex).toBe(0);
     expect(autoSleeper.active!.counter).toBe(50);
 
-    rt.step([39]); // wake step 2: counter 50 -> 100 (frame 0)
-    rt.step([39]); // wake step 3: counter 150 -> 50 (frame 1)
+    rt.step([39]); // awake step: counter 50 -> 100 (frame 0)
+    expect(autoSleeper.active!.counter).toBe(100);
+    expect(autoSleeper.active!.frameIndex).toBe(0);
+    rt.step([39]); // awake step: counter 150 -> 50 (frame 1)
     expect(autoSleeper.active!.frameIndex).toBe(1);
+    expect(autoSleeper.active!.counter).toBe(50);
 
-    // Scroll away again: #1 goes back to sleep holding frame 1, counter 50, then resumes on return.
-    rt.step([]); // camera snaps back to 0 during events (still awake during top-of-step update -> counter 100)
+    // Scroll away again: on step 11 camera snaps back to 0 during events (top-of-step was still
+    // inside inactive box -> counter 50 -> 100, frame 1). On step 12 top-of-step is still awake:
+    // animates FIRST (100 -> 150 -> 50, frame 2) and THEN goes back to sleep (holding frame 2,
+    // counter 50 for subsequent sleeping steps).
+    rt.step([]);
     expect(rt.scrollX).toBe(0);
+    expect(autoSleeper.inactive).toBe(false);
     expect(autoSleeper.active!.frameIndex).toBe(1);
     expect(autoSleeper.active!.counter).toBe(100);
     for (let i = 0; i < 5; i++) rt.step([]);
     expect(autoSleeper.inactive).toBe(true);
-    expect(autoSleeper.active!.frameIndex).toBe(1);
-    expect(autoSleeper.active!.counter).toBe(100);
+    expect(autoSleeper.active!.frameIndex).toBe(2);
+    expect(autoSleeper.active!.counter).toBe(50);
   });
 
-  test("R3-A: auto-kill destroys NeverKill=false objects outside playfield +-480x300, but never kills NeverKill=true", () => {
+  test("R3-A: auto-kill destroys NeverKill=false objects outside playfield +-480x300, while NeverKill=true stays awake outside kill box and sleeps inside it (stdrt.exe 0x401ed1..0x401f59)", () => {
     const mkAnim = () => new Map([[0, { dirs: [{ dir: 0, frames: [0, 1], speed: 50, repeat: 0 }] }]]);
     const game = makeGame({
       width: 320,
@@ -809,14 +825,16 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
       ],
       frames: [
         {
-          width: 320,
+          width: 1000,
           height: 240,
-          virtualWidth: 320,
+          virtualWidth: 1000,
           virtualHeight: 240,
           instances: [
-            // Far outside kill box (320 + 480 = 800)
-            { handle: 0, objectInfo: 1, x: 900, y: 100, parentType: 0, layer: 0 },
-            { handle: 1, objectInfo: 2, x: 900, y: 100, parentType: 0, layer: 0 },
+            // Far outside kill box (1000 + 480 = 1480)
+            { handle: 0, objectInfo: 1, x: 1600, y: 100, parentType: 0, layer: 0 },
+            { handle: 1, objectInfo: 2, x: 1600, y: 100, parentType: 0, layer: 0 },
+            // Outside inactive box (320 + 64 = 384) but inside kill box (<= 1480)
+            { handle: 2, objectInfo: 2, x: 600, y: 100, parentType: 0, layer: 0 },
           ],
         },
       ],
@@ -825,8 +843,14 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
     const rt = new MmfRuntime(game, { seed: 1 });
     rt.step([]);
     expect(rt.getInstances(1).length).toBe(0);
-    expect(rt.getInstances(2).length).toBe(1);
-    expect(rt.getInstances(2)[0]!.inactive).toBe(true);
+    const noKills = rt.getInstances(2);
+    expect(noKills.length).toBe(2);
+    // Outside kill box with NeverKill=true: 0x401f41..0x401f44 returns without sleeping or killing.
+    expect(noKills[0]!.x).toBe(1600);
+    expect(noKills[0]!.inactive).toBe(false);
+    // Inside kill box, outside inactive box: 0x401ef1 puts it to sleep.
+    expect(noKills[1]!.x).toBe(600);
+    expect(noKills[1]!.inactive).toBe(true);
   });
 
   test("R3-C: loadFrame throws NotImplemented on non-zero parentType or missing objectInfo", () => {
@@ -918,5 +942,361 @@ describe("MMF2 step loop: frame transitions, input isolation, animation timing, 
     rt.step([]);
     expect(inst.active!.currentAnimIndex).toBe(0);
     expect(inst.active!.frameIndex).toBe(0);
+  });
+
+  test("R4-A & R4-C: sleep handler updates before sleeping (0x401e66 -> 0x401ef1), hides sleeping sprite, and wakes without updating (0x401fa7)", () => {
+    const mkAnim = () =>
+      new Map([[0, { dirs: [{ dir: 0, frames: [0, 1, 2], speed: 50, repeat: 0, backTo: 0 }] }]]);
+    const game = makeGame({
+      width: 320,
+      height: 240,
+      images: [
+        solidImage(0, 16, 16, [255, 40, 40, 255]), // frame 0: red
+        solidImage(1, 16, 16, [40, 255, 40, 255]), // frame 1: green
+        solidImage(2, 16, 16, [40, 40, 255, 255]), // frame 2: blue
+      ],
+      objects: [makeActiveDef(1, "Sleeper", mkAnim(), { manualSleep: false, neverSleep: false, neverKill: false })],
+      frames: [
+        {
+          width: 1600,
+          height: 240,
+          virtualWidth: 1600,
+          virtualHeight: 240,
+          backgroundColor: [10, 20, 30],
+          instances: [{ handle: 0, objectInfo: 1, x: 700, y: 100, parentType: 0, layer: 0 }],
+          eventGroups: [
+            // KeyDown(39) snaps camera to x=640 (object at screen x=60, y=100); KeyDown(37) returns to x=0
+            {
+              identifier: 1,
+              conditions: [makeCond(-6, -2, "KeyDown", { parameters: [{ code: 14, codeName: "KEY", key: 39 }] })],
+              actions: [makeAct(-3, 8, "CenterDisplayX", { parameters: [exprParam([intTok(800)])] })],
+            },
+            {
+              identifier: 2,
+              conditions: [makeCond(-6, -2, "KeyDown", { parameters: [{ code: 14, codeName: "KEY", key: 37 }] })],
+              actions: [makeAct(-3, 8, "CenterDisplayX", { parameters: [exprParam([intTok(160)])] })],
+            },
+            // KeyPressed(83 'S') calls Show on sleeping object: must NOT draw while still asleep.
+            {
+              identifier: 3,
+              conditions: [makeCond(-6, -1, "KeyPressed", { parameters: [{ code: 14, codeName: "KEY", key: 83 }] })],
+              actions: [makeAct(2, 27, "Show", { objectInfo: 1 })],
+            },
+          ],
+        },
+      ],
+    });
+
+    const rt = new MmfRuntime(game, { seed: 1 });
+    const sleeper = rt.getInstances(1)[0]!;
+
+    // Step 1 (off-screen, starts awake): animates FIRST (counter 0 -> 50), THEN sleeps (DelSprite).
+    rt.step([]);
+    expect(sleeper.inactive).toBe(true);
+    expect(sleeper.active!.frameIndex).toBe(0);
+    expect(sleeper.active!.counter).toBe(50);
+
+    // Step 2 (still off-screen, asleep): skips animation (counter stays 50).
+    rt.step([]);
+    expect(sleeper.inactive).toBe(true);
+    expect(sleeper.active!.counter).toBe(50);
+
+    // Step 3 (camera snaps to x=640 + Show called during events): sleep handler ran before events,
+    // so sleeper is STILL asleep and its sprite is ABSENT from the screenshot (background only).
+    rt.step([39, 83]);
+    expect(rt.scrollX).toBe(640);
+    expect(sleeper.inactive).toBe(true);
+    expect(sleeper.active!.frameIndex).toBe(0);
+    expect(sleeper.active!.counter).toBe(50);
+    expect(px(rt.screenshot(), 64, 104)).toEqual([10, 20, 30, 255]);
+
+    // Step 4 (wake step): clears RSFLAG_SLEEPING and calls AddSprite (0x401fa7), returning WITHOUT
+    // calling updateAnimation. Now drawn at frame 0 (red), counter still 50.
+    rt.step([39]);
+    expect(sleeper.inactive).toBe(false);
+    expect(sleeper.active!.frameIndex).toBe(0);
+    expect(sleeper.active!.counter).toBe(50);
+    expect(px(rt.screenshot(), 64, 104)).toEqual([255, 40, 40, 255]);
+
+    // Step 5: awake -> counter 50 -> 100 (still frame 0 red).
+    rt.step([39]);
+    expect(sleeper.active!.frameIndex).toBe(0);
+    expect(sleeper.active!.counter).toBe(100);
+    expect(px(rt.screenshot(), 64, 104)).toEqual([255, 40, 40, 255]);
+
+    // Step 6: awake -> counter 100 -> 150 -> 50, frame 1 (green).
+    rt.step([39]);
+    expect(sleeper.active!.frameIndex).toBe(1);
+    expect(sleeper.active!.counter).toBe(50);
+    expect(px(rt.screenshot(), 64, 104)).toEqual([40, 255, 40, 255]);
+
+    // Step 7 (camera snaps back to x=0 during events): top-of-step was awake and on-screen -> counter 100.
+    rt.step([37]);
+    expect(rt.scrollX).toBe(0);
+    expect(sleeper.inactive).toBe(false);
+    expect(sleeper.active!.frameIndex).toBe(1);
+    expect(sleeper.active!.counter).toBe(100);
+
+    // Step 8 (off-screen, starts awake): animates FIRST (100 -> 150 -> 50, frame 2), THEN sleeps.
+    rt.step([]);
+    expect(sleeper.inactive).toBe(true);
+    expect(sleeper.active!.frameIndex).toBe(2);
+    expect(sleeper.active!.counter).toBe(50);
+
+    // Step 9 (asleep): stays at frame 2, counter 50.
+    rt.step([]);
+    expect(sleeper.inactive).toBe(true);
+    expect(sleeper.active!.frameIndex).toBe(2);
+    expect(sleeper.active!.counter).toBe(50);
+  });
+
+  describe("R4-B: automatic sleep keep-awake table by numeric condition code (stdrt.exe 0x4300a8..0x430165, 0x430e3e..0x430e85)", () => {
+    const mkAnim = () => new Map([[0, { dirs: [{ dir: 0, frames: [0, 1], speed: 50, repeat: 0 }] }]]);
+
+    function policyFor(opts: {
+      totalCollisionMask: boolean;
+      objects?: MmfObjectDef[];
+      qualifiers?: MmfFrameData["qualifiers"];
+      conditions: MmfCondition[];
+    }) {
+      const objects = new Map<number, MmfObjectDef>();
+      for (const o of opts.objects ?? [
+        makeActiveDef(1, "Subj", mkAnim(), { manualSleep: false, neverSleep: false }),
+        makeActiveDef(2, "Other", mkAnim(), { manualSleep: false, neverSleep: false }),
+        makeActiveDef(3, "Unrelated", mkAnim(), { manualSleep: false, neverSleep: false }),
+      ]) {
+        objects.set(o.handle, o);
+      }
+      const frame: MmfFrameData = {
+        index: 0,
+        handle: 0,
+        name: "F0",
+        width: 1600,
+        height: 240,
+        virtualWidth: 1600,
+        virtualHeight: 240,
+        backgroundColor: [0, 0, 0],
+        timedMovements: false,
+        movementTimerBase: 50,
+        totalCollisionMask: opts.totalCollisionMask,
+        layers: [defaultLayer(0)],
+        instances: [],
+        qualifiers: opts.qualifiers ?? [],
+        eventGroups: [{ identifier: 1, conditions: opts.conditions, actions: [] }],
+      };
+      return computeSleepPolicy(objects, frame);
+    }
+
+    test("row -4 (IsOverlapping, 0xfffc0000): keeps subject, OBJECT param, and qualifier members awake regardless of TotalCollisionMask", () => {
+      for (const totalCollisionMask of [true, false]) {
+        const { sleepingOis } = policyFor({
+          totalCollisionMask,
+          qualifiers: [{ objectInfo: 32768, objectType: 2, qualifierId: 0, name: "Group.Q", members: [2] }],
+          conditions: [
+            makeCond(2, -4, "RenamedOverlap", {
+              objectInfo: 1,
+              parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 32768, objectType: 2 }],
+            }),
+          ],
+        });
+        expect(sleepingOis.has(1)).toBe(false);
+        expect(sleepingOis.has(2)).toBe(false);
+        expect(sleepingOis.has(3)).toBe(true);
+      }
+    });
+
+    test("row -14 (OnCollision, 0xfff20000): keeps subject, OBJECT param, and qualifier members awake unconditionally (even when TotalCollisionMask is false)", () => {
+      for (const totalCollisionMask of [true, false]) {
+        const { sleepingOis } = policyFor({
+          totalCollisionMask,
+          qualifiers: [{ objectInfo: 32768, objectType: 2, qualifierId: 0, name: "Group.Q", members: [2] }],
+          conditions: [
+            makeCond(2, -14, "RenamedOnCol", {
+              objectInfo: 1,
+              parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 32768, objectType: 2 }],
+            }),
+          ],
+        });
+        expect(sleepingOis.has(1)).toBe(false);
+        expect(sleepingOis.has(2)).toBe(false);
+        expect(sleepingOis.has(3)).toBe(true);
+      }
+    });
+
+    test("row -13 (OnBackgroundCollision, 0xfff30000): keeps awake ONLY when TotalCollisionMask (header flag 0x20) is true", () => {
+      const withMask = policyFor({
+        totalCollisionMask: true,
+        qualifiers: [{ objectInfo: 32768, objectType: 2, qualifierId: 0, name: "Group.Q", members: [1] }],
+        conditions: [makeCond(2, -13, "RenamedBgCol", { objectInfo: 32768 })],
+      });
+      expect(withMask.sleepingOis.has(1)).toBe(false);
+      expect(withMask.sleepingOis.has(2)).toBe(true);
+
+      const withoutMask = policyFor({
+        totalCollisionMask: false,
+        qualifiers: [{ objectInfo: 32768, objectType: 2, qualifierId: 0, name: "Group.Q", members: [1] }],
+        conditions: [makeCond(2, -13, "RenamedBgCol", { objectInfo: 32768 })],
+      });
+      expect(withoutMask.sleepingOis.has(1)).toBe(true);
+      expect(withoutMask.sleepingOis.has(2)).toBe(true);
+    });
+
+    test("rows -11 (EnteringPlayfield, 0xfff50000) and -12 (LeavingPlayfield, 0xfff40000): match by number unconditionally, not by name", () => {
+      for (const num of [-11, -12]) {
+        for (const totalCollisionMask of [true, false]) {
+          const { sleepingOis } = policyFor({
+            totalCollisionMask,
+            conditions: [makeCond(2, num, "ArbitraryName", { objectInfo: 1 })],
+          });
+          expect(sleepingOis.has(1)).toBe(false);
+          expect(sleepingOis.has(2)).toBe(true);
+        }
+      }
+      // Name alone with a non-matching condition number must NOT keep awake.
+      const byNameOnly = policyFor({
+        totalCollisionMask: true,
+        conditions: [
+          makeCond(2, -23, "LeavingPlayfield", { objectInfo: 1 }),
+          makeCond(2, -23, "EnteringPlayfield", { objectInfo: 2 }),
+        ],
+      });
+      expect(byNameOnly.sleepingOis.has(1)).toBe(true);
+      expect(byNameOnly.sleepingOis.has(2)).toBe(true);
+    });
+
+    test("row -23 (IsOverlappingBackground, 0xffe90000): does NOT keep an automatic-sleep object awake even with TotalCollisionMask=true (policy + runtime)", () => {
+      const { sleepingOis } = policyFor({
+        totalCollisionMask: true,
+        conditions: [makeCond(2, -23, "IsOverlappingBackground", { objectInfo: 1 })],
+      });
+      expect(sleepingOis.has(1)).toBe(true);
+
+      // End-to-end runtime verification: an off-screen automatic-sleep Active tested by -23 sleeps.
+      const game = makeGame({
+        width: 320,
+        height: 240,
+        images: [solidImage(0, 16, 16, [255, 0, 0, 255]), solidImage(1, 16, 16, [0, 255, 0, 255])],
+        objects: [makeActiveDef(1, "BgTester", mkAnim(), { manualSleep: false, neverSleep: false, neverKill: true })],
+        frames: [
+          {
+            width: 1600,
+            height: 240,
+            virtualWidth: 1600,
+            virtualHeight: 240,
+            totalCollisionMask: true,
+            instances: [{ handle: 0, objectInfo: 1, x: 700, y: 100, parentType: 0, layer: 0 }],
+            eventGroups: [
+              {
+                identifier: 1,
+                conditions: [makeCond(2, -23, "IsOverlappingBackground", { objectInfo: 1 })],
+                actions: [],
+              },
+            ],
+          },
+        ],
+      });
+      const rt = new MmfRuntime(game, { seed: 1 });
+      for (let i = 0; i < 6; i++) rt.step([]);
+      const inst = rt.getInstances(1)[0]!;
+      expect(inst.inactive).toBe(true);
+      expect(inst.active!.frameIndex).toBe(0);
+      expect(inst.active!.counter).toBe(50);
+    });
+
+    test("rows (-6, -4) MouseOnObject & (-6, -7) ObjectClicked (0x43025c, 0x4302ab): keep OBJECT parameter awake", () => {
+      const { sleepingOis } = policyFor({
+        totalCollisionMask: false,
+        conditions: [
+          makeCond(-6, -4, "MouseOnObject", {
+            parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 1, objectType: 2 }],
+          }),
+          makeCond(-6, -7, "ObjectClicked", {
+            parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 2, objectType: 2 }],
+          }),
+        ],
+      });
+      expect(sleepingOis.has(1)).toBe(false);
+      expect(sleepingOis.has(2)).toBe(false);
+      expect(sleepingOis.has(3)).toBe(true);
+    });
+
+    test("ManualSleep (0x8000, 0x430e41..0x430e43): honors authored NeverSleep and ignores automatic keep-awake conditions", () => {
+      const { sleepingOis } = policyFor({
+        totalCollisionMask: true,
+        objects: [
+          makeActiveDef(1, "ManualSleepYes", mkAnim(), { manualSleep: true, neverSleep: false }),
+          makeActiveDef(2, "ManualSleepNo", mkAnim(), { manualSleep: true, neverSleep: true }),
+        ],
+        conditions: [
+          makeCond(2, -4, "IsOverlapping", {
+            objectInfo: 1,
+            parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 1, objectType: 2 }],
+          }),
+          makeCond(2, -14, "OnCollision", {
+            objectInfo: 1,
+            parameters: [{ code: 1, codeName: "OBJECT", objectInfo: 1, objectType: 2 }],
+          }),
+          makeCond(2, -13, "OnBackgroundCollision", { objectInfo: 1 }),
+          makeCond(2, -11, "EnteringPlayfield", { objectInfo: 1 }),
+          makeCond(2, -12, "LeavingPlayfield", { objectInfo: 1 }),
+        ],
+      });
+      expect(sleepingOis.has(1)).toBe(true);
+      expect(sleepingOis.has(2)).toBe(false);
+    });
+  });
+
+  test("R4-D: EndApplication completes the ending step and leaves screenshot() showing that step's picture (stdrt.exe 0x41a93b -> 0x41b800)", () => {
+    const audio = new RecordingAudioPort();
+    const game = makeGame({
+      width: 16,
+      height: 16,
+      images: [solidImage(0, 4, 4, [240, 220, 20, 255])],
+      objects: [
+        makeActiveDef(1, "Marker", new Map([[0, { dirs: [{ dir: 0, frames: [0], speed: 50, repeat: 1 }] }]])),
+      ],
+      frames: [
+        {
+          backgroundColor: [10, 20, 30],
+          instances: [{ handle: 0, objectInfo: 1, x: 0, y: 0, parentType: 0, layer: 0 }],
+          eventGroups: [
+            {
+              identifier: 1,
+              conditions: [makeCond(-6, -1, "KeyPressed", { parameters: [{ code: 14, codeName: "KEY", key: 27 }] })],
+              actions: [makeAct(-3, 4, "EndApplication")],
+            },
+            // Subsequent events in the ending step still run and appear in the departing picture.
+            {
+              identifier: 2,
+              conditions: [makeCond(-6, -1, "KeyPressed", { parameters: [{ code: 14, codeName: "KEY", key: 27 }] })],
+              actions: [
+                makeAct(-3, 23, "SetFrameBackgroundColor", { parameters: [exprParam([intTok(0x664422)])] }),
+                makeAct(2, 2, "SetX", { objectInfo: 1, parameters: [exprParam([intTok(8)])] }),
+                makeAct(2, 3, "SetY", { objectInfo: 1, parameters: [exprParam([intTok(8)])] }),
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const rt = new MmfRuntime(game, { seed: 1, audio });
+    rt.step([]);
+    expect(rt.ended).toBe(false);
+    expect(px(rt.screenshot(), 0, 0)).toEqual([240, 220, 20, 255]);
+    expect(px(rt.screenshot(), 8, 8)).toEqual([10, 20, 30, 255]);
+
+    // Escape ends the application on this step while leaving screenshot() at the ending step's picture.
+    rt.step([27]);
+    expect(rt.ended).toBe(true);
+    expect(audio.calls.at(-1)?.kind).toBe("stopAll");
+    const endShot = rt.screenshot();
+    expect(px(endShot, 0, 0)).toEqual([0x22, 0x44, 0x66, 255]);
+    expect(px(endShot, 8, 8)).toEqual([240, 220, 20, 255]);
+
+    // Further step() calls are no-ops and preserve the ending picture.
+    rt.step([]);
+    expect(rt.ended).toBe(true);
+    expect(rt.screenshot().data).toEqual(endShot.data);
   });
 });

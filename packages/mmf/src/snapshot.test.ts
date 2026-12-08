@@ -593,6 +593,12 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
 
     let sleepingStep = -1;
     let sleepingSnap: MmfRuntimeSnapshot | null = null;
+    let entrySnapStep = -1;
+    let entrySnap: MmfRuntimeSnapshot | null = null;
+    let entryShot: Uint8Array | null = null;
+    let wakeSnapStep = -1;
+    let wakeSnap: MmfRuntimeSnapshot | null = null;
+    let wakeShot: Uint8Array | null = null;
     let awakeStep = -1;
     let awakeSnap: MmfRuntimeSnapshot | null = null;
     let targetStep = -1;
@@ -609,6 +615,19 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
         sleepingStep = stepNum;
         sleepingSnap = straight.saveState();
       }
+      // Capture ON Room 4's first picture (camera-snap step: still inactive=true, sprite absent).
+      if (entrySnap === null && p.x >= 960) {
+        expect(king.inactive).toBe(true);
+        entrySnapStep = stepNum;
+        entrySnap = straight.saveState();
+        entryShot = straight.screenshot().data.slice();
+      } else if (entrySnap !== null && wakeSnap === null) {
+        // Capture ON Room 4's second picture (wake step: inactive=false, sprite present at frame 0).
+        expect(king.inactive).toBe(false);
+        wakeSnapStep = stepNum;
+        wakeSnap = straight.saveState();
+        wakeShot = straight.screenshot().data.slice();
+      }
       // Capture shortly after Active 15 wakes in Room 4 (inactive=false, animating).
       if (sleepingSnap !== null && awakeSnap === null && !king.inactive && king.active!.frameIndex >= 2) {
         awakeStep = stepNum;
@@ -619,8 +638,25 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
     }
 
     expect(sleepingSnap).not.toBeNull();
+    expect(entrySnap).not.toBeNull();
+    expect(wakeSnap).not.toBeNull();
     expect(awakeSnap).not.toBeNull();
     expect(targetStep).toBeGreaterThan(awakeStep);
+    // Confirm the two adjacent Room 4 pictures actually differ in the figure's region (sprite absent vs present).
+    let entryVsWakeDiff = 0;
+    for (let y = 176; y <= 207; y++) {
+      for (let x = 104; x <= 135; x++) {
+        const o = (y * 320 + x) * 4;
+        if (
+          entryShot![o] !== wakeShot![o] ||
+          entryShot![o + 1] !== wakeShot![o + 1] ||
+          entryShot![o + 2] !== wakeShot![o + 2]
+        ) {
+          entryVsWakeDiff++;
+        }
+      }
+    }
+    expect(entryVsWakeDiff).toBeGreaterThanOrEqual(40);
 
     const expectedState = straight.saveState();
     const expectedCalls = straightAudio.calls.map((c) => ({ ...c }));
@@ -635,6 +671,33 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
     replay.loadState(sleepingSnap!);
     expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(true);
     for (let i = sleepingStep; i < targetStep; i++) {
+      replay.step(steps[i]!);
+    }
+    expect(replay.saveState()).toEqual(expectedState);
+    expect(replayAudio.calls).toEqual(expectedCalls);
+    expect(replay.screenshot().data).toEqual(expectedShot);
+
+    // Restore entrySnap (sprite absent, sleeping) onto an awake runtime: screenshot immediately lacks
+    // the figure, and stepping once wakes & draws it identically to wakeShot.
+    replay.loadState(wakeSnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(false);
+    expect(replay.screenshot().data).toEqual(wakeShot!);
+
+    replay.loadState(entrySnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(true);
+    expect(replay.screenshot().data).toEqual(entryShot!);
+    replay.step(steps[entrySnapStep]!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(false);
+    expect(replay.screenshot().data).toEqual(wakeShot!);
+
+    // Restore wakeSnap (sprite present, awake) onto a sleeping runtime: screenshot immediately shows
+    // the figure and continuing to targetStep matches straight run.
+    replay.loadState(entrySnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(true);
+    replay.loadState(wakeSnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(false);
+    expect(replay.screenshot().data).toEqual(wakeShot!);
+    for (let i = wakeSnapStep; i < targetStep; i++) {
       replay.step(steps[i]!);
     }
     expect(replay.saveState()).toEqual(expectedState);

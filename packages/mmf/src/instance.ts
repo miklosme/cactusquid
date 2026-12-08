@@ -106,7 +106,11 @@ export class MmfInstance {
   visible: boolean;
   readonly followFrame: boolean;
   destroyed = false;
-  /** True while this instance is sleeping (outside the window inactive box). */
+  /**
+   * True while this instance is sleeping (RSFLAG_SLEEPING, stdrt.exe 0x401ef1..0x401f2b).
+   * Going to sleep deletes the object's sprite (DelSprite) until waking recreates it (AddSprite, 0x401fa7),
+   * so sleeping instances are not drawn and do not participate in sprite or fine-backdrop collisions.
+   */
   inactive = false;
 
   readonly alterableValues: MmfValue[];

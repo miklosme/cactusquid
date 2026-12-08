@@ -20,7 +20,7 @@ import {
   restoreLayerSnapshots,
   type MmfRuntimeSnapshot,
 } from "./snapshot.ts";
-import { OBJ_TYPE, type FeatureQuery, type MmfFrameData, type MmfGameData } from "./types.ts";
+import { OBJ_TYPE, type FeatureQuery, type MmfFrameData, type MmfGameData, type MmfObjectDef } from "./types.ts";
 
 /**
  * Reports whether the MMF2 runtime implements the queried feature.
@@ -59,11 +59,112 @@ type PendingTransition =
   | { kind: "restartApp" }
   | { kind: "endApp" };
 
-/** Window-inactivation and playfield-kill margins (Chowdren `base/common.cpp:636-639`). */
+/** Window-inactivation and playfield-kill margins (stdrt.exe 0x419e29..0x419f00, 0x41bab7..0x41bb85). */
 const INACTIVE_X = 64;
 const INACTIVE_Y = 16;
 const KILL_X = 480;
 const KILL_Y = 300;
+
+/**
+ * oilLimitFlags bits set by stdrt.exe event preparation (0x4300a8..0x430165, 0x43025c..0x4302d4)
+ * and consumed by frame-start automatic sleep initialization (0x430e3e..0x430e85).
+ */
+const OIL_LIMIT_SPRITE_COL = 0x100; // -4 IsOverlapping, -14 OnCollision (0x4300b1, 0x4300c7 -> 0x43010e); (-6,-4/-7)
+const OIL_LIMIT_BG_COL = 0x200; // -13 OnBackgroundCollision (0x4300ce -> 0x4300d9), gated by LEF_TOTALCOLMASK (0x20)
+const OIL_LIMIT_PLAYFIELD = 0x400; // -11 EnteringPlayfield, -12 LeavingPlayfield (0x4300ee, 0x4300be -> 0x4300f9)
+
+/**
+ * Computes which object handles can sleep (`sleepingOis`) and auto-destroy outside the playfield
+ * (`killingOis`) for `frameData`, matching stdrt.exe 0x4300a8..0x430165, 0x43025c..0x4302d4, and
+ * 0x430e3e..0x430e85:
+ *   - Only objects with `canSleep` (`OEPREFS_SLEEP`) participate in sleep/kill.
+ *   - If `ManualSleep` (OEFlag 0x8000, 0x430e41..0x430e43): keep the author's `NeverSleep` (0x4000).
+ *   - If `!ManualSleep` (Automatic, 0x430e45..0x430e82): clear `NeverSleep`, then set it (keeping
+ *     the object awake) iff:
+ *       * `(limitFlags & 0x500) != 0`: `-4` (IsOverlapping, 0xfffc0000) or `-14` (OnCollision,
+ *         0xfff20000) on either subject or OBJECT parameter (0x100); `-11` (EnteringPlayfield,
+ *         0xfff50000) or `-12` (LeavingPlayfield, 0xfff40000) on subject (0x400); or mouse
+ *         object conditions `(-6, -4)` / `(-6, -7)` on OBJECT parameter (0x100); OR
+ *       * `(limitFlags & 0x200) != 0 && totalCollisionMask`: `-13` (OnBackgroundCollision,
+ *         0xfff30000) when frame header flag 0x20 (`LEF_TOTALCOLMASK`, 0x430e65) is set.
+ *     `-23` (IsOverlappingBackground, 0xffe90000) sets NO limit flag and does not keep an object awake.
+ *     Qualifiers resolve to all member object handles (0x431340..0x431390).
+ *   - `killingOis` holds sleep-eligible objects with `canKill` (`OEPREFS_KILL`) and `!NeverKill`
+ *     (OEFlag 0x2000, tested at 0x401f41).
+ */
+export function computeSleepPolicy(
+  objects: ReadonlyMap<number, MmfObjectDef>,
+  frameData: MmfFrameData,
+): { sleepingOis: Set<number>; killingOis: Set<number> } {
+  const sleepingOis = new Set<number>();
+  const killingOis = new Set<number>();
+
+  const qualMembers = new Map<number, number[]>();
+  for (const q of frameData.qualifiers) {
+    qualMembers.set(q.objectInfo, q.members);
+  }
+  const resolve = (oi: number): number[] => qualMembers.get(oi) ?? [oi];
+
+  const limitFlags = new Map<number, number>();
+  const addLimit = (oi: number, bit: number) => {
+    for (const h of resolve(oi)) {
+      limitFlags.set(h, (limitFlags.get(h) ?? 0) | bit);
+    }
+  };
+
+  for (const group of frameData.eventGroups) {
+    for (const cond of group.conditions) {
+      if (cond.objectType < 2) {
+        // stdrt.exe 0x43025c (0xfff9fffa: -6,-7 ObjectClicked) & 0x4302ab (0xfffcfffa: -6,-4 MouseOnObject)
+        if (cond.objectType === -6 && (cond.num === -4 || cond.num === -7)) {
+          for (const p of cond.parameters) {
+            if (p.code === 1) addLimit(p.objectInfo, OIL_LIMIT_SPRITE_COL);
+          }
+        }
+        continue;
+      }
+      // stdrt.exe 0x4300a8..0x430165: switch on high 16 bits (cond.num << 16) by numeric code.
+      switch (cond.num) {
+        case -4: // IsOverlapping (0xfffc0000, 0x4300b1 -> 0x43010e)
+        case -14: // OnCollision (0xfff20000, 0x4300c7 -> 0x43010e)
+          addLimit(cond.objectInfo, OIL_LIMIT_SPRITE_COL);
+          for (const p of cond.parameters) {
+            if (p.code === 1) addLimit(p.objectInfo, OIL_LIMIT_SPRITE_COL);
+          }
+          break;
+        case -13: // OnBackgroundCollision (0xfff30000, 0x4300ce -> 0x4300d9)
+          addLimit(cond.objectInfo, OIL_LIMIT_BG_COL);
+          break;
+        case -11: // EnteringPlayfield (0xfff50000, 0x4300ee -> 0x4300f9)
+        case -12: // LeavingPlayfield (0xfff40000, 0x4300be -> 0x4300f9)
+          addLimit(cond.objectInfo, OIL_LIMIT_PLAYFIELD);
+          break;
+      }
+    }
+  }
+
+  const totalCollisionMask = frameData.totalCollisionMask ?? true;
+  for (const objDef of objects.values()) {
+    if (objDef.objectType === OBJ_TYPE.QUICK_BACKDROP || objDef.objectType === OBJ_TYPE.BACKDROP) {
+      continue;
+    }
+    const canSleep = objDef.canSleep ?? objDef.objectType === OBJ_TYPE.ACTIVE;
+    if (!canSleep) continue;
+    const flags = limitFlags.get(objDef.handle) ?? 0;
+    const autoKeepAwake =
+      (flags & (OIL_LIMIT_SPRITE_COL | OIL_LIMIT_PLAYFIELD)) !== 0 ||
+      ((flags & OIL_LIMIT_BG_COL) !== 0 && totalCollisionMask);
+    const hasSleep = objDef.manualSleep ? !objDef.neverSleep : !autoKeepAwake;
+    if (!hasSleep) continue;
+    sleepingOis.add(objDef.handle);
+    const canKill = objDef.canKill ?? objDef.objectType === OBJ_TYPE.ACTIVE;
+    if (canKill && !objDef.neverKill) {
+      killingOis.add(objDef.handle);
+    }
+  }
+
+  return { sleepingOis, killingOis };
+}
 
 /** Headless Clickteam Multimedia Fusion 2 runtime. */
 export class MmfRuntime {
@@ -190,7 +291,9 @@ export class MmfRuntime {
     this.initialInstances = [];
     this.allInstances = [];
     this.instancesByOi = new Map();
-    this.computeSleepPolicy(frameData);
+    const policy = computeSleepPolicy(this.game.objects, frameData);
+    this.sleepingOis = policy.sleepingOis;
+    this.killingOis = policy.killingOis;
     this.layers = frameData.layers.map((l) => new MmfLayer(l));
     if (this.layers.length === 0) {
       this.layers.push(
@@ -298,71 +401,6 @@ export class MmfRuntime {
     this.eventEngine = new EventEngine(frameData, host);
   }
 
-  /**
-   * Computes which object handles can sleep (`has_sleep`) and auto-destroy outside the
-   * playfield (`has_kill`) for `frameData`.
-   * Matches Chowdren `chowdren/writers/objects/__init__.py:71-91` and
-   * `chowdren/writers/events/system.py:471-528,1008-1018`:
-   *   - Only objects with `canSleep` (`preferences.Sleep` / `OEPREFS_SLEEP`) can sleep.
-   *   - If `ManualSleep`: sleeps iff `!NeverSleep`.
-   *   - If `!ManualSleep` (Automatic): sleeps iff the object has no collision/playfield-border
-   *     events in this frame (`IsOverlapping`, `OnCollision`, `LeavingPlayfield`,
-   *     `EnteringPlayfield`, or `IsOverlappingBackground`/`OnBackgroundCollision` when
-   *     `TotalCollisionMask` is set). Qualifiers resolve to all member object handles.
-   *   - `hasKill` iff `canKill` (`preferences.Kill`), `hasSleep`, and `!NeverKill`.
-   */
-  private computeSleepPolicy(frameData: MmfFrameData): void {
-    this.sleepingOis = new Set();
-    this.killingOis = new Set();
-
-    const qualMembers = new Map<number, number[]>();
-    for (const q of frameData.qualifiers) {
-      qualMembers.set(q.objectInfo, q.members);
-    }
-    const resolve = (oi: number): number[] => qualMembers.get(oi) ?? [oi];
-
-    const totalCollisionMask = frameData.totalCollisionMask ?? true;
-    const collisionOis = new Set<number>();
-    for (const group of frameData.eventGroups) {
-      for (const cond of group.conditions) {
-        if (cond.objectType < 0) continue;
-        if (cond.num === -4 || cond.name === "IsOverlapping" || cond.name === "OnCollision") {
-          for (const h of resolve(cond.objectInfo)) collisionOis.add(h);
-          for (const p of cond.parameters) {
-            if (p.code === 1) {
-              for (const h of resolve(p.objectInfo)) collisionOis.add(h);
-            }
-          }
-        } else if (
-          totalCollisionMask &&
-          (cond.num === -23 ||
-            cond.num === -14 ||
-            cond.name === "IsOverlappingBackground" ||
-            cond.name === "OnBackgroundCollision")
-        ) {
-          for (const h of resolve(cond.objectInfo)) collisionOis.add(h);
-        } else if (cond.name === "LeavingPlayfield" || cond.name === "EnteringPlayfield") {
-          for (const h of resolve(cond.objectInfo)) collisionOis.add(h);
-        }
-      }
-    }
-
-    for (const objDef of this.game.objects.values()) {
-      if (objDef.objectType === OBJ_TYPE.QUICK_BACKDROP || objDef.objectType === OBJ_TYPE.BACKDROP) {
-        continue;
-      }
-      const canSleep = objDef.canSleep ?? objDef.objectType === OBJ_TYPE.ACTIVE;
-      if (!canSleep) continue;
-      const hasSleep = objDef.manualSleep ? !objDef.neverSleep : !collisionOis.has(objDef.handle);
-      if (!hasSleep) continue;
-      this.sleepingOis.add(objDef.handle);
-      const canKill = objDef.canKill ?? objDef.objectType === OBJ_TYPE.ACTIVE;
-      if (canKill && !objDef.neverKill) {
-        this.killingOis.add(objDef.handle);
-      }
-    }
-  }
-
   private destroyInstance(inst: MmfInstance): void {
     if (inst.destroyed) return;
     inst.destroyed = true;
@@ -387,55 +425,52 @@ export class MmfRuntime {
   /**
    * Executes one fixed step of the MMF2 game loop with the given Windows VK codes held down.
    *
-   * Step and frame-transition order (established from Chowdren, Anaconda, and original captures):
+   * Step and frame-transition order (re-derived from stdrt.exe `f_GameLoop` 0x41a330..0x41a993,
+   * `PlayApplication` 0x404ba0..0x404d69, sprite sleep/wake handler 0x401de0..0x401fb6, and
+   * original captures):
    *   1. Input sampling: roll `keysDown` into `prevKeysDown` and record the step's held keys so
-   *      `KeyPressed` fires on rising edges (or on the explicit `pressed` edges a host passes)
-   *      (Chowdren `base/run.cpp:616-625` `GameManager::update`, `InputList::update`).
-   *   2. Pending frame transition (from the PREVIOUS step's event pass): both Chowdren and
-   *      Anaconda agree that on the step whose event pass requests `NextFrame` or
-   *      `RestartApplication`, a picture of the departing frame IS drawn before the new frame
-   *      loads, and the destination frame loads and runs its first pass on the NEXT step:
-   *      - Chowdren: `NextFrame` sets `next_frame = index + 1` (`writers/events/system.py:1709-1747`)
-   *        and `RestartApplication` sets `next_frame = -2` (`base/common.cpp:1079-1082`) during
-   *        `Frame::update()` (`base/common.cpp:1314`). `Frame::update()` returns `!has_quit` =
-   *        `true` (`base/common.cpp:1322`), `GameManager::update_frame()` returns `1`
-   *        (`base/run.cpp:263-266`), and `GameManager::update()` calls `draw()` on the departing
-   *        frame (`base/run.cpp:712-734`). At the start of the NEXT `update_frame()`, lines
-   *        `231-235` see `frame->next_frame != -1`, call `set_frame(frame->next_frame)`
-   *        (`base/run.cpp:389-428`), and fall through to line `263` (`frame->update()`, running
-   *        `init()`, `update_objects()`, `on_start()`, `handle_events()`, `update_display_center()`),
-   *        then `draw()` presents the finished first picture of the new frame.
-   *      - Anaconda: `NextFrame` (`actions/application.py:35-39`) and `RestartApplication`
-   *        (`actions/application.py:29-33`, `main.pyx:356-359`) call `set_frame(index)`, which
-   *        defers the switch via `clock.schedule_once(self._update_now, 0, index)` and returns
-   *        without detaching `eventPlayer` (`main.pyx:293-298`). `GamePlayer.update()` completes
-   *        `eventPlayer.loop()` (`main.pyx:469`), sees `not eventPlayer.detached` (`472`) and
-   *        `not self.finished` (`476`), and calls `self.draw(); window.flip()` (`481-482`) on the
-   *        departing frame. `_update_now` (`287-288`) then calls `set_frame(index, forced=True)`
-   *        before the next `update()` runs the new frame's `StartOfFrame` + event pass + `draw()`.
+   *      `KeyPressed` fires on rising edges (or on the explicit `pressed` edges a host passes).
+   *   2. Pending frame transition (from the PREVIOUS step's event pass): on the step whose event
+   *      pass requests `NextFrame` (0x408560, `rhQuit = 1`) or `RestartApplication` (0x4085f0,
+   *      `rhQuit = 4`), `f_GameLoop` still calls `f_ScreenUpdate` (0x41a92d..0x41a93b -> 0x41b800)
+   *      to draw and present the departing frame before returning `rhQuit` to `PlayApplication`
+   *      (0x404cbd -> `EndFrame` 0x419b10). `StartFrame` (0x404c3e -> 0x4189d0 -> `f_InitLoop`
+   *      0x431d10) creates objects with `rhOldTimer = GetFrameTick()` (0x432964), so the new frame
+   *      runs its first pass (`StartOfFrame` + events + draw) on the NEXT step.
    *      On `RestartApplication`, unconditionally stop all samples even when `SamplesOverFrames`
-   *      is set and reset channel volumes to 100 and `frameRate` to the app default (Chowdren
-   *      `base/run.cpp:405-416`, Anaconda `mmfparser/player/media.py:125-127,217-220`); on
-   *      `NextFrame`, stop samples only when `!samplesOverFrames` (`run.cpp:398-400`,
-   *      `main.pyx:320-321`). If `NextFrame` advances past the last frame, mark `ended` and stop
-   *      audio without presenting a new frame (`main.pyx:325-329`).
-   *   3. Sleep/kill check and Active animations: before events on every step including the
-   *      frame's first step (`frameSteps === 0`), evaluate window inactivation (`INACTIVE_X=64`,
-   *      `INACTIVE_Y=16`, clamped to `KILL_X=480`/`KILL_Y=300` at frame edges, Chowdren
-   *      `base/common.cpp:636-690,2271-2303`) for sleep-eligible objects (`converter.py:847-864`).
-   *      Sleeping objects skip `updateAnimation()` (and movements) and resume seamlessly on the
-   *      step they re-enter the inactive box. Awake Actives advance their animation counter using
-   *      strict `counter > 100` with `counter` preserved across `ForceAnimation` and across finite
-   *      completion (Chowdren `base/common.cpp:1284-1311`, `base/objects/active.cpp:61-78,225-274`;
-   *      confirmed by `vaud/motion-run-walk-scroll`, `vaud/motion-jump`, and `vaud-r4/`).
-   *   4. Event pass: on the frame's first step, run `StartOfFrame` events before regular events;
-   *      then evaluate regular event groups top-to-bottom. Frame-change actions defer until the
-   *      pass finishes.
-   *   5. Immediate quit on `EndApplication`: both Chowdren (`base/common.cpp:1322`,
-   *      `base/run.cpp:264-266,723-724`) and Anaconda (`main.pyx:366-375,476-482`) terminate on
-   *      the step `EndApplication` ran without drawing the departing step. `NextFrame` and
-   *      `RestartApplication` remain queued in `pendingTransition` so this step's picture of the
-   *      departing frame is presented and step 2 of the next `step()` loads the destination frame.
+   *      is set and reset channel volumes to 100 and `frameRate` to the app default; on
+   *      `NextFrame`, stop samples only when `!samplesOverFrames`. If `NextFrame` advances past
+   *      the last frame, mark `ended` and stop audio without presenting a new frame.
+   *   3. Per-object update and sleep/wake handler (`f_GameLoop` object loop 0x41a823..0x41a88e ->
+   *      0x401de0..0x401fb6), before events on every step including `frameSteps === 0`, using
+   *      inactive margins `INACTIVE_X=64`, `INACTIVE_Y=16` (clamped to `KILL_X=480`/`KILL_Y=300`
+   *      at frame edges; 0x419e29..0x419f00, 0x41bab7..0x41bb85):
+   *      - If currently sleeping (`RSFLAG_SLEEPING`, 0x401df0..0x401df7 -> 0x401f5a..0x401fb6):
+   *        test bbox against inactive box (0x401f5a..0x401f9a); if back inside, clear
+   *        `RSFLAG_SLEEPING` (0x401f9c..0x401fa3) and call `AddSprite` (0x401fa7) so it will draw
+   *        and collide again; return WITHOUT calling movement/animation (`[esi+0xc0]`).
+   *      - If currently awake (0x401dfd..0x401f59): run movement/animation (`call [esi+0xc0]`,
+   *        0x401e66) FIRST (strict `counter > 100`, counter preserved across `ForceAnimation` and
+   *        finite completion; 0x421d46, 0x421de9). Then if not `NeverSleep` (0x401e7d..0x401e87,
+   *        computed by `computeSleepPolicy` per 0x4300a8..0x430165 & 0x430e3e..0x430e85):
+   *          * inside inactive box (0x401e8d..0x401ecb): stay awake;
+   *          * outside inactive box, inside kill box (0x401ed1..0x401eef): set `RSFLAG_SLEEPING`
+   *            and delete the sprite (`DelSprite`, `rcSprite = NULL`, 0x401ef1..0x401f2b) so the
+   *            sleeping object is not drawn and excluded from sprite/fine-backdrop collisions;
+   *          * outside kill box (0x401f3d..0x401f59): if `NeverKill` (0x2000, 0x401f41..0x401f44)
+   *            return awake (neither killed nor put to sleep); else queue destruction via
+   *            `f_KillObject` (0x401f4a -> 0x41c330, destroyed at 0x41a8d7 -> 0x41c370).
+   *   4. Event pass (0x41a897 `0x442080`, 0x41a8b7 `0x442240`): on step 0, run `StartOfFrame`
+   *      events before regular events; then evaluate regular event groups top-to-bottom.
+   *      Frame-change actions defer until the pass finishes. Deferred kill-list destruction runs
+   *      after the event pass (0x41a8d7 -> 0x41c370).
+   *   5. Departing render & `EndApplication`: `f_GameLoop` calls `f_ScreenUpdate` (0x41a92d..0x41a93b
+   *      -> 0x41b800) whenever `rhQuit != 0`, BEFORE testing `rhQuit == 0xFFFE` (`EndApplication`,
+   *      0x4085e0, tested at 0x41a946..0x41a969). Thus on `EndApplication`, `ended` becomes `true`
+   *      and audio stops while `screenshot()` still reflects the ending step's picture (which
+   *      `web.ts` presents once on `ended`). `NextFrame` and `RestartApplication` remain queued in
+   *      `pendingTransition` so this step's departing picture is presented and step 2 of the next
+   *      `step()` loads the destination frame.
    */
   step(keys: readonly number[], pressed?: readonly number[]): void {
     if (this.ended) return;
@@ -463,13 +498,25 @@ export class MmfRuntime {
     }
   }
 
+  private getSleepOffset(inst: MmfInstance): { offX: number; offY: number } {
+    if (inst.followFrame) {
+      const layer = this.layers[inst.layerIndex];
+      return {
+        offX: this.cameraX - Math.trunc(this.cameraX * (layer?.xCoefficient ?? 1)),
+        offY: this.cameraY - Math.trunc(this.cameraY * (layer?.yCoefficient ?? 1)),
+      };
+    }
+    // ScrollingIndependent instances keep screen-relative coordinates in this runtime.
+    return { offX: this.cameraX, offY: this.cameraY };
+  }
+
   private runFrameStep(): void {
     // Animation speed multiplier: TimedMovements scales by movement_timer_base / frame_rate.
     const timerMul = this.currentFrame.timedMovements
       ? this.currentFrame.movementTimerBase / (this.frameRate || 60)
       : 1.0;
 
-    // Inactive/kill box in frame coordinates (Chowdren base/common.cpp:636-690).
+    // Inactive/kill box in frame coordinates (stdrt.exe 0x419e29..0x419f00, 0x41bab7..0x41bb85).
     const viewW = Math.min(this.currentFrame.width, this.game.windowWidth);
     const viewH = Math.min(this.currentFrame.height, this.game.windowHeight);
     const vw = this.currentFrame.virtualWidth;
@@ -486,58 +533,54 @@ export class MmfRuntime {
     const toKill: MmfInstance[] = [];
     for (const inst of this.allInstances) {
       if (inst.destroyed) continue;
-      if (this.sleepingOis.has(inst.objectInfo)) {
-        const layer = this.layers[inst.layerIndex];
-        let offX: number;
-        let offY: number;
-        if (inst.followFrame) {
-          offX = this.cameraX - Math.trunc(this.cameraX * (layer?.xCoefficient ?? 1));
-          offY = this.cameraY - Math.trunc(this.cameraY * (layer?.yCoefficient ?? 1));
-        } else {
-          // ScrollingIndependent instances keep screen-relative coordinates in this runtime.
-          offX = this.cameraX;
-          offY = this.cameraY;
-        }
-        const ix1 = baseX1 - offX;
-        const ix2 = baseX2 - offX;
-        const iy1 = baseY1 - offY;
-        const iy2 = baseY2 - offY;
+      if (inst.inactive) {
+        // stdrt.exe 0x401df0..0x401df7 -> 0x401f5a..0x401fb6: wake if back inside inactive box
+        // (clearing RSFLAG_SLEEPING and calling AddSprite at 0x401fa7), and return WITHOUT
+        // calling movement/animation ([esi+0xc0]) on the wake step.
+        const { offX, offY } = this.getSleepOffset(inst);
         const b = inst.getBounds();
-        const inInactive = b.x1 <= ix2 && b.y1 <= iy2 && b.x2 >= ix1 && b.y2 >= iy1;
-
-        if (this.killingOis.has(inst.objectInfo)) {
-          // Chowdren FrameObject::update_kill (base/common.cpp:2282-2303).
-          if (inst.inactive) {
-            if (inInactive) inst.inactive = false;
-          } else if (!inInactive) {
-            inst.inactive = true;
-            const kx1 = -KILL_X - offX;
-            const kx2 = vw + KILL_X - offX;
-            const ky1 = -KILL_Y - offY;
-            const ky2 = vh + KILL_Y - offY;
-            const inKill = b.x1 <= kx2 && b.y1 <= ky2 && b.x2 >= kx1 && b.y2 >= ky1;
-            if (!inKill) {
-              toKill.push(inst);
-              continue;
-            }
-          }
-        } else {
-          // Chowdren FrameObject::update_inactive (base/common.cpp:2271-2280).
-          inst.inactive = !inInactive;
+        const inInactive =
+          b.x1 <= baseX2 - offX && b.y1 <= baseY2 - offY && b.x2 >= baseX1 - offX && b.y2 >= baseY1 - offY;
+        if (inInactive) {
+          inst.inactive = false;
         }
-
-        if (inst.inactive) continue;
+        continue;
       }
 
+      // stdrt.exe 0x401e65..0x401e66: awake object runs movement/animation ([esi+0xc0]) FIRST.
       if (inst.active) {
         inst.updateAnimation(timerMul);
       }
-    }
-    for (const inst of toKill) {
-      this.destroyInstance(inst);
+
+      // stdrt.exe 0x401e7d..0x401f59: after updating, check inactive box then kill box.
+      if (this.sleepingOis.has(inst.objectInfo)) {
+        const { offX, offY } = this.getSleepOffset(inst);
+        const b = inst.getBounds();
+        const inInactive =
+          b.x1 <= baseX2 - offX && b.y1 <= baseY2 - offY && b.x2 >= baseX1 - offX && b.y2 >= baseY1 - offY;
+        if (!inInactive) {
+          const inKill =
+            b.x1 <= vw + KILL_X - offX &&
+            b.y1 <= vh + KILL_Y - offY &&
+            b.x2 >= -KILL_X - offX &&
+            b.y2 >= -KILL_Y - offY;
+          if (inKill) {
+            // stdrt.exe 0x401ef1..0x401f2b: RSFLAG_SLEEPING |= 4, DelSprite, rcSprite = NULL.
+            inst.inactive = true;
+          } else if (this.killingOis.has(inst.objectInfo)) {
+            // stdrt.exe 0x401f3d..0x401f4a: outside kill box and !NeverKill -> f_KillObject (0x41c330).
+            // If NeverKill (0x2000), 0x401f44 returns without sleeping or killing.
+            toKill.push(inst);
+          }
+        }
+      }
     }
 
     this.eventEngine.step();
+    // stdrt.exe 0x41a8d7 -> 0x41c370: destroy queued kill-list objects after the event pass.
+    for (const inst of toKill) {
+      this.destroyInstance(inst);
+    }
     this.frameSteps++;
   }
 
