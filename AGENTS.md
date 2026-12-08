@@ -64,6 +64,6 @@ Commit directly to `master`; this repo doesn't use feature branches.
 - Cactus Arcade and Cactus Arcade II are bundles: each holds a launcher plus many games, some of which appear nowhere else (Blockon, Kryzta, Precision, Retro 4, Silent Chain).
 - Most Game Maker games play tracker music (`.xm`/`.mod`/`.it`) through DLLs (BASS, FMOD, SuperSound); on the web, use a module player such as libopenmpt.
 - Game Maker stores colours in BGR order.
-- Dungeon is a Clickteam Fusion game and isn't decompiled.
+- Dungeon is a Clickteam Multimedia Fusion 2 game (build 249), dumped into `decompiled/dungeon/` by `scripts/mmf2dump.py`; read `decompiled/dungeon/NOTES.md` before porting it.
 - Some dumps are GM 6.x and some 7.0, and OpenGMK models 8.x: where a game misbehaves, suspect a version difference in the runner before the game's code.
 - The random number generator is seeded but does not reproduce the original runner's sequence.

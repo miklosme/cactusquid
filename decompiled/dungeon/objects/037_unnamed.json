@@ -1,0 +1,59 @@
+{
+  "handle": 37,
+  "object_type": 1,
+  "object_type_name": "Backdrop",
+  "is_extension": false,
+  "flags_raw": 0,
+  "flags": {
+    "LoadOnCall": false,
+    "Discardable": false,
+    "Global": false,
+    "Reserved_1": false
+  },
+  "reserved": 0,
+  "ink_effect_raw": 268435456,
+  "ink_effect": 0,
+  "ink_effect_name": "None",
+  "transparent": true,
+  "antialias": false,
+  "ink_effect_param": 0,
+  "name": "",
+  "properties": {
+    "obstacle_type": 0,
+    "obstacle_type_name": "None",
+    "collision_mode": 0,
+    "collision_mode_name": "Fine",
+    "width": 16,
+    "height": 16,
+    "image": 53
+  },
+  "chunks": [
+    {
+      "id": 17476,
+      "hex_id": "0x4444",
+      "name": "OBJINFOHEADER",
+      "flags": 1,
+      "size": 16,
+      "decoded": true,
+      "sha256": "1331537d95d63c2234ebb7fdbd908e0000d6384cb46a9051130db962c1aed599"
+    },
+    {
+      "id": 17478,
+      "hex_id": "0x4446",
+      "name": "OBJECTSCOMMON",
+      "flags": 1,
+      "size": 18,
+      "decoded": true,
+      "sha256": "07562b75f591481d1a4b4c55fddddf0109575c4d892d4a53c2ff98be00d0e0f4"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

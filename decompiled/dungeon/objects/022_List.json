@@ -1,0 +1,218 @@
+{
+  "handle": 22,
+  "object_type": 37,
+  "object_type_name": "kclist",
+  "is_extension": true,
+  "flags_raw": 0,
+  "flags": {
+    "LoadOnCall": false,
+    "Discardable": false,
+    "Global": false,
+    "Reserved_1": false
+  },
+  "reserved": 0,
+  "ink_effect_raw": 268435456,
+  "ink_effect": 0,
+  "ink_effect_name": "None",
+  "transparent": true,
+  "antialias": false,
+  "ink_effect_param": 0,
+  "name": "List",
+  "properties": {
+    "version": 0,
+    "flags_raw": 66001,
+    "flags": {
+      "DisplayInFront": true,
+      "Background": false,
+      "Backsave": false,
+      "RunBeforeFadeIn": false,
+      "Movements": true,
+      "Animations": false,
+      "TabStop": true,
+      "WindowProc": true,
+      "Values": true,
+      "Sprites": false,
+      "InternalBacksave": false,
+      "ScrollingIndependent": false,
+      "QuickDisplay": false,
+      "NeverKill": false,
+      "NeverSleep": false,
+      "ManualSleep": false,
+      "Text": true,
+      "DoNotCreateAtStart": false,
+      "FakeSprite": false,
+      "FakeCollisions": false
+    },
+    "new_flags_raw": 12,
+    "new_flags": {
+      "DoNotSaveBackground": false,
+      "SolidBackground": false,
+      "CollisionBox": true,
+      "VisibleAtStart": true,
+      "ObstacleSolid": false,
+      "ObstaclePlatform": false,
+      "AutomaticRotation": false
+    },
+    "preferences_raw": 34,
+    "preferences": {
+      "Backsave": false,
+      "ScrollingIndependent": true,
+      "QuickDisplay": false,
+      "Sleep": false,
+      "LoadOnCall": false,
+      "Global": true,
+      "BackEffects": false,
+      "Kill": false,
+      "InkEffects": false,
+      "Transitions": false,
+      "FineCollisions": false,
+      "AppletProblems": false
+    },
+    "qualifiers": [],
+    "identifier": 1280529456,
+    "back_color": [
+      255,
+      255,
+      255
+    ],
+    "back_color_hex": "#ffffff",
+    "movements": [
+      {
+        "player": 0,
+        "type": 0,
+        "type_name": "Static",
+        "moving_at_start": true,
+        "direction_at_start": 0,
+        "params": {}
+      }
+    ],
+    "extension": {
+      "extension_name": "kclist",
+      "version": 1,
+      "id": 32967504,
+      "private": 0,
+      "max_size": 0,
+      "data_size": 795,
+      "data_sha256": "d991ace31a52d97c5b351dfafae89c1a30631d2cd329d8a1df9b1113470758f0",
+      "decoded": {
+        "kind": "kclist",
+        "width": 128,
+        "height": 128,
+        "font": {
+          "height": -13,
+          "width": 0,
+          "escapement": 0,
+          "orientation": 0,
+          "weight": 400,
+          "bold": false,
+          "point_size": 10,
+          "italic": false,
+          "underline": false,
+          "strike_out": false,
+          "char_set": 1,
+          "out_precision": 0,
+          "clip_precision": 0,
+          "quality": 0,
+          "pitch_and_family": 2,
+          "face_name": "Arial"
+        },
+        "font_color": [
+          0,
+          0,
+          0
+        ],
+        "font_color_hex": "#000000",
+        "back_color": [
+          255,
+          255,
+          255
+        ],
+        "back_color_hex": "#ffffff",
+        "flags_raw": 74,
+        "flags": {
+          "FreeFlag": false,
+          "VerticalScrollbar": true,
+          "Sort": false,
+          "Border": true,
+          "HideOnStart": false,
+          "SystemColor": false,
+          "3DLook": true,
+          "ScrollToNewline": false
+        },
+        "one_based_index": true,
+        "lines": [
+          "DUNGEON",
+          "BY CACTUS & MR. PODUNKIAN",
+          "Z TO JUMP",
+          "THE KING HAS BEEN MURDERED!",
+          "THE BLOODIED DAGGER...",
+          "AND THE MURDERER'S ESCAPE!",
+          "HOT ON HIS TRAIL...",
+          "NO PUSSYFOOTING",
+          "WHERE FALLEN HEROES LAY",
+          "GO FORTH WITH UNRELENTING BRAVERY...",
+          "...AND YE SHALL BE REWARDED!",
+          "A LONG AND WINDING JOURNEY PART I",
+          "A LONG AND WINDING JOURNEY PART II",
+          "THE PERILS OF SELF DOUBT...",
+          "...IT WASN'T...",
+          "...ME...",
+          "...IT WAS...",
+          "RETURNING TO THE KING'S CASTLE...",
+          "A PIECE OF CAKE",
+          "A COWARD'S REWARD...",
+          "THE GREAT BAT TANGO",
+          "A LEAP OF FAITH",
+          "PUSSY!",
+          "TO THE KING'S CHAMBERS...",
+          "RETRACING YOUR STEPS",
+          "FORBIDDEN GROUNDS",
+          "THE MURDER",
+          "THE SUICIDE",
+          "THE FINAL DECISION",
+          ""
+        ],
+        "consumed_bytes": 793,
+        "total_bytes": 795
+      }
+    }
+  },
+  "chunks": [
+    {
+      "id": 17476,
+      "hex_id": "0x4444",
+      "name": "OBJINFOHEADER",
+      "flags": 1,
+      "size": 16,
+      "decoded": true,
+      "sha256": "3024c6857ecc5d449756ed4e82fbd1efbc8e937975ae968ae7769540cf6a2f8b"
+    },
+    {
+      "id": 17477,
+      "hex_id": "0x4445",
+      "name": "OBJINFONAME",
+      "flags": 0,
+      "size": 5,
+      "decoded": true,
+      "sha256": "d08426afd3cb0a09b91fc6b78b88df6ad9a9086f675f5581c163fb4bc2ac8078"
+    },
+    {
+      "id": 17478,
+      "hex_id": "0x4446",
+      "name": "OBJECTSCOMMON",
+      "flags": 1,
+      "size": 931,
+      "decoded": true,
+      "sha256": "6397b31dc716edb61baba403c2207a234c230da3ed999e5ade4614fba3d03c16"
+    },
+    {
+      "id": 32639,
+      "hex_id": "0x7f7f",
+      "name": "LAST",
+      "flags": 0,
+      "size": 0,
+      "decoded": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

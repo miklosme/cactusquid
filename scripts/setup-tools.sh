@@ -2,6 +2,7 @@
 # Fetch and build the decompiler toolchain into .tools/ (git-ignored).
 #   - OpenGMK gm8decompiler (Rust, GM 8.0/8.1)  https://github.com/OpenGMK/OpenGMK
 #   - GMDecompiler (Java, GM 6.x/7.0 -> .gm6/.gmk) https://github.com/ButterscotchRunner/GMDecompilerDecompiled
+#   - Anaconda/mmfparser & CTFAK 2.0 (read-only MMF2 format references)
 #   - a private Rust toolchain (rustup, 1.77 as pinned by OpenGMK) and Temurin JDK 21
 # Re-running is safe; finished steps are skipped.
 set -euo pipefail
@@ -13,6 +14,8 @@ cd -- "$TOOLS"
 
 OPENGMK_REV=f65189f4c834c1d5a8b96d899b01eb8b723af211
 GMDEC_REV=92a646dd22123d8472645ff0d7073b8684b27b4d
+ANACONDA_REV=9b00bb4227cc3ddd6f7baefe06120368bd7226e9
+CTFAK_REV=f38ba7951f5fa9d714dc5d97772882ea6aa61717
 
 export RUSTUP_HOME=$TOOLS/rustup CARGO_HOME=$TOOLS/cargo
 export PATH=$CARGO_HOME/bin:$PATH
@@ -59,5 +62,17 @@ if [[ ! -f lgm-validate/LgmValidate.class ]]; then
   mkdir -p lgm-validate
   jdk/bin/javac -nowarn -d lgm-validate -cp lateralgm/lateralgm.jar "$ROOT/scripts/java/LgmValidate.java"
 fi
+
+# MMF2 format references (read-only; never executed)
+# Note: matpow2/anaconda is no longer public on GitHub; fnmwolf/Anaconda is the active mirror/fork.
+if [[ ! -d anaconda ]]; then
+  git clone https://github.com/fnmwolf/Anaconda.git anaconda
+fi
+git -C anaconda checkout -q $ANACONDA_REV
+
+if [[ ! -d CTFAK2.0 ]]; then
+  git clone https://github.com/CTFAK/CTFAK2.0.git CTFAK2.0
+fi
+git -C CTFAK2.0 checkout -q $CTFAK_REV
 
 print "tools ready in $TOOLS"

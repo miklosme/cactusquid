@@ -1,0 +1,43 @@
+// Event sheet for frame: Frame 2
+
+Event #1
+  + Game: StartOfFrame
+      Speaker: PlayLoopingChannelSample("music_0" (handle=7), 32, 0)
+      Speaker: SetChannelVolume(32, 100)
+      Window Control: SetWindowWidth(640 + (GetWindowWidth(Window Control) - GetClientWidth(Window Control)))
+      Window Control: SetWindowHeight(480 + (GetWindowHeight(Window Control) - GetClientHeight(Window Control)))
+
+Event #2
+  + Keyboard: KeyPressed(Key(Return))
+      Game: NextFrame
+
+Event #3
+  + Keyboard: KeyPressed(Key(Escape))
+      Game: EndApplication
+
+Event #4
+  + Active: CompareAlterableValue(Alterable Value A, = 0)
+      Speaker: PlayChannelSample("gameover_0" (handle=4), 1)
+      Speaker: PlayChannelSample("die" (handle=3), 3)
+      Active: SetAlterableValue(Alterable Value B, Random(300) + 50)
+
+Event #5
+  + Active: CompareAlterableValue(Alterable Value A, < 25)
+      Active: Show
+
+Event #6
+  + Active: CompareAlterableValue(Alterable Value A, < 25)
+      Active: Show
+
+Event #7
+  + Active: CompareAlterableValue(Alterable Value A, >= 25)
+      Active: Hide
+
+Event #8
+  + System: Always
+      Active: SetDirection(Dir[ALL])
+      Active: AddToAlterable(Alterable Value A, 1)
+
+Event #9
+  + Active: CompareAlterableValue(Alterable Value A, >= Alterable Value B(Active))
+      Active: SetAlterableValue(Alterable Value A, 0)

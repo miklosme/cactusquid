@@ -1,0 +1,548 @@
+[
+  {
+    "handle": 0,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/000_unnamed.json"
+  },
+  {
+    "handle": 1,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/001_unnamed.json"
+  },
+  {
+    "handle": 2,
+    "name": "Text Blitter",
+    "object_type": 36,
+    "object_type_name": "txtblt",
+    "file": "objects/002_Text_Blitter.json"
+  },
+  {
+    "handle": 3,
+    "name": "Text Blitter 2",
+    "object_type": 36,
+    "object_type_name": "txtblt",
+    "file": "objects/003_Text_Blitter_2.json"
+  },
+  {
+    "handle": 4,
+    "name": "Active",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/004_Active.json"
+  },
+  {
+    "handle": 5,
+    "name": "Window Control",
+    "object_type": 39,
+    "object_type_name": "kcwctrl",
+    "file": "objects/005_Window_Control.json"
+  },
+  {
+    "handle": 6,
+    "name": "Active",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/006_Active.json"
+  },
+  {
+    "handle": 7,
+    "name": "String",
+    "object_type": 3,
+    "object_type_name": "Text",
+    "file": "objects/007_String.json"
+  },
+  {
+    "handle": 8,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/008_unnamed.json"
+  },
+  {
+    "handle": 9,
+    "name": "Active 2",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/009_Active_2.json"
+  },
+  {
+    "handle": 10,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/010_unnamed.json"
+  },
+  {
+    "handle": 11,
+    "name": "Active 3",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/011_Active_3.json"
+  },
+  {
+    "handle": 12,
+    "name": "",
+    "object_type": 0,
+    "object_type_name": "QuickBackdrop",
+    "file": "objects/012_unnamed.json"
+  },
+  {
+    "handle": 13,
+    "name": "Active 4",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/013_Active_4.json"
+  },
+  {
+    "handle": 14,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/014_unnamed.json"
+  },
+  {
+    "handle": 15,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/015_unnamed.json"
+  },
+  {
+    "handle": 16,
+    "name": "Layer object",
+    "object_type": 35,
+    "object_type_name": "Layer",
+    "file": "objects/016_Layer_object.json"
+  },
+  {
+    "handle": 17,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/017_unnamed.json"
+  },
+  {
+    "handle": 18,
+    "name": "Active 5",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/018_Active_5.json"
+  },
+  {
+    "handle": 19,
+    "name": "Text Blitter",
+    "object_type": 36,
+    "object_type_name": "txtblt",
+    "file": "objects/019_Text_Blitter.json"
+  },
+  {
+    "handle": 20,
+    "name": "Active 8",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/020_Active_8.json"
+  },
+  {
+    "handle": 21,
+    "name": "",
+    "object_type": 0,
+    "object_type_name": "QuickBackdrop",
+    "file": "objects/021_unnamed.json"
+  },
+  {
+    "handle": 22,
+    "name": "List",
+    "object_type": 37,
+    "object_type_name": "kclist",
+    "file": "objects/022_List.json"
+  },
+  {
+    "handle": 23,
+    "name": "Active 9",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/023_Active_9.json"
+  },
+  {
+    "handle": 24,
+    "name": "Counter",
+    "object_type": 7,
+    "object_type_name": "Counter",
+    "file": "objects/024_Counter.json"
+  },
+  {
+    "handle": 25,
+    "name": "String Parser",
+    "object_type": 38,
+    "object_type_name": "parser",
+    "file": "objects/025_String_Parser.json"
+  },
+  {
+    "handle": 26,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/026_unnamed.json"
+  },
+  {
+    "handle": 27,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/027_unnamed.json"
+  },
+  {
+    "handle": 28,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/028_unnamed.json"
+  },
+  {
+    "handle": 29,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/029_unnamed.json"
+  },
+  {
+    "handle": 30,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/030_unnamed.json"
+  },
+  {
+    "handle": 31,
+    "name": "Active 10",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/031_Active_10.json"
+  },
+  {
+    "handle": 32,
+    "name": "Active 6",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/032_Active_6.json"
+  },
+  {
+    "handle": 33,
+    "name": "Active 7",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/033_Active_7.json"
+  },
+  {
+    "handle": 34,
+    "name": "Active 11",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/034_Active_11.json"
+  },
+  {
+    "handle": 35,
+    "name": "Active 12",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/035_Active_12.json"
+  },
+  {
+    "handle": 36,
+    "name": "Active 13",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/036_Active_13.json"
+  },
+  {
+    "handle": 37,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/037_unnamed.json"
+  },
+  {
+    "handle": 38,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/038_unnamed.json"
+  },
+  {
+    "handle": 39,
+    "name": "Active 14",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/039_Active_14.json"
+  },
+  {
+    "handle": 40,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/040_unnamed.json"
+  },
+  {
+    "handle": 41,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/041_unnamed.json"
+  },
+  {
+    "handle": 42,
+    "name": "Active 15",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/042_Active_15.json"
+  },
+  {
+    "handle": 43,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/043_unnamed.json"
+  },
+  {
+    "handle": 44,
+    "name": "Active 16",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/044_Active_16.json"
+  },
+  {
+    "handle": 45,
+    "name": "Active 17",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/045_Active_17.json"
+  },
+  {
+    "handle": 46,
+    "name": "Active 18",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/046_Active_18.json"
+  },
+  {
+    "handle": 47,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/047_unnamed.json"
+  },
+  {
+    "handle": 48,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/048_unnamed.json"
+  },
+  {
+    "handle": 49,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/049_unnamed.json"
+  },
+  {
+    "handle": 50,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/050_unnamed.json"
+  },
+  {
+    "handle": 51,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/051_unnamed.json"
+  },
+  {
+    "handle": 52,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/052_unnamed.json"
+  },
+  {
+    "handle": 53,
+    "name": "Active 19",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/053_Active_19.json"
+  },
+  {
+    "handle": 54,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/054_unnamed.json"
+  },
+  {
+    "handle": 55,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/055_unnamed.json"
+  },
+  {
+    "handle": 56,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/056_unnamed.json"
+  },
+  {
+    "handle": 57,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/057_unnamed.json"
+  },
+  {
+    "handle": 58,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/058_unnamed.json"
+  },
+  {
+    "handle": 59,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/059_unnamed.json"
+  },
+  {
+    "handle": 60,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/060_unnamed.json"
+  },
+  {
+    "handle": 61,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/061_unnamed.json"
+  },
+  {
+    "handle": 62,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/062_unnamed.json"
+  },
+  {
+    "handle": 63,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/063_unnamed.json"
+  },
+  {
+    "handle": 64,
+    "name": "Active 20",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/064_Active_20.json"
+  },
+  {
+    "handle": 65,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/065_unnamed.json"
+  },
+  {
+    "handle": 66,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/066_unnamed.json"
+  },
+  {
+    "handle": 67,
+    "name": "Active 21",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/067_Active_21.json"
+  },
+  {
+    "handle": 68,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/068_unnamed.json"
+  },
+  {
+    "handle": 69,
+    "name": "Counter 2",
+    "object_type": 7,
+    "object_type_name": "Counter",
+    "file": "objects/069_Counter_2.json"
+  },
+  {
+    "handle": 70,
+    "name": "Active 22",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/070_Active_22.json"
+  },
+  {
+    "handle": 71,
+    "name": "List 2",
+    "object_type": 37,
+    "object_type_name": "kclist",
+    "file": "objects/071_List_2.json"
+  },
+  {
+    "handle": 72,
+    "name": "List 3",
+    "object_type": 37,
+    "object_type_name": "kclist",
+    "file": "objects/072_List_3.json"
+  },
+  {
+    "handle": 73,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/073_unnamed.json"
+  },
+  {
+    "handle": 74,
+    "name": "Text Blitter 2",
+    "object_type": 36,
+    "object_type_name": "txtblt",
+    "file": "objects/074_Text_Blitter_2.json"
+  },
+  {
+    "handle": 75,
+    "name": "",
+    "object_type": 1,
+    "object_type_name": "Backdrop",
+    "file": "objects/075_unnamed.json"
+  },
+  {
+    "handle": 76,
+    "name": "Text Blitter",
+    "object_type": 36,
+    "object_type_name": "txtblt",
+    "file": "objects/076_Text_Blitter.json"
+  },
+  {
+    "handle": 77,
+    "name": "Active",
+    "object_type": 2,
+    "object_type_name": "Active",
+    "file": "objects/077_Active.json"
+  }
+]

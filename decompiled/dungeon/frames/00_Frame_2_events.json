@@ -1,0 +1,1567 @@
+{
+  "max_objects": 500,
+  "max_object_info": 5,
+  "number_of_players": 1,
+  "number_of_conditions": [
+    7,
+    13,
+    24,
+    6,
+    11,
+    10,
+    27,
+    0,
+    0,
+    82,
+    0,
+    84,
+    0,
+    0,
+    82,
+    0,
+    85
+  ],
+  "qualifiers": [],
+  "event_groups": [
+    {
+      "flags_raw": 128,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": true,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 1,
+      "undo": 0,
+      "conditions": [
+        {
+          "object_type": -3,
+          "object_type_name": "Game",
+          "num": -1,
+          "name": "StartOfFrame",
+          "object_info": 0,
+          "object_name": "Game",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32768,
+          "parameters": []
+        }
+      ],
+      "actions": [
+        {
+          "object_type": -2,
+          "object_type_name": "Speaker",
+          "num": 12,
+          "name": "PlayLoopingChannelSample",
+          "object_info": 0,
+          "object_name": "Speaker",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 6,
+              "code_name": "SAMPLE",
+              "handle": 7,
+              "flags_raw": 0,
+              "flags": {
+                "Uninterruptible": false,
+                "Bad": false,
+                "IPhoneAudioPlayer": false,
+                "IPhoneOpenAL": false
+              },
+              "name": "music_0"
+            },
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 32
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "32"
+            },
+            {
+              "code": 27,
+              "code_name": "SAMLOOP",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 0
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "0"
+            }
+          ]
+        },
+        {
+          "object_type": -2,
+          "object_type_name": "Speaker",
+          "num": 17,
+          "name": "SetChannelVolume",
+          "object_info": 0,
+          "object_name": "Speaker",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 32
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "32"
+            },
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 100
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "100"
+            }
+          ]
+        },
+        {
+          "object_type": 39,
+          "object_type_name": "kcwctrl",
+          "num": 83,
+          "name": "SetWindowWidth",
+          "object_info": 5,
+          "object_name": "Window Control",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 640
+                },
+                {
+                  "object_type": 0,
+                  "num": 2,
+                  "name": "Plus"
+                },
+                {
+                  "object_type": -1,
+                  "num": -1,
+                  "name": "Parenthesis"
+                },
+                {
+                  "object_type": 39,
+                  "num": 82,
+                  "name": "GetWindowWidth",
+                  "object_info": 5,
+                  "object_info_list": 0,
+                  "object_name": "Window Control"
+                },
+                {
+                  "object_type": 0,
+                  "num": 4,
+                  "name": "Minus"
+                },
+                {
+                  "object_type": 39,
+                  "num": 87,
+                  "name": "GetClientWidth",
+                  "object_info": 5,
+                  "object_info_list": 0,
+                  "object_name": "Window Control"
+                },
+                {
+                  "object_type": -1,
+                  "num": -2,
+                  "name": "EndParenthesis"
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "640 + (GetWindowWidth(Window Control) - GetClientWidth(Window Control))"
+            }
+          ]
+        },
+        {
+          "object_type": 39,
+          "object_type_name": "kcwctrl",
+          "num": 84,
+          "name": "SetWindowHeight",
+          "object_info": 5,
+          "object_name": "Window Control",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 480
+                },
+                {
+                  "object_type": 0,
+                  "num": 2,
+                  "name": "Plus"
+                },
+                {
+                  "object_type": -1,
+                  "num": -1,
+                  "name": "Parenthesis"
+                },
+                {
+                  "object_type": 39,
+                  "num": 83,
+                  "name": "GetWindowHeight",
+                  "object_info": 5,
+                  "object_info_list": 0,
+                  "object_name": "Window Control"
+                },
+                {
+                  "object_type": 0,
+                  "num": 4,
+                  "name": "Minus"
+                },
+                {
+                  "object_type": 39,
+                  "num": 88,
+                  "name": "GetClientHeight",
+                  "object_info": 5,
+                  "object_info_list": 0,
+                  "object_name": "Window Control"
+                },
+                {
+                  "object_type": -1,
+                  "num": -2,
+                  "name": "EndParenthesis"
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "480 + (GetWindowHeight(Window Control) - GetClientHeight(Window Control))"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "flags_raw": 0,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": false,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 2,
+      "undo": 1,
+      "conditions": [
+        {
+          "object_type": -6,
+          "object_type_name": "Keyboard",
+          "num": -1,
+          "name": "KeyPressed",
+          "object_info": 0,
+          "object_name": "Keyboard",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32767,
+          "parameters": [
+            {
+              "code": 14,
+              "code_name": "KEY",
+              "key": 13,
+              "key_name": "Return"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "object_type": -3,
+          "object_type_name": "Game",
+          "num": 0,
+          "name": "NextFrame",
+          "object_info": 0,
+          "object_name": "Game",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "flags_raw": 0,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": false,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 3,
+      "undo": 2,
+      "conditions": [
+        {
+          "object_type": -6,
+          "object_type_name": "Keyboard",
+          "num": -1,
+          "name": "KeyPressed",
+          "object_info": 0,
+          "object_name": "Keyboard",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32766,
+          "parameters": [
+            {
+              "code": 14,
+              "code_name": "KEY",
+              "key": 27,
+              "key_name": "Escape"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "object_type": -3,
+          "object_type_name": "Game",
+          "num": 4,
+          "name": "EndApplication",
+          "object_info": 0,
+          "object_name": "Game",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "flags_raw": 128,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": true,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 4,
+      "undo": 3,
+      "conditions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": -27,
+          "name": "CompareAlterableValue",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32765,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 0,
+              "label": "Alterable Value A"
+            },
+            {
+              "code": 23,
+              "code_name": "COMPARISON",
+              "comparison": 0,
+              "comparison_op": "=",
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 0
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "0"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "object_type": -2,
+          "object_type_name": "Speaker",
+          "num": 11,
+          "name": "PlayChannelSample",
+          "object_info": 0,
+          "object_name": "Speaker",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 6,
+              "code_name": "SAMPLE",
+              "handle": 4,
+              "flags_raw": 0,
+              "flags": {
+                "Uninterruptible": false,
+                "Bad": false,
+                "IPhoneAudioPlayer": false,
+                "IPhoneOpenAL": false
+              },
+              "name": "gameover_0"
+            },
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 1
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "1"
+            }
+          ]
+        },
+        {
+          "object_type": -2,
+          "object_type_name": "Speaker",
+          "num": 11,
+          "name": "PlayChannelSample",
+          "object_info": 0,
+          "object_name": "Speaker",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 6,
+              "code_name": "SAMPLE",
+              "handle": 3,
+              "flags_raw": 0,
+              "flags": {
+                "Uninterruptible": false,
+                "Bad": false,
+                "IPhoneAudioPlayer": false,
+                "IPhoneOpenAL": false
+              },
+              "name": "die"
+            },
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 3
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "3"
+            }
+          ]
+        },
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": 31,
+          "name": "SetAlterableValue",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 1,
+              "label": "Alterable Value B"
+            },
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 1,
+                  "name": "Random"
+                },
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 300
+                },
+                {
+                  "object_type": -1,
+                  "num": -2,
+                  "name": "EndParenthesis"
+                },
+                {
+                  "object_type": 0,
+                  "num": 2,
+                  "name": "Plus"
+                },
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 50
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "Random(300) + 50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "flags_raw": 0,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": false,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 5,
+      "undo": 4,
+      "conditions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": -27,
+          "name": "CompareAlterableValue",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32764,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 0,
+              "label": "Alterable Value A"
+            },
+            {
+              "code": 23,
+              "code_name": "COMPARISON",
+              "comparison": 3,
+              "comparison_op": "<",
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 25
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "25"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": 27,
+          "name": "Show",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "flags_raw": 0,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": false,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 6,
+      "undo": 5,
+      "conditions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": -27,
+          "name": "CompareAlterableValue",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32763,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 0,
+              "label": "Alterable Value A"
+            },
+            {
+              "code": 23,
+              "code_name": "COMPARISON",
+              "comparison": 3,
+              "comparison_op": "<",
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 25
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "25"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": 27,
+          "name": "Show",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "flags_raw": 0,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": false,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 7,
+      "undo": 6,
+      "conditions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": -27,
+          "name": "CompareAlterableValue",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32762,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 0,
+              "label": "Alterable Value A"
+            },
+            {
+              "code": 23,
+              "code_name": "COMPARISON",
+              "comparison": 4,
+              "comparison_op": ">=",
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 25
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "25"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": 26,
+          "name": "Hide",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "flags_raw": 0,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": false,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 8,
+      "undo": 7,
+      "conditions": [
+        {
+          "object_type": -1,
+          "object_type_name": "System",
+          "num": -1,
+          "name": "Always",
+          "object_info": 0,
+          "object_name": "System",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32761,
+          "parameters": []
+        }
+      ],
+      "actions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": 23,
+          "name": "SetDirection",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 29,
+              "code_name": "NEWDIRECTION",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": 32,
+          "name": "AddToAlterable",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 0,
+              "label": "Alterable Value A"
+            },
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 1
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "flags_raw": 0,
+      "flags": {
+        "Once": false,
+        "NotAlways": false,
+        "Repeat": false,
+        "NoMore": false,
+        "Shuffle": false,
+        "EditorMark": false,
+        "UndoMark": false,
+        "ComplexGroup": false,
+        "Breakpoint": false,
+        "AlwaysClean": false,
+        "OrInGroup": false,
+        "StopInGroup": false,
+        "OrLogical": false,
+        "Grouped": false,
+        "Inactive": false,
+        "NoGood": false
+      },
+      "is_restricted": 0,
+      "restrict_cpt": 0,
+      "identifier": 9,
+      "undo": 8,
+      "conditions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": -27,
+          "name": "CompareAlterableValue",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 32,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": true,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "identifier": -32760,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 0,
+              "label": "Alterable Value A"
+            },
+            {
+              "code": 23,
+              "code_name": "COMPARISON",
+              "comparison": 4,
+              "comparison_op": ">=",
+              "tokens": [
+                {
+                  "object_type": 2,
+                  "num": 16,
+                  "name": "AlterableValue",
+                  "object_info": 4,
+                  "object_info_list": 0,
+                  "object_name": "Active",
+                  "index": 1
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "Alterable Value B(Active)"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "object_type": 2,
+          "object_type_name": "Active",
+          "num": 31,
+          "name": "SetAlterableValue",
+          "object_info": 4,
+          "object_name": "Active",
+          "object_info_list": 0,
+          "is_qualifier": false,
+          "flags_raw": 0,
+          "flags": {
+            "Repeat": false,
+            "Done": false,
+            "Default": false,
+            "DoneBeforeFadeIn": false,
+            "NotDoneInStart": false,
+            "Always": false,
+            "Bad": false,
+            "BadObject": false
+          },
+          "other_flags_raw": 0,
+          "other_flags": {
+            "Not": false,
+            "Notable": false,
+            "Monitorable": false,
+            "ToDelete": false,
+            "NewSound": false
+          },
+          "def_type": 0,
+          "parameters": [
+            {
+              "code": 50,
+              "code_name": "ALTERABLEVALUE",
+              "value": 0,
+              "label": "Alterable Value A"
+            },
+            {
+              "code": 22,
+              "code_name": "EXPRESSION",
+              "comparison": 0,
+              "tokens": [
+                {
+                  "object_type": -1,
+                  "num": 0,
+                  "name": "Long",
+                  "value": 0
+                },
+                {
+                  "object_type": 0,
+                  "num": 0,
+                  "name": "End"
+                }
+              ],
+              "text": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

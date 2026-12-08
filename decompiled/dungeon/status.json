@@ -2,9 +2,9 @@
  {
   "exe": "Dungeon v2.exe",
   "engine": "mmf",
-  "detail": "Clickteam Multimedia Fusion / The Games Factory runtime (PAME/mmfs2 signatures)",
-  "tool": "",
-  "status": "not-GM",
-  "notes": "Clickteam Fusion game, left alone; CTFAK 2.0 (github.com/CTFAK/CTFAK2.0, .NET) is the usual tool if a decompile is wanted"
+  "detail": "Clickteam Multimedia Fusion 2 (PAME, runtime 0x0302, build 249)",
+  "tool": "mmf2dump.py",
+  "status": "ok",
+  "notes": "all chunks decoded; see NOTES.md"
  }
 ]

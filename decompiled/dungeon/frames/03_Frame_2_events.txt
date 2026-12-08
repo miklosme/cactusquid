@@ -1,0 +1,28 @@
+// Event sheet for frame: Frame 2
+
+Event #1
+  + Keyboard: KeyPressed(Key(Return))
+      Game: NextFrame
+
+Event #2
+  + System: Always
+      Active: SetDirection(Dir[ALL])
+      Active: AddToAlterable(Alterable Value A, 1)
+
+Event #3
+  + Game: StartOfFrame
+      Speaker: PlayChannelSample("gameover_0" (handle=4), 1)
+      Speaker: PlayChannelSample("die" (handle=3), 3)
+      Speaker: SetChannelVolume(32, 100)
+
+Event #4
+  + Active: CompareAlterableValue(Alterable Value A, >= 25)
+      Active: Destroy
+
+Event #5
+  + Game: StartOfFrame
+      Speaker: PlayLoopingChannelSample("music_1" (handle=5), 32, 0)
+
+Event #6
+  + Keyboard: KeyPressed(Key(Escape))
+      Game: EndApplication

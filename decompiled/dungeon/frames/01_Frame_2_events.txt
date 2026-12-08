@@ -1,0 +1,20 @@
+// Event sheet for frame: Frame 2
+
+Event #1
+  + Keyboard: KeyPressed(Key(Return))
+      Game: NextFrame
+
+Event #2
+  + Active: CompareAlterableValue(Alterable Value A, = 0)
+      Speaker: PlayChannelSample("gameover_0" (handle=4), 1)
+      Speaker: PlayChannelSample("die" (handle=3), 3)
+      Active: SetAlterableValue(Alterable Value B, Random(300) + 50)
+
+Event #3
+  + Active: CompareAlterableValue(Alterable Value A, >= 25)
+      Game: NextFrame
+
+Event #4
+  + System: Always
+      Active: SetDirection(Dir[ALL])
+      Active: AddToAlterable(Alterable Value A, 1)
