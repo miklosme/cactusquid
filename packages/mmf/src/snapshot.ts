@@ -1,3 +1,4 @@
+import type { ChannelState } from "./audio.ts";
 import type {
   ActiveRuntimeState,
   CounterRuntimeState,
@@ -17,9 +18,7 @@ export interface EventEngineSnapshot {
 }
 
 export interface InstanceSnapshot {
-  /** Direct reference used for fast same-frame restore. */
-  ref: MmfInstance;
-  /** Index in the frame's initial creation list for cross-frame restore. */
+  /** Index in the frame's initial creation list for same- and cross-frame restore. */
   creationIndex: number;
   layerIndex: number;
   x: number;
@@ -53,6 +52,7 @@ export interface MmfRuntimeSnapshot {
   backgroundColor: [number, number, number];
   cameraX: number;
   cameraY: number;
+  frameStartInstanceId: number;
   nextInstanceId: number;
   frameSteps: number;
   keysDown: number[];
@@ -64,11 +64,13 @@ export interface MmfRuntimeSnapshot {
   /** Creation indices of all live instances (including backdrops) to detect destruction. */
   liveCount: number;
   eventEngine: EventEngineSnapshot;
+  touchedAudioChannels: number[];
+  audioChannels: [number, ChannelState][];
+  audioPortState?: unknown;
 }
 
 export function captureInstanceSnapshot(inst: MmfInstance, creationIndex: number): InstanceSnapshot {
   return {
-    ref: inst,
     creationIndex,
     layerIndex: inst.layerIndex,
     x: inst.x,
@@ -98,9 +100,11 @@ export function restoreInstanceSnapshot(inst: MmfInstance, snap: InstanceSnapsho
   inst.visible = snap.visible;
   inst.destroyed = snap.destroyed;
 
+  inst.alterableValues.length = snap.alterableValues.length;
   for (let i = 0; i < snap.alterableValues.length; i++) {
     inst.alterableValues[i] = snap.alterableValues[i]!;
   }
+  inst.flags.length = snap.flags.length;
   for (let i = 0; i < snap.flags.length; i++) {
     inst.flags[i] = snap.flags[i]!;
   }

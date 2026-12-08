@@ -690,12 +690,21 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
     expect(rt.frame).toBe(2);
 
     // Immediately upon entering Frame 2 (before stepping again):
+    // Capture vaud intro -> Room 1 (v_209.png) shows the finished Room 1 on the very first frame:
+    // blue title bar with "DUNGEON", Layer 0 hidden, player already visible falling at (62, 47)
+    // (white sprite covering (62, 30..31)), and green #009300/#007500 sky on either side in the shaft.
     const first = rt.screenshot();
     expect(rt.getInstances(OI_TITLE_BLITTER)[0]!.txtblt!.text).toBe("DUNGEON");
     expect(rt.getLayers()[0]!.visible).toBe(false);
-    expect(rt.objects(OI_PLAYER_HITBOX)[0]!.x).toBe(62);
-    expect(pixelAt(first, 62, 30)).toEqual([0, 147, 0]);
-    expect(pixelAt(first, 62, 31)).toEqual([0, 117, 0]);
+    expect(rt.objects(OI_PLAYER_HITBOX)[0]).toEqual({ x: 62, y: 47 });
+    expect(pixelAt(first, 0, 0)).toEqual([0, 0, 255]);
+    expect(pixelAt(first, 0, 1)).toEqual([0, 0, 225]);
+    expect(pixelAt(first, 62, 30)).toEqual([255, 255, 255]);
+    expect(pixelAt(first, 62, 31)).toEqual([225, 225, 225]);
+    expect(pixelAt(first, 40, 30)).toEqual([0, 147, 0]);
+    expect(pixelAt(first, 40, 31)).toEqual([0, 117, 0]);
+    expect(pixelAt(first, 80, 30)).toEqual([0, 147, 0]);
+    expect(pixelAt(first, 80, 31)).toEqual([0, 117, 0]);
 
     // Compare against the next step: only the falling player, scrolling lava, and torches change (< 5000 px).
     const firstCopy = first.data.slice();

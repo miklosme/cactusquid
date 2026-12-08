@@ -7,6 +7,8 @@ export interface MmfAudioPort {
   playChannelSample(handle: number, channel: number, loops: number): void;
   setChannelVolume(channel: number, volume: number): void;
   stopAll(): void;
+  saveState?(): unknown;
+  loadState?(state: unknown): void;
 }
 
 /**
@@ -73,6 +75,26 @@ export class RecordingAudioPort implements MmfAudioPort {
     for (const ch of this.channels.values()) {
       ch.handle = null;
       ch.loops = 0;
+    }
+  }
+
+  saveState(): { calls: AudioCall[]; channels: [number, ChannelState][] } {
+    return {
+      calls: this.calls.map((c) => ({ ...c })),
+      channels: [...this.channels.entries()].map(([ch, s]) => [ch, { ...s }]),
+    };
+  }
+
+  loadState(state: unknown): void {
+    const snap = state as { calls: AudioCall[]; channels: [number, ChannelState][] } | undefined;
+    if (!snap) return;
+    this.calls.length = 0;
+    for (const c of snap.calls) {
+      this.calls.push({ ...c });
+    }
+    this.channels.clear();
+    for (const [ch, s] of snap.channels) {
+      this.channels.set(ch, { ...s });
     }
   }
 }

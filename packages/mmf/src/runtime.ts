@@ -1,4 +1,4 @@
-import { silentMmfAudio, type MmfAudioPort } from "./audio.ts";
+import { silentMmfAudio, type ChannelState, type MmfAudioPort } from "./audio.ts";
 import { MaskCache } from "./collision.ts";
 import { EventEngine, supportsAction, supportsCondition, type EventHost } from "./events.ts";
 import { supportsExpressionToken } from "./expressions.ts";
@@ -82,6 +82,7 @@ export class MmfRuntime {
   private allInstances: MmfInstance[] = [];
   private instancesByOi = new Map<number, MmfInstance[]>();
   private eventEngine!: EventEngine;
+  private frameStartInstanceId = 1;
   private nextInstanceId = 1;
   private frameSteps = 0;
 
@@ -90,6 +91,7 @@ export class MmfRuntime {
   private keysPressed: Set<number> | null = null;
   private pendingTransition: PendingTransition = { kind: "none" };
   private readonly touchedAudioChannels = new Set<number>();
+  private readonly audioChannels = new Map<number, ChannelState>();
 
   constructor(game: MmfGameData, options: MmfRuntimeOptions = {}) {
     this.game = game;
@@ -150,11 +152,12 @@ export class MmfRuntime {
   private loadFrame(index: number): void {
     if (index < 0 || index >= this.game.frames.length) {
       this.ended = true;
-      this.audio.stopAll();
+      this.stopAllAudio();
       return;
     }
 
     this.frameIndex = index;
+    this.frameStartInstanceId = this.nextInstanceId;
     const frameData = this.game.frames[index]!;
     this.currentFrame = frameData;
     this.backgroundColor = [
@@ -244,11 +247,10 @@ export class MmfRuntime {
         this.backgroundColor = [r & 0xff, g & 0xff, b & 0xff];
       },
       playChannelSample: (handle, channel, loops) => {
-        this.audio.playChannelSample(handle, channel, loops);
+        this.playAudioSample(handle, channel, loops);
       },
       setChannelVolume: (channel, volume) => {
-        this.touchedAudioChannels.add(channel);
-        this.audio.setChannelVolume(channel, volume);
+        this.setAudioChannelVolume(channel, volume);
       },
       getWindowWidth: () => this.windowWidth,
       getWindowHeight: () => this.windowHeight,
@@ -339,14 +341,14 @@ export class MmfRuntime {
       if (trans.kind === "none") break;
       if (trans.kind === "endApp") {
         this.ended = true;
-        this.audio.stopAll();
+        this.stopAllAudio();
         break;
       }
       if (trans.kind === "restartApp") {
         this.resetApplicationForRestart();
         this.loadFrame(0);
       } else if (trans.kind === "nextFrame") {
-        if (!this.game.samplesOverFrames) this.audio.stopAll();
+        if (!this.game.samplesOverFrames) this.stopAllAudio();
         this.loadFrame(this.frameIndex + 1);
       }
       if (this.ended) break;
@@ -374,10 +376,41 @@ export class MmfRuntime {
     this.frameSteps++;
   }
 
-  private resetApplicationForRestart(): void {
+  private playAudioSample(handle: number, channel: number, loops: number): void {
+    let ch = this.audioChannels.get(channel);
+    if (!ch) {
+      ch = { handle: null, loops: 0, volume: 100 };
+      this.audioChannels.set(channel, ch);
+    }
+    ch.handle = handle;
+    ch.loops = loops;
+    this.audio.playChannelSample(handle, channel, loops);
+  }
+
+  private setAudioChannelVolume(channel: number, volume: number): void {
+    this.touchedAudioChannels.add(channel);
+    const clamped = Math.max(0, Math.min(100, Math.trunc(volume)));
+    let ch = this.audioChannels.get(channel);
+    if (!ch) {
+      ch = { handle: null, loops: 0, volume: 100 };
+      this.audioChannels.set(channel, ch);
+    }
+    ch.volume = clamped;
+    this.audio.setChannelVolume(channel, volume);
+  }
+
+  private stopAllAudio(): void {
+    for (const ch of this.audioChannels.values()) {
+      ch.handle = null;
+      ch.loops = 0;
+    }
     this.audio.stopAll();
+  }
+
+  private resetApplicationForRestart(): void {
+    this.stopAllAudio();
     for (const ch of this.touchedAudioChannels) {
-      this.audio.setChannelVolume(ch, 100);
+      this.setAudioChannelVolume(ch, 100);
     }
     this.touchedAudioChannels.clear();
     this.frameRate = this.game.frameRate || 60;
@@ -406,6 +439,10 @@ export class MmfRuntime {
       const inst = this.initialInstances[i]!;
       if (!inst.isBackdrop) dynamicInstances.push(captureInstanceSnapshot(inst, i));
     }
+    const audioChannels: [number, ChannelState][] = [];
+    for (const [ch, s] of this.audioChannels) {
+      audioChannels.push([ch, { handle: s.handle, loops: s.loops, volume: s.volume }]);
+    }
     return {
       frameIndex: this.frameIndex,
       ended: this.ended,
@@ -417,6 +454,7 @@ export class MmfRuntime {
       backgroundColor: [this.backgroundColor[0], this.backgroundColor[1], this.backgroundColor[2]],
       cameraX: this.cameraX,
       cameraY: this.cameraY,
+      frameStartInstanceId: this.frameStartInstanceId,
       nextInstanceId: this.nextInstanceId,
       frameSteps: this.frameSteps,
       keysDown: [...this.keysDown],
@@ -426,13 +464,64 @@ export class MmfRuntime {
       dynamicInstances,
       liveCount: this.allInstances.length,
       eventEngine: this.eventEngine.exportState(),
+      touchedAudioChannels: [...this.touchedAudioChannels],
+      audioChannels,
+      audioPortState: this.audio.saveState?.(),
     };
+  }
+
+  private audioChannelsEqual(target: readonly [number, ChannelState][]): boolean {
+    if (this.audioChannels.size !== target.length) return false;
+    for (const [ch, s] of target) {
+      const cur = this.audioChannels.get(ch);
+      if (!cur || cur.handle !== s.handle || cur.loops !== s.loops || cur.volume !== s.volume) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private restoreAudioState(snap: MmfRuntimeSnapshot): void {
+    if (this.audio.loadState) {
+      this.audio.loadState(snap.audioPortState);
+    } else if (!this.audioChannelsEqual(snap.audioChannels)) {
+      this.audio.stopAll();
+      const targetMap = new Map<number, ChannelState>(snap.audioChannels);
+      const resetSet = new Set<number>([...this.audioChannels.keys(), ...this.touchedAudioChannels]);
+      for (const ch of resetSet) {
+        if (!targetMap.has(ch)) {
+          const prevVol = this.audioChannels.get(ch)?.volume ?? 100;
+          if (prevVol !== 100 || this.touchedAudioChannels.has(ch)) {
+            this.audio.setChannelVolume(ch, 100);
+          }
+        }
+      }
+      for (const [ch, s] of snap.audioChannels) {
+        const prevVol = this.audioChannels.get(ch)?.volume ?? 100;
+        if (prevVol !== s.volume || s.volume !== 100) {
+          this.audio.setChannelVolume(ch, s.volume);
+        }
+        if (s.handle !== null && s.loops === 0) {
+          this.audio.playChannelSample(s.handle, ch, s.loops);
+        }
+      }
+    }
+
+    this.audioChannels.clear();
+    for (const [ch, s] of snap.audioChannels) {
+      this.audioChannels.set(ch, { handle: s.handle, loops: s.loops, volume: s.volume });
+    }
+    this.touchedAudioChannels.clear();
+    for (const ch of snap.touchedAudioChannels) {
+      this.touchedAudioChannels.add(ch);
+    }
   }
 
   /** Restores the runtime to a previously captured snapshot. */
   loadState(snap: MmfRuntimeSnapshot): void {
     const crossFrame = snap.frameIndex !== this.frameIndex;
     if (crossFrame) {
+      this.nextInstanceId = snap.frameStartInstanceId;
       this.loadFrame(snap.frameIndex);
     }
     this.ended = snap.ended;
@@ -444,6 +533,7 @@ export class MmfRuntime {
     this.backgroundColor = [snap.backgroundColor[0], snap.backgroundColor[1], snap.backgroundColor[2]];
     this.cameraX = snap.cameraX;
     this.cameraY = snap.cameraY;
+    this.frameStartInstanceId = snap.frameStartInstanceId;
     this.nextInstanceId = snap.nextInstanceId;
     this.frameSteps = snap.frameSteps;
     this.keysDown = new Set(snap.keysDown);
@@ -482,5 +572,6 @@ export class MmfRuntime {
     }
 
     this.eventEngine.importState(snap.eventEngine);
+    this.restoreAudioState(snap);
   }
 }

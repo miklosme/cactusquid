@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { MmfRuntime, RecordingAudioPort } from "@cactusquid/mmf";
+import { MmfRuntime, RecordingAudioPort, shapesCollide, type MmfRuntimeSnapshot } from "@cactusquid/mmf";
 import { createDungeonRuntime, createHeadless, loadDungeonGameData } from "./headless.ts";
 
 const VK_RETURN = 13;
@@ -18,6 +18,10 @@ const VK_Z = 90;
 
 const OI_PLAYER_HITBOX = 9; // Active 2
 const OI_CHECKPOINT = 11; // Active 3
+const OI_DEATH_FLASH = 20; // Active 8
+const OI_DAGGER = 64; // Active 20
+const OI_ENDING_QUOTE = 74; // Text Blitter 2 (Frame 3)
+const OI_ENDING_PROMPT = 76; // Text Blitter (Frame 3)
 
 function pixelAt(buf: { width: number; data: Uint8Array }, x: number, y: number): [number, number, number, number] {
   const o = (y * buf.width + x) * 4;
@@ -256,12 +260,14 @@ describe("Dungeon v2.00 headless port", () => {
     expect(shot.height).toBe(240);
   });
 
-  test("recorded playthrough completes title, flash, all 29 rooms, dagger, and ending in order", () => {
+  test("recorded playthrough completes title, flash, all 29 rooms in order without deaths or wall clipping, touches dagger, and exits ending with Return", () => {
     const script = JSON.parse(readFileSync(resolve(import.meta.dir, "playthrough.json"), "utf8")) as {
       seed: number;
       runs: [number, number[]][];
     };
-    const h = createHeadless({ seed: script.seed });
+    const totalScriptSteps = script.runs.reduce((sum, [count]) => sum + count, 0);
+    const audio = new RecordingAudioPort();
+    const rt = createDungeonRuntime({ seed: script.seed, audio });
 
     const expectedUnits = [
       "title",
@@ -273,38 +279,144 @@ describe("Dungeon v2.00 headless port", () => {
     const seenOrder: string[] = [];
     const seenRooms = new Set<number>();
 
-    let frame = h.frame;
+    let frame = rt.frame;
     let steps = 0;
+    let prevX: number | null = null;
+    let highestRoom = 0;
+    let deaths = 0;
+    let wallOverlaps = 0;
+    let gameAudioStartIdx = 0;
+    let gameDeathSfxCount = 0;
+    let preDaggerSnap: MmfRuntimeSnapshot | null = null;
+    let daggerTriggerKeys: readonly number[] | null = null;
+    let daggerOverlapBeforeTrigger = false;
+    let endingSteps = 0;
+    let endingLeftWithReturn = false;
+    let sawEndingText = false;
 
     outer: for (const [count, keys] of script.runs) {
       for (let i = 0; i < count; i++) {
-        h.step(keys);
-        steps++;
-        if (h.frame !== frame || h.ended) {
-          const left = frame;
-          if (left === 0 && h.frame === 1) seenOrder.push("title");
-          if (left === 1 && h.frame === 2) seenOrder.push("flash");
-          if (left === 2 && h.frame === 3) seenOrder.push("dagger");
-          if (left === 3 && h.ended) seenOrder.push("ending");
-          frame = h.frame;
-          if (h.ended) break outer;
-        }
+        // Snapshot right before stepping when in Room 28's lower dagger corridor so we can
+        // counterfactually prove Event #87 (Active 20: IsOverlapping(Active 2)) caused Frame 2 -> 3.
         if (frame === 2) {
-          const player = h.objects(OI_PLAYER_HITBOX)[0];
-          if (player) {
-            const room = Math.floor(player.x / 320) + 1;
-            if (room >= 1 && room <= 29 && !seenRooms.has(room)) {
-              seenRooms.add(room);
-              seenOrder.push(`room-${String(room).padStart(2, "0")}`);
+          const pBefore = rt.getInstances(OI_PLAYER_HITBOX)[0];
+          const dBefore = rt.getInstances(OI_DAGGER)[0];
+          if (pBefore && dBefore && pBefore.x >= 8640 && pBefore.x < 8960 && pBefore.y >= 170) {
+            preDaggerSnap = rt.saveState();
+            const ps = pBefore.getCollisionShape();
+            const ds = dBefore.getCollisionShape();
+            daggerOverlapBeforeTrigger = Boolean(ps && ds && shapesCollide(ps, ds));
+          }
+        }
+
+        const audioIdxBeforeStep = audio.calls.length;
+        rt.step(keys);
+        steps++;
+
+        if (rt.frame !== frame || rt.ended) {
+          const left = frame;
+          if (left === 0 && rt.frame === 1) {
+            expect(keys).toContain(VK_RETURN);
+            seenOrder.push("title");
+          }
+          if (left === 1 && rt.frame === 2) {
+            seenOrder.push("flash");
+            gameAudioStartIdx = audio.calls.length;
+          }
+          if (left === 2 && rt.frame === 3) {
+            daggerTriggerKeys = keys;
+            // Count die SFX emitted strictly during Frame 2 (Frame 3 StartOfFrame plays gameover_0 + die).
+            gameDeathSfxCount = audio.calls
+              .slice(gameAudioStartIdx, audioIdxBeforeStep)
+              .filter((c) => c.kind === "play" && c.handle === 3 && c.channel === 3).length;
+            seenOrder.push("dagger");
+          }
+          if (left === 3 && rt.ended) {
+            endingLeftWithReturn = keys.includes(VK_RETURN) && !keys.includes(VK_ESCAPE);
+            seenOrder.push("ending");
+          }
+          frame = rt.frame;
+          if (rt.ended) break outer;
+        }
+
+        if (frame === 2) {
+          const player = rt.getInstances(OI_PLAYER_HITBOX)[0]!;
+          const deathFlash = rt.getInstances(OI_DEATH_FLASH)[0]!;
+          // Death check: Active 2 Flag 2 (Event #47) and Active 8 Alt A countdown (Event #73).
+          if (player.getFlag(2) || (deathFlash.getAlterableValue(0).value as number) > 0) {
+            deaths++;
+          }
+          // Wall-clip check: player hitbox never overlaps a solid backdrop obstacle on Layer 2.
+          const pShape = player.getCollisionShape();
+          if (pShape && rt.getLayers()[2]!.obstacles.overlaps(pShape)) {
+            wallOverlaps++;
+          }
+
+          const room = Math.floor(player.x / 320) + 1;
+          if (room >= 1 && room <= 29 && !seenRooms.has(room)) {
+            expect(room).toBe(highestRoom + 1);
+            if (room === 1) {
+              expect(player.x).toBe(62);
+            } else {
+              // Every subsequent room must be entered by physically crossing its left edge at <= 4 px/step.
+              const leftEdge = (room - 1) * 320;
+              expect(prevX).not.toBeNull();
+              expect(prevX!).toBeLessThan(leftEdge);
+              expect(player.x).toBeGreaterThanOrEqual(leftEdge);
+              expect(player.x - prevX!).toBeLessThanOrEqual(4);
             }
+            expect(rt.scrollX).toBe((room - 1) * 320);
+            seenRooms.add(room);
+            highestRoom = room;
+            seenOrder.push(`room-${String(room).padStart(2, "0")}`);
+          }
+          prevX = player.x;
+        } else if (frame === 3) {
+          endingSteps++;
+          if (endingSteps === 30) {
+            expect(rt.currentBackgroundColor).toEqual([0x8b, 0, 0]);
+            const quote = rt.getInstances(OI_ENDING_QUOTE)[0]?.txtblt?.text ?? "";
+            const prompt = rt.getInstances(OI_ENDING_PROMPT)[0]?.txtblt?.text ?? "";
+            expect(quote).toContain("WHEN THE CHESS GAME IS OVER");
+            expect(prompt).toContain("GAME OVER");
+            sawEndingText = true;
           }
         }
       }
     }
 
     expect(seenOrder).toEqual(expectedUnits);
-    expect(steps).toBe(4303);
-    expect(h.frame).toBe(3);
-    expect(h.ended).toBe(true);
+    expect(steps).toBe(totalScriptSteps);
+    expect(deaths).toBe(0);
+    expect(gameDeathSfxCount).toBe(0);
+    expect(wallOverlaps).toBe(0);
+    expect(endingSteps).toBeGreaterThanOrEqual(30);
+    expect(sawEndingText).toBe(true);
+    expect(endingLeftWithReturn).toBe(true);
+    expect(rt.frame).toBe(3);
+    expect(rt.ended).toBe(true);
+
+    // Prove Event #87 (Active 20: IsOverlapping(Active 2) -> NextFrame) fired on the exact
+    // Frame 2 -> Frame 3 step: before the step they did not overlap; with Active 20 moved out
+    // of the way, the same step stays in Frame 2 and the player's hitbox overlaps the dagger's
+    // original shape.
+    expect(preDaggerSnap).not.toBeNull();
+    expect(daggerTriggerKeys).not.toBeNull();
+    expect(daggerOverlapBeforeTrigger).toBe(false);
+
+    const probe = createDungeonRuntime({ seed: script.seed });
+    probe.loadState(preDaggerSnap!);
+    const dagger = probe.getInstances(OI_DAGGER)[0]!;
+    const origDaggerShape = dagger.getCollisionShape()!;
+    dagger.x = 0;
+    dagger.y = 0;
+    probe.step(daggerTriggerKeys!);
+    expect(probe.frame).toBe(2);
+    const movedPlayerShape = probe.getInstances(OI_PLAYER_HITBOX)[0]!.getCollisionShape()!;
+    expect(shapesCollide(movedPlayerShape, origDaggerShape)).toBe(true);
+
+    probe.loadState(preDaggerSnap!);
+    probe.step(daggerTriggerKeys!);
+    expect(probe.frame).toBe(3);
   });
 });
