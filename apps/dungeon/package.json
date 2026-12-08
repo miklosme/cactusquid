@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./headless": "./headless.ts"
+    ".": "./game.ts",
+    "./headless": "./headless.ts",
+    "./web": "./web.ts"
   },
   "dependencies": {
     "@cactusquid/mmf": "workspace:*"

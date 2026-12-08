@@ -436,6 +436,7 @@
         "@cactusquid/clean-asia": "workspace:*",
         "@cactusquid/dear-agent": "workspace:*",
         "@cactusquid/decontrologic": "workspace:*",
+        "@cactusquid/dungeon": "workspace:*",
         "@cactusquid/evac": "workspace:*",
         "@cactusquid/fractal-fighter": "workspace:*",
         "@cactusquid/fuck-space": "workspace:*",

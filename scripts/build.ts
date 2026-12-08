@@ -5,12 +5,17 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { writePack } from "@cactusquid/pack";
+import { encodePng, writePack } from "@cactusquid/pack";
 import { normalizeProgramPath, type GameDefinition } from "@cactusquid/runner";
 import { mp3DurationMs } from "../packages/flixel/src/mp3.ts";
 import type { FlixelPackManifest } from "../packages/flixel/src/web.ts";
+import { loadMmfDumpFromDir } from "../packages/mmf/src/node.ts";
+import { serializeMmfPack, type AtlasPlacement } from "../packages/mmf/src/web.ts";
 
-export type AppDefinition = GameDefinition | { readonly folder: string; readonly engine: "flixel"; readonly decompiled: string };
+export type AppDefinition =
+  | GameDefinition
+  | { readonly folder: string; readonly engine: "flixel"; readonly decompiled: string }
+  | { readonly folder: string; readonly engine: "mmf2"; readonly decompiled: string };
 
 export const ROOT = resolve(import.meta.dir, "..");
 
@@ -101,6 +106,78 @@ async function packFlixel(game: Extract<AppDefinition, { engine: "flixel" }>, ou
   writeFileSync(join(outdir, "manifest.json"), JSON.stringify(manifest));
 }
 
+function packMmf(game: Extract<AppDefinition, { engine: "mmf2" }>, outdir: string): void {
+  const decompiledDir = join(ROOT, "decompiled", game.decompiled);
+  const gameData = loadMmfDumpFromDir(decompiledDir);
+
+  // Deduplicate identical images by content hash and shelf-pack unique images into one PNG atlas.
+  const unique: { hash: string; width: number; height: number; rgba: Uint8Array }[] = [];
+  const hashToHandles = new Map<string, number[]>();
+  for (const img of gameData.images.values()) {
+    const hash = createHash("sha256")
+      .update(`${img.width}x${img.height}:`)
+      .update(img.rgba)
+      .digest("hex");
+    let handles = hashToHandles.get(hash);
+    if (!handles) {
+      handles = [];
+      hashToHandles.set(hash, handles);
+      unique.push({ hash, width: img.width, height: img.height, rgba: img.rgba });
+    }
+    handles.push(img.handle);
+  }
+  unique.sort((a, b) => b.height - a.height || b.width - a.width || a.hash.localeCompare(b.hash));
+
+  const maxW = unique.reduce((m, u) => Math.max(m, u.width), 1);
+  const atlasW = Math.max(1024, maxW);
+  const placements = new Map<number, AtlasPlacement>();
+  const positioned: { ax: number; ay: number; width: number; height: number; rgba: Uint8Array }[] = [];
+  let x = 0;
+  let y = 0;
+  let rowH = 0;
+  for (const u of unique) {
+    if (x > 0 && x + u.width > atlasW) {
+      x = 0;
+      y += rowH;
+      rowH = 0;
+    }
+    for (const handle of hashToHandles.get(u.hash)!) {
+      placements.set(handle, { ax: x, ay: y });
+    }
+    positioned.push({ ax: x, ay: y, width: u.width, height: u.height, rgba: u.rgba });
+    x += u.width;
+    if (u.height > rowH) rowH = u.height;
+  }
+  const atlasH = Math.max(1, y + rowH);
+  const atlasData = new Uint8Array(atlasW * atlasH * 4);
+  for (const item of positioned) {
+    const rowBytes = item.width * 4;
+    for (let ry = 0; ry < item.height; ry++) {
+      atlasData.set(
+        item.rgba.subarray(ry * rowBytes, (ry + 1) * rowBytes),
+        ((item.ay + ry) * atlasW + item.ax) * 4,
+      );
+    }
+  }
+
+  mkdirSync(outdir, { recursive: true });
+  writeFileSync(join(outdir, "atlas.png"), encodePng({ width: atlasW, height: atlasH, data: atlasData }));
+
+  const copiedSounds = new Set<string>();
+  for (const s of gameData.sounds.values()) {
+    if (!s.file || copiedSounds.has(s.file)) continue;
+    const src = join(decompiledDir, s.file);
+    if (!existsSync(src)) continue;
+    const dst = join(outdir, s.file);
+    mkdirSync(dirname(dst), { recursive: true });
+    copyFileSync(src, dst);
+    copiedSounds.add(s.file);
+  }
+
+  const built = serializeMmfPack(gameData, { file: "atlas.png", width: atlasW, height: atlasH }, placements);
+  writeFileSync(join(outdir, "game.json"), JSON.stringify(built));
+}
+
 function packDigest(pack: object): string {
   const { assetBase: _ignored, ...rest } = pack as { assetBase?: string };
   return createHash("sha256").update(JSON.stringify(rest)).digest("hex");
@@ -114,7 +191,8 @@ interface PackSiteContext {
 
 async function pack(game: AppDefinition, outdir: string, siteCtx?: PackSiteContext): Promise<void> {
   if ("engine" in game) {
-    await packFlixel(game, outdir);
+    if (game.engine === "flixel") await packFlixel(game, outdir);
+    else packMmf(game, outdir);
     return;
   }
   const assetDir = siteCtx?.assetDir;
@@ -205,9 +283,11 @@ export async function buildApp(folder: string, minify = true): Promise<string> {
   const outdir = join(ROOT, "out", folder);
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "apps", folder, "index.html"), outdir, minify);
-  copyLibOpenMpt(outdir);
-  copySoundFont(outdir);
-  copyAudioFx(outdir);
+  if (!("engine" in game)) {
+    copyLibOpenMpt(outdir);
+    copySoundFont(outdir);
+    copyAudioFx(outdir);
+  }
   await pack(game, join(outdir, "pack"));
   return outdir;
 }

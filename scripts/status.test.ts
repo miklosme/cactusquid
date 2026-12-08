@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Game, NullGfx, type GamePack } from "@cactusquid/runner";
 import { auditDump } from "./audit.ts";
-import { compactError, evaluateGamePorted, formatTotalsLine, hasAppSource, isDumpClean, smokeFlixel, STATUS_SCOPE_NOTE } from "./status.ts";
+import { compactError, evaluateGamePorted, formatTotalsLine, hasAppSource, isDumpClean, smokeFlixel, smokeMmf, STATUS_SCOPE_NOTE } from "./status.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
 
@@ -190,5 +190,10 @@ describe("status and audit instruments", () => {
     expect(res.clean).toBe(true);
     expect(res.error).toBeNull();
     expect(res.frames).toBeGreaterThan(0);
+
+    const mmfRes = await smokeMmf("dungeon");
+    expect(mmfRes.clean).toBe(true);
+    expect(mmfRes.error).toBeNull();
+    expect(mmfRes.frames).toBeGreaterThan(0);
   });
 });

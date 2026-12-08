@@ -36,10 +36,10 @@ function showControls(folder: string): void {
 // its title and credits on hover, as on cactusquid.rf.gd.
 const entries = document.querySelector<HTMLElement>("#games")!;
 for (const game of catalogue) {
-  // A ported game's whole thumbnail links to it; Dungeon, which has no port, is not a link.
-  const container = document.createElement(playable.has(game.folder) ? "a" : "div");
+  // Every game in the catalogue is ported and its whole thumbnail links to it.
+  const container = document.createElement("a");
   container.className = "container";
-  if (container instanceof HTMLAnchorElement) container.href = `${game.folder}/`;
+  container.href = `${game.folder}/`;
   const thumb = document.createElement("img");
   thumb.src = `thumbs/${game.thumbnail}`;
   thumb.width = 256;
@@ -52,7 +52,6 @@ for (const game of catalogue) {
   const heading = document.createElement("p");
   heading.className = "impact";
   heading.textContent = game.name;
-  if (!playable.has(game.folder)) heading.classList.add("pending");
   text.append(heading);
   game.credits.forEach((credit, i) => text.append(...(i ? [document.createElement("br")] : []), credit));
   overlay.append(text);
@@ -116,11 +115,17 @@ async function route(): Promise<void> {
     const started =
       entry && "engine" in entry && entry.engine === "flixel"
         ? await (await import("@cactusquid/hot-throttle/web")).bootHotThrottle({ canvas, packUrl })
-        : await (await import("@cactusquid/web")).boot({
-            canvas,
-            packUrl,
-            onEnd: () => navigate(root),
-          });
+        : entry && "engine" in entry && entry.engine === "mmf2"
+          ? await (await import("@cactusquid/dungeon/web")).bootDungeon({
+              canvas,
+              packUrl,
+              onEnd: () => navigate(root),
+            })
+          : await (await import("@cactusquid/web")).boot({
+              canvas,
+              packUrl,
+              onEnd: () => navigate(root),
+            });
     if (mine === visit) running = started;
     else started.stop();
   } catch (error) {

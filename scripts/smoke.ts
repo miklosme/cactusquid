@@ -44,7 +44,7 @@ export type SmokeStatus =
 
 export interface SampleTick {
   nowMs: number;
-  engine: "gm" | "flixel" | "unknown";
+  engine: "gm" | "flixel" | "mmf2" | "unknown";
   instanceId: number;
   steps: number | null;
   targetSpeed: number | null;
@@ -60,7 +60,7 @@ export interface SampleTick {
 }
 
 export interface SampleMeasurement {
-  engine: "gm" | "flixel" | "unknown";
+  engine: "gm" | "flixel" | "mmf2" | "unknown";
   measured: boolean;
   steps: number;
   expectedSteps: number;
@@ -704,7 +704,7 @@ type BootOutcome =
 async function waitForGame(
   cdp: Cdp,
   sessionId: string,
-  expectEngine: "gm" | "flixel",
+  expectEngine: "gm" | "flixel" | "mmf2",
   fromEventIndex: number,
   navStartMs: number,
   timeoutMs = BOOT_TIMEOUT_MS,
@@ -720,7 +720,23 @@ async function waitForGame(
           if (c.__flxHost && typeof c.__flxHost.steps === "number" && c.__flxHost.steps > 0) return "ready";
           return "waiting";
         })()`
-      : `(() => {
+      : expectEngine === "mmf2"
+        ? `(() => {
+            if (document.querySelector(".failure, pre")) return "failure";
+            const cs = [...document.querySelectorAll("canvas")].filter((c) => getComputedStyle(c).display !== "none");
+            const c = cs[cs.length - 1];
+            if (!c) {
+              const list = document.querySelector("#list");
+              if (list && !list.hidden && (location.hash === "" || location.hash === "#")) return "ended";
+              return "waiting";
+            }
+            const mmf = c.__mmfHost;
+            if (!mmf) return "waiting";
+            if (mmf.ended) return "ended";
+            if (typeof mmf.steps === "number" && mmf.steps > 0) return "ready";
+            return "waiting";
+          })()`
+        : `(() => {
           if (document.querySelector(".failure, pre")) return "failure";
           const cs = [...document.querySelectorAll("canvas")].filter((c) => getComputedStyle(c).display !== "none");
           const c = cs[cs.length - 1];
@@ -883,6 +899,7 @@ export function buildCaptureTicksExpression(sampleMs: number, options: { expectC
           }
           const gm = c?.__gmGame ?? null;
           const flx = c?.__flxHost ?? null;
+          const mmf = c?.__mmfHost ?? null;
           if (gm) {
             const stats = c?.__gmHostStats ?? null;
             const speed = Math.max(1, Number(gm.room?.speed ?? 30));
@@ -923,6 +940,24 @@ export function buildCaptureTicksExpression(sampleMs: number, options: { expectC
               errorDialogOpen: false,
               messageDialogOpen: false,
               ended: false,
+            };
+          }
+          if (mmf && typeof mmf.steps === "number") {
+            const rate = Number(mmf.frameRate ?? 0);
+            return {
+              nowMs,
+              engine: "mmf2",
+              instanceId: idOf(mmf),
+              steps: mmf.steps,
+              targetSpeed: rate > 0 ? rate : null,
+              hostMusicHoldMs: null,
+              hostGfxHoldMs: null,
+              musicWaiting: false,
+              midiWaiting: false,
+              gfxSleepWaiting: false,
+              errorDialogOpen: false,
+              messageDialogOpen: false,
+              ended: Boolean(mmf.ended),
             };
           }
           const list = typeof document !== "undefined" ? document.querySelector?.("#list") : null;
@@ -1138,7 +1173,12 @@ async function main(): Promise<void> {
 
     // Run sequentially so SwiftShader CPU contention never skews step-rate measurements.
     for (const game of ordered) {
-      const expectEngine: "gm" | "flixel" = "engine" in game && game.engine === "flixel" ? "flixel" : "gm";
+      const expectEngine: "gm" | "flixel" | "mmf2" =
+        "engine" in game && game.engine === "flixel"
+          ? "flixel"
+          : "engine" in game && game.engine === "mmf2"
+            ? "mmf2"
+            : "gm";
       const bundleChildren = BUNDLE_CHILDREN[game.folder] ?? null;
 
       const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", newWindow: true });

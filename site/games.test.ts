@@ -13,10 +13,13 @@ test("the site lists every app in apps/", () => {
 });
 
 test("every app is a game from games.json with a dump to run", () => {
+  expect(ported.map((g) => g.folder)).toEqual(catalogue.map((g) => g.folder));
   for (const game of ported) {
     expect(catalogue.map((g) => g.folder)).toContain(game.folder);
-    if ("engine" in game) {
+    if ("engine" in game && game.engine === "flixel") {
       expect(existsSync(join(root, "decompiled", game.decompiled, "symbolClass/symbols.csv"))).toBe(true);
+    } else if ("engine" in game && game.engine === "mmf2") {
+      expect(existsSync(join(root, "decompiled", game.decompiled, "game.json"))).toBe(true);
     } else {
       expect(existsSync(join(root, "decompiled", game.dump, "game.json"))).toBe(true);
     }

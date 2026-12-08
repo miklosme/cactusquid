@@ -30,6 +30,7 @@
     "@cactusquid/xoldiers": "workspace:*",
     "@cactusquid/fractal-fighter": "workspace:*",
     "@cactusquid/fuck-space": "workspace:*",
+    "@cactusquid/dungeon": "workspace:*",
     "@cactusquid/evac": "workspace:*",
     "@cactusquid/seizuredome": "workspace:*",
     "@cactusquid/msoids": "workspace:*",

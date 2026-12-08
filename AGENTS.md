@@ -16,7 +16,7 @@ Each port is the original game, running in a browser. It is not a remake, a dema
 
 - `games.json`: the canonical game list. Its order is chronological, taken from cactusquid.rf.gd. Keep that order wherever games are listed or shown.
 - `games.zip` (Git LFS): the original downloads, one folder per game (named by `folder` in `games.json`) with its thumbnail. Unpack it with `unzip games.zip -d vendor`; `vendor/` is a gitignored scratch copy.
-- `decompiled/<folder>/`: the readable dumps that ports are built from: GML, room JSON, sprites, sounds and fonts for Game Maker 6/7 games, and ActionScript 3 plus assets for Hot Throttle. Treat the output as byte-exact (`.gitattributes` keeps CRLF intact); regenerate it with the scripts in `scripts/` rather than editing it by hand.
+- `decompiled/<folder>/`: the readable dumps that ports are built from: GML, room JSON, sprites, sounds and fonts for Game Maker 6/7 games, ActionScript 3 plus assets for Hot Throttle, and Clickteam Multimedia Fusion 2 frames, objects, events, images and sounds for Dungeon. Treat the output as byte-exact (`.gitattributes` keeps CRLF intact); regenerate it with the scripts in `scripts/` rather than editing it by hand.
 
 Before porting a game, read `decompiled/REPORT.md`: per-game engine, status, music library and engine features (3D calls, surfaces, `execute_string`). For Hot Throttle, read `decompiled/hot-throttle/NOTES.md`.
 
@@ -28,6 +28,7 @@ The games run from their original GML. One shared runtime reimplements the Game 
 - `packages/runner`: the runner (interpreter, instances, events, collisions, rooms, drawing). It is headless: it reaches the outside only through the `Gfx` and `AudioPort` interfaces in `ports.ts`, so whole games run under `bun test`.
 - `packages/pack`: build time only. Turns a dump into a pack (`game.json`, texture atlas pages, sounds), the one form in which a game reaches the browser.
 - `packages/web`: the browser host: WebGL2 renderer, Web Audio, keyboard, frame loop.
+- `packages/mmf`: the Clickteam Multimedia Fusion 2 (build 249) runtime and browser host (`@cactusquid/mmf/web`), which runs Dungeon from its decompiled event sheets and assets.
 - `apps/<folder>/`: one app per game, named by its `folder` in `games.json`. `game.ts` names the dump to run; `index.html` and `main.ts` are the game's standalone page.
 - `site/`: the GitHub Pages site. All games share one script and are played at `<folder>/` (the build writes a copy of the page there; old `#/<folder>` links redirect); `site/games.ts` lists the apps.
 
