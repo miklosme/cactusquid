@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { MmfRuntime, RecordingAudioPort } from "@cactusquid/mmf";
 import { createDungeonRuntime, createHeadless, loadDungeonGameData } from "./headless.ts";
 
@@ -251,5 +253,57 @@ describe("Dungeon v2.00 headless port", () => {
     const shot = h.screenshot();
     expect(shot.width).toBe(320);
     expect(shot.height).toBe(240);
+  });
+
+  test("recorded playthrough completes title, flash, all 29 rooms, dagger, and ending in order", () => {
+    const script = JSON.parse(readFileSync(resolve(import.meta.dir, "playthrough.json"), "utf8")) as {
+      seed: number;
+      runs: [number, number[]][];
+    };
+    const h = createHeadless({ seed: script.seed });
+
+    const expectedUnits = [
+      "title",
+      "flash",
+      ...Array.from({ length: 29 }, (_, i) => `room-${String(i + 1).padStart(2, "0")}`),
+      "dagger",
+      "ending",
+    ];
+    const seenOrder: string[] = [];
+    const seenRooms = new Set<number>();
+
+    let frame = h.frame;
+    let steps = 0;
+
+    outer: for (const [count, keys] of script.runs) {
+      for (let i = 0; i < count; i++) {
+        h.step(keys);
+        steps++;
+        if (h.frame !== frame || h.ended) {
+          const left = frame;
+          if (left === 0 && h.frame === 1) seenOrder.push("title");
+          if (left === 1 && h.frame === 2) seenOrder.push("flash");
+          if (left === 2 && h.frame === 3) seenOrder.push("dagger");
+          if (left === 3 && h.ended) seenOrder.push("ending");
+          frame = h.frame;
+          if (h.ended) break outer;
+        }
+        if (frame === 2) {
+          const player = h.objects(OI_PLAYER_HITBOX)[0];
+          if (player) {
+            const room = Math.floor(player.x / 320) + 1;
+            if (room >= 1 && room <= 29 && !seenRooms.has(room)) {
+              seenRooms.add(room);
+              seenOrder.push(`room-${String(room).padStart(2, "0")}`);
+            }
+          }
+        }
+      }
+    }
+
+    expect(seenOrder).toEqual(expectedUnits);
+    expect(steps).toBe(4303);
+    expect(h.frame).toBe(3);
+    expect(h.ended).toBe(true);
   });
 });

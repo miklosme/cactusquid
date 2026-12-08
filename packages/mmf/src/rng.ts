@@ -6,6 +6,14 @@ export class MmfRng {
     this.state = (seed >>> 0) || 1;
   }
 
+  getState(): number {
+    return this.state;
+  }
+
+  setState(state: number): void {
+    this.state = state >>> 0;
+  }
+
   /** Next unsigned 32-bit integer. */
   nextU32(): number {
     let t = (this.state = (this.state + 0x6d2b79f5) >>> 0);

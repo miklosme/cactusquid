@@ -2,6 +2,7 @@ import { shapesCollide } from "./collision.ts";
 import { NotImplemented } from "./errors.ts";
 import { evaluateExpression, type ExpressionContext } from "./expressions.ts";
 import type { MmfInstance, MmfLayer } from "./instance.ts";
+import type { EventEngineSnapshot } from "./snapshot.ts";
 import {
   OBJ_TYPE,
   type MmfAction,
@@ -1101,6 +1102,41 @@ export class EventEngine {
       this.loops.set(key, loop);
     } else {
       loop.stopped = true;
+    }
+  }
+
+  exportState(): EventEngineSnapshot {
+    return {
+      loopCount: this.loopCount,
+      started: this.started,
+      groupEnabled: [...this.containers.entries()].map(([id, c]) => [id, c.enabled]),
+      startOfFrameNotAlways: this.startOfFrameEvents.map((e) => [e.notAlwaysEnabled, e.notAlwaysLoopCount]),
+      alwaysNotAlways: this.alwaysEvents.map((e) => [e.notAlwaysEnabled, e.notAlwaysLoopCount]),
+      onLoopNotAlways: this.onLoopEvents.map((e) => [e.notAlwaysEnabled, e.notAlwaysLoopCount]),
+    };
+  }
+
+  importState(snap: EventEngineSnapshot): void {
+    this.loopCount = snap.loopCount;
+    this.started = snap.started;
+    this.selectedInstances.clear();
+    this.loops.clear();
+    this.actionObjectIndex = -1;
+    for (const [id, enabled] of snap.groupEnabled) {
+      const c = this.containers.get(id);
+      if (c) c.enabled = enabled;
+    }
+    for (let i = 0; i < snap.startOfFrameNotAlways.length; i++) {
+      const e = this.startOfFrameEvents[i]!;
+      [e.notAlwaysEnabled, e.notAlwaysLoopCount] = snap.startOfFrameNotAlways[i]!;
+    }
+    for (let i = 0; i < snap.alwaysNotAlways.length; i++) {
+      const e = this.alwaysEvents[i]!;
+      [e.notAlwaysEnabled, e.notAlwaysLoopCount] = snap.alwaysNotAlways[i]!;
+    }
+    for (let i = 0; i < snap.onLoopNotAlways.length; i++) {
+      const e = this.onLoopEvents[i]!;
+      [e.notAlwaysEnabled, e.notAlwaysLoopCount] = snap.onLoopNotAlways[i]!;
     }
   }
 }

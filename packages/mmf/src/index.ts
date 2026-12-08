@@ -44,6 +44,7 @@ export { computeClosestDirections, parseMmfDump, type RawMmfDump } from "./loade
 export { renderFrameRgba, type RgbaBuffer } from "./render.ts";
 export { MmfRng } from "./rng.ts";
 export { MmfRuntime, supportsFeature, type MmfRuntimeOptions } from "./runtime.ts";
+export type { EventEngineSnapshot, InstanceSnapshot, LayerSnapshot, MmfRuntimeSnapshot } from "./snapshot.ts";
 export {
   COLLISION_MODE,
   COUNTER_DISPLAY,

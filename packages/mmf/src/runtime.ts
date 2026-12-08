@@ -12,6 +12,13 @@ import {
 } from "./instance.ts";
 import { renderFrameRgba, type RgbaBuffer } from "./render.ts";
 import { MmfRng } from "./rng.ts";
+import {
+  captureInstanceSnapshot,
+  captureLayerSnapshots,
+  restoreInstanceSnapshot,
+  restoreLayerSnapshots,
+  type MmfRuntimeSnapshot,
+} from "./snapshot.ts";
 import { OBJ_TYPE, type FeatureQuery, type MmfFrameData, type MmfGameData } from "./types.ts";
 
 /**
@@ -71,6 +78,7 @@ export class MmfRuntime {
   private cameraX = 0;
   private cameraY = 0;
   private layers: MmfLayer[] = [];
+  private initialInstances: MmfInstance[] = [];
   private allInstances: MmfInstance[] = [];
   private instancesByOi = new Map<number, MmfInstance[]>();
   private eventEngine!: EventEngine;
@@ -155,6 +163,7 @@ export class MmfRuntime {
     this.cameraX = 0;
     this.cameraY = 0;
     this.frameSteps = 0;
+    this.initialInstances = [];
     this.allInstances = [];
     this.instancesByOi = new Map();
     this.layers = frameData.layers.map((l) => new MmfLayer(l));
@@ -189,6 +198,7 @@ export class MmfRuntime {
         this.masks,
         this.rng,
       );
+      this.initialInstances.push(inst);
       this.allInstances.push(inst);
       let list = this.instancesByOi.get(inst.objectInfo);
       if (!list) {
@@ -329,5 +339,89 @@ export class MmfRuntime {
       return { width: w, height: h, data: new Uint8Array(w * h * 4) };
     }
     return renderFrameRgba(w, h, this.backgroundColor, this.layers, this.cameraX, this.cameraY, this.game);
+  }
+
+  /** Captures a full, restorable snapshot of the runtime state. */
+  saveState(): MmfRuntimeSnapshot {
+    const dynamicInstances = [];
+    for (let i = 0; i < this.initialInstances.length; i++) {
+      const inst = this.initialInstances[i]!;
+      if (!inst.isBackdrop) dynamicInstances.push(captureInstanceSnapshot(inst, i));
+    }
+    return {
+      frameIndex: this.frameIndex,
+      ended: this.ended,
+      frameRate: this.frameRate,
+      windowWidth: this.windowWidth,
+      windowHeight: this.windowHeight,
+      clientWidth: this.clientWidth,
+      clientHeight: this.clientHeight,
+      backgroundColor: [this.backgroundColor[0], this.backgroundColor[1], this.backgroundColor[2]],
+      cameraX: this.cameraX,
+      cameraY: this.cameraY,
+      nextInstanceId: this.nextInstanceId,
+      frameSteps: this.frameSteps,
+      keysDown: [...this.keysDown],
+      prevKeysDown: [...this.prevKeysDown],
+      rngState: this.rng.getState(),
+      layers: captureLayerSnapshots(this.layers),
+      dynamicInstances,
+      liveCount: this.allInstances.length,
+      eventEngine: this.eventEngine.exportState(),
+    };
+  }
+
+  /** Restores the runtime to a previously captured snapshot. */
+  loadState(snap: MmfRuntimeSnapshot): void {
+    const crossFrame = snap.frameIndex !== this.frameIndex;
+    if (crossFrame) {
+      this.loadFrame(snap.frameIndex);
+    }
+    this.ended = snap.ended;
+    this.frameRate = snap.frameRate;
+    this.windowWidth = snap.windowWidth;
+    this.windowHeight = snap.windowHeight;
+    this.clientWidth = snap.clientWidth;
+    this.clientHeight = snap.clientHeight;
+    this.backgroundColor = [snap.backgroundColor[0], snap.backgroundColor[1], snap.backgroundColor[2]];
+    this.cameraX = snap.cameraX;
+    this.cameraY = snap.cameraY;
+    this.nextInstanceId = snap.nextInstanceId;
+    this.frameSteps = snap.frameSteps;
+    this.keysDown = new Set(snap.keysDown);
+    this.prevKeysDown = new Set(snap.prevKeysDown);
+    this.pendingTransition = { kind: "none" };
+    this.rng.setState(snap.rngState);
+    restoreLayerSnapshots(this.layers, snap.layers);
+
+    let structuralChange = crossFrame || snap.liveCount !== this.allInstances.length;
+    for (const s of snap.dynamicInstances) {
+      const inst = this.initialInstances[s.creationIndex]!;
+      if (inst.destroyed !== s.destroyed || inst.layerIndex !== s.layerIndex) {
+        structuralChange = true;
+      }
+      restoreInstanceSnapshot(inst, s);
+    }
+
+    if (structuralChange) {
+      this.allInstances = [];
+      this.instancesByOi = new Map();
+      for (const layer of this.layers) layer.instances.length = 0;
+      for (const inst of this.initialInstances) {
+        if (inst.destroyed) continue;
+        this.allInstances.push(inst);
+        let list = this.instancesByOi.get(inst.objectInfo);
+        if (!list) {
+          list = [];
+          this.instancesByOi.set(inst.objectInfo, list);
+        }
+        list.push(inst);
+        if (!inst.isBackdrop) {
+          this.layers[inst.layerIndex]!.instances.push(inst);
+        }
+      }
+    }
+
+    this.eventEngine.importState(snap.eventEngine);
   }
 }
