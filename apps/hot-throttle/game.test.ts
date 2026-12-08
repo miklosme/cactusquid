@@ -1,10 +1,96 @@
 import { describe, expect, test } from "bun:test";
+import * as flixel from "@cactusquid/flixel";
 import { as3Global, FlxHost, getTimer, MemoryStorage, type AudioChannelHandle, type AudioPort } from "@cactusquid/flixel";
 import { encodePng } from "@cactusquid/flixel/node";
 import { loadHotThrottleAssets } from "./src/assets.ts";
 import { BurningEnthusiasm, FlxG, GameData, MenuState, Preloader, registerAllClasses } from "./src/generated/index.ts";
 import { FlxSprite } from "./src/generated/org/flixel/FlxSprite.ts";
 import { FlxKong } from "./src/generated/org/flixel/data/FlxKong.ts";
+
+// Test-only runtime backstop (never shipped in game code): interposes a Proxy at the root of
+// every Flash class prototype chain and static constructor chain so any read of a missing
+// member on a Flash object or Flash class (including AS3 subclasses of Sprite/MovieClip) is
+// recorded with its class name, property name, and call site.
+const FLASH_GUARD_CLASS_NAMES = [
+  "BlendMode", "StageScaleMode", "StageAlign", "StageQuality",
+  "BitmapData", "Graphics", "LoaderInfo", "DisplayObject", "Bitmap",
+  "DisplayObjectContainer", "Sprite", "MovieClip", "Stage", "Loader",
+  "Event", "KeyboardEvent", "MouseEvent", "IOErrorEvent", "EventDispatcher",
+  "ExternalInterface", "Security",
+  "Point", "Rectangle", "Matrix", "ColorTransform",
+  "SoundTransform", "SoundChannel", "Sound",
+  "SharedObjectFlushStatus", "URLRequestMethod", "URLVariables", "URLRequest", "URLLoader", "SharedObject",
+  "AntiAliasType", "GridFitType", "TextFieldAutoSize", "TextFormat", "TextLineMetrics", "TextField",
+  "Mouse", "ByteArray",
+  "BitmapAsset", "SoundAsset", "ByteArrayAsset", "FontAsset", "SpriteAsset",
+] as const;
+
+interface MissingFlashRead {
+  kind: "instance" | "static";
+  className: string;
+  prop: string;
+  caller: string;
+}
+
+function withFlashMissingMemberGuard<T>(fn: (missing: MissingFlashRead[]) => T): T {
+  const missing: MissingFlashRead[] = [];
+  const seen = new Set<string>();
+  const record = (kind: "instance" | "static", className: string, prop: string) => {
+    const stackLines = (new Error().stack ?? "").split("\n");
+    const caller = stackLines[3]?.trim() ?? stackLines[2]?.trim() ?? "";
+    const key = `${kind}:${className}.${prop}@${caller}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      missing.push({ kind, className, prop, caller });
+    }
+  };
+
+  const instanceTrap = new Proxy(Object.prototype, {
+    get(target, prop, receiver) {
+      if (typeof prop === "symbol" || prop in target) {
+        return Reflect.get(target, prop, receiver);
+      }
+      // AS3 marks URLVariables `dynamic` (arbitrary string keys are valid).
+      if (receiver instanceof flixel.URLVariables) return undefined;
+      const clsName = receiver?.constructor?.name ?? "Unknown";
+      record("instance", clsName, String(prop));
+      return undefined;
+    },
+  });
+
+  const staticTrap = new Proxy(Function.prototype, {
+    get(target, prop, receiver) {
+      if (typeof prop === "symbol" || prop in target) {
+        return Reflect.get(target, prop, receiver);
+      }
+      const clsName = typeof receiver === "function" ? receiver.name : "Unknown";
+      record("static", clsName, String(prop));
+      return undefined;
+    },
+  });
+
+  const patchedProtos: object[] = [];
+  const patchedCtors: object[] = [];
+  for (const name of FLASH_GUARD_CLASS_NAMES) {
+    const C = (flixel as Record<string, any>)[name];
+    if (typeof C !== "function") continue;
+    if (C.prototype && Object.getPrototypeOf(C.prototype) === Object.prototype) {
+      Object.setPrototypeOf(C.prototype, instanceTrap);
+      patchedProtos.push(C.prototype);
+    }
+    if (Object.getPrototypeOf(C) === Function.prototype) {
+      Object.setPrototypeOf(C, staticTrap);
+      patchedCtors.push(C);
+    }
+  }
+
+  try {
+    return fn(missing);
+  } finally {
+    for (const p of patchedProtos) Object.setPrototypeOf(p, Object.prototype);
+    for (const c of patchedCtors) Object.setPrototypeOf(c, Function.prototype);
+  }
+}
 
 // Deterministic seeded Math.random for reproducible tests.
 function withSeed<T>(seed: number, fn: () => T): T {
@@ -243,6 +329,37 @@ function driveRaceByInput(
 }
 
 describe("Hot Throttle", () => {
+  test("Flash missing-member runtime guard records missing instance, inherited, and static reads", () => {
+    withFlashMissingMemberGuard((missing) => {
+      const bd = new flixel.BitmapData(2, 2);
+      expect(bd.width).toBe(2);
+      void (bd as any).nonExistentBitmapMethod;
+
+      const stage = new flixel.Stage(10, 10);
+      expect(stage.stageWidth).toBe(10);
+      void (stage as any).nonExistentDisplayProp;
+
+      const ev = new flixel.MouseEvent(flixel.MouseEvent.CLICK);
+      expect(typeof ev.updateAfterEvent).toBe("function");
+      void (ev as any).nonExistentEventField;
+
+      void (flixel.StageScaleMode as any).NO_SUCH_SCALE_MODE;
+      void (flixel.MouseEvent as any).NO_SUCH_MOUSE_EVENT;
+
+      // Dynamic Flash class URLVariables allows arbitrary string properties without tripping the guard.
+      const uv = new flixel.URLVariables();
+      expect(uv.arbitraryDynamicKey).toBeUndefined();
+
+      expect(missing.map((m) => `${m.kind}:${m.className}.${m.prop}`)).toEqual([
+        "instance:BitmapData.nonExistentBitmapMethod",
+        "instance:Stage.nonExistentDisplayProp",
+        "instance:MouseEvent.nonExistentEventField",
+        "static:StageScaleMode.NO_SUCH_SCALE_MODE",
+        "static:MouseEvent.NO_SUCH_MOUSE_EVENT",
+      ]);
+    });
+  });
+
   test("boots from Preloader, renders loading screen, enters MenuState and navigates options", () => {
     withSeed(1, () => {
       const host = bootGame({ usePreloader: true });
@@ -497,9 +614,11 @@ describe("Hot Throttle", () => {
     });
   }, { timeout: 30_000 });
 
-  // Full 5-track Tournament played purely by keyboard input (~65s wall-clock for ~28,500 frames).
-  test("full Tournament win by input alone: all 5 tracks, all 14 win-path cutscenes, Podium, Ranking, Upgrade, and save survives restart", () => {
-    withSeed(1, () => {
+  // Full 5-track Tournament played purely by keyboard input (~65s wall-clock for ~28,500 frames),
+  // wrapped in the Flash missing-member runtime backstop so any read of a nonexistent member on
+  // any Flash object or class through the entire championship fails the test.
+  test("full Tournament win by input alone: all 5 tracks, all 14 win-path cutscenes, Podium, Ranking, Upgrade, save survives restart, and zero missing Flash member reads", () => {
+    withFlashMissingMemberGuard((missingFlashReads) => withSeed(1, () => {
       const storage = new MemoryStorage();
       const host = bootGame({ storage });
       openModeSelect(host);
@@ -607,12 +726,15 @@ describe("Hot Throttle", () => {
         expect(GameData.Tracks[i].bestLap).toBeCloseTo(recordedBestLaps[i]!, 2);
         expect(GameData.Tracks[i].bestTime).toBeGreaterThan(20);
       }
-    });
+
+      // Runtime backstop: zero reads of missing members on any Flash object or class across the whole championship.
+      expect(missingFlashReads).toEqual([]);
+    }));
   }, { timeout: 180_000 });
 
   // Lose path played purely by keyboard input (~50s wall-clock for 3 delayed races).
   test("Tournament lose path by input alone: finishing last on tracks 1-3 reaches LoseCutscene -> LoseCutscene2 -> MenuState", () => {
-    withSeed(9, () => {
+    withFlashMissingMemberGuard((missingFlashReads) => withSeed(9, () => {
       const host = bootGame();
       openModeSelect(host);
       // Start TOURNAMENT; skip track cutscenes (covered in the full Tournament test above).
@@ -660,7 +782,8 @@ describe("Hot Throttle", () => {
       playThroughCutscene(host, "LoseCutscene");
       playThroughCutscene(host, "LoseCutscene2");
       expect(stateName()).toBe("MenuState");
-    });
+      expect(missingFlashReads).toEqual([]);
+    }));
   }, { timeout: 150_000 });
 
   test("same seed produces identical rendered frames", () => {
@@ -676,7 +799,7 @@ describe("Hot Throttle", () => {
   }, { timeout: 30_000 });
 
   test("mouse interaction across Preloader, MenuState, MapSelect, cutscenes, and PlayState without crashing", () => {
-    withSeed(7, () => {
+    withFlashMissingMemberGuard((missingFlashReads) => withSeed(7, () => {
       const host = bootGame({ usePreloader: true });
       host.stepFrames(50); // let moreGamesButton tween into place (y = 278)
 
@@ -777,7 +900,8 @@ describe("Hot Throttle", () => {
       expect(host.getOpenedUrls().length).toBe(urlsBeforeRaceBtn + 1);
       host.mouseOut();
       host.step();
-    });
+      expect(missingFlashReads).toEqual([]);
+    }));
   }, { timeout: 30_000 });
 
   test("focus loss with held M/P keys pauses without toggling mute and clears held keys on focus return", () => {

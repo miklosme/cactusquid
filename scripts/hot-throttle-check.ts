@@ -5,9 +5,19 @@
 // 2. Clicks MORE GAMES and CLICK TO PLAY by mouse; verifies stage.frameRate switches 30 -> 60,
 //    measures ~60 steps/s in MenuState, verifies blur/pause drops stage.frameRate to 10 and
 //    focus/resume restores 60.
-// 3. Starts Tournament, clicks cutscene and PlayState MORE GAMES buttons, advances cutscenes by
-//    mouse into PlayState, completes all 4 laps of Justice City via real CDP key events, and
-//    advances through CityOutroCutscene -> PodiumState -> RankingState -> UpgradeState by mouse.
+// 3. Starts Tournament and plays the entire 5-track championship by real CDP key and mouse input:
+//    - Track 1 (City): CityIntroCutscene -> CityIntroCutsceneTwo (by mouse) -> PlayState (4 laps)
+//      -> CityOutroCutscene (by mouse) -> PodiumState -> RankingState -> UpgradeState (buys HEAD upgrade)
+//    - Track 2 (Junkyard): JunkyardIntroCutscene -> PlayState (4 laps, with bought upgrade active)
+//      -> JunkyardCutscene -> PodiumState -> RankingState -> UpgradeState (verifies upgrade persisted)
+//    - Track 3 (Beach): BeachCutscene -> PlayState (4 laps) -> BeachOutroCutscene -> PodiumState
+//      -> RankingState (verifies top-3 qualification) -> UpgradeState
+//    - Track 4 (Facility): FacilityCutscene -> PlayState (4 laps) -> FacilityOutroCutscene
+//      -> PodiumState -> RankingState -> UpgradeState
+//    - Track 5 (Forest): ForestIntroCutscene -> PlayState (4 laps) -> ForestOutroCutscene
+//      -> PodiumState -> RankingState
+//    - Ending: WinCutscene1 -> WinCutscene2 -> WinCutscene3 ("YOU ARE A REAL CAR.") -> MenuState
+//    - Persisted save in localStorage verified for all 5 tracks.
 // 4. Fails on any page exception, console error, asset 404 (ignoring /favicon.ico), or missing state.
 //
 // Usage: bun scripts/hot-throttle-check.ts [--dist dist] [--out <dir>]
@@ -27,6 +37,14 @@ const KEYS: Record<string, [number, string, string]> = {
   ArrowDown: [40, "ArrowDown", "ArrowDown"],
   KeyX: [88, "KeyX", "x"],
 };
+
+const CHAMPIONSHIP_TRACKS: { name: string; intro: string[]; outro: string }[] = [
+  { name: "City", intro: ["CityIntroCutscene", "CityIntroCutsceneTwo"], outro: "CityOutroCutscene" },
+  { name: "Junkyard", intro: ["JunkyardIntroCutscene"], outro: "JunkyardCutscene" },
+  { name: "Beach", intro: ["BeachCutscene"], outro: "BeachOutroCutscene" },
+  { name: "Facility", intro: ["FacilityCutscene"], outro: "FacilityOutroCutscene" },
+  { name: "Forest", intro: ["ForestIntroCutscene"], outro: "ForestOutroCutscene" },
+];
 
 class Cdp {
   private next = 1;
@@ -81,6 +99,7 @@ const INSPECT_EXPR = `(() => {
   };
   const li = g?.root?.loaderInfo;
   const r = c.getBoundingClientRect();
+  const rn = st?.runner;
   return {
     steps: h.steps,
     frameRate: h.stage?.frameRate ?? null,
@@ -101,56 +120,100 @@ const INSPECT_EXPR = `(() => {
     state: clsName(st),
     paused: Boolean(fg?._paused),
     menuState: typeof st?.menuState === "number" ? st.menuState : null,
+    menuSelection: typeof st?.menuSelection === "number" ? st.menuSelection : null,
     displayedStandings: Boolean(st?.displayedStandings),
+    playerRank: typeof st?.playerRank === "number" ? st.playerRank : null,
+    headState: typeof st?.headState === "number" ? st.headState : null,
+    shouldersState: typeof st?.shouldersState === "number" ? st.shouldersState : null,
+    legState: typeof st?.legState === "number" ? st.legState : null,
+    costText: typeof st?.costText?.text === "string" ? st.costText.text : null,
+    scoreText: typeof st?.scoreValue?.text === "string" ? st.scoreValue.text : null,
+    endingText: typeof st?.endingText?.text === "string" ? st.endingText.text : null,
+    endingAlpha: typeof st?.endingText?.alpha === "number" ? st.endingText.alpha : null,
+    winState: typeof st?.state === "number" ? st.state : null,
+    runner: rn ? {
+      start: Boolean(rn.start),
+      lap: typeof rn.currentLap === "number" ? rn.currentLap : null,
+      laps: typeof rn.raceLaps === "number" ? rn.raceLaps : null,
+      position: typeof rn.position === "number" ? rn.position : null,
+      bestLapTime: typeof rn.bestLapTime === "number" ? rn.bestLapTime : null,
+      totalTime: typeof rn.totalTime === "number" ? rn.totalTime : null,
+      runLevel: typeof rn.run_level === "number" ? rn.run_level : null,
+      x: Math.round(rn.x),
+      y: Math.round(rn.y),
+    } : null,
     rect: { left: r.left, top: r.top, width: r.width, height: r.height },
   };
 })()`;
 
+// Closed-loop racing bot reading only live PlayState telemetry (never mutating game state).
 const BOT_EXPR = `(() => {
   const c = document.querySelector("canvas");
   const h = c && c.__flxHost;
   const g = h?.game;
   const fg = g && "_state" in g ? g : (g?.children ?? []).find((ch) => ch && "_state" in ch);
   const ps = fg?._state;
+  const clsName = (obj) => {
+    if (!obj || !obj.constructor) return null;
+    const s = String(obj.constructor);
+    const m = /^\\[class (.+)\\]$/.exec(s);
+    return m ? m[1] : (obj.constructor.name || null);
+  };
+  const state = clsName(ps);
+  if (state !== "PlayState") return { state, keys: [] };
   const r = ps?.runner;
-  const b = (window.__htBot ??= { aim: null, check: 0, cx: 0, cy: 0, evade: 0, sign: 1, phase: 0, f: 0 });
-  b.f++;
-  if (!r || !r.start) return { keys: [], wait: true, lap: r?.currentLap ?? null, laps: r?.raceLaps ?? null };
-  if (r.currentLap > r.raceLaps) return { keys: [], lap: r.currentLap, laps: r.raceLaps, done: true };
+  const stepNow = h?.steps ?? 0;
+  const b = (window.__htBot ??= { aim: null, checkStep: stepNow, cx: 0, cy: 0, evadeUntil: 0, sign: 1, phase: 0, lastThrowStep: -99 });
+  if (!r || !r.start) return { state, keys: [], wait: true, lap: r?.currentLap ?? null, laps: r?.raceLaps ?? null, position: r?.position ?? null, bestLap: r?.bestLapTime ?? null, scoreText: ps?.scoreValue?.text ?? null };
+  if (r.currentLap > r.raceLaps) return { state, keys: [], lap: r.currentLap, laps: r.raceLaps, position: r.position, bestLap: r.bestLapTime, totalTime: r.totalTime, scoreText: ps?.scoreValue?.text ?? null, done: true };
   const wps = r.waypoints;
   if (b.aim === null) b.aim = r.target_waypoint_id ?? 0;
   const prev = wps[(b.aim - 1 + wps.length) % wps.length];
   const seg = Math.hypot(wps[b.aim].x - prev.x, wps[b.aim].y - prev.y);
-  const reach = Math.max(55, Math.min(110, seg * 0.4));
+  const reach = Math.max(60, Math.min(115, seg * 0.38));
   if (Math.hypot(wps[b.aim].x - r.x, wps[b.aim].y - r.y) < reach) b.aim = (b.aim + 1) % wps.length;
   const t = wps[b.aim];
   const dx = t.x - r.x, dy = t.y - r.y, dist = Math.hypot(dx, dy) || 1;
-  if (b.evade === 0 && b.f - b.check >= 6) {
+  if (stepNow >= b.evadeUntil && stepNow - b.checkStep >= 18) {
     if (Math.hypot(r.x - b.cx, r.y - b.cy) < 18) {
-      b.evade = 7;
+      b.evadeUntil = stepNow + (b.phase > 0 ? 26 : 18);
       b.phase = (b.phase + 1) % 3;
       if (b.phase === 1) b.sign = -b.sign;
     } else b.phase = 0;
-    b.check = b.f;
+    b.checkStep = stepNow;
     b.cx = r.x;
     b.cy = r.y;
   }
   let sx, sy;
-  if (b.evade > 0) {
-    b.evade--;
+  if (stepNow < b.evadeUntil) {
     const px = (-dy / dist) * b.sign, py = (dx / dist) * b.sign;
     const back = b.phase === 2 ? -0.6 : -0.25;
     sx = px + (dx / dist) * back;
     sy = py + (dy / dist) * back;
   } else {
     const sp = Math.max(180, (4 + r.run_level) * 40);
-    sx = (dx / dist) * sp - r.velocity.x * 0.3;
-    sy = (dy / dist) * sp - r.velocity.y * 0.3;
+    sx = (dx / dist) * sp - r.velocity.x * 0.55;
+    sy = (dy / dist) * sp - r.velocity.y * 0.55;
+    const rcx = r.x + r.width * 0.5, rcy = r.y + r.height * 0.5;
+    const env = ps.environment?.members;
+    if (env) {
+      for (const o of env) {
+        if (!o || !o.exists) continue;
+        const nx = Math.max(o.x, Math.min(rcx, o.x + o.width));
+        const ny = Math.max(o.y, Math.min(rcy, o.y + o.height));
+        const ox = rcx - nx, oy = rcy - ny, d2 = ox * ox + oy * oy;
+        if (d2 > 0.25 && d2 < 1296) {
+          const d = Math.sqrt(d2), p = ((36 - d) / 36) * 280;
+          sx += (ox / d) * p;
+          sy += (oy / d) * p;
+        }
+      }
+    }
     const obs = ps.obstacles?.members;
     if (obs) {
       for (const o of obs) {
-        if (!o || !o.exists || o.obstacleType === 2) continue;
-        const ox = r.x - o.x, oy = r.y - o.y, d2 = ox * ox + oy * oy;
+        if (!o || !o.exists || o.obstacleType === 1 || o.obstacleType === 2) continue;
+        const ox = rcx - (o.x + o.width * 0.5), oy = rcy - (o.y + o.height * 0.5), d2 = ox * ox + oy * oy;
         if (d2 > 1 && d2 < 2704) {
           const d = Math.sqrt(d2), p = ((52 - d) / 52) * 260;
           sx += (ox / d) * p;
@@ -161,11 +224,39 @@ const BOT_EXPR = `(() => {
   }
   const m = Math.hypot(sx, sy) || 1;
   const keys = [];
-  if (sx / m > 0.28) keys.push("ArrowRight");
-  else if (sx / m < -0.28) keys.push("ArrowLeft");
-  if (sy / m > 0.28) keys.push("ArrowDown");
-  else if (sy / m < -0.28) keys.push("ArrowUp");
-  return { keys, lap: r.currentLap, laps: r.raceLaps, x: Math.round(r.x), y: Math.round(r.y) };
+  if (sx / m > 0.25) keys.push("ArrowRight");
+  else if (sx / m < -0.25) keys.push("ArrowLeft");
+  if (sy / m > 0.25) keys.push("ArrowDown");
+  else if (sy / m < -0.25) keys.push("ArrowUp");
+  let throwItem = false;
+  const itemFrame = r.inventory?.itemDisplay?.[0]?.frame ?? 0;
+  if ((itemFrame === 2 || itemFrame === 4) && stepNow - b.lastThrowStep >= 15) {
+    const racers = ps.racers?.members;
+    if (racers) {
+      for (const o of racers) {
+        if (!o || o === r) continue;
+        const rx = o.x - r.x, ry = o.y - r.y, d = Math.hypot(rx, ry);
+        if (d > 10 && d < 260 && rx * Math.cos(r.move_angle) + ry * Math.sin(r.move_angle) > d * 0.7) {
+          throwItem = true;
+          b.lastThrowStep = stepNow;
+          break;
+        }
+      }
+    }
+  }
+  return {
+    state,
+    keys,
+    throwItem,
+    lap: r.currentLap,
+    laps: r.raceLaps,
+    position: r.position,
+    bestLap: r.bestLapTime,
+    totalTime: r.totalTime,
+    scoreText: ps?.scoreValue?.text ?? null,
+    x: Math.round(r.x),
+    y: Math.round(r.y),
+  };
 })()`;
 
 async function main(): Promise<void> {
@@ -285,7 +376,7 @@ async function main(): Promise<void> {
         sessionId,
       );
     };
-    const tap = async (name: string, holdMs = 70, afterMs = 180) => {
+    const tap = async (name: string, holdMs = 55, afterMs = 130) => {
       await key("keyDown", name);
       await sleep(holdMs);
       await key("keyUp", name);
@@ -302,14 +393,88 @@ async function main(): Promise<void> {
       return [st.rect.left + offX + gx * scale, st.rect.top + offY + gy * scale];
     };
 
-    const clickGame = async (gx: number, gy: number, holdMs = 60, afterMs = 180) => {
+    const clickGame = async (gx: number, gy: number, holdMs = 50, afterMs = 140) => {
       const [x, y] = await gameToClient(gx, gy);
       await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none", buttons: 0 }, sessionId);
-      await sleep(30);
+      await sleep(25);
       await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", buttons: 1, clickCount: 1 }, sessionId);
       await sleep(holdMs);
       await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", buttons: 0, clickCount: 1 }, sessionId);
       await sleep(afterMs);
+    };
+
+    const advanceCutsceneByKey = async (expectedState: string, timeoutMs = 45_000): Promise<string> => {
+      const st0 = await inspect();
+      assert(st0?.state === expectedState, `Expected cutscene ${expectedState}, got ${st0?.state}`);
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        const st = await inspect();
+        if (st?.state !== expectedState) return st?.state ?? "";
+        await tap("KeyX", 40, 95);
+      }
+      throw new Error(`Timed out in cutscene ${expectedState}`);
+    };
+
+    const driveRace = async (trackIdx: number, trackName: string, expectedOutro: string) => {
+      await evalVal("window.__htBot = null");
+      const held = new Set<string>();
+      const lapsSeen = new Set<number>();
+      const raceStart = Date.now();
+      let lastLap = -1;
+      let lastPosition = 9;
+      let lastBestLap = 9999;
+      let startScore = -1;
+      let endScore = -1;
+      const parseScore = (txt: string | null) => (txt ? Number(txt.replace(/,/g, "")) : -1);
+
+      while (Date.now() - raceStart < 180_000) {
+        const v = await evalVal(BOT_EXPR);
+        if (v?.state !== "PlayState") break;
+        const sc = parseScore(v?.scoreText ?? null);
+        if (sc >= 0) {
+          if (startScore < 0) startScore = sc;
+          endScore = sc;
+        }
+        if (typeof v?.position === "number") lastPosition = v.position;
+        if (typeof v?.bestLap === "number" && v.bestLap < 9999) lastBestLap = v.bestLap;
+        if (typeof v?.lap === "number" && v.lap !== lastLap) {
+          lapsSeen.add(v.lap);
+          lastLap = v.lap;
+          note(`track ${trackIdx + 1} (${trackName}) lap ${v.lap}/${v.laps} pos=${v.position} posXY=[${v.x},${v.y}]`);
+          if (v.lap === 2) await shot(`track${trackIdx + 1}-${trackName.toLowerCase()}-lap2`);
+        }
+        const want = new Set<string>(v?.keys ?? []);
+        for (const k of [...held]) {
+          if (!want.has(k)) {
+            await key("keyUp", k);
+            held.delete(k);
+          }
+        }
+        for (const k of want) {
+          if (!held.has(k)) {
+            await key("keyDown", k);
+            held.add(k);
+          }
+        }
+        if (v?.throwItem) {
+          await key("keyDown", "KeyX");
+          await sleep(20);
+          await key("keyUp", "KeyX");
+        }
+        await sleep(16);
+      }
+      for (const k of held) await key("keyUp", k);
+
+      const postRace = await inspect();
+      const elapsedSec = (Date.now() - raceStart) / 1000;
+      note(
+        `track ${trackIdx + 1} (${trackName}) finished in ${elapsedSec.toFixed(1)}s: laps=${JSON.stringify([...lapsSeen])}, pos=${lastPosition}, bestLap=${lastBestLap.toFixed(2)}s, score=${startScore}->${endScore}, nextState=${postRace?.state}`,
+      );
+      assert(lapsSeen.has(1) && lapsSeen.has(4), `Track ${trackName}: expected laps 1..4 completed, saw ${JSON.stringify([...lapsSeen])}`);
+      assert(postRace?.state === expectedOutro, `Track ${trackName}: expected ${expectedOutro} after race, got ${postRace?.state}`);
+      assert(lastBestLap > 5 && lastBestLap < 120, `Track ${trackName}: unexpected bestLap ${lastBestLap}`);
+      assert(lastPosition >= 1 && lastPosition <= 9, `Track ${trackName}: unexpected position ${lastPosition}`);
+      return { position: lastPosition, bestLap: lastBestLap, startScore, endScore };
     };
 
     // 1. Throttled Preloader: verify 30 fps rate and tummy bar growth.
@@ -398,7 +563,7 @@ async function main(): Promise<void> {
     assert(urlsAfterPreMore.some((u) => u.includes("splashscreen")), `Preloader MORE GAMES did not fire: ${JSON.stringify(urlsAfterPreMore)}`);
 
     // 2. Click CLICK TO PLAY (y=245) by mouse -> enters MenuState at 60 fps.
-    await clickGame(200, 250, 80, 400);
+    await clickGame(200, 250, 80, 350);
     let menuSt = await inspect();
     for (let i = 0; i < 30 && menuSt?.state !== "MenuState"; i++) {
       await sleep(100);
@@ -429,132 +594,226 @@ async function main(): Promise<void> {
 
     // Skip splash -> title -> mode select -> Tournament -> CityIntroCutscene.
     for (let i = 0; i < 3; i++) {
-      await tap("KeyX", 60, 450);
+      await tap("KeyX", 60, 420);
     }
-    await sleep(400);
+    await sleep(350);
     const afterMenu = await inspect();
     note(`after menu X taps: state=${afterMenu?.state}`);
     assert(afterMenu?.state === "CityIntroCutscene", `Expected CityIntroCutscene, got ${afterMenu?.state}`);
-    await shot("03-cutscene");
+    await shot("03-cutscene-city-intro");
 
     // Click MORE GAMES FlxButton in CityIntroCutscene (302, 15).
     await clickGame(330, 22);
     const urlsAfterCutscene: string[] = await evalVal("window.__openedUrls");
     assert(urlsAfterCutscene.some((u) => u.includes("_cinema")), `Cutscene MORE GAMES did not fire: ${JSON.stringify(urlsAfterCutscene)}`);
 
-    // Advance CityIntroCutscene -> CityIntroCutsceneTwo -> PlayState purely by mouse clicks.
-    const seenCutscenes = new Set<string>([afterMenu.state]);
-    for (let i = 0; i < 160; i++) {
-      const st = await inspect();
-      if (st?.state) seenCutscenes.add(st.state);
-      if (st?.state === "PlayState") break;
-      await clickGame(120, 180, 40, 160);
-    }
-    assert(seenCutscenes.has("CityIntroCutsceneTwo"), `Did not observe CityIntroCutsceneTwo (${[...seenCutscenes].join(", ")})`);
-    assert((await inspect())?.state === "PlayState", "Did not reach PlayState by mouse clicks");
-    note(`cutscenes traversed by mouse: ${[...seenCutscenes].join(" -> ")}`);
-    await shot("04-race-start");
+    // 3. Play the entire 5-track Championship by real key and mouse input.
+    const statesReached: string[] = ["Preloader", "MenuState", "CityIntroCutscene"];
+    const recordState = (s: string) => {
+      if (s && statesReached[statesReached.length - 1] !== s) statesReached.push(s);
+    };
+    const recordedPositions: number[] = [];
+    const recordedBestLaps: number[] = [];
+    let boughtHeadLevel = 0;
 
-    // Click MORE GAMES FlxButton in PlayState (centered at x=198, y=285).
-    await clickGame(198, 290);
-    const urlsAfterRaceBtn: string[] = await evalVal("window.__openedUrls");
-    assert(urlsAfterRaceBtn.some((u) => u.includes("_gameplay")), `PlayState MORE GAMES did not fire: ${JSON.stringify(urlsAfterRaceBtn)}`);
+    for (let i = 0; i < CHAMPIONSHIP_TRACKS.length; i++) {
+      const track = CHAMPIONSHIP_TRACKS[i]!;
+      if (i === 0) {
+        // Track 1 intro cutscenes: traverse purely by mouse clicks to verify mouse cutscene advancement.
+        const seenCutscenes = new Set<string>(["CityIntroCutscene"]);
+        for (let k = 0; k < 220; k++) {
+          const st = await inspect();
+          if (st?.state) {
+            seenCutscenes.add(st.state);
+            recordState(st.state);
+          }
+          if (st?.state === "PlayState") break;
+          await clickGame(120, 180, 35, 110);
+        }
+        assert(seenCutscenes.has("CityIntroCutsceneTwo"), `Did not observe CityIntroCutsceneTwo (${[...seenCutscenes].join(", ")})`);
+        assert((await inspect())?.state === "PlayState", "Did not reach Track 1 PlayState by mouse clicks");
+        note(`track 1 intro cutscenes traversed by mouse: ${[...seenCutscenes].join(" -> ")}`);
+        await shot("04-track1-race-start");
 
-    // 3. Complete all 4 laps of Justice City using real key events.
-    const held = new Set<string>();
-    const lapsSeen = new Set<number>();
-    const raceStart = Date.now();
-    let lastLap = -1;
-    while (Date.now() - raceStart < 240_000) {
-      const st = await inspect();
-      if (st?.state !== "PlayState") break;
-      const v = await evalVal(BOT_EXPR);
-      if (typeof v?.lap === "number" && v.lap !== lastLap) {
-        lapsSeen.add(v.lap);
-        lastLap = v.lap;
-        note(`race lap ${v.lap}/${v.laps} pos=[${v.x},${v.y}]`);
-        if (v.lap === 2) await shot("05-race-lap2");
-      }
-      const want = new Set<string>(v?.keys ?? []);
-      for (const k of [...held]) {
-        if (!want.has(k)) {
-          await key("keyUp", k);
-          held.delete(k);
+        // Click MORE GAMES FlxButton in PlayState (centered at x=198, y=285).
+        await clickGame(198, 290);
+        const urlsAfterRaceBtn: string[] = await evalVal("window.__openedUrls");
+        assert(urlsAfterRaceBtn.some((u) => u.includes("_gameplay")), `PlayState MORE GAMES did not fire: ${JSON.stringify(urlsAfterRaceBtn)}`);
+      } else {
+        for (const introState of track.intro) {
+          recordState(introState);
+          const next = await advanceCutsceneByKey(introState);
+          recordState(next);
+          note(`track ${i + 1} (${track.name}) intro ${introState} -> ${next}`);
         }
+        assert((await inspect())?.state === "PlayState", `Expected PlayState for track ${track.name}`);
       }
-      for (const k of want) {
-        if (!held.has(k)) {
-          await key("keyDown", k);
-          held.add(k);
-        }
-      }
-      await sleep(30);
-    }
-    for (const k of held) await key("keyUp", k);
 
-    const postRace = await inspect();
-    note(`race finished in ${((Date.now() - raceStart) / 1000).toFixed(1)}s: laps=${JSON.stringify([...lapsSeen])}, nextState=${postRace?.state}`);
-    assert(lapsSeen.has(1) && lapsSeen.has(4), `Expected laps 1..4 completed, saw ${JSON.stringify([...lapsSeen])}`);
-    assert(postRace?.state === "CityOutroCutscene", `Expected CityOutroCutscene after race, got ${postRace?.state}`);
-    await shot("06-outro");
+      // Race all 4 laps of this track by real CDP key events.
+      const race = await driveRace(i, track.name, track.outro);
+      recordedPositions.push(race.position);
+      recordedBestLaps.push(race.bestLap);
+      recordState(track.outro);
 
-    // 4. Advance CityOutroCutscene by mouse -> PodiumState -> RankingState -> UpgradeState,
-    // clicking each screen's MORE GAMES FlxButton along the way.
-    const postStates: string[] = [postRace.state];
-    const clickedMore = new Set<string>();
-    for (let i = 0; i < 160; i++) {
-      const st = await inspect();
-      const name = st?.state ?? "";
-      if (name && postStates[postStates.length - 1] !== name) {
-        postStates.push(name);
-        note(`post-race state: ${name}`);
-        await shot(`07-post-${postStates.length}-${name}`);
+      // On Track 2, verify that the HEAD upgrade bought after Track 1 is active and score increases during the race.
+      if (i === 1) {
+        assert(boughtHeadLevel >= 1, "Expected HEAD upgrade bought before Track 2");
+        assert(race.endScore > race.startScore, `Expected score to increase on Track 2 with HEAD upgrade (${race.startScore} -> ${race.endScore})`);
       }
-      if (name === "CityOutroCutscene") {
-        await clickGame(200, 180, 50, 200);
-        continue;
-      }
-      if (name === "PodiumState") {
-        if (!clickedMore.has("PodiumState")) {
-          clickedMore.add("PodiumState");
-          await sleep(250);
-          await clickGame(340, 281, 60, 200);
+
+      // Advance outro cutscene -> PodiumState.
+      if (i === 0) {
+        await shot("05-track1-outro");
+        for (let k = 0; k < 220; k++) {
+          const st = await inspect();
+          if (st?.state !== track.outro) break;
+          await clickGame(200, 180, 35, 110);
         }
-        // PodiumState.as:163 advances on FlxG.keys.pressedAnyKey().
-        await tap("KeyX", 60, 250);
-        continue;
+      } else {
+        await advanceCutsceneByKey(track.outro);
       }
-      if (name === "RankingState") {
-        if (!st.displayedStandings) {
-          await sleep(250);
-          continue;
-        }
-        if (!clickedMore.has("RankingState")) {
-          clickedMore.add("RankingState");
-          await clickGame(200, 286, 60, 200);
-        }
-        // RankingState.as:179 advances on FlxG.keys.pressedAnyKey().
-        await tap("KeyX", 60, 250);
-        continue;
-      }
-      if (name === "UpgradeState") {
+
+      const podiumSt = await inspect();
+      assert(podiumSt?.state === "PodiumState", `Track ${track.name}: expected PodiumState, got ${podiumSt?.state}`);
+      recordState("PodiumState");
+      if (i === 0) {
         await sleep(250);
-        await clickGame(200, 268, 60, 200);
-        break;
+        await clickGame(340, 281, 50, 150);
+        const urlsPodium: string[] = await evalVal("window.__openedUrls");
+        assert(urlsPodium.some((u) => u.includes("_levelcomplete")), `Podium MORE GAMES did not fire: ${JSON.stringify(urlsPodium)}`);
       }
-      await sleep(200);
-    }
-    note(`post-race states reached: ${postStates.join(" -> ")}`);
-    assert(postStates.includes("CityOutroCutscene"), "Missing CityOutroCutscene");
-    assert(postStates.includes("PodiumState"), "Missing PodiumState");
-    assert(postStates.includes("RankingState"), "Missing RankingState");
-    assert(postStates.includes("UpgradeState"), "Missing UpgradeState");
-    const urlsAfterResults: string[] = await evalVal("window.__openedUrls");
-    assert(urlsAfterResults.some((u) => u.includes("_levelcomplete")), `Podium MORE GAMES did not fire: ${JSON.stringify(urlsAfterResults)}`);
-    assert(urlsAfterResults.some((u) => u.includes("_scores")), `Ranking MORE GAMES did not fire: ${JSON.stringify(urlsAfterResults)}`);
-    assert(urlsAfterResults.some((u) => u.includes("_upgrades")), `Upgrade MORE GAMES did not fire: ${JSON.stringify(urlsAfterResults)}`);
+      for (let k = 0; k < 80; k++) {
+        const st = await inspect();
+        if (st?.state !== "PodiumState") break;
+        await tap("KeyX", 45, 120);
+      }
 
-    // Verify 0 post-preloader MP3 requests occurred.
+      // RankingState: wait for displayedStandings.
+      const rankSt0 = await inspect();
+      assert(rankSt0?.state === "RankingState", `Track ${track.name}: expected RankingState, got ${rankSt0?.state}`);
+      recordState("RankingState");
+      let rankSt = rankSt0;
+      for (let k = 0; k < 100 && rankSt?.state === "RankingState" && !rankSt.displayedStandings; k++) {
+        await sleep(150);
+        rankSt = await inspect();
+      }
+      assert(rankSt?.displayedStandings, `Track ${track.name}: RankingState never displayed standings`);
+      note(`track ${i + 1} (${track.name}) RankingState: playerRank=${rankSt.playerRank}`);
+
+      if (i === 0) {
+        await clickGame(200, 286, 50, 150);
+        const urlsRank: string[] = await evalVal("window.__openedUrls");
+        assert(urlsRank.some((u) => u.includes("_scores")), `Ranking MORE GAMES did not fire: ${JSON.stringify(urlsRank)}`);
+      }
+      if (i >= 2) {
+        assert(
+          typeof rankSt.playerRank === "number" && rankSt.playerRank <= 3,
+          `Must stay in top 3 after Track ${i + 1} (${track.name}) to advance in the championship (got rank ${rankSt.playerRank})`,
+        );
+      }
+      for (let k = 0; k < 80; k++) {
+        const st = await inspect();
+        if (st?.state !== "RankingState") break;
+        await tap("KeyX", 45, 120);
+      }
+
+      // UpgradeState after Tracks 1..4 (Tracks 1..4 -> UpgradeState; Track 5 -> WinCutscene1).
+      if (i < CHAMPIONSHIP_TRACKS.length - 1) {
+        const upg0 = await inspect();
+        assert(upg0?.state === "UpgradeState", `Track ${track.name}: expected UpgradeState, got ${upg0?.state}`);
+        recordState("UpgradeState");
+        await sleep(200);
+
+        if (i === 0) {
+          await shot("06-upgrade-before-buy");
+          await clickGame(200, 268, 50, 150);
+          const urlsUpg: string[] = await evalVal("window.__openedUrls");
+          assert(urlsUpg.some((u) => u.includes("_upgrades")), `Upgrade MORE GAMES did not fire: ${JSON.stringify(urlsUpg)}`);
+          assert(upg0.headState === 0, `Expected initial headState === 0 on Track 1 UpgradeState, got ${upg0.headState}`);
+          // Buy HEAD upgrade on slot 0 (menuSelection === 0).
+          await tap("KeyX", 50, 150);
+          const upgAfter = await inspect();
+          assert(
+            typeof upgAfter?.headState === "number" && upgAfter.headState === 1,
+            `Expected HEAD upgrade to raise headState 0 -> 1, got ${upgAfter?.headState} (${upgAfter?.costText})`,
+          );
+          boughtHeadLevel = upgAfter.headState;
+          note(`upgrade bought on Track 1 UpgradeState: headState 0 -> ${boughtHeadLevel} (${upgAfter.costText})`);
+          await shot("07-upgrade-after-buy");
+        } else {
+          // Verify previous HEAD upgrade persisted in GameData across the track just raced.
+          assert(
+            typeof upg0.headState === "number" && upg0.headState >= boughtHeadLevel,
+            `Expected persisted headState >= ${boughtHeadLevel} on Track ${i + 1} UpgradeState, got ${upg0.headState}`,
+          );
+          // Buy another HEAD upgrade if affordable (up to max 3).
+          if (upg0.headState < 3) {
+            await tap("KeyX", 50, 120);
+            const upgAfter = await inspect();
+            if (typeof upgAfter?.headState === "number" && upgAfter.headState > boughtHeadLevel) {
+              boughtHeadLevel = upgAfter.headState;
+              note(`upgrade bought on Track ${i + 1} UpgradeState: headState -> ${boughtHeadLevel}`);
+            }
+          }
+        }
+
+        // Navigate down to DONE (menuSelection === 3) and confirm to start next track.
+        for (let k = 0; k < 12; k++) {
+          const st = await inspect();
+          if (st?.state !== "UpgradeState" || st.menuSelection === 3) break;
+          await tap("ArrowDown", 45, 100);
+        }
+        assert((await inspect())?.menuSelection === 3, `Track ${track.name}: could not select DONE on UpgradeState`);
+        await tap("KeyX", 50, 180);
+      }
+    }
+
+    // 4. Championship ending: WinCutscene1 -> WinCutscene2 -> WinCutscene3 -> MenuState.
+    for (const winState of ["WinCutscene1", "WinCutscene2"]) {
+      recordState(winState);
+      const next = await advanceCutsceneByKey(winState);
+      recordState(next);
+      note(`ending cutscene ${winState} -> ${next}`);
+    }
+    const win3Start = await inspect();
+    assert(win3Start?.state === "WinCutscene3", `Expected WinCutscene3, got ${win3Start?.state}`);
+    recordState("WinCutscene3");
+    // Wait for WinCutscene3's intro pan + "YOU ARE A REAL CAR." fade-in, then advance to MenuState.
+    let sawEndingText = false;
+    const win3Deadline = Date.now() + 45_000;
+    while (Date.now() < win3Deadline) {
+      const st = await inspect();
+      if (st?.state !== "WinCutscene3") break;
+      if (st.endingText === "YOU ARE A REAL CAR." && typeof st.endingAlpha === "number" && st.endingAlpha > 0.5) {
+        if (!sawEndingText) {
+          sawEndingText = true;
+          note(`WinCutscene3 displayed "${st.endingText}" (state=${st.winState})`);
+          await shot("08-ending-win3");
+        }
+        await tap("KeyX", 50, 150);
+      } else {
+        await sleep(200);
+      }
+    }
+    assert(sawEndingText, 'WinCutscene3 never showed "YOU ARE A REAL CAR."');
+    const finalSt = await inspect();
+    assert(finalSt?.state === "MenuState", `Expected MenuState after WinCutscene3, got ${finalSt?.state}`);
+    recordState("MenuState");
+    await shot("09-final-menu");
+    note(`championship completed -> MenuState; positions=${JSON.stringify(recordedPositions)}, headState=${boughtHeadLevel}`);
+
+    // Verify SharedObject save persisted in localStorage for all 5 tracks.
+    const saved = await evalVal(`JSON.parse(window.localStorage.getItem("cactusquid:hot-throttle:userData") || "null")`);
+    assert(saved && Array.isArray(saved.bestPlaces) && saved.bestPlaces.length === 5, `Unexpected persisted save: ${JSON.stringify(saved)}`);
+    for (let i = 0; i < 5; i++) {
+      assert(saved.bestPlaces[i] === recordedPositions[i], `Saved bestPlace[${i}] mismatch: ${saved.bestPlaces[i]} vs ${recordedPositions[i]}`);
+      assert(saved.bestLaps[i] > 5 && saved.bestLaps[i] < 120, `Saved bestLap[${i}] out of range: ${saved.bestLaps[i]}`);
+      assert(saved.bestTimes[i] > 20, `Saved bestTime[${i}] out of range: ${saved.bestTimes[i]}`);
+      assert(saved.unlocks[i] === (recordedPositions[i]! <= 3), `Saved unlock[${i}] mismatch: ${saved.unlocks[i]}`);
+    }
+    note(`localStorage save verified: bestPlaces=${JSON.stringify(saved.bestPlaces)}, unlocks=${JSON.stringify(saved.unlocks)}`);
+
+    // Verify 0 post-preloader MP3 requests occurred across the entire championship.
     const mp3AfterAll = cdp.events.filter(
       (e) => e.sessionId === sessionId && e.method === "Network.requestWillBeSent" && String(e.params?.request?.url ?? "").endsWith(".mp3"),
     ).length;
@@ -582,8 +841,9 @@ async function main(): Promise<void> {
 
     const allUrls: string[] = await evalVal("window.__openedUrls");
     note(`opened URLs: ${JSON.stringify(allUrls)}`);
+    note(`states reached (${statesReached.length}): ${statesReached.join(" -> ")}`);
     assert(errors.length === 0, `Browser errors:\n${errors.join("\n")}`);
-    note("HOT THROTTLE BROWSER CHECK PASSED");
+    note("HOT THROTTLE FULL CHAMPIONSHIP BROWSER CHECK PASSED");
     await cdp.send("Target.closeTarget", { targetId });
   } finally {
     if (outDir) writeFileSync(join(outDir, "log.txt"), log.join("\n") + "\n");

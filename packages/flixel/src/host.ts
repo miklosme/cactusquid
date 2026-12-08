@@ -92,7 +92,7 @@ export class FlxHost {
     TweenLite.reset();
     setPlatform(this.platform);
 
-    const swfMeta = (GameCtor as any).SWF_META as { frameRate?: number; backgroundColor?: number } | undefined;
+    const swfMeta = ("SWF_META" in GameCtor ? (GameCtor as any).SWF_META : undefined) as { frameRate?: number; backgroundColor?: number } | undefined;
     const initialFrameRate = opts.frameRate ?? swfMeta?.frameRate ?? 60;
     const initialBgColor = opts.backgroundColor ?? swfMeta?.backgroundColor ?? 0xffffff;
     this.stage = new Stage(this.width * this.zoom, this.height * this.zoom, initialFrameRate, initialBgColor);
@@ -200,11 +200,13 @@ export class FlxHost {
   }
 
   private findFlxGame(): any {
-    const g = this.game as any;
-    if (g?._bmpFront || g?._bmpBack) return g;
+    const hasBuffers = (obj: unknown): boolean =>
+      typeof obj === "object" &&
+      obj !== null &&
+      (("_bmpFront" in obj && Boolean((obj as any)._bmpFront)) || ("_bmpBack" in obj && Boolean((obj as any)._bmpBack)));
+    if (hasBuffers(this.game)) return this.game;
     for (const child of this.game.children) {
-      const c = child as any;
-      if (c?._bmpFront || c?._bmpBack) return c;
+      if (hasBuffers(child)) return child;
     }
     return null;
   }
