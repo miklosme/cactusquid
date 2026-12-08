@@ -5,7 +5,7 @@ import type { RoomBackground, RoomTile, RoomView } from "./rooms.ts";
 import { GmlError, type Slot, type Value } from "./values.ts";
 
 const SAVE_MAGIC = "GMSV";
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 /** Lossless JSON representation of any IEEE-754 number, including `Infinity`, `-Infinity`, and `NaN`. */
 type SavedNumber = number | { $n: "Inf" | "-Inf" | "NaN" };
@@ -144,23 +144,6 @@ interface SavedRoomState {
   byFamilyOrder: [number, number[]][];
 }
 
-interface SavedDrawState {
-  color: number;
-  alpha: SavedNumber;
-  font: number;
-  halign: number;
-  valign: number;
-  circlePrecision: number;
-}
-
-interface SavedWindowState {
-  caption: string;
-  cursor: number;
-  cursorSprite: number;
-  cursorSpriteFrame: number;
-  color: number;
-}
-
 interface SavedGameData {
   magic: typeof SAVE_MAGIC;
   version: typeof SAVE_VERSION;
@@ -172,20 +155,17 @@ interface SavedGameData {
   score: SavedNumber;
   lives: SavedNumber;
   health: SavedNumber;
-  steps: number;
   nextId: number;
   nextTileId: number;
-  gameStart: boolean;
-  rngSeed: number;
-  viewCurrent: number;
   autoDraw: boolean;
-  draw: SavedDrawState;
-  window: SavedWindowState;
+  cursorSprite: number;
+  cursorSpriteFrame: number;
 }
 
 function packFingerprint(pack: GamePack): string {
   const rooms = pack.rooms.map((r) => r?.name ?? "").join(",");
-  return `${pack.roomOrder.join(",")}|${pack.objects.length}|${rooms}`;
+  const gameId = pack.settings.gameId ?? 0;
+  return `${gameId}|${pack.roomOrder.join(",")}|${pack.objects.length}|${rooms}`;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -652,19 +632,22 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 /**
- * Saves the game's mutable state to `filename` in the virtual file system (`game_save`).
+ * Saves the game's mutable state to `filename` in the virtual file system (`game_save` / F5).
  *
- * Follows Game Maker 6/7 semantics: saves current room and stored persistent rooms, all instances
- * (variables, alarms, paths, timelines), globals and `globalvar` names, score/lives/health, RNG
- * state, views, backgrounds, tiles, draw settings, cursor/caption and `autoDraw`.
+ * Matches Game Maker 6.x (`0x4cd7f0`) and 7.0 (`0x4d8ec0`) `DoSaveGame`:
+ * saves format version, game identity (`game_id`), current room and stored `room_persistent`
+ * rooms (with views, backgrounds, tiles, active and deactivated instances, alarms, paths,
+ * timelines and instance variables), `score`, `lives`, `health`, `cursor_sprite`,
+ * `cursor_sprite_frame`, `automatic_draw`, global variables and `globalvar` names,
+ * `next_instance_id` and `next_tile_id`. (`transition_kind` is also written by GM 6/7 but is
+ * unimplemented and unused by all 72 dumps.)
  *
- * As in Game Maker 6/7, the following are NOT saved or restored:
- * - Surfaces (`surface_*`)
- * - Data structures (`ds_*`)
+ * As in GM 6/7, the following are NOT saved or restored:
+ * - Data structures (`ds_*`), surfaces (`surface_*`), particle systems (`part_*`)
+ * - Random seed (`RandSeed`), draw state (`draw_set_*`), window cursor/color/caption (`window_set_*`)
  * - Runtime-created or modified resources (sprites, backgrounds, fonts, paths, timelines, objects, rooms)
  * - Open file / INI handles
  * - External DLL / tracker music state and active sound playback
- * - Input state (cleared on `game_load`)
  */
 export function saveGame(g: Game, filename: string): void {
   const data: SavedGameData = {
@@ -678,55 +661,43 @@ export function saveGame(g: Game, filename: string): void {
     score: encodeNumber(g.score),
     lives: encodeNumber(g.lives),
     health: encodeNumber(g.health),
-    steps: g.steps,
     nextId: g.getNextId(),
     nextTileId: g.rooms.getNextTileId(),
-    gameStart: g.getGameStart(),
-    rngSeed: g.rng.getSeed(),
-    viewCurrent: g.rooms.viewCurrent,
     autoDraw: g.timing.autoDraw,
-    draw: {
-      color: g.draw.color,
-      alpha: encodeNumber(g.draw.alpha),
-      font: g.draw.font,
-      halign: g.draw.halign,
-      valign: g.draw.valign,
-      circlePrecision: g.draw.circlePrecision,
-    },
-    window: {
-      caption: g.window.caption,
-      cursor: g.window.cursor,
-      cursorSprite: g.window.cursorSprite,
-      cursorSpriteFrame: g.window.cursorSpriteFrame,
-      color: g.window.color,
-    },
+    cursorSprite: g.window.cursorSprite,
+    cursorSpriteFrame: g.window.cursorSpriteFrame,
   };
   g.files.writeBytes(filename, encoder.encode(JSON.stringify(data)));
 }
 
 /**
- * Loads a previously saved game state from `filename` (`game_load`).
- * Called by `Game.settleScene()` at the end of the step (not inside the calling event),
- * matching Game Maker 6/7 and OpenGMK (`SceneChange::Load`).
+ * Loads a previously saved game state from `filename` (`game_load` / F6).
  *
- * Validates and deserializes the entire payload before mutating any state on `g`, so a corrupt or
- * incompatible save file throws `GmlError` without leaving the game half-restored.
+ * Matches Game Maker 6.x (`0x4cd508`) and 7.0 (`0x4d8be0`) `DoLoadGame`:
+ * - If `filename` does not exist, silently returns `false` without error.
+ * - If `filename` exists but is unreadable/corrupt, wrong version, or for another game, throws
+ *   `GmlError` with GM 6/7's error text without mutating live game state.
+ * - Does not call `io_clear()` itself: deferred `game_load()` clears input before calling this
+ *   (GM 7.0 `0x5406ff`), while F6 calls `DoLoadGame` directly (GM 7.0 `0x53ff26`).
  */
-export function loadGame(g: Game, filename: string): void {
+export function loadGame(g: Game, filename: string): boolean {
   const bytes = g.files.readBytes(filename);
-  if (!bytes) throw new GmlError(`Cannot load game from file ${filename}`);
+  if (!bytes) return false;
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(decoder.decode(bytes));
   } catch {
-    throw new GmlError(`Invalid save file ${filename}`);
+    throw new GmlError(`Failed to load game from file ${filename}`);
   }
-  if (!isRecord(parsed) || parsed.magic !== SAVE_MAGIC || parsed.version !== SAVE_VERSION) {
-    throw new GmlError(`Invalid or unsupported save file ${filename}`);
+  if (!isRecord(parsed) || parsed.magic !== SAVE_MAGIC) {
+    throw new GmlError(`Failed to load game from file ${filename}`);
+  }
+  if (parsed.version !== SAVE_VERSION) {
+    throw new GmlError("Cannot load game saved with other version.");
   }
   if (parsed.fingerprint !== packFingerprint(g.pack)) {
-    throw new GmlError(`Save file ${filename} is for a different game`);
+    throw new GmlError("This is a save file for a different game!");
   }
 
   // ---- Deserialize and validate everything before mutating `g` ---------------------------------
@@ -740,38 +711,13 @@ export function loadGame(g: Game, filename: string): void {
   const nextScore = decodeNumber(parsed.score, "score");
   const nextLives = decodeNumber(parsed.lives, "lives");
   const nextHealth = decodeNumber(parsed.health, "health");
-  const nextSteps = decodeInt(parsed.steps, "steps");
   const nextId = decodeInt(parsed.nextId, "nextId");
   const nextTileId = decodeInt(parsed.nextTileId, "nextTileId");
-  const nextGameStart = decodeBool(parsed.gameStart, "gameStart");
-  const nextRngSeed = decodeInt(parsed.rngSeed, "rngSeed");
-  const nextViewCurrent = decodeInt(parsed.viewCurrent, "viewCurrent");
   const nextAutoDraw = decodeBool(parsed.autoDraw, "autoDraw");
-
-  if (!isRecord(parsed.draw)) throw new GmlError("Invalid save file: expected draw state");
-  const nextDraw = {
-    color: decodeInt(parsed.draw.color, "draw.color"),
-    alpha: decodeNumber(parsed.draw.alpha, "draw.alpha"),
-    font: decodeInt(parsed.draw.font, "draw.font"),
-    halign: decodeInt(parsed.draw.halign, "draw.halign"),
-    valign: decodeInt(parsed.draw.valign, "draw.valign"),
-    circlePrecision: decodeInt(parsed.draw.circlePrecision, "draw.circlePrecision"),
-  };
-
-  if (!isRecord(parsed.window)) throw new GmlError("Invalid save file: expected window state");
-  const nextWindow = {
-    caption: decodeStr(parsed.window.caption, "window.caption"),
-    cursor: decodeInt(parsed.window.cursor, "window.cursor"),
-    cursorSprite: decodeInt(parsed.window.cursorSprite, "window.cursorSprite"),
-    cursorSpriteFrame: decodeInt(parsed.window.cursorSpriteFrame, "window.cursorSpriteFrame"),
-    color: decodeInt(parsed.window.color, "window.color"),
-  };
+  const nextCursorSprite = decodeInt(parsed.cursorSprite, "cursorSprite");
+  const nextCursorSpriteFrame = decodeInt(parsed.cursorSpriteFrame, "cursorSpriteFrame");
 
   // ---- Commit atomically -----------------------------------------------------------------------
-  // Clear all pending input (matching OpenGMK `game.rs:1856-1857` `io_clear`) so held or pressed
-  // keys (such as F6 itself) do not fire immediately after the load.
-  g.input.clearAll();
-
   g.room = nextRoom;
   g.setStoredRooms(nextStored);
   g.setAnyDeleted(nextRoom.all.some((i) => !i.exists));
@@ -785,30 +731,14 @@ export function loadGame(g: Game, filename: string): void {
   g.score = nextScore;
   g.lives = nextLives;
   g.health = nextHealth;
-  g.steps = nextSteps;
   g.setNextId(nextId);
   g.rooms.setNextTileId(nextTileId);
-  g.setGameStart(nextGameStart);
-  g.rng.seed(nextRngSeed);
 
-  g.rooms.viewCurrent = nextViewCurrent;
   g.timing.autoDraw = nextAutoDraw;
+  g.window.cursorSprite = nextCursorSprite;
+  g.window.cursorSpriteFrame = nextCursorSpriteFrame;
 
-  g.draw.color = nextDraw.color;
-  g.draw.alpha = nextDraw.alpha;
-  g.draw.font = nextDraw.font;
-  g.draw.halign = nextDraw.halign;
-  g.draw.valign = nextDraw.valign;
-  g.draw.circlePrecision = nextDraw.circlePrecision;
-
-  g.window.caption = nextWindow.caption;
-  g.window.cursor = nextWindow.cursor;
-  g.window.cursorSprite = nextWindow.cursorSprite;
-  g.window.cursorSpriteFrame = nextWindow.cursorSpriteFrame;
-  g.window.color = nextWindow.color;
-  g.host.setCursor(g.window.cursor);
-  g.gfx.setWindowColor(g.window.color);
-
+  // Match GM 6/7 post-load window resize (`0x4d8e00` -> `0x4c0a50`).
   const [w, h] = g.windowSize();
   g.window.syncRoom(w, h, g.room.caption);
   g.gfx.frameBegin(w, h);
@@ -817,4 +747,5 @@ export function loadGame(g: Game, filename: string): void {
     g.drawRoom();
     g.gfx.frameEnd();
   }
+  return true;
 }

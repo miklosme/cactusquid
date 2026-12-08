@@ -5,7 +5,7 @@ import { MemoryStorage, NullGfx } from "./ports.ts";
 import { GmlError } from "./values.ts";
 
 describe("game_save and game_load", () => {
-  test("saves and restores full mutable game state (rooms, persistent rooms, instances, arrays, alarms, paths, timelines, globals, rng, score/lives/health, views, backgrounds, tiles, draw)", () => {
+  test("saves and restores GM 6/7 saved state (rooms, persistent rooms, active & deactivated instances, arrays, alarms, paths, timelines, globals, score/lives/health, views, backgrounds, tiles, cursor_sprite) without overwriting draw/rng/window cursor", () => {
     const pack = fixturePack({
       objects: {
         ctrl: {
@@ -145,12 +145,9 @@ describe("game_save and game_load", () => {
     g.interp.run(g.interp.compile(`game_save("slot1");`, "save"), ctrl, ctrl);
     expect(g.files.fileExists("slot1")).toBe(true);
 
-    // Capture the next RNG value right after save so we can verify RNG determinism after load.
-    const expectedRngSeed = g.rng.getSeed();
-    const expectedNextRand = g.rng.next();
-
-    // Now mutate EVERYTHING!
+    // Capture RNG seed before mutating so we can verify GM 6/7 does NOT rewind RandSeed on game_load.
     g.rng.seed(999999);
+    const seedBeforeLoad = g.rng.getSeed();
     g.score = 0;
     g.lives = 99;
     g.health = 1;
@@ -161,6 +158,7 @@ describe("game_save and game_load", () => {
     g.draw.alpha = 1;
     g.draw.halign = 0;
     g.draw.valign = 0;
+    g.window.cursor = -1;
     g.room.viewsEnabled = false;
     g.room.bgColor = 0;
     g.room.caption = "Mutated";
@@ -176,7 +174,7 @@ describe("game_save and game_load", () => {
     g.interp.run(g.interp.compile(`game_load("slot1");`, "load"), ctrl, ctrl);
     g.step();
 
-    // Verify we are back in r_main with all state restored!
+    // Verify we are back in r_main with all GM 6/7 saved state restored!
     expect(g.room.index).toBe(1);
     expect(g.getStoredRooms().length).toBe(1);
     expect(g.score).toBe(120);
@@ -197,15 +195,13 @@ describe("game_save and game_load", () => {
     expect(global(g, "check_arr")).toBe("cell_3_5");
     expect(global(g, "check_grid")).toBe(888);
 
-    // Check draw state
-    expect(g.draw.color).toBe(255);
-    expect(g.draw.alpha).toBe(0.5);
-    expect(g.draw.halign).toBe(1);
-    expect(g.draw.valign).toBe(2);
-
-    // Check RNG restored identically
-    expect(g.rng.getSeed()).toBe(expectedRngSeed);
-    expect(g.rng.next()).toBe(expectedNextRand);
+    // Per GM 6/7 DoSaveGame (0x4d8ec0 / 0x4cd7f0), draw state, window cursor, and RandSeed are NOT saved.
+    expect(g.draw.color).toBe(0);
+    expect(g.draw.alpha).toBe(1);
+    expect(g.draw.halign).toBe(0);
+    expect(g.draw.valign).toBe(0);
+    expect(g.window.cursor).toBe(-1);
+    expect(g.rng.getSeed()).toBe(seedBeforeLoad);
 
     // Check instance fields (alarms, speed, path, timeline)
     expect(loadedCtrl.alarm[0]).toBe(5);
@@ -361,7 +357,7 @@ describe("game_save and game_load", () => {
     expect(restored.vars.hp).toBe(37);
   });
 
-  test("missing, corrupted, or foreign save files throw GmlError", () => {
+  test("missing save file is a silent no-op (matching GM 6/7 DoLoadGame); corrupted, wrong-version, or foreign saves throw GmlError", () => {
     const packA = fixturePack({
       objects: { o: {} },
       rooms: { rA: { instances: [["o", 0, 0]] } },
@@ -376,14 +372,22 @@ describe("game_save and game_load", () => {
     gA.start();
     const oA = gA.room.all[0]!;
 
-    // Missing file
+    // Missing file: GM 6/7 DoLoadGame (0x4d8c0a / 0x4cd532) checks FileExists and returns silently.
+    gA.score = 123;
     gA.interp.run(gA.interp.compile(`game_load("does_not_exist");`, "missing"), oA, oA);
-    expect(() => gA.step()).toThrow(GmlError);
+    gA.step();
+    expect(gA.score).toBe(123);
+    expect(gA.errorOccurred).toBe(false);
 
     // Corrupted file
     gA.files.writeBytes("corrupt", new TextEncoder().encode("not json at all"));
     gA.interp.run(gA.interp.compile(`game_load("corrupt");`, "corrupt"), oA, oA);
-    expect(() => gA.step()).toThrow(GmlError);
+    expect(() => gA.step()).toThrow(/Failed to load game from file corrupt/);
+
+    // Wrong version
+    gA.files.writeBytes("oldver", new TextEncoder().encode(JSON.stringify({ magic: "GMSV", version: 1 })));
+    gA.interp.run(gA.interp.compile(`game_load("oldver");`, "oldver"), oA, oA);
+    expect(() => gA.step()).toThrow(/Cannot load game saved with other version\./);
 
     // Save from game A, try to load in game B
     gA.interp.run(gA.interp.compile(`game_save("from_a");`, "saveA"), oA, oA);
@@ -391,7 +395,41 @@ describe("game_save and game_load", () => {
     gB.start();
     const oB = gB.room.all[0]!;
     gB.interp.run(gB.interp.compile(`game_load("from_a");`, "loadInB"), oB, oB);
-    expect(() => gB.step()).toThrow(GmlError);
+    expect(() => gB.step()).toThrow(/This is a save file for a different game!/);
+  });
+
+  test("saves and restores deactivated instances and clears input on deferred game_load", () => {
+    const pack = fixturePack({
+      objects: {
+        ctrl: {},
+        sleeper: { events: { create: `tag = "asleep";` } },
+      },
+      rooms: {
+        r: {
+          instances: [
+            ["ctrl", 0, 0],
+            ["sleeper", 10, 20],
+          ],
+        },
+      },
+    });
+    const g = new Game(pack, { gfx: new NullGfx(), seed: 1 });
+    g.start();
+    const ctrl = g.room.all.find((i) => i.object === 0)!;
+    g.interp.run(
+      g.interp.compile(`instance_deactivate_object(sleeper); game_save("deact"); instance_activate_all();`, "s"),
+      ctrl,
+      ctrl,
+    );
+    expect(g.room.all.find((i) => i.object === 1)!.active).toBe(true);
+
+    g.keyDown(39);
+    g.interp.run(g.interp.compile(`game_load("deact");`, "l"), ctrl, ctrl);
+    g.step();
+    expect(g.input.keyboardCheck(39)).toBe(false);
+    const sleeper = g.room.all.find((i) => i.object === 1)!;
+    expect(sleeper.active).toBe(false);
+    expect(sleeper.vars.tag).toBe("asleep");
   });
 
   test("does not restore data structures (ds_list) or surfaces, matching GM 6/7 manual", () => {
