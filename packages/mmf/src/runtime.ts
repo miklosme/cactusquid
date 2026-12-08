@@ -88,6 +88,7 @@ export class MmfRuntime {
   private keysDown = new Set<number>();
   private prevKeysDown = new Set<number>();
   private pendingTransition: PendingTransition = { kind: "none" };
+  private readonly touchedAudioChannels = new Set<number>();
 
   constructor(game: MmfGameData, options: MmfRuntimeOptions = {}) {
     this.game = game;
@@ -243,6 +244,7 @@ export class MmfRuntime {
         this.audio.playChannelSample(handle, channel, loops);
       },
       setChannelVolume: (channel, volume) => {
+        this.touchedAudioChannels.add(channel);
         this.audio.setChannelVolume(channel, volume);
       },
       getWindowWidth: () => this.windowWidth,
@@ -285,7 +287,38 @@ export class MmfRuntime {
     this.cameraX = Math.max(0, Math.min(maxOffset, desired));
   }
 
-  /** Executes one fixed step of the MMF2 game loop with the given Windows VK codes held down. */
+  /**
+   * Executes one fixed step of the MMF2 game loop with the given Windows VK codes held down.
+   *
+   * Step and frame-transition order (established from Anaconda, Chowdren, and original captures):
+   *   1. Input sampling: roll `keysDown` into `prevKeysDown` and record the step's held keys so
+   *      `KeyPressed` fires on rising edges
+   *      (Chowdren `base/run.cpp:616-625` `GameManager::update`, `InputList::update`).
+   *   2. Active animations: advance every live Active's animation counter before events on every
+   *      step including the frame's first step (`frameSteps === 0`), using strict `counter > 100`
+   *      with `counter` preserved across `ForceAnimation` and across finite animation completion
+   *      (Anaconda `mmfparser/player/main.pyx:454-464`, `objects/active.pyx:116-142,438-445`;
+   *       Chowdren `base/common.cpp:1284-1311` `Frame::update`, `base/objects/active.cpp:61-78,245-274`;
+   *       confirmed by `vaud/motion-run-walk-scroll` and `vaud/motion-jump`: walk pose onset
+   *       `1,2,2,2,2,2` with footsteps at t=2,8,14 and Active 5/15 cadences 10/4 from step 1).
+   *   3. Event pass: on the frame's first step, run `StartOfFrame` events before regular events;
+   *      then evaluate regular event groups top-to-bottom. Frame-change actions (`NextFrame`,
+   *      `RestartApplication`, `EndApplication`) defer until the pass finishes
+   *      (Anaconda `main.pyx:293-298,469`, `event/player.pyx:430-455`;
+   *       Chowdren `base/common.cpp:1295-1320`, `chowdren/writers/events/system.py:1709-1747`).
+   *   4. Frame transitions before presenting: if `EndApplication` was requested, stop audio and
+   *      mark ended. If `NextFrame` or `RestartApplication` was requested, tear down the old frame
+   *      (on `RestartApplication`, unconditionally stop all samples even when `SamplesOverFrames`
+   *      is set and reset channel volumes to 100 and `frameRate` to the app default, per Chowdren
+   *      `base/run.cpp:405-416` and Anaconda `mmfparser/player/media.py:125-127,217-220`; on
+   *      `NextFrame`, stop samples only when `!samplesOverFrames`, per `run.cpp:398-400` and
+   *      `main.pyx:320-321`), load the destination frame, consume rising-edge key presses from the
+   *      departing frame (keeping held keys down), and immediately run steps 2–3 (`StartOfFrame`
+   *      and the first event pass) for the destination frame so `screenshot()` / presentation never
+   *      shows an uninitialized frame (Chowdren `base/run.cpp:231-266,712-734`; Anaconda
+   *      `main.pyx:293-360,460-482`; confirmed by `vaud`/`billy`/`indiegamer` captures going
+   *      directly from the intro flash to the finished Room 1).
+   */
   step(keys: readonly number[]): void {
     if (this.ended) return;
 
@@ -293,36 +326,57 @@ export class MmfRuntime {
     this.keysDown = new Set(keys);
     this.pendingTransition = { kind: "none" };
 
+    this.runFrameStep();
+
+    // Apply deferred frame transition or termination and initialize the new frame before returning.
+    const maxChainedTransitions = 16;
+    for (let chain = 0; chain < maxChainedTransitions; chain++) {
+      const trans = this.takePendingTransition();
+      if (trans.kind === "none") break;
+      if (trans.kind === "endApp") {
+        this.ended = true;
+        this.audio.stopAll();
+        break;
+      }
+      if (trans.kind === "restartApp") {
+        this.resetApplicationForRestart();
+        this.loadFrame(0);
+      } else if (trans.kind === "nextFrame") {
+        if (!this.game.samplesOverFrames) this.audio.stopAll();
+        this.loadFrame(this.frameIndex + 1);
+      }
+      if (this.ended) break;
+
+      // Keys that triggered the transition remain held (KeyDown) but are not fresh KeyPressed
+      // rising edges in the newly loaded frame.
+      this.prevKeysDown = new Set(this.keysDown);
+      this.runFrameStep();
+    }
+  }
+
+  private runFrameStep(): void {
     // Animation speed multiplier: TimedMovements scales by movement_timer_base / frame_rate.
     const timerMul = this.currentFrame.timedMovements
       ? this.currentFrame.movementTimerBase / (this.frameRate || 60)
       : 1.0;
 
-    // Update Active animations before events (matches Anaconda main.pyx:460-470 and Chowdren common.cpp:1297-1315).
-    if (this.frameSteps > 0) {
-      for (const inst of this.allInstances) {
-        if (!inst.destroyed && inst.active) {
-          inst.updateAnimation(timerMul);
-        }
+    for (const inst of this.allInstances) {
+      if (!inst.destroyed && inst.active) {
+        inst.updateAnimation(timerMul);
       }
     }
 
     this.eventEngine.step();
     this.frameSteps++;
+  }
 
-    // Apply deferred frame transition or termination at end of step.
-    const trans = this.takePendingTransition();
-    if (trans.kind === "endApp") {
-      this.ended = true;
-      this.audio.stopAll();
-    } else if (trans.kind === "restartApp") {
-      if (!this.game.samplesOverFrames) this.audio.stopAll();
-      this.frameRate = this.game.frameRate || 60;
-      this.loadFrame(0);
-    } else if (trans.kind === "nextFrame") {
-      if (!this.game.samplesOverFrames) this.audio.stopAll();
-      this.loadFrame(this.frameIndex + 1);
+  private resetApplicationForRestart(): void {
+    this.audio.stopAll();
+    for (const ch of this.touchedAudioChannels) {
+      this.audio.setChannelVolume(ch, 100);
     }
+    this.touchedAudioChannels.clear();
+    this.frameRate = this.game.frameRate || 60;
   }
 
   private takePendingTransition(): PendingTransition {

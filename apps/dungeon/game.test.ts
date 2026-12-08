@@ -54,7 +54,7 @@ describe("Dungeon v2.00 headless port", () => {
     expect(pixelAt(shot, 0, 1)).toEqual([0, 117, 0, 255]);
   });
 
-  test("Return advances title -> 26-step flash -> game frame with SamplesOverFrames audio", () => {
+  test("Return advances title -> 25-step flash -> game frame with SamplesOverFrames audio", () => {
     const audio = new RecordingAudioPort();
     const rt = createDungeonRuntime({ seed: 1, audio });
     rt.step([]);
@@ -64,18 +64,19 @@ describe("Dungeon v2.00 headless port", () => {
     expect(rt.frame).toBe(1);
     // SamplesOverFrames is enabled: music_0 is NOT stopped on frame transition
     expect(audio.calls.some((c) => c.kind === "stopAll")).toBe(false);
+    // Frame 1's first pass already ran on entry (gameover_0 + die played, Alt A incremented to 1)
+    expect(audio.calls.some((c) => c.kind === "play" && c.handle === 4 && c.channel === 1)).toBe(true);
 
+    audio.calls.length = 0;
     let flashSteps = 0;
     while (rt.frame === 1 && flashSteps < 50) {
       rt.step([]);
       flashSteps++;
     }
-    expect(flashSteps).toBe(26);
+    // Frame 1 shows 25 flash pictures (Alt A 1..25); on step 25 Alt A >= 25 triggers NextFrame
+    // and immediately initializes Frame 2 (StartOfFrame starts music_2 handle 8 on ch 32).
+    expect(flashSteps).toBe(25);
     expect(rt.frame).toBe(2);
-
-    // Step 1 of Frame 2 starts music_2 (handle 8) on ch 32
-    audio.calls.length = 0;
-    rt.step([]);
     expect(audio.calls.some((c) => c.kind === "play" && c.handle === 8 && c.channel === 32 && c.loops === 0)).toBe(true);
   });
 

@@ -365,7 +365,7 @@ export class MmfInstance {
     this.active.currentDir = dirData;
     this.active.loopsLeft = dirData ? (dirData.repeat === 0 ? -1 : dirData.repeat) : 0;
     this.active.frameIndex = 0;
-    this.active.counter = 0;
+    // Do not reset counter: matches Chowdren active.cpp:61-78 & Anaconda active.pyx:116-142.
   }
 
   stopAnimation(): void {
@@ -378,7 +378,10 @@ export class MmfInstance {
 
   /**
    * Advances Active animation counter and frame index for one step.
-   * Matches mmfparser/player/objects/active.pyx:438-446 & Chowdren active.cpp:233-274.
+   * Matches mmfparser/player/objects/active.pyx:438-446 & Chowdren active.cpp:233-274:
+   * advances while `counter > 100`, and returns without overwriting `a.counter` when a
+   * finite animation finishes (`loopsLeft` reaches 0), preserving the pre-overflow counter
+   * for any subsequent `ForceAnimation`.
    */
   updateAnimation(timerMul: number): void {
     const a = this.active;
@@ -387,10 +390,9 @@ export class MmfInstance {
     const speed = a.currentDir.minSpeed === a.currentDir.maxSpeed
       ? a.currentDir.minSpeed
       : a.currentDir.minSpeed + Math.trunc((a.currentDir.maxSpeed - a.currentDir.minSpeed) / 2);
-    a.counter += Math.trunc(speed * timerMul);
-    while (a.counter > 100) {
-      a.counter -= 100;
-      if (a.loopsLeft === 0) break;
+    let counter = a.counter + Math.trunc(speed * timerMul);
+    while (counter > 100) {
+      counter -= 100;
       a.frameIndex += 1;
       if (a.frameIndex >= a.currentDir.frames.length) {
         if (a.loopsLeft > 0) a.loopsLeft -= 1;
@@ -409,11 +411,12 @@ export class MmfInstance {
               a.frameIndex = 0;
             }
           }
-          break;
+          return;
         }
         a.frameIndex = Math.min(a.currentDir.backTo, a.currentDir.frames.length - 1);
       }
     }
+    a.counter = counter;
   }
 
   /** Builds the current world-space collision shape for this instance. */

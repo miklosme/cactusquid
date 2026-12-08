@@ -782,13 +782,12 @@ describe("MMF2 collisions, animations, rendering, and audio", () => {
     });
 
     const rt = new MmfRuntime(game, { seed: 1 });
-    // Step 1: StartOfFrame forces anim 1, dir 14 -> closest dir 16 -> frame 0 = img 2 (blue)
+    // Step 1: animation updates before events (Stopped counter 0->50), then StartOfFrame forces
+    // anim 1, dir 14 -> closest dir 16 -> frame 0 = img 2 (blue), preserving counter=50.
     rt.step([]);
     expect(getPx(rt.screenshot(), 0, 0)).toEqual([0, 0, 255, 255]);
     // Speed 50 with timedMovements=false -> MMF2 strict `counter > 100`:
-    // step 2: counter=50 (blue), step 3: counter=100 (still blue), step 4: counter=150->50 (frame 1 = green)
-    rt.step([]);
-    expect(getPx(rt.screenshot(), 0, 0)).toEqual([0, 0, 255, 255]);
+    // step 2: counter=100 (still blue), step 3: counter=150->50 (frame 1 = green)
     rt.step([]);
     expect(getPx(rt.screenshot(), 0, 0)).toEqual([0, 0, 255, 255]);
     rt.step([]);
