@@ -8,8 +8,12 @@ import {
   decodePngRgbaAsync,
   eventToMmfVirtualKey,
   hydrateMmfPack,
+  isPageControlTarget,
+  MmfFramePacer,
+  mmfVolumeToGain,
   MmfWebAudio,
   serializeMmfPack,
+  shouldHandleMmfKeyEvent,
   type AtlasPlacement,
 } from "./web.ts";
 
@@ -42,6 +46,7 @@ function makeFakeAudioContext(initialState: AudioContextState = "running") {
   const sources: FakeSource[] = [];
   const gains: FakeGain[] = [];
   let resumeCalls = 0;
+  let suspendCalls = 0;
   let closeCalls = 0;
   const destination = { kind: "destination" };
 
@@ -101,6 +106,7 @@ function makeFakeAudioContext(initialState: AudioContextState = "running") {
       ctx.onstatechange?.();
     },
     async suspend(): Promise<void> {
+      suspendCalls++;
       state = "suspended";
     },
     async close(): Promise<void> {
@@ -115,6 +121,9 @@ function makeFakeAudioContext(initialState: AudioContextState = "running") {
     gains,
     get resumeCalls() {
       return resumeCalls;
+    },
+    get suspendCalls() {
+      return suspendCalls;
     },
     get closeCalls() {
       return closeCalls;
@@ -246,9 +255,9 @@ describe("@cactusquid/mmf/web", () => {
     const music0 = fake.sources[0]!;
     expect(music0.loop).toBe(true);
     expect(music0.startedWith).toEqual([[0]]);
-    // Channel 32 gain was set to 80 -> 0.8
+    // Channel 32 gain was set to 80 -> MMF2 DirectSound curve
     const ch32Gain = music0.connectedTo[0] as FakeGain;
-    expect(ch32Gain.gain.value).toBeCloseTo(0.8, 5);
+    expect(ch32Gain.gain.value).toBeCloseTo(mmfVolumeToGain(80), 5);
 
     // Mute channel 32 to 0 (death sequence) and unmute back to 100.
     audio.setChannelVolume(32, 0);
@@ -270,7 +279,7 @@ describe("@cactusquid/mmf/web", () => {
     const jump = fake.sources[2]!;
     expect(jump.loop).toBe(false);
     expect(jump.startedWith).toEqual([[0]]);
-    expect((jump.connectedTo[0] as FakeGain).gain.value).toBeCloseTo(0.75, 5);
+    expect((jump.connectedTo[0] as FakeGain).gain.value).toBeCloseTo(mmfVolumeToGain(75), 5);
 
     audio.playChannelSample(3, 3, 3);
     const die3 = fake.sources[3]!;
@@ -285,5 +294,224 @@ describe("@cactusquid/mmf/web", () => {
 
     audio.dispose();
     expect(fake.closeCalls).toBe(1);
+  });
+
+  test("mmfVolumeToGain matches MMF2 mmfs2.dll DirectSound curve for 100, 75, 50, 20, and 0", () => {
+    expect(mmfVolumeToGain(100)).toBe(1);
+    expect(mmfVolumeToGain(120)).toBe(1);
+    expect(mmfVolumeToGain(75)).toBeCloseTo(10 ** (-416 / 2000), 6); // ~0.61944 (-4.16 dB)
+    expect(mmfVolumeToGain(50)).toBeCloseTo(10 ** (-1003 / 2000), 6); // ~0.31514 (-10.03 dB)
+    expect(mmfVolumeToGain(20)).toBeCloseTo(10 ** (-2329 / 2000), 6); // ~0.06847 (-23.29 dB)
+    expect(mmfVolumeToGain(0)).toBe(0);
+    expect(mmfVolumeToGain(-10)).toBe(0);
+  });
+
+  test("MmfFramePacer runs low frame rates (<= 9 fps) and Mode 11 variable rates without stalling or losing debt", () => {
+    // Constant 7 fps (stepMs = 142.857 ms) at 60 Hz display ticks for 1500 ms -> 10 or 11 steps (not 0).
+    const pacerLow = new MmfFramePacer();
+    let lowSteps = 0;
+    for (let i = 0; i < 90; i++) {
+      pacerLow.tick(1000 / 60, () => 7, () => true, () => { lowSteps++; });
+    }
+    expect(lowSteps).toBeGreaterThanOrEqual(10);
+    expect(lowSteps).toBeLessThanOrEqual(11);
+
+    // Variable 5..14 fps changing every step for 10,000 ms (Mode 11): total sum(1000 / fps_i) matches elapsed time.
+    const pacerVar = new MmfFramePacer();
+    const rates = [5, 7, 14, 6, 9, 11, 5, 8, 13, 10, 6, 12, 7, 14, 8];
+    let idx = 0;
+    let currentFps = 60;
+    let expectedElapsedMs = 0;
+    let varSteps = 0;
+    const totalMs = 10_000;
+    const tickMs = 1000 / 60;
+    for (let t = 0; t < totalMs; t += tickMs) {
+      pacerVar.tick(
+        tickMs,
+        () => currentFps,
+        () => true,
+        () => {
+          expectedElapsedMs += 1000 / currentFps;
+          varSteps++;
+          currentFps = rates[idx++ % rates.length]!;
+        },
+      );
+    }
+    expect(varSteps).toBeGreaterThan(70);
+    // Elapsed wall time matches sum of scheduled step intervals within one slow step.
+    expect(Math.abs(expectedElapsedMs - totalMs)).toBeLessThanOrEqual(200);
+
+    // Debt preservation across rate changes: firing 0.5 ms early on 1 ms tolerance leaves -0.5 ms debt intact.
+    const pacerDebt = new MmfFramePacer();
+    let fps = 60;
+    let ran = pacerDebt.tick(1000 / 60 - 0.5, () => fps, () => true, () => { fps = 7; });
+    expect(ran).toBe(1);
+    expect(pacerDebt.accumMs).toBeCloseTo(-0.5, 5);
+  });
+
+  test("runtime.step(keys, pressed) counts consecutive-step key taps without swallowing the second KeyPressed", () => {
+    const dump = loadMmfDumpFromDir(DUNGEON_DUMP);
+    const rt = new MmfRuntime(dump, { seed: 1 });
+    // Enter Frame 2 (Title -> Intro -> Gameplay).
+    rt.step([13], [13]);
+    for (let i = 0; i < 40 && rt.frame !== 2; i++) rt.step([], []);
+    expect(rt.frame).toBe(2);
+
+    // Reveal Counter (#24) with Shift+A+R+T.
+    rt.step([16, 65, 82, 84], [16, 65, 82, 84]);
+    const counter = rt.getInstances(24)[0]!;
+    expect(counter.visible).toBe(true);
+    expect(counter.counter?.value.value).toBe(0);
+
+    // Tap E (69) on two consecutive steps: both KeyPressed events fire -> Counter goes 0 -> 1 -> 2.
+    rt.step([69], [69]);
+    expect(counter.counter?.value.value).toBe(1);
+    rt.step([69], [69]);
+    expect(counter.counter?.value.value).toBe(2);
+
+    // Holding E without a new press edge does NOT increment again.
+    rt.step([69], []);
+    expect(counter.counter?.value.value).toBe(2);
+
+    // Headless call omitting `pressed` still edge-detects from prevKeysDown -> keysDown.
+    rt.step([]);
+    rt.step([69]);
+    expect(counter.counter?.value.value).toBe(3);
+    rt.step([69]);
+    expect(counter.counter?.value.value).toBe(3);
+  });
+
+  test("shouldHandleMmfKeyEvent leaves Tab and interactive page controls to the page", () => {
+    const canvas = { tagName: "CANVAS", closest: () => null } as unknown as HTMLCanvasElement;
+    const body = { tagName: "BODY", closest: () => null } as unknown as EventTarget;
+    const button = {
+      tagName: "BUTTON",
+      closest: (sel: string) => (sel.includes("button") ? {} : null),
+    } as unknown as EventTarget;
+    const link = {
+      tagName: "A",
+      closest: (sel: string) => (sel.includes("a") ? {} : null),
+    } as unknown as EventTarget;
+
+    const mkEvt = (code: string, target: EventTarget | null, mods: Partial<KeyboardEvent> = {}) => ({
+      code,
+      target,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      ...mods,
+    });
+
+    expect(isPageControlTarget(button, canvas)).toBe(true);
+    expect(isPageControlTarget(link, canvas)).toBe(true);
+    expect(isPageControlTarget(canvas, canvas)).toBe(false);
+    expect(isPageControlTarget(body, canvas)).toBe(false);
+
+    // Tab and F12 stay with the browser regardless of target.
+    expect(shouldHandleMmfKeyEvent(mkEvt("Tab", canvas), canvas)).toBe(false);
+    expect(shouldHandleMmfKeyEvent(mkEvt("Tab", body), canvas)).toBe(false);
+    expect(shouldHandleMmfKeyEvent(mkEvt("F12", canvas), canvas)).toBe(false);
+    expect(shouldHandleMmfKeyEvent(mkEvt("KeyI", canvas, { ctrlKey: true, shiftKey: true }), canvas)).toBe(false);
+
+    // Enter / Space / Escape on focused page controls belong to the page, not the canvas.
+    expect(shouldHandleMmfKeyEvent(mkEvt("Enter", button), canvas)).toBe(false);
+    expect(shouldHandleMmfKeyEvent(mkEvt("Space", button), canvas)).toBe(false);
+    expect(shouldHandleMmfKeyEvent(mkEvt("Enter", link), canvas)).toBe(false);
+
+    // Gameplay keys on canvas or document.body go to the game.
+    expect(shouldHandleMmfKeyEvent(mkEvt("Enter", canvas), canvas)).toBe(true);
+    expect(shouldHandleMmfKeyEvent(mkEvt("Enter", body), canvas)).toBe(true);
+    expect(shouldHandleMmfKeyEvent(mkEvt("ArrowRight", body), canvas)).toBe(true);
+    expect(shouldHandleMmfKeyEvent(mkEvt("KeyZ", canvas), canvas)).toBe(true);
+  });
+
+  test("MmfWebAudio honours SamplesWhenNotFocused on visibilitychange and plays late-arriving samples if still current", async () => {
+    const listeners = new Map<string, Set<() => void>>();
+    const prevDoc = (globalThis as { document?: unknown }).document;
+    const fakeDoc = {
+      hidden: false,
+      addEventListener(type: string, fn: () => void) {
+        let set = listeners.get(type);
+        if (!set) listeners.set(type, (set = new Set()));
+        set.add(fn);
+      },
+      removeEventListener(type: string, fn: () => void) {
+        listeners.get(type)?.delete(fn);
+      },
+    };
+    (globalThis as { document?: unknown }).document = fakeDoc;
+
+    try {
+      const sounds = [
+        { handle: 7, name: "music_0", format: "OGG", file: "sounds/007_music_0.ogg" },
+        { handle: 8, name: "music_2", format: "OGG", file: "sounds/008_music_2.ogg" },
+      ];
+
+      // 1. SamplesWhenNotFocused = true (Dungeon): hidden tab does NOT suspend AudioContext.
+      const fakeKeep = makeFakeAudioContext("running");
+      let resolveLate!: (res: Response) => void;
+      const latePromise = new Promise<Response>((r) => { resolveLate = r; });
+      const audioKeep = new MmfWebAudio("./pack/", sounds, {
+        createContext: () => fakeKeep.ctx,
+        samplesWhenNotFocused: true,
+        fetchFn: (url) => (url.includes("music_0") ? latePromise : Promise.resolve(new Response(new Uint8Array(2000), { status: 200 }))),
+      });
+
+      // Request music_0 BEFORE its bytes arrive.
+      audioKeep.playChannelSample(7, 32, 0);
+      expect(fakeKeep.sources.length).toBe(0);
+
+      // Hide tab while SamplesWhenNotFocused is true: AudioContext stays running!
+      fakeDoc.hidden = true;
+      for (const fn of listeners.get("visibilitychange") ?? []) fn();
+      expect(fakeKeep.suspendCalls).toBe(0);
+      expect(fakeKeep.ctx.state).toBe("running");
+
+      // Now music_0 arrives late while still channel 32's sample -> starts looping!
+      resolveLate(new Response(new Uint8Array(4000), { status: 200 }));
+      await new Promise((r) => setTimeout(r, 10));
+      expect(fakeKeep.sources.length).toBe(1);
+      expect(fakeKeep.sources[0]!.loop).toBe(true);
+      expect(fakeKeep.sources[0]!.startedWith).toEqual([[0]]);
+      audioKeep.dispose();
+
+      // 2. Late-arriving sample superseded before arrival does NOT overwrite the newer sample.
+      const fakeSuperseded = makeFakeAudioContext("running");
+      let resolveOld!: (res: Response) => void;
+      const oldPromise = new Promise<Response>((r) => { resolveOld = r; });
+      const audioSuperseded = new MmfWebAudio("./pack/", sounds, {
+        createContext: () => fakeSuperseded.ctx,
+        samplesWhenNotFocused: true,
+        fetchFn: (url) => (url.includes("music_0") ? oldPromise : Promise.resolve(new Response(new Uint8Array(2000), { status: 200 }))),
+      });
+      audioSuperseded.playChannelSample(7, 32, 0);
+      audioSuperseded.playChannelSample(8, 32, 0);
+      await new Promise((r) => setTimeout(r, 10));
+      expect(fakeSuperseded.sources.length).toBe(1); // music_2 started
+      resolveOld(new Response(new Uint8Array(4000), { status: 200 }));
+      await new Promise((r) => setTimeout(r, 10));
+      expect(fakeSuperseded.sources.length).toBe(1); // stale music_0 ignored
+      expect(fakeSuperseded.sources[0]!.stopped).toBe(false);
+      audioSuperseded.dispose();
+
+      // 3. SamplesWhenNotFocused = false: hidden tab DOES suspend and visible DOES resume.
+      fakeDoc.hidden = false;
+      const fakeSuspend = makeFakeAudioContext("running");
+      const audioSuspend = new MmfWebAudio("./pack/", sounds, {
+        createContext: () => fakeSuspend.ctx,
+        samplesWhenNotFocused: false,
+        fetchFn: async () => new Response(new Uint8Array(1000), { status: 200 }),
+      });
+      audioSuspend.unlock();
+      fakeDoc.hidden = true;
+      for (const fn of listeners.get("visibilitychange") ?? []) fn();
+      expect(fakeSuspend.suspendCalls).toBe(1);
+      fakeDoc.hidden = false;
+      for (const fn of listeners.get("visibilitychange") ?? []) fn();
+      expect(fakeSuspend.resumeCalls).toBe(1);
+      audioSuspend.dispose();
+    } finally {
+      (globalThis as { document?: unknown }).document = prevDoc;
+    }
   });
 });

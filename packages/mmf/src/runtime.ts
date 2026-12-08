@@ -87,6 +87,7 @@ export class MmfRuntime {
 
   private keysDown = new Set<number>();
   private prevKeysDown = new Set<number>();
+  private keysPressed: Set<number> | null = null;
   private pendingTransition: PendingTransition = { kind: "none" };
   private readonly touchedAudioChannels = new Set<number>();
 
@@ -164,6 +165,7 @@ export class MmfRuntime {
     this.cameraX = 0;
     this.cameraY = 0;
     this.frameSteps = 0;
+    this.keysPressed?.clear();
     this.initialInstances = [];
     this.allInstances = [];
     this.instancesByOi = new Map();
@@ -215,7 +217,8 @@ export class MmfRuntime {
       getInstancesByObjectInfo: (oi) => this.instancesByOi.get(oi) ?? [],
       destroyInstance: (inst) => this.destroyInstance(inst),
       isKeyDown: (vk) => this.keysDown.has(vk),
-      isKeyPressed: (vk) => this.keysDown.has(vk) && !this.prevKeysDown.has(vk),
+      isKeyPressed: (vk) =>
+        this.keysPressed !== null ? this.keysPressed.has(vk) : this.keysDown.has(vk) && !this.prevKeysDown.has(vk),
       randomInt: (max) => this.rng.nextInt(max),
       pickDirection: (mask) => this.rng.pickDirection(mask),
       getExtensionName: (ot) => this.game.extensions.get(ot)?.name,
@@ -292,7 +295,7 @@ export class MmfRuntime {
    *
    * Step and frame-transition order (established from Anaconda, Chowdren, and original captures):
    *   1. Input sampling: roll `keysDown` into `prevKeysDown` and record the step's held keys so
-   *      `KeyPressed` fires on rising edges
+   *      `KeyPressed` fires on rising edges (or on the explicit `pressed` edges a host passes)
    *      (Chowdren `base/run.cpp:616-625` `GameManager::update`, `InputList::update`).
    *   2. Active animations: advance every live Active's animation counter before events on every
    *      step including the frame's first step (`frameSteps === 0`), using strict `counter > 100`
@@ -319,11 +322,12 @@ export class MmfRuntime {
    *      `main.pyx:293-360,460-482`; confirmed by `vaud`/`billy`/`indiegamer` captures going
    *      directly from the intro flash to the finished Room 1).
    */
-  step(keys: readonly number[]): void {
+  step(keys: readonly number[], pressed?: readonly number[]): void {
     if (this.ended) return;
 
     this.prevKeysDown = this.keysDown;
     this.keysDown = new Set(keys);
+    this.keysPressed = pressed ? new Set(pressed) : null;
     this.pendingTransition = { kind: "none" };
 
     this.runFrameStep();
@@ -444,6 +448,7 @@ export class MmfRuntime {
     this.frameSteps = snap.frameSteps;
     this.keysDown = new Set(snap.keysDown);
     this.prevKeysDown = new Set(snap.prevKeysDown);
+    this.keysPressed = null;
     this.pendingTransition = { kind: "none" };
     this.rng.setState(snap.rngState);
     restoreLayerSnapshots(this.layers, snap.layers);

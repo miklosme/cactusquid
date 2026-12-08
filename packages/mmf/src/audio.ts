@@ -9,6 +9,21 @@ export interface MmfAudioPort {
   stopAll(): void;
 }
 
+/**
+ * Maps an MMF2 channel volume (`0..100`) to a linear Web Audio gain (`0..1`), matching
+ * MMF2's `mmfs2.dll` DirectSound attenuation curve:
+ * `dsb = trunc(log10(v / 100) * (10000 / 3))` hundredths of a dB (`-10000` at `v <= 0`, `0` at `v >= 100`),
+ * giving linear gain `10 ** (dsb / 2000)` (~`(v / 100) ** (5 / 3)`).
+ */
+export function mmfVolumeToGain(volume: number): number {
+  const v = Math.max(0, Math.min(100, Math.trunc(volume)));
+  if (v <= 0) return 0;
+  if (v >= 100) return 1;
+  const dsb = Math.trunc(Math.log10(v / 100) * (10000 / 3));
+  if (dsb <= -10000) return 0;
+  return 10 ** (dsb / 2000);
+}
+
 export const silentMmfAudio: MmfAudioPort = {
   playChannelSample() {},
   setChannelVolume() {},

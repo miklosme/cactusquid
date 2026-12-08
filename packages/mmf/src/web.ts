@@ -2,7 +2,7 @@
 // Web Audio channel sample player (WAV & Ogg Vorbis, channels 1..32, loops, channel volumes,
 // SamplesOverFrames), Windows virtual-key keyboard mapping, and fixed-step loop at `runtime.frameRate`.
 
-import type { MmfAudioPort } from "./audio.ts";
+import { mmfVolumeToGain, type MmfAudioPort } from "./audio.ts";
 import { computeClosestDirections } from "./loader.ts";
 import { MmfRuntime } from "./runtime.ts";
 import type {
@@ -15,6 +15,8 @@ import type {
   MmfObjectDef,
   MmfSoundInfo,
 } from "./types.ts";
+
+export { mmfVolumeToGain } from "./audio.ts";
 
 // ---- Pack format -------------------------------------------------------------------------------
 
@@ -51,6 +53,7 @@ export interface MmfPack {
   windowHeight: number;
   frameRate: number;
   samplesOverFrames: boolean;
+  samplesWhenNotFocused?: boolean;
   extensions: MmfExtensionInfo[];
   objects: MmfPackObjectDef[];
   atlas: { file: string; width: number; height: number };
@@ -117,6 +120,7 @@ export function serializeMmfPack(
     windowHeight: game.windowHeight,
     frameRate: game.frameRate,
     samplesOverFrames: game.samplesOverFrames,
+    samplesWhenNotFocused: Boolean(game.samplesWhenNotFocused),
     extensions: [...game.extensions.values()],
     objects,
     atlas,
@@ -185,6 +189,7 @@ export function hydrateMmfPack(
     windowHeight: pack.windowHeight,
     frameRate: pack.frameRate,
     samplesOverFrames: pack.samplesOverFrames,
+    samplesWhenNotFocused: Boolean(pack.samplesWhenNotFocused),
     extensions,
     objects,
     images,
@@ -353,8 +358,32 @@ for (let n = 0; n < 10; n++) {
 for (let n = 1; n <= 12; n++) BY_CODE[`F${n}`] = 111 + n;
 for (let c = 65; c <= 90; c++) BY_CODE[`Key${String.fromCharCode(c)}`] = c;
 
-const BROWSER_KEYS = new Set(["F12"]);
+const BROWSER_KEYS = new Set(["F12", "Tab"]);
 const DEVTOOLS_CTRL_SHIFT = new Set(["KeyI", "KeyJ"]);
+const PAGE_CONTROL_SELECTOR = "a, button, input, select, textarea, summary, [contenteditable]";
+
+/** True when `target` is an interactive page control outside the game's canvas. */
+export function isPageControlTarget(target: EventTarget | null, canvas: HTMLCanvasElement): boolean {
+  if (!target || target === canvas) return false;
+  const el = target as { closest?: (selector: string) => unknown };
+  if (typeof el.closest !== "function") return false;
+  return el.closest(PAGE_CONTROL_SELECTOR) !== null;
+}
+
+/**
+ * Decides whether a `keydown` event belongs to the MMF2 game rather than the browser or page UI.
+ * Keeps `Tab`, `F12`, `Meta`, `Ctrl+Shift+I/J`, and keys aimed at interactive page controls
+ * (`a`, `button`, form fields) for the page.
+ */
+export function shouldHandleMmfKeyEvent(
+  event: Pick<KeyboardEvent, "code" | "metaKey" | "ctrlKey" | "shiftKey" | "target">,
+  canvas: HTMLCanvasElement,
+): boolean {
+  if (event.metaKey || BROWSER_KEYS.has(event.code)) return false;
+  if (event.ctrlKey && event.shiftKey && DEVTOOLS_CTRL_SHIFT.has(event.code)) return false;
+  if (isPageControlTarget(event.target, canvas)) return false;
+  return true;
+}
 
 /**
  * Maps a DOM `KeyboardEvent` to the Windows virtual-key code tested by MMF2 keyboard conditions.
@@ -372,6 +401,8 @@ export interface MmfWebAudioOptions {
   createContext?: () => AudioContext | null;
   /** Override fetch (for unit tests). */
   fetchFn?: (url: string) => Promise<Response>;
+  /** MMF2 `SamplesWhenNotFocused` flag: when true, do not suspend audio when the tab is hidden. */
+  samplesWhenNotFocused?: boolean;
 }
 
 interface ChannelPlayback {
@@ -418,7 +449,7 @@ export class MmfWebAudio implements MmfAudioPort {
       });
     this.fetchFn = opts.fetchFn ?? ((url) => fetch(url));
 
-    if (typeof document !== "undefined") {
+    if (typeof document !== "undefined" && !opts.samplesWhenNotFocused) {
       const onVisibility = () => {
         if (this.disposed || !this.ctx || this.ctx.state === "closed") return;
         if (document.hidden) {
@@ -469,7 +500,7 @@ export class MmfWebAudio implements MmfAudioPort {
   private ensureChannelGain(ctx: AudioContext, ch: ChannelPlayback): GainNode {
     if (!ch.gainNode) {
       const g = ctx.createGain();
-      g.gain.value = ch.volume / 100;
+      g.gain.value = mmfVolumeToGain(ch.volume);
       g.connect(this.master ?? ctx.destination);
       ch.gainNode = g;
     }
@@ -581,7 +612,7 @@ export class MmfWebAudio implements MmfAudioPort {
       if (!ctx || ctx.state === "closed") return;
       this.stopChannelSource(ch);
       const gain = this.ensureChannelGain(ctx, ch);
-      gain.gain.value = ch.volume / 100;
+      gain.gain.value = mmfVolumeToGain(ch.volume);
 
       const src = ctx.createBufferSource();
       src.buffer = buf;
@@ -652,7 +683,7 @@ export class MmfWebAudio implements MmfAudioPort {
     if (ch.volume === clamped && ch.gainNode) return;
     ch.volume = clamped;
     if (ch.gainNode) {
-      ch.gainNode.gain.value = clamped / 100;
+      ch.gainNode.gain.value = mmfVolumeToGain(clamped);
     }
   }
 
@@ -686,6 +717,53 @@ export class MmfWebAudio implements MmfAudioPort {
         void ctx.close().catch(() => {});
       }
     }
+  }
+}
+
+// ---- Fixed-step frame pacer --------------------------------------------------------------------
+
+/**
+ * Fixed-step accumulator for MMF2's variable frame rate (`SetFrameRate`).
+ * Preserves fractional step debt across frame-rate changes and supports arbitrarily low rates
+ * (including prank mode 11's 5..14 fps where `stepMs` is 71.4..200 ms).
+ */
+export class MmfFramePacer {
+  accumMs = 0;
+
+  reset(): void {
+    this.accumMs = 0;
+  }
+
+  tick(
+    dtMs: number,
+    getFrameRate: () => number,
+    canStep: () => boolean,
+    stepOnce: () => void,
+    maxSteps = 8,
+  ): number {
+    const clampedDt = Math.min(250, Math.max(0, dtMs));
+    this.accumMs += clampedDt;
+    let ran = 0;
+    while (canStep() && ran < maxSteps) {
+      const rawFps = getFrameRate();
+      const fps = rawFps > 0 ? rawFps : 60;
+      const stepMs = 1000 / fps;
+      // 1 ms tolerance on the first step of a display frame avoids skipping beats on 60 Hz jitter;
+      // keeping the resulting negative debt in `accumMs` keeps the long-term rate exact across changes.
+      const threshold = ran > 0 ? stepMs : Math.max(0, stepMs - 1);
+      if (this.accumMs < threshold) break;
+      this.accumMs -= stepMs;
+      stepOnce();
+      ran++;
+    }
+    // Cap backlog only when `maxSteps` was exhausted (slow host unable to keep up with a high fps);
+    // never clear `accumMs` while waiting for a low-fps step (e.g. 5..9 fps -> 111..200 ms).
+    if (ran >= maxSteps && canStep()) {
+      const rawFps = getFrameRate();
+      const stepMs = 1000 / (rawFps > 0 ? rawFps : 60);
+      if (this.accumMs > stepMs) this.accumMs = stepMs;
+    }
+    return ran;
   }
 }
 
@@ -727,10 +805,22 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   if (!packRes.ok) throw new Error(`${packUrl}game.json: HTTP ${packRes.status}`);
   const pack = (await packRes.json()) as MmfPack;
 
-  const atlasRes = await fetch(`${packUrl}${pack.atlas.file}`);
-  if (!atlasRes.ok) throw new Error(`${packUrl}${pack.atlas.file}: HTTP ${atlasRes.status}`);
-  const atlasBytes = new Uint8Array(await atlasRes.arrayBuffer());
-  const atlas = await decodePngRgbaAsync(atlasBytes);
+  const audio = new MmfWebAudio(packUrl, pack.sounds, {
+    samplesWhenNotFocused: pack.samplesWhenNotFocused,
+  });
+  let atlas: { width: number; height: number; data: Uint8Array };
+  try {
+    [atlas] = await Promise.all([
+      fetch(`${packUrl}${pack.atlas.file}`).then(async (res) => {
+        if (!res.ok) throw new Error(`${packUrl}${pack.atlas.file}: HTTP ${res.status}`);
+        return decodePngRgbaAsync(new Uint8Array(await res.arrayBuffer()));
+      }),
+      audio.preload(),
+    ]);
+  } catch (error) {
+    audio.dispose();
+    throw error;
+  }
 
   const gameData = hydrateMmfPack(pack, atlas);
   const width = gameData.windowWidth;
@@ -743,12 +833,12 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   canvas.style.imageRendering = "pixelated";
   canvas.style.background = "#000";
   const ctx = canvas.getContext("2d", { alpha: false });
-  if (!ctx) throw new Error("Canvas 2D context is unavailable");
+  if (!ctx) {
+    audio.dispose();
+    throw new Error("Canvas 2D context is unavailable");
+  }
   ctx.imageSmoothingEnabled = false;
   const imageData = ctx.createImageData(width, height);
-
-  const audio = new MmfWebAudio(packUrl, gameData.sounds.values());
-  void audio.preload();
 
   const seed = options.seed ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
   const runtime = new MmfRuntime(gameData, { seed, audio });
@@ -757,14 +847,13 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   let rafId = 0;
   let steps = 0;
   let lastNow = -1;
-  let accumMs = 0;
+  const pacer = new MmfFramePacer();
 
   const heldByCode = new Map<string, number>();
   const pendingPresses = new Set<number>();
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.metaKey || BROWSER_KEYS.has(e.code)) return;
-    if (e.ctrlKey && e.shiftKey && DEVTOOLS_CTRL_SHIFT.has(e.code)) return;
+    if (!shouldHandleMmfKeyEvent(e, canvas)) return;
     audio.unlock();
     const vk = eventToMmfVirtualKey(e);
     if (!vk) return;
@@ -783,6 +872,13 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     pendingPresses.clear();
   };
 
+  const onFocusIn = (e: FocusEvent) => {
+    if (isPageControlTarget(e.target, canvas)) {
+      heldByCode.clear();
+      pendingPresses.clear();
+    }
+  };
+
   const onPointerDown = () => {
     canvas.focus({ preventScroll: true });
     audio.unlock();
@@ -796,6 +892,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", onBlur);
+    document.removeEventListener("focusin", onFocusIn);
     canvas.removeEventListener("pointerdown", onPointerDown);
     audio.dispose();
   };
@@ -817,9 +914,10 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
 
   const stepOnce = () => {
     const keys = new Set<number>(heldByCode.values());
-    for (const vk of pendingPresses) keys.add(vk);
+    const pressed = [...pendingPresses];
+    for (const vk of pressed) keys.add(vk);
     pendingPresses.clear();
-    runtime.step([...keys]);
+    runtime.step([...keys], pressed);
     steps++;
     if (runtime.ended) {
       present();
@@ -844,8 +942,8 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
+  document.addEventListener("focusin", onFocusIn);
   canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.focus({ preventScroll: true });
 
   // Run and present the initial frame immediately.
   try {
@@ -863,33 +961,20 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
       lastNow = now;
       return;
     }
-    const dtMs = Math.min(100, Math.max(0, now - lastNow));
+    const dtMs = Math.max(0, now - lastNow);
     lastNow = now;
     if (document.hidden) {
-      accumMs = 0;
+      pacer.reset();
       return;
     }
-    accumMs += dtMs;
-    let stepped = false;
-    let maxSteps = 5;
     try {
-      while (!stopped && !runtime.ended && maxSteps-- > 0) {
-        const fps = runtime.frameRate > 0 ? runtime.frameRate : 60;
-        const stepMs = 1000 / fps;
-        // 1 ms tolerance on the first step of a display frame avoids skipping beats on 60 Hz jitter.
-        const threshold = stepped ? stepMs : stepMs - 1;
-        if (accumMs < threshold) break;
-        accumMs -= stepMs;
-        stepOnce();
-        stepped = true;
-        const nextFps = runtime.frameRate > 0 ? runtime.frameRate : 60;
-        if (nextFps !== fps) {
-          const nextStepMs = 1000 / nextFps;
-          if (accumMs > nextStepMs || accumMs < 0) accumMs = 0;
-        }
-      }
-      if (accumMs > 100) accumMs = 0;
-      if (stepped && !stopped) present();
+      const ran = pacer.tick(
+        dtMs,
+        () => runtime.frameRate,
+        () => !stopped && !runtime.ended,
+        stepOnce,
+      );
+      if (ran > 0 && !stopped) present();
     } catch (error) {
       fail(error);
     }

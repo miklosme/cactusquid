@@ -356,6 +356,7 @@ export interface MmfGameData {
   windowHeight: number;
   frameRate: number;
   samplesOverFrames: boolean;
+  samplesWhenNotFocused?: boolean;
   extensions: Map<number, MmfExtensionInfo>;
   objects: Map<number, MmfObjectDef>;
   images: Map<number, MmfImage>;

@@ -585,6 +585,7 @@ export function parseMmfDump(raw: RawMmfDump): MmfGameData {
     windowHeight: Number(header.window_height ?? 240),
     frameRate: Number(header.frame_rate ?? 60),
     samplesOverFrames: Boolean(newFlags.SamplesOverFrames),
+    samplesWhenNotFocused: Boolean(newFlags.SamplesWhenNotFocused),
     extensions,
     objects,
     images,

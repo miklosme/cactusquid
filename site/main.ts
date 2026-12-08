@@ -33,30 +33,36 @@ function showControls(folder: string): void {
 }
 
 // The list keeps the order of games.json, which is chronological. Each game is a thumbnail that shows
-// its title and credits on hover, as on cactusquid.rf.gd.
+// its title and credits on hover, as on cactusquid.rf.gd. Built lazily when the list is shown so a
+// direct visit to a game page does not spend bandwidth fetching hidden thumbnails before the game boots.
 const entries = document.querySelector<HTMLElement>("#games")!;
-for (const game of catalogue) {
-  // Every game in the catalogue is ported and its whole thumbnail links to it.
-  const container = document.createElement("a");
-  container.className = "container";
-  container.href = `${game.folder}/`;
-  const thumb = document.createElement("img");
-  thumb.src = `thumbs/${game.thumbnail}`;
-  thumb.width = 256;
-  thumb.height = 192;
-  thumb.alt = game.name;
-  const overlay = document.createElement("div");
-  overlay.className = "overlay";
-  const text = document.createElement("div");
-  text.className = "text";
-  const heading = document.createElement("p");
-  heading.className = "impact";
-  heading.textContent = game.name;
-  text.append(heading);
-  game.credits.forEach((credit, i) => text.append(...(i ? [document.createElement("br")] : []), credit));
-  overlay.append(text);
-  container.append(thumb, overlay);
-  entries.append(container, document.createElement("br"));
+let listBuilt = false;
+function ensureList(): void {
+  if (listBuilt) return;
+  listBuilt = true;
+  for (const game of catalogue) {
+    // Every game in the catalogue is ported and its whole thumbnail links to it.
+    const container = document.createElement("a");
+    container.className = "container";
+    container.href = `${game.folder}/`;
+    const thumb = document.createElement("img");
+    thumb.src = `thumbs/${game.thumbnail}`;
+    thumb.width = 256;
+    thumb.height = 192;
+    thumb.alt = game.name;
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+    const text = document.createElement("div");
+    text.className = "text";
+    const heading = document.createElement("p");
+    heading.className = "impact";
+    heading.textContent = game.name;
+    text.append(heading);
+    game.credits.forEach((credit, i) => text.append(...(i ? [document.createElement("br")] : []), credit));
+    overlay.append(text);
+    container.append(thumb, overlay);
+    entries.append(container, document.createElement("br"));
+  }
 }
 
 let running: { stop(): void } | null = null;
@@ -101,7 +107,10 @@ async function route(): Promise<void> {
   list.hidden = !!game;
   player.hidden = !game;
   document.title = game ? `${game.name} · cactusquid` : "cactus // Jonatan Soderstrom";
-  if (!game) return;
+  if (!game) {
+    ensureList();
+    return;
+  }
 
   title.textContent = game.name;
   showControls(game.folder);
