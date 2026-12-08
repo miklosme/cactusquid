@@ -492,31 +492,52 @@ export function attachMmfKeyboard(options: AttachMmfKeyboardOptions): MmfKeyboar
   };
 }
 
+export interface MmfAudioPreloadPlan {
+  /** All uncompressed effect (`WAV`) handles referenced by any frame, in first-appearance order. */
+  effects: number[];
+  /** Per-frame required sample handles (`frameRequired[frameIndex]`), in appearance order. */
+  frameRequired: number[][];
+  /** Handles awaited before Frame 0's first step: all effects plus Frame 0's required samples. */
+  bootHandles: number[];
+  /** Every sample handle ordered by earliest frame of appearance (for background prefetch). */
+  priorityOrder: number[];
+}
+
 /**
- * Walks `frames` in execution order and plans audio preloading:
- * - `initialSfx`: uncompressed (`WAV`) samples referenced by Frame 0, which boot awaits alongside
- *   `atlas.png` (matching `packages/web` awaiting short SFX while never blocking boot on music),
- * - `priorityOrder`: every sample handle ordered by earliest frame of appearance so background
- *   preload fetches Frame 0's music first and later frames' tracks after.
+ * Walks `frames` in execution order and plans audio preloading from the game's own events:
+ * - `effects`: every uncompressed (`WAV`) sample referenced by any frame, decoded before step 0
+ *   so no sound effect is ever dropped or started late;
+ * - `frameRequired`: every sample handle referenced by each frame's events;
+ * - `bootHandles`: `effects` union `frameRequired[0]`, so Frame 0's own sounds and all effects
+ *   are ready before the first picture while tracks needed only in later frames do not hold boot;
+ * - `priorityOrder`: every sample handle ordered by earliest frame of appearance for sequential
+ *   background prefetch.
  */
 export function planMmfAudioPreload(
   frames: readonly MmfFrameData[],
   sounds: readonly MmfSoundInfo[],
-): { initialSfx: number[]; priorityOrder: number[] } {
+): MmfAudioPreloadPlan {
   const byHandle = new Map<number, MmfSoundInfo>();
   for (const s of sounds) byHandle.set(s.handle, s);
 
   const priorityOrder: number[] = [];
   const seen = new Set<number>();
-  const frame0Handles = new Set<number>();
+  const referenced = new Set<number>();
+  const frameRequired: number[][] = [];
 
   for (let i = 0; i < frames.length; i++) {
     const frame = frames[i]!;
+    const req: number[] = [];
+    const seenInFrame = new Set<number>();
     for (const group of frame.eventGroups) {
       for (const action of group.actions) {
         for (const param of action.parameters) {
           if (param.code === 6 && byHandle.has(param.handle)) {
-            if (i === 0) frame0Handles.add(param.handle);
+            referenced.add(param.handle);
+            if (!seenInFrame.has(param.handle)) {
+              seenInFrame.add(param.handle);
+              req.push(param.handle);
+            }
             if (!seen.has(param.handle)) {
               seen.add(param.handle);
               priorityOrder.push(param.handle);
@@ -525,6 +546,7 @@ export function planMmfAudioPreload(
         }
       }
     }
+    frameRequired.push(req);
   }
   for (const s of sounds) {
     if (!seen.has(s.handle)) {
@@ -533,10 +555,262 @@ export function planMmfAudioPreload(
     }
   }
 
-  const initialSfx = priorityOrder.filter(
-    (h) => frame0Handles.has(h) && byHandle.get(h)!.format.toUpperCase() === "WAV",
+  const effects = priorityOrder.filter(
+    (h) => referenced.has(h) && byHandle.get(h)!.format.toUpperCase() === "WAV",
   );
-  return { initialSfx, priorityOrder };
+  const bootSet = new Set<number>();
+  const bootHandles: number[] = [];
+  for (const h of effects) {
+    if (!bootSet.has(h)) {
+      bootSet.add(h);
+      bootHandles.push(h);
+    }
+  }
+  for (const h of frameRequired[0] ?? []) {
+    if (!bootSet.has(h)) {
+      bootSet.add(h);
+      bootHandles.push(h);
+    }
+  }
+
+  return { effects, frameRequired, bootHandles, priorityOrder };
+}
+
+// ---- Bounded audio fetch & decode helpers (matching `@cactusquid/web`) -------------------------
+
+/** Default stall timeout (ms) when a sample fetch makes no progress (no headers or body bytes). */
+export const DEFAULT_MMF_AUDIO_STALL_TIMEOUT_MS = 5000;
+/** Default minimum sustained download throughput (bytes/sec) per stall window once streaming. */
+export const DEFAULT_MMF_AUDIO_MIN_BYTES_PER_SEC = 8192;
+/** Default retry count for transient sample fetch errors or stalls before settling silent. */
+export const DEFAULT_MMF_AUDIO_MAX_RETRIES = 1;
+/** Default timeout (ms) for Web Audio `decodeAudioData` before settling silent. */
+export const DEFAULT_MMF_AUDIO_DECODE_TIMEOUT_MS = 10_000;
+
+class MmfAudioFetchError extends Error {
+  constructor(
+    message: string,
+    readonly retryable: boolean,
+  ) {
+    super(message);
+    this.name = "MmfAudioFetchError";
+  }
+}
+
+function invokeSafe<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return fn();
+  } catch (err) {
+    return Promise.reject(err);
+  }
+}
+
+function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) {
+    promise.catch(() => {});
+    return Promise.reject(signal.reason ?? new MmfAudioFetchError("Aborted", false));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const cleanup = () => {
+      signal.removeEventListener("abort", onAbort);
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(signal.reason ?? new MmfAudioFetchError("Aborted", false));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        cleanup();
+        resolve(value);
+      },
+      (err) => {
+        cleanup();
+        reject(err);
+      },
+    );
+  });
+}
+
+function raceWithTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  timeoutMessage: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (signal?.aborted) {
+    promise.catch(() => {});
+    return Promise.reject(signal.reason ?? new MmfAudioFetchError("Aborted", false));
+  }
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const cleanup = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const finishResolve = (value: T) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(value);
+    };
+    const finishReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
+    const onAbort = () => {
+      finishReject(signal?.reason ?? new MmfAudioFetchError("Aborted", false));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    if (timeoutMs > 0 && Number.isFinite(timeoutMs)) {
+      timer = setTimeout(() => {
+        finishReject(new MmfAudioFetchError(timeoutMessage, false));
+      }, timeoutMs);
+    }
+    promise.then(finishResolve, finishReject);
+  });
+}
+
+async function fetchSampleBytesOnce(
+  url: string,
+  fetchFn: (url: string, init?: RequestInit) => Promise<Response>,
+  stallTimeoutMs: number,
+  minBytesPerSec: number,
+  externalSignal?: AbortSignal,
+): Promise<Uint8Array> {
+  if (externalSignal?.aborted) {
+    throw new MmfAudioFetchError("Aborted", false);
+  }
+  const controller = new AbortController();
+  const onExternalAbort = () => {
+    controller.abort(externalSignal?.reason ?? new MmfAudioFetchError("Aborted", false));
+  };
+  externalSignal?.addEventListener("abort", onExternalAbort, { once: true });
+
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let progressTimer: ReturnType<typeof setInterval> | null = null;
+  const clearTimer = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  const clearProgressTimer = () => {
+    if (progressTimer !== null) {
+      clearInterval(progressTimer);
+      progressTimer = null;
+    }
+  };
+  const armTimer = () => {
+    clearTimer();
+    if (stallTimeoutMs > 0 && Number.isFinite(stallTimeoutMs)) {
+      timer = setTimeout(() => {
+        controller.abort(new MmfAudioFetchError(`Stalled after ${stallTimeoutMs}ms`, true));
+      }, stallTimeoutMs);
+    }
+  };
+
+  try {
+    armTimer();
+    const res = await raceWithAbort(invokeSafe(() => fetchFn(url, { signal: controller.signal })), controller.signal);
+    if (!res.ok) {
+      clearTimer();
+      void res.body?.cancel?.().catch(() => {});
+      const retryable = res.status === 408 || res.status === 429 || res.status >= 500;
+      throw new MmfAudioFetchError(`HTTP ${res.status}`, retryable);
+    }
+
+    armTimer();
+    if (res.body && typeof res.body.getReader === "function") {
+      const reader = res.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      let windowBytes = 0;
+      if (
+        stallTimeoutMs > 0 &&
+        Number.isFinite(stallTimeoutMs) &&
+        minBytesPerSec > 0 &&
+        Number.isFinite(minBytesPerSec)
+      ) {
+        const minBytesPerWindow = Math.max(1, Math.ceil((minBytesPerSec * stallTimeoutMs) / 1000));
+        progressTimer = setInterval(() => {
+          if (windowBytes < minBytesPerWindow) {
+            controller.abort(
+              new MmfAudioFetchError(
+                `Transfer too slow: ${windowBytes} bytes in ${stallTimeoutMs}ms (min ${minBytesPerWindow})`,
+                true,
+              ),
+            );
+          } else {
+            windowBytes = 0;
+          }
+        }, stallTimeoutMs);
+      }
+      try {
+        while (true) {
+          const { done, value } = await raceWithAbort(reader.read(), controller.signal);
+          if (done) break;
+          if (value && value.byteLength > 0) {
+            armTimer();
+            windowBytes += value.byteLength;
+            chunks.push(value);
+            total += value.byteLength;
+          }
+        }
+      } catch (err) {
+        void reader.cancel().catch(() => {});
+        throw err;
+      } finally {
+        clearProgressTimer();
+        reader.releaseLock();
+      }
+      if (chunks.length === 1) return chunks[0]!;
+      const out = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        out.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return out;
+    }
+
+    const buf = await raceWithAbort(invokeSafe(() => res.arrayBuffer()), controller.signal);
+    return new Uint8Array(buf);
+  } finally {
+    clearTimer();
+    clearProgressTimer();
+    externalSignal?.removeEventListener("abort", onExternalAbort);
+  }
+}
+
+async function fetchSampleBytesWithRetry(
+  url: string,
+  fetchFn: (url: string, init?: RequestInit) => Promise<Response>,
+  stallTimeoutMs: number,
+  minBytesPerSec: number,
+  maxRetries: number,
+  externalSignal?: AbortSignal,
+): Promise<Uint8Array> {
+  let lastError: unknown;
+  const attempts = 1 + Math.max(0, Math.trunc(maxRetries));
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (externalSignal?.aborted) throw new MmfAudioFetchError("Aborted", false);
+    try {
+      return await fetchSampleBytesOnce(url, fetchFn, stallTimeoutMs, minBytesPerSec, externalSignal);
+    } catch (err) {
+      lastError = err;
+      if (externalSignal?.aborted) throw err;
+      const retryable = err instanceof MmfAudioFetchError ? err.retryable : true;
+      if (!retryable || attempt + 1 >= attempts) throw err;
+    }
+  }
+  throw lastError;
 }
 
 // ---- Web Audio channel player ------------------------------------------------------------------
@@ -545,9 +819,17 @@ export interface MmfWebAudioOptions {
   /** Override AudioContext creation (for unit tests). */
   createContext?: () => AudioContext | null;
   /** Override fetch (for unit tests). */
-  fetchFn?: (url: string) => Promise<Response>;
+  fetchFn?: (url: string, init?: RequestInit) => Promise<Response>;
   /** MMF2 `SamplesWhenNotFocused` flag: when true, do not suspend audio when the tab is hidden. */
   samplesWhenNotFocused?: boolean;
+  /** Stall timeout (ms) with no fetch progress before aborting an attempt (default 5000). */
+  stallTimeoutMs?: number;
+  /** Minimum sustained download rate (bytes/sec) per stall window (default 8192). */
+  minBytesPerSec?: number;
+  /** Retry count for transient fetch errors or stalls before settling silent (default 1). */
+  maxRetries?: number;
+  /** Timeout (ms) for `decodeAudioData` before settling silent (default 10000). */
+  decodeTimeoutMs?: number;
 }
 
 interface ChannelPlayback {
@@ -568,11 +850,19 @@ export class MmfWebAudio implements MmfAudioPort {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private readonly buffers = new Map<number, AudioBuffer>();
+  private readonly failed = new Set<number>();
   private readonly pending = new Map<number, Promise<AudioBuffer | null>>();
   private readonly channels = new Map<number, ChannelPlayback>();
   private readonly soundByHandle = new Map<number, MmfSoundInfo>();
   private readonly createContext: () => AudioContext | null;
-  private readonly fetchFn: (url: string) => Promise<Response>;
+  private readonly fetchFn: (url: string, init?: RequestInit) => Promise<Response>;
+  private readonly stallTimeoutMs: number;
+  private readonly minBytesPerSec: number;
+  private readonly maxRetries: number;
+  private readonly decodeTimeoutMs: number;
+  private readonly closeController = new AbortController();
+  private readonly bgQueue: number[] = [];
+  private bgRunning = false;
   private unlocked = false;
   private disposed = false;
   private readonly detachVisibility: () => void;
@@ -592,7 +882,11 @@ export class MmfWebAudio implements MmfAudioPort {
             : undefined;
         return Ctor ? new Ctor({ latencyHint: "interactive" }) : null;
       });
-    this.fetchFn = opts.fetchFn ?? ((url) => fetch(url));
+    this.fetchFn = opts.fetchFn ?? ((url, init) => fetch(url, init));
+    this.stallTimeoutMs = opts.stallTimeoutMs ?? DEFAULT_MMF_AUDIO_STALL_TIMEOUT_MS;
+    this.minBytesPerSec = opts.minBytesPerSec ?? DEFAULT_MMF_AUDIO_MIN_BYTES_PER_SEC;
+    this.maxRetries = opts.maxRetries ?? DEFAULT_MMF_AUDIO_MAX_RETRIES;
+    this.decodeTimeoutMs = opts.decodeTimeoutMs ?? DEFAULT_MMF_AUDIO_DECODE_TIMEOUT_MS;
 
     if (typeof document !== "undefined" && !opts.samplesWhenNotFocused) {
       const onVisibility = () => {
@@ -671,32 +965,53 @@ export class MmfWebAudio implements MmfAudioPort {
   }
 
   private loadBuffer(handle: number): Promise<AudioBuffer | null> {
+    if (this.disposed) return Promise.resolve(null);
     const cached = this.buffers.get(handle);
     if (cached) return Promise.resolve(cached);
+    if (this.failed.has(handle)) return Promise.resolve(null);
     const inflight = this.pending.get(handle);
     if (inflight) return inflight;
     const info = this.soundByHandle.get(handle);
-    if (!info || !info.file) return Promise.resolve(null);
+    if (!info || !info.file) {
+      this.failed.add(handle);
+      return Promise.resolve(null);
+    }
     const ctx = this.ensureContext();
-    if (!ctx) return Promise.resolve(null);
+    if (!ctx) {
+      this.failed.add(handle);
+      return Promise.resolve(null);
+    }
 
     const url = `${this.packUrl}${info.file}`;
     const p = (async () => {
       try {
-        const res = await this.fetchFn(url);
-        if (this.disposed) return null;
-        if (!res.ok) {
-          console.warn(`MMF2 sound ${info.name} (${url}) failed: HTTP ${res.status}`);
-          return null;
-        }
-        const arr = await res.arrayBuffer();
+        const bytes = await fetchSampleBytesWithRetry(
+          url,
+          this.fetchFn,
+          this.stallTimeoutMs,
+          this.minBytesPerSec,
+          this.maxRetries,
+          this.closeController.signal,
+        );
         if (this.disposed || !this.ctx || this.ctx.state === "closed") return null;
-        const decoded = await this.ctx.decodeAudioData(arr);
+        const arr =
+          bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+            ? (bytes.buffer as ArrayBuffer)
+            : bytes.slice().buffer;
+        const decoded = await raceWithTimeout(
+          invokeSafe(() => this.ctx!.decodeAudioData(arr)),
+          this.decodeTimeoutMs,
+          `Decoding ${info.name} timed out after ${this.decodeTimeoutMs}ms`,
+          this.closeController.signal,
+        );
         if (this.disposed) return null;
         this.buffers.set(handle, decoded);
         return decoded;
       } catch (err) {
-        if (!this.disposed) console.warn(`MMF2 sound ${info.name} (${url}) failed to decode:`, err);
+        if (!this.disposed) {
+          this.failed.add(handle);
+          console.warn(`MMF2 sound ${info.name} (${url}) could not be loaded:`, err);
+        }
         return null;
       } finally {
         this.pending.delete(handle);
@@ -706,7 +1021,23 @@ export class MmfWebAudio implements MmfAudioPort {
     return p;
   }
 
-  /** Kicks off fetch + decode for the given sample handles in order. */
+  /** True once `handle` is decoded, failed, unmapped, or disposed (will not hold the game). */
+  isHandleSettled(handle: number): boolean {
+    if (this.disposed) return true;
+    const info = this.soundByHandle.get(handle);
+    if (!info || !info.file) return true;
+    return this.buffers.has(handle) || this.failed.has(handle);
+  }
+
+  /** True once every handle in `handles` is settled (decoded or failed). */
+  areHandlesSettled(handles: readonly number[]): boolean {
+    for (const h of handles) {
+      if (!this.isHandleSettled(h)) return false;
+    }
+    return true;
+  }
+
+  /** Kicks off fetch + decode for the given sample handles in parallel and resolves when settled. */
   preloadHandles(handles: readonly number[]): Promise<void> {
     if (this.disposed || handles.length === 0) return Promise.resolve();
     this.ensureContext();
@@ -719,6 +1050,52 @@ export class MmfWebAudio implements MmfAudioPort {
       }
     }
     return Promise.all(list.map((h) => this.loadBuffer(h))).then(() => {});
+  }
+
+  /**
+   * Queues remaining unsettled sample handles for sequential background prefetch in frame order,
+   * so the next frame's music gets full bandwidth before later frames' tracks.
+   */
+  startBackgroundPreload(handles: readonly number[]): void {
+    if (this.disposed || handles.length === 0) return;
+    this.ensureContext();
+    const queued = new Set(this.bgQueue);
+    for (const h of handles) {
+      if (this.isHandleSettled(h) || this.pending.has(h) || queued.has(h)) continue;
+      this.bgQueue.push(h);
+      queued.add(h);
+    }
+    this.drainBackgroundPreload();
+  }
+
+  private drainBackgroundPreload(): void {
+    if (this.disposed || this.bgRunning) return;
+    while (this.bgQueue.length > 0) {
+      const h = this.bgQueue.shift()!;
+      if (this.isHandleSettled(h) || this.pending.has(h)) continue;
+      this.bgRunning = true;
+      void this.loadBuffer(h).finally(() => {
+        this.bgRunning = false;
+        this.drainBackgroundPreload();
+      });
+      return;
+    }
+  }
+
+  /** Immediately starts loading any unsettled handles, bypassing the sequential background queue. */
+  prioritizeHandles(handles: readonly number[]): Promise<void> {
+    if (this.disposed || handles.length === 0) return Promise.resolve();
+    this.ensureContext();
+    const urgent: Promise<AudioBuffer | null>[] = [];
+    const seen = new Set<number>();
+    for (const h of handles) {
+      if (seen.has(h) || this.isHandleSettled(h)) continue;
+      seen.add(h);
+      const idx = this.bgQueue.indexOf(h);
+      if (idx >= 0) this.bgQueue.splice(idx, 1);
+      urgent.push(this.loadBuffer(h));
+    }
+    return Promise.all(urgent).then(() => {});
   }
 
   /** Kicks off background fetch + decode for all samples (WAV first, then OGG music). */
@@ -767,28 +1144,10 @@ export class MmfWebAudio implements MmfAudioPort {
     loops: number,
     generation: number,
   ): void {
-    const ctxAtRequest = this.ensureContext();
-    const requestedAtCtxSec =
-      ctxAtRequest && typeof ctxAtRequest.currentTime === "number" && Number.isFinite(ctxAtRequest.currentTime)
-        ? ctxAtRequest.currentTime
-        : 0;
-
-    const startWithBuffer = (buf: AudioBuffer | null, isLate: boolean) => {
+    const startWithBuffer = (buf: AudioBuffer | null) => {
       if (this.disposed || !buf || ch.generation !== generation) return;
       const ctx = this.ensureContext();
       if (!ctx || ctx.state === "closed") return;
-
-      const nowCtxSec =
-        typeof ctx.currentTime === "number" && Number.isFinite(ctx.currentTime) ? ctx.currentTime : 0;
-      const catchUpSec = isLate ? Math.max(0, nowCtxSec - requestedAtCtxSec) : 0;
-
-      // Skip late-arriving finite samples whose entire duration has already elapsed.
-      if (loops === 1 && catchUpSec > 0 && buf.duration > 0 && catchUpSec >= buf.duration) {
-        return;
-      }
-      if (loops > 1 && catchUpSec > 0 && buf.duration > 0 && catchUpSec >= buf.duration * Math.trunc(loops)) {
-        return;
-      }
 
       this.stopChannelSource(ch);
       const gain = this.ensureChannelGain(ctx, ch);
@@ -810,26 +1169,14 @@ export class MmfWebAudio implements MmfAudioPort {
       try {
         if (loops <= 0) {
           src.loop = true;
-          if (catchUpSec > 0 && buf.duration > 0) {
-            src.start(0, catchUpSec % buf.duration);
-          } else {
-            src.start(0);
-          }
+          src.start(0);
         } else if (loops === 1) {
           src.loop = false;
-          if (catchUpSec > 0) {
-            src.start(0, catchUpSec);
-          } else {
-            src.start(0);
-          }
+          src.start(0);
         } else {
           const totalDuration = buf.duration * Math.trunc(loops);
           src.loop = true;
-          if (catchUpSec > 0 && buf.duration > 0) {
-            src.start(0, catchUpSec % buf.duration, totalDuration - catchUpSec);
-          } else {
-            src.start(0, 0, totalDuration);
-          }
+          src.start(0, 0, totalDuration);
         }
       } catch (err) {
         if (ch.source === src) ch.source = null;
@@ -839,9 +1186,9 @@ export class MmfWebAudio implements MmfAudioPort {
 
     const cached = this.buffers.get(handle);
     if (cached) {
-      startWithBuffer(cached, false);
-    } else {
-      void this.loadBuffer(handle).then((buf) => startWithBuffer(buf, true));
+      startWithBuffer(cached);
+    } else if (!this.failed.has(handle)) {
+      void this.loadBuffer(handle).then((buf) => startWithBuffer(buf));
     }
   }
 
@@ -858,10 +1205,10 @@ export class MmfWebAudio implements MmfAudioPort {
     const readyToPlay = this.unlocked || ctx.state === "running";
     if (!readyToPlay) {
       // Before the first user gesture, arm looping channels (e.g. title music on channel 32)
-      // so they start immediately on unlock, without bursting stale pre-gesture one-shot SFX.
+      // so they start immediately at offset 0 on unlock, without bursting stale pre-gesture SFX.
       if (loops <= 0) {
         ch.armedLoop = { handle, loops, generation };
-        void this.loadBuffer(handle);
+        if (!this.isHandleSettled(handle)) void this.loadBuffer(handle);
       }
       return;
     }
@@ -891,6 +1238,8 @@ export class MmfWebAudio implements MmfAudioPort {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.bgQueue.length = 0;
+    this.closeController.abort();
     this.detachVisibility();
     this.stopAll();
     for (const ch of this.channels.values()) {
@@ -913,7 +1262,7 @@ export class MmfWebAudio implements MmfAudioPort {
   }
 }
 
-// ---- Fixed-step frame pacer --------------------------------------------------------------------
+// ---- Fixed-step frame pacer & audio-gated frame loop -------------------------------------------
 
 /**
  * Fixed-step accumulator for MMF2's variable frame rate (`SetFrameRate`).
@@ -960,6 +1309,87 @@ export class MmfFramePacer {
   }
 }
 
+export interface MmfFrameLoopHooks {
+  getFrameRate: () => number;
+  getPendingFrame: () => number | null;
+  isStopped: () => boolean;
+  isEnded: () => boolean;
+  isHidden: () => boolean;
+  isFrameAudioReady: (frameIndex: number) => boolean;
+  prioritizeFrameAudio: (frameIndex: number) => void;
+  stepOnce: () => void;
+  present: () => void;
+}
+
+/**
+ * Coordinates fixed-step pacing with pre-frame audio gating:
+ * when a step queues a transition into a frame whose required audio has not settled yet,
+ * the departing frame's last picture stays presented and game time pauses without catching up
+ * in a burst when the track becomes ready (keeping already-playing `SamplesOverFrames` audio alive).
+ */
+export class MmfFrameLoop {
+  readonly pacer = new MmfFramePacer();
+  holding = false;
+  holdMs = 0;
+
+  reset(): void {
+    this.pacer.reset();
+  }
+
+  tick(dtMs: number, hooks: MmfFrameLoopHooks): number {
+    if (hooks.isStopped()) return 0;
+    if (hooks.isHidden()) {
+      this.pacer.reset();
+      return 0;
+    }
+
+    const checkHold = (): boolean => {
+      const nextFrame = hooks.getPendingFrame();
+      if (nextFrame === null) return false;
+      if (hooks.isFrameAudioReady(nextFrame)) return false;
+      hooks.prioritizeFrameAudio(nextFrame);
+      return true;
+    };
+
+    if (checkHold()) {
+      this.holding = true;
+      this.holdMs += Math.max(0, dtMs);
+      this.pacer.reset();
+      return 0;
+    }
+
+    if (this.holding) {
+      this.holding = false;
+      this.pacer.reset();
+      if (!hooks.isStopped() && !hooks.isEnded()) {
+        hooks.stepOnce();
+        if (!hooks.isStopped()) hooks.present();
+        if (!hooks.isStopped() && !hooks.isEnded() && checkHold()) {
+          this.holding = true;
+          this.pacer.reset();
+        }
+        return 1;
+      }
+      return 0;
+    }
+
+    const ran = this.pacer.tick(
+      dtMs,
+      hooks.getFrameRate,
+      () => !hooks.isStopped() && !hooks.isEnded() && !checkHold(),
+      hooks.stepOnce,
+    );
+    if (ran > 0 && !hooks.isStopped()) {
+      hooks.present();
+    }
+    if (!hooks.isStopped() && !hooks.isEnded() && checkHold()) {
+      this.holding = true;
+      this.pacer.reset();
+    }
+    return ran;
+  }
+}
+
 // ---- Browser host ------------------------------------------------------------------------------
 
 export interface BootMmfOptions {
@@ -987,6 +1417,8 @@ export interface MmfHostHandle {
   readonly steps: number;
   readonly frameRate: number;
   readonly ended: boolean;
+  readonly holding: boolean;
+  readonly holdMs: number;
 }
 
 /** Loads a built MMF2 pack and runs it on `canvas` until it ends or `stop()` is called. */
@@ -998,7 +1430,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   if (!packRes.ok) throw new Error(`${packUrl}game.json: HTTP ${packRes.status}`);
   const pack = (await packRes.json()) as MmfPack;
 
-  const { initialSfx, priorityOrder } = planMmfAudioPreload(pack.frames, pack.sounds);
+  const plan = planMmfAudioPreload(pack.frames, pack.sounds);
   const audio = new MmfWebAudio(packUrl, pack.sounds, {
     samplesWhenNotFocused: pack.samplesWhenNotFocused,
   });
@@ -1009,7 +1441,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
         if (!res.ok) throw new Error(`${packUrl}${pack.atlas.file}: HTTP ${res.status}`);
         return decodePngRgbaAsync(new Uint8Array(await res.arrayBuffer()));
       }),
-      audio.preloadHandles(initialSfx),
+      audio.preloadHandles(plan.bootHandles),
     ]);
   } catch (error) {
     audio.dispose();
@@ -1041,13 +1473,13 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   let rafId = 0;
   let steps = 0;
   let lastNow = -1;
-  const pacer = new MmfFramePacer();
+  const frameLoop = new MmfFrameLoop();
 
   const keyboard = attachMmfKeyboard({
     canvas,
     onUnlock: () => audio.unlock(),
     onVisibilityChange: (hidden) => {
-      pacer.reset();
+      frameLoop.reset();
       if (!hidden) lastNow = -1;
     },
   });
@@ -1093,6 +1525,20 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     }
   };
 
+  const loopHooks: MmfFrameLoopHooks = {
+    getFrameRate: () => runtime.frameRate,
+    getPendingFrame: () => runtime.pendingFrame,
+    isStopped: () => stopped,
+    isEnded: () => runtime.ended,
+    isHidden: () => document.hidden,
+    isFrameAudioReady: (frameIndex) => audio.areHandlesSettled(plan.frameRequired[frameIndex] ?? []),
+    prioritizeFrameAudio: (frameIndex) => {
+      void audio.prioritizeHandles(plan.frameRequired[frameIndex] ?? []);
+    },
+    stepOnce,
+    present,
+  };
+
   (canvas as HTMLCanvasElement & { __mmfHost?: MmfHostHandle }).__mmfHost = {
     runtime,
     get steps() {
@@ -1104,17 +1550,23 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     get ended() {
       return runtime.ended;
     },
+    get holding() {
+      return frameLoop.holding;
+    },
+    get holdMs() {
+      return frameLoop.holdMs;
+    },
   };
 
   canvas.addEventListener("pointerdown", onPointerDown);
 
-  // Run and present the initial frame immediately (with keyboard already listening),
-  // then preload remaining samples (music & later-frame SFX) in frame order without blocking.
+  // Run and present Frame 0 now that all effects and Frame 0's own sounds are settled,
+  // then prefetch later frames' music sequentially in execution order.
   try {
     stepOnce();
     if (!stopped) {
       present();
-      void audio.preloadHandles(priorityOrder);
+      audio.startBackgroundPreload(plan.priorityOrder);
     }
   } catch (error) {
     fail(error);
@@ -1130,18 +1582,8 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     }
     const dtMs = Math.max(0, now - lastNow);
     lastNow = now;
-    if (document.hidden) {
-      pacer.reset();
-      return;
-    }
     try {
-      const ran = pacer.tick(
-        dtMs,
-        () => runtime.frameRate,
-        () => !stopped && !runtime.ended,
-        stepOnce,
-      );
-      if (ran > 0 && !stopped) present();
+      frameLoop.tick(dtMs, loopHooks);
     } catch (error) {
       fail(error);
     }

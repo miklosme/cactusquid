@@ -10,6 +10,7 @@ import {
   eventToMmfVirtualKey,
   hydrateMmfPack,
   isPageControlTarget,
+  MmfFrameLoop,
   MmfFramePacer,
   mmfVolumeToGain,
   MmfWebAudio,
@@ -17,6 +18,7 @@ import {
   serializeMmfPack,
   shouldHandleMmfKeyEvent,
   type AtlasPlacement,
+  type MmfFrameLoopHooks,
 } from "./web.ts";
 
 const DUNGEON_DUMP = resolve(import.meta.dir, "../../../decompiled/dungeon");
@@ -644,18 +646,29 @@ describe("@cactusquid/mmf/web", () => {
     for (const s of docListeners.values()) expect(s.size).toBe(0);
   });
 
-  test("planMmfAudioPreload awaits only Frame-0 WAVs and orders music by frame appearance (ending track last)", () => {
+  test("planMmfAudioPreload awaits all effects plus Frame 0 music and keeps later tracks out of boot", () => {
     const dump = loadMmfDumpFromDir(DUNGEON_DUMP);
     const plan = planMmfAudioPreload(dump.frames, [...dump.sounds.values()]);
-    // Frame 0 WAVs only: gameover_0 (4) and die (3); OGG music and Frame-2 WAVs never block boot.
-    expect(plan.initialSfx).toEqual([4, 3]);
-    // Title music (7) is first in background preload; ending track (5) is last.
+    // All 5 WAV effects across all frames are decoded before step 0 so no effect is ever dropped.
+    expect(plan.effects).toEqual([4, 3, 0, 1, 2]);
+    // Per-frame required samples derived directly from each frame's event actions.
+    expect(plan.frameRequired).toEqual([
+      [7, 4, 3], // Frame 0: title (music_0, gameover_0, die)
+      [4, 3], // Frame 1: intro flash (gameover_0, die)
+      [8, 0, 1, 2, 3], // Frame 2: gameplay (music_2, jump, step1, step2, die)
+      [4, 3, 5], // Frame 3: ending (gameover_0, die, music_1)
+    ]);
+    // Boot awaits all effects + Frame 0's own sounds (never music_2 or ending music_1).
+    expect(plan.bootHandles).toEqual([4, 3, 0, 1, 2, 7]);
+    expect(plan.bootHandles).not.toContain(8);
+    expect(plan.bootHandles).not.toContain(5);
+    // Title music (7) is first in priority order; ending track (5) is last.
     expect(plan.priorityOrder[0]).toBe(7);
     expect(plan.priorityOrder[plan.priorityOrder.length - 1]).toBe(5);
     expect(new Set(plan.priorityOrder)).toEqual(new Set(dump.sounds.keys()));
   });
 
-  test("MmfWebAudio preloadHandles fetches only requested handles and late-arriving samples start at catch-up offset", async () => {
+  test("MmfWebAudio starts background tracks sequentially, prioritizes urgent frames, and always starts at offset 0", async () => {
     let fakeNow = 10.0;
     const fake = makeFakeAudioContext("running");
     Object.defineProperty(fake.ctx, "currentTime", { get: () => fakeNow });
@@ -667,13 +680,14 @@ describe("@cactusquid/mmf/web", () => {
       { handle: 3, name: "die", format: "WAV", file: "sounds/003_die.wav" },
       { handle: 5, name: "music_1", format: "OGG", file: "sounds/005_music_1.ogg" },
       { handle: 7, name: "music_0", format: "OGG", file: "sounds/007_music_0.ogg" },
+      { handle: 8, name: "music_2", format: "OGG", file: "sounds/008_music_2.ogg" },
     ];
     const audio = new MmfWebAudio("./pack/", sounds, {
       createContext: () => fake.ctx,
       fetchFn: (url) => {
         fetched.push(url);
-        if (url.includes("003_die.wav")) {
-          return Promise.resolve(new Response(new Uint8Array(800), { status: 200 })); // duration 0.8s
+        if (url.endsWith(".wav") || url.includes("007_music_0.ogg")) {
+          return Promise.resolve(new Response(new Uint8Array(url.includes("music") ? 4000 : 800), { status: 200 }));
         }
         return new Promise<Response>((resolve) => {
           resolvers.set(url, resolve);
@@ -681,36 +695,357 @@ describe("@cactusquid/mmf/web", () => {
       },
     });
 
-    // Boot awaits only Frame-0 WAV handle [3]: does NOT wait on ending track (5) or title music (7).
-    await audio.preloadHandles([3]);
-    expect(fetched).toEqual(["./pack/sounds/003_die.wav"]);
+    // Boot awaits WAV effects + Frame 0 music (not music_2 or music_1).
+    await audio.preloadHandles([3, 0, 7]);
+    expect(fetched).toEqual([
+      "./pack/sounds/003_die.wav",
+      "./pack/sounds/000_jump.wav",
+      "./pack/sounds/007_music_0.ogg",
+    ]);
+    expect(audio.areHandlesSettled([3, 0, 7])).toBe(true);
+    expect(audio.isHandleSettled(8)).toBe(false);
+    expect(audio.isHandleSettled(5)).toBe(false);
 
-    // Play looping music_0 (handle 7) before its bytes arrive; it arrives 1.5s later (buffer duration 4.0s).
-    audio.playChannelSample(7, 32, 0);
-    expect(fake.sources.length).toBe(0);
-    fakeNow = 11.5;
-    resolvers.get("./pack/sounds/007_music_0.ogg")!(new Response(new Uint8Array(4000), { status: 200 }));
-    await new Promise((r) => setTimeout(r, 10));
-    expect(fake.sources.length).toBe(1);
-    expect(fake.sources[0]!.loop).toBe(true);
-    expect(fake.sources[0]!.startedWith).toEqual([[0, 1.5]]);
+    // Background preload fetches music_2 first and does NOT start music_1 until music_2 settles.
+    audio.startBackgroundPreload([7, 3, 8, 0, 5]);
+    expect(fetched).toEqual([
+      "./pack/sounds/003_die.wav",
+      "./pack/sounds/000_jump.wav",
+      "./pack/sounds/007_music_0.ogg",
+      "./pack/sounds/008_music_2.ogg",
+    ]);
 
-    // Play a late-arriving one-shot jump (duration 0.5s) whose response arrives 2.0s late -> skipped (expired).
-    audio.playChannelSample(0, 1, 1);
-    fakeNow = 13.5;
-    resolvers.get("./pack/sounds/000_jump.wav")!(new Response(new Uint8Array(500), { status: 200 }));
-    await new Promise((r) => setTimeout(r, 10));
-    expect(fake.sources.length).toBe(1);
+    // Prioritizing Frame 3's ending track starts it immediately without waiting for music_2.
+    const urgentP = audio.prioritizeHandles([5]);
+    expect(fetched).toContain("./pack/sounds/005_music_1.ogg");
 
-    // Play finite 3-loop ending sample (duration 2.0s -> total 6.0s) arriving 2.5s late -> starts at 0.5s for 3.5s.
-    audio.playChannelSample(5, 2, 3);
-    fakeNow = 16.0;
+    // Advance clock before resolving: playback still starts at offset 0 (never mid-phrase, never dropped).
+    fakeNow = 12.5;
     resolvers.get("./pack/sounds/005_music_1.ogg")!(new Response(new Uint8Array(2000), { status: 200 }));
+    await urgentP;
+    expect(audio.isHandleSettled(5)).toBe(true);
+
+    audio.playChannelSample(7, 32, 0);
+    audio.playChannelSample(0, 1, 1);
+    audio.playChannelSample(5, 2, 3);
+    expect(fake.sources.length).toBe(3);
+    expect(fake.sources[0]!.startedWith).toEqual([[0]]);
+    expect(fake.sources[1]!.startedWith).toEqual([[0]]);
+    expect(fake.sources[2]!.startedWith).toEqual([[0, 0, 6]]);
+
+    // Finish music_2 too.
+    resolvers.get("./pack/sounds/008_music_2.ogg")!(new Response(new Uint8Array(3000), { status: 200 }));
     await new Promise((r) => setTimeout(r, 10));
-    expect(fake.sources.length).toBe(2);
-    expect(fake.sources[1]!.loop).toBe(true);
-    expect(fake.sources[1]!.startedWith).toEqual([[0, 0.5, 3.5]]);
+    expect(audio.isHandleSettled(8)).toBe(true);
 
     audio.dispose();
+  });
+
+  test("MmfFrameLoop holds before entering a frame with unready music, preserves SamplesOverFrames and input, and resumes with 1 step", async () => {
+    const dump = loadMmfDumpFromDir(DUNGEON_DUMP);
+    const plan = planMmfAudioPreload(dump.frames, [...dump.sounds.values()]);
+    const fake = makeFakeAudioContext("running");
+    const resolvers = new Map<string, (res: Response) => void>();
+
+    const audio = new MmfWebAudio("./pack/", dump.sounds.values(), {
+      createContext: () => fake.ctx,
+      fetchFn: (url) => {
+        if (url.includes("008_music_2.ogg") || url.includes("005_music_1.ogg")) {
+          return new Promise<Response>((resolve) => {
+            resolvers.set(url, resolve);
+          });
+        }
+        return Promise.resolve(new Response(new Uint8Array(url.endsWith(".ogg") ? 4000 : 500), { status: 200 }));
+      },
+    });
+
+    // Boot completes immediately with music_2 and music_1 still pending.
+    await audio.preloadHandles(plan.bootHandles);
+    expect(audio.areHandlesSettled(plan.frameRequired[0]!)).toBe(true);
+    expect(audio.areHandlesSettled(plan.frameRequired[1]!)).toBe(true);
+    expect(audio.areHandlesSettled(plan.frameRequired[2]!)).toBe(false);
+    expect(audio.areHandlesSettled(plan.frameRequired[3]!)).toBe(false);
+
+    const winListeners = new Map<string, Set<(e: Event) => void>>();
+    const docListeners = new Map<string, Set<(e: Event) => void>>();
+    const fakeWin = {
+      addEventListener(type: string, fn: (e: Event) => void) {
+        let s = winListeners.get(type);
+        if (!s) winListeners.set(type, (s = new Set()));
+        s.add(fn);
+      },
+      removeEventListener(type: string, fn: (e: Event) => void) {
+        winListeners.get(type)?.delete(fn);
+      },
+      dispatch(type: string, e: unknown = {}) {
+        for (const fn of [...(winListeners.get(type) ?? [])]) fn(e as Event);
+      },
+    };
+    const fakeDoc = {
+      hidden: false,
+      addEventListener(type: string, fn: (e: Event) => void) {
+        let s = docListeners.get(type);
+        if (!s) docListeners.set(type, (s = new Set()));
+        s.add(fn);
+      },
+      removeEventListener(type: string, fn: (e: Event) => void) {
+        docListeners.get(type)?.delete(fn);
+      },
+    };
+    const canvas = { tagName: "CANVAS", closest: () => null } as unknown as HTMLCanvasElement;
+    const kb = attachMmfKeyboard({
+      canvas,
+      win: fakeWin as unknown as Window,
+      doc: fakeDoc as unknown as Document,
+      onUnlock: () => audio.unlock(),
+    });
+    const sendKey = (type: "keydown" | "keyup", code: string, key: string) =>
+      fakeWin.dispatch(type, {
+        code,
+        key,
+        target: canvas,
+        metaKey: false,
+        ctrlKey: false,
+        shiftKey: false,
+        repeat: false,
+        preventDefault: () => {},
+      });
+
+    const runtime = new MmfRuntime(dump, { seed: 1, audio });
+    const loop = new MmfFrameLoop();
+    let steps = 0;
+    let presents = 0;
+    const stepOnce = () => {
+      const { keys, pressed } = kb.consumeStepInput();
+      runtime.step(keys, pressed);
+      steps++;
+    };
+    const hooks: MmfFrameLoopHooks = {
+      getFrameRate: () => runtime.frameRate,
+      getPendingFrame: () => runtime.pendingFrame,
+      isStopped: () => false,
+      isEnded: () => runtime.ended,
+      isHidden: () => fakeDoc.hidden,
+      isFrameAudioReady: (fi) => audio.areHandlesSettled(plan.frameRequired[fi] ?? []),
+      prioritizeFrameAudio: (fi) => {
+        void audio.prioritizeHandles(plan.frameRequired[fi] ?? []);
+      },
+      stepOnce,
+      present: () => {
+        presents++;
+      },
+    };
+
+    // Frame 0 step 0: music_0 + gameover_0 + die start immediately at offset 0.
+    stepOnce();
+    presents++;
+    audio.startBackgroundPreload(plan.priorityOrder);
+    expect(runtime.frame).toBe(0);
+    expect(fake.sources.length).toBe(3);
+    const music0Src = fake.sources[0]!;
+    expect(music0Src.loop).toBe(true);
+    expect(music0Src.startedWith).toEqual([[0]]);
+
+    // Press Return on title -> enters Frame 1 (intro flash) with zero hold.
+    sendKey("keydown", "Enter", "Enter");
+    sendKey("keyup", "Enter", "Enter");
+    loop.tick(17, hooks); // Frame 0 queues nextFrame (1)
+    expect(runtime.frame).toBe(0);
+    expect(runtime.pendingFrame).toBe(1);
+    expect(loop.holding).toBe(false);
+    loop.tick(17, hooks); // Enters Frame 1 step 0
+    expect(runtime.frame).toBe(1);
+    expect(loop.holding).toBe(false);
+    expect(music0Src.stopped).toBe(false); // SamplesOverFrames keeps music_0 playing
+
+    // Press Return on Frame 1 -> queues nextFrame (2); Frame 2's music_2 is NOT ready -> HOLD!
+    sendKey("keydown", "Enter", "Enter");
+    sendKey("keyup", "Enter", "Enter");
+    const presentsBeforeHold = presents;
+    loop.tick(34, hooks); // 2 steps worth of dt, but MUST stop after Frame 1 queues Frame 2!
+    expect(runtime.frame).toBe(1);
+    expect(runtime.pendingFrame).toBe(2);
+    expect(loop.holding).toBe(true);
+    expect(loop.pacer.accumMs).toBe(0);
+    expect(presents).toBe(presentsBeforeHold + 1); // Departing Frame 1 picture presented once
+    const stepsAtHoldStart = steps;
+
+    // Advance 20 display frames (~333 ms) during the hold:
+    // - game time does NOT advance, canvas does NOT re-present, music_0 keeps playing!
+    for (let i = 0; i < 20; i++) {
+      expect(loop.tick(16.67, hooks)).toBe(0);
+    }
+    expect(runtime.frame).toBe(1);
+    expect(steps).toBe(stepsAtHoldStart);
+    expect(presents).toBe(presentsBeforeHold + 1);
+    expect(loop.holding).toBe(true);
+    expect(loop.holdMs).toBeCloseTo(20 * 16.67, 1);
+    expect(loop.pacer.accumMs).toBe(0);
+    expect(music0Src.stopped).toBe(false);
+
+    // Hold ArrowRight during the hold -> preserved until Frame 2 resumes!
+    sendKey("keydown", "ArrowRight", "ArrowRight");
+
+    // Now music_2 finishes loading!
+    resolvers.get("./pack/sounds/008_music_2.ogg")!(new Response(new Uint8Array(3000), { status: 200 }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(audio.areHandlesSettled(plan.frameRequired[2]!)).toBe(true);
+
+    // Even with a large dt (150 ms) on the resume tick, runs EXACTLY 1 step (no catch-up burst!).
+    const sourcesBeforeFrame2 = fake.sources.length;
+    expect(loop.tick(150, hooks)).toBe(1);
+    expect(loop.holding).toBe(false);
+    expect(loop.pacer.accumMs).toBe(0);
+    expect(runtime.frame).toBe(2);
+    expect(steps).toBe(stepsAtHoldStart + 1);
+    expect(music0Src.stopped).toBe(true); // Replaced by music_2 on channel 32
+    expect(fake.sources.length).toBe(sourcesBeforeFrame2 + 1);
+    const music2Src = fake.sources[sourcesBeforeFrame2]!;
+    expect(music2Src.loop).toBe(true);
+    expect(music2Src.startedWith).toEqual([[0]]); // Starts at offset 0!
+    // ArrowRight held during the hold was seen on Frame 2 step 0 -> player vx (Alt A) incremented to 1!
+    const player = runtime.getInstances(9)[0]!;
+    expect(player.getAlterableValue(0).value).toBe(1);
+
+    // Release ArrowRight, let player land, and press Z -> jump WAV plays immediately at offset 0!
+    sendKey("keyup", "ArrowRight", "ArrowRight");
+    for (let i = 0; i < 25; i++) loop.tick(17, hooks);
+    const sourcesBeforeJump = fake.sources.length;
+    sendKey("keydown", "KeyZ", "z");
+    sendKey("keyup", "KeyZ", "z");
+    loop.tick(17, hooks);
+    expect(fake.sources.length).toBe(sourcesBeforeJump + 1);
+    const jumpSrc = fake.sources[sourcesBeforeJump]!;
+    expect(jumpSrc.loop).toBe(false);
+    expect(jumpSrc.startedWith).toEqual([[0]]);
+
+    // Cleanup
+    kb.dispose();
+    audio.dispose();
+  });
+
+  test("MmfWebAudio settles failed loads (404, network retry, stall timeout, decode failure) without hanging holds or boot", async () => {
+    const origWarn = console.warn;
+    const warnings: string[] = [];
+    console.warn = (...args: unknown[]) => warnings.push(args.map(String).join(" "));
+    try {
+      const sounds = [
+        { handle: 0, name: "ok_wav", format: "WAV", file: "sounds/000_ok.wav" },
+        { handle: 1, name: "missing_404", format: "OGG", file: "sounds/001_404.ogg" },
+        { handle: 2, name: "flaky_net", format: "OGG", file: "sounds/002_flaky.ogg" },
+        { handle: 3, name: "dead_net", format: "OGG", file: "sounds/003_dead.ogg" },
+        { handle: 4, name: "stalled", format: "OGG", file: "sounds/004_stall.ogg" },
+        { handle: 5, name: "bad_decode", format: "OGG", file: "sounds/005_bad.ogg" },
+      ];
+
+      const attempts = new Map<string, number>();
+      const fake = makeFakeAudioContext("running");
+      const origDecode = fake.ctx.decodeAudioData;
+      fake.ctx.decodeAudioData = async (arr: ArrayBuffer) => {
+        if (arr.byteLength === 13) throw new Error("corrupt audio");
+        return origDecode(arr);
+      };
+
+      const audio = new MmfWebAudio("./pack/", sounds, {
+        createContext: () => fake.ctx,
+        stallTimeoutMs: 40,
+        decodeTimeoutMs: 40,
+        maxRetries: 1,
+        fetchFn: (url, init) => {
+          attempts.set(url, (attempts.get(url) ?? 0) + 1);
+          if (url.includes("001_404")) {
+            return Promise.resolve(new Response("Not found", { status: 404 }));
+          }
+          if (url.includes("002_flaky")) {
+            if (attempts.get(url) === 1) return Promise.reject(new TypeError("transient network error"));
+            return Promise.resolve(new Response(new Uint8Array(2000), { status: 200 }));
+          }
+          if (url.includes("003_dead")) {
+            return Promise.reject(new TypeError("offline"));
+          }
+          if (url.includes("004_stall")) {
+            return new Promise<Response>((_resolve, reject) => {
+              init?.signal?.addEventListener("abort", () => reject(init.signal?.reason ?? new Error("aborted")));
+            });
+          }
+          if (url.includes("005_bad")) {
+            return Promise.resolve(new Response(new Uint8Array(13), { status: 200 }));
+          }
+          return Promise.resolve(new Response(new Uint8Array(500), { status: 200 }));
+        },
+      });
+
+      // All handles settle (none hang forever!).
+      await audio.preloadHandles([0, 1, 2, 3, 4, 5]);
+      expect(audio.areHandlesSettled([0, 1, 2, 3, 4, 5])).toBe(true);
+
+      // 404 is non-retryable (1 attempt); transient/persistent network & stall retry once (2 attempts).
+      expect(attempts.get("./pack/sounds/001_404.ogg")).toBe(1);
+      expect(attempts.get("./pack/sounds/002_flaky.ogg")).toBe(2);
+      expect(attempts.get("./pack/sounds/003_dead.ogg")).toBe(2);
+      expect(attempts.get("./pack/sounds/004_stall.ogg")).toBe(2);
+      expect(attempts.get("./pack/sounds/005_bad.ogg")).toBe(1);
+
+      // Good handle (0) and recovered flaky handle (2) play normally at offset 0.
+      audio.playChannelSample(0, 1, 1);
+      audio.playChannelSample(2, 32, 0);
+      expect(fake.sources.length).toBe(2);
+      expect(fake.sources[0]!.startedWith).toEqual([[0]]);
+      expect(fake.sources[1]!.startedWith).toEqual([[0]]);
+
+      // Playing a failed handle stops the channel's previous source cleanly, stays silent, and does not re-fetch.
+      audio.playChannelSample(1, 32, 0);
+      expect(fake.sources[1]!.stopped).toBe(true);
+      expect(fake.sources.length).toBe(2);
+      expect(attempts.get("./pack/sounds/001_404.ogg")).toBe(1);
+      expect(warnings.length).toBeGreaterThanOrEqual(4);
+
+      audio.dispose();
+
+      // Verify a failed Frame 2 track releases an active MmfFrameLoop hold so gameplay continues silently.
+      const dump = loadMmfDumpFromDir(DUNGEON_DUMP);
+      const plan = planMmfAudioPreload(dump.frames, [...dump.sounds.values()]);
+      const fake2 = makeFakeAudioContext("running");
+      const audio2 = new MmfWebAudio("./pack/", dump.sounds.values(), {
+        createContext: () => fake2.ctx,
+        fetchFn: (url) => {
+          if (url.includes("008_music_2.ogg")) return Promise.resolve(new Response("Gone", { status: 404 }));
+          return Promise.resolve(new Response(new Uint8Array(600), { status: 200 }));
+        },
+      });
+      await audio2.preloadHandles(plan.bootHandles);
+      const rt = new MmfRuntime(dump, { seed: 1, audio: audio2 });
+      const loop = new MmfFrameLoop();
+      rt.step([13], [13]); // Frame 0 -> queues Frame 1
+      rt.step([], []); // Frame 1 step 0
+      rt.step([13], [13]); // Frame 1 -> queues Frame 2
+      expect(rt.pendingFrame).toBe(2);
+
+      const hooks: MmfFrameLoopHooks = {
+        getFrameRate: () => rt.frameRate,
+        getPendingFrame: () => rt.pendingFrame,
+        isStopped: () => false,
+        isEnded: () => rt.ended,
+        isHidden: () => false,
+        isFrameAudioReady: (fi) => audio2.areHandlesSettled(plan.frameRequired[fi] ?? []),
+        prioritizeFrameAudio: (fi) => {
+          void audio2.prioritizeHandles(plan.frameRequired[fi] ?? []);
+        },
+        stepOnce: () => rt.step([], []),
+        present: () => {},
+      };
+
+      // Initially holds while 404 fetch is in flight, then settles and enters Frame 2 cleanly!
+      expect(loop.tick(17, hooks)).toBe(0);
+      expect(loop.holding).toBe(true);
+      await new Promise((r) => setTimeout(r, 15));
+      expect(audio2.areHandlesSettled(plan.frameRequired[2]!)).toBe(true);
+      expect(loop.tick(17, hooks)).toBe(1);
+      expect(loop.holding).toBe(false);
+      expect(rt.frame).toBe(2);
+      audio2.dispose();
+    } finally {
+      console.warn = origWarn;
+    }
   });
 });

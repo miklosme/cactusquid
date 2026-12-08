@@ -123,6 +123,16 @@ export class MmfRuntime {
     return this.frameIndex;
   }
 
+  /** Frame index the next `step()` will load before running, or `null` if staying or ending. */
+  get pendingFrame(): number | null {
+    if (this.pendingTransition.kind === "restartApp") return this.game.frames.length > 0 ? 0 : null;
+    if (this.pendingTransition.kind === "nextFrame") {
+      const next = this.frameIndex + 1;
+      return next < this.game.frames.length ? next : null;
+    }
+    return null;
+  }
+
   get scrollX(): number {
     return this.cameraX;
   }
