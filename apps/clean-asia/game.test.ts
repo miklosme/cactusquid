@@ -132,6 +132,7 @@ interface BeamHazard {
   ca: number;
   sa: number;
   alpha: number;
+  halfW: number;
   hot: boolean;
 }
 
@@ -141,27 +142,38 @@ function collectHazards(t: Harness, px: number, py: number, maxRange = 320) {
   const r2 = maxRange * maxRange;
   for (const inst of t.game.room.all) {
     const oname = pack.objects[inst.object]!.name;
-    if (oname === "beam" && inst.image_alpha > 0.08) {
+    if (oname === "beam" && (inst.image_alpha > 0.08 || Number(inst.vars.sound) === 1)) {
       const rad = (inst.image_angle * Math.PI) / 180;
+      const sp = pack.sprites[inst.sprite_index];
+      const halfH = sp ? (sp.height / 2) * Math.max(inst.image_yscale, 0.5) : 32;
       beams.push({
         x: inst.x,
         y: inst.y,
         ca: Math.cos(rad),
         sa: -Math.sin(rad),
         alpha: inst.image_alpha,
+        halfW: Math.max(32, halfH + 14),
         hot: inst.image_alpha > 0.72 || Number(inst.vars.sound) === 1,
       });
+      continue;
+    }
+    if (oname === "squid" && Number(inst.vars.imdead ?? 0) === 0) {
+      const vx = inst.x - inst.xprevious;
+      const vy = inst.y - inst.yprevious;
+      hazards.push({ x: inst.x, y: inst.y - 30, vx, vy, r: 95 });
+      hazards.push({ x: inst.x, y: inst.y - 120, vx, vy, r: 95 });
+      hazards.push({ x: inst.x, y: inst.y - 210, vx, vy, r: 105 });
       continue;
     }
     const dx = inst.x - px;
     const dy = inst.y - py;
     if (dx * dx + dy * dy > r2) continue;
     if (isChildOf(inst.object, "enemy_projectile")) {
-      // big_new_bullet is 8x8 (radius 4 + player2 mask radius 3 = 7); keeping r tight lets us weave dense squid curtains.
-      const r = oname === "big_new_bullet" ? 10 : 17;
+      // big_new_bullet is 8x8 (radius 4 + player2 mask radius 3 = 7); keeping r tight lets us weave dense curtains.
+      const r = oname === "big_new_bullet" ? 10 : oname === "cross_shot" ? 21 : 18;
       hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r });
     } else if (isChildOf(inst.object, "piece")) {
-      const r = oname === "block" ? 44 : 27;
+      const r = oname === "block" ? 50 : 31;
       hazards.push({ x: inst.x, y: inst.y, vx: inst.x - inst.xprevious, vy: inst.y - inst.yprevious, r });
     } else if (oname === "rocket") {
       hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 26 });
@@ -171,13 +183,8 @@ function collectHazards(t: Harness, px: number, py: number, maxRange = 320) {
       const sa = -Math.sin(rad);
       const vx = inst.x - inst.xprevious;
       const vy = inst.y - inst.yprevious;
-      hazards.push({ x: inst.x + ca * 14, y: inst.y + sa * 14, vx, vy, r: 26 });
-      hazards.push({ x: inst.x + ca * 42, y: inst.y + sa * 42, vx, vy, r: 26 });
-    } else if (oname === "squid" && Number(inst.vars.imdead ?? 0) === 0) {
-      const vx = inst.x - inst.xprevious;
-      const vy = inst.y - inst.yprevious;
-      hazards.push({ x: inst.x, y: inst.y - 30, vx, vy, r: 95 });
-      hazards.push({ x: inst.x, y: inst.y - 120, vx, vy, r: 95 });
+      hazards.push({ x: inst.x + ca * 14, y: inst.y + sa * 14, vx, vy, r: 28 });
+      hazards.push({ x: inst.x + ca * 42, y: inst.y + sa * 42, vx, vy, r: 28 });
     } else if (isChildOf(inst.object, "new_enemy")) {
       hazards.push({ x: inst.x, y: inst.y, vx: inst.hspeed, vy: inst.vspeed, r: 34 });
     }
@@ -203,10 +210,10 @@ function evalTrajectory(
     const px = Math.max(6, Math.min(634, x0 + vx * s));
     const py = Math.max(6, Math.min(474, y0 + vy * s));
     const w = 1 / (1 + (s - 1) * 0.12);
-    if (px < 28) cost += (28 - px) * 5 * w;
-    if (px > 612) cost += (px - 612) * 5 * w;
-    if (py < 36) cost += (36 - py) * 5 * w;
-    if (py > 456) cost += (py - 456) * 5 * w;
+    if (px < 44) cost += (44 - px) * (44 - px) * 1.5 * w;
+    if (px > 596) cost += (px - 596) * (px - 596) * 1.5 * w;
+    if (py < 52) cost += (52 - py) * (52 - py) * 1.5 * w;
+    if (py > 448) cost += (py - 448) * (py - 448) * 1.5 * w;
 
     for (let i = 0; i < hazards.length; i++) {
       const h = hazards[i]!;
@@ -231,7 +238,7 @@ function evalTrajectory(
       const along = dx * bm.ca + dy * bm.sa;
       if (along >= -16 && along <= 1300) {
         const perp = Math.abs(-dx * bm.sa + dy * bm.ca);
-        const safe = bm.hot ? 30 : 24;
+        const safe = bm.hot ? bm.halfW : Math.max(26, bm.halfW * 0.85);
         if (perp < safe) {
           cost += (bm.hot ? 50_000 : 1800 * bm.alpha) * w + (safe - perp) * 50 * w;
         }
@@ -274,10 +281,10 @@ function chooseSafeMove(
         const cx = Math.max(6, Math.min(634, mx + dx2 * s));
         const cy = Math.max(6, Math.min(474, my + dy2 * s));
         const w = 1 / (1 + ts * 0.1);
-        if (cx < 24) c += (24 - cx) * 4 * w;
-        if (cx > 616) c += (cx - 616) * 4 * w;
-        if (cy < 32) c += (32 - cy) * 4 * w;
-        if (cy > 456) c += (cy - 456) * 4 * w;
+        if (cx < 40) c += (40 - cx) * (40 - cx) * 1.2 * w;
+        if (cx > 600) c += (cx - 600) * (cx - 600) * 1.2 * w;
+        if (cy < 48) c += (48 - cy) * (48 - cy) * 1.2 * w;
+        if (cy > 450) c += (cy - 450) * (cy - 450) * 1.2 * w;
         for (let i = 0; i < hazards.length; i++) {
           const h = hazards[i]!;
           const dx = h.x + h.vx * ts - cx;
@@ -294,7 +301,7 @@ function chooseSafeMove(
           const along = dx * bm.ca + dy * bm.sa;
           if (along >= -16 && along <= 1300) {
             const perp = Math.abs(-dx * bm.sa + dy * bm.ca);
-            const safe = bm.hot ? 28 : 22;
+            const safe = bm.hot ? bm.halfW : Math.max(24, bm.halfW * 0.8);
             if (perp < safe) c += (bm.hot ? 40_000 : 1200 * bm.alpha) * w;
           }
         }
@@ -374,20 +381,29 @@ function stepPlayer2(t: Harness, pl: Instance) {
     const targets = blocks.length > 0 ? blocks : chinaEnemies;
     if (targets.length > 0) {
       const best = targets.sort((a, b) => Math.abs(a.x - pl.x) - Math.abs(b.x - pl.x) - (a.y - b.y) * 0.25)[0]!;
-      targetX = Math.max(32, Math.min(608, best.x));
-      targetY = best.y > 280 ? Math.max(80, best.y - 180) : Math.max(320, Math.min(435, best.y + 170));
+      targetX = Math.max(48, Math.min(592, best.x));
+      targetY = Math.max(330, Math.min(435, best.y + 170));
     }
   }
 
-  // Engage X shield early for charging beams (which give 67 steps of warning) when we're right on a beam.
+  // Engage X shield early for charging/active/fading beams (sound=1 stays lethal until beam is destroyed),
+  // or during squares_big's rotating pinwheel volley once no cross_shot is already on top of us.
   const onChargingBeam = beams.some((bm) => {
-    if (bm.alpha < 0.55) return false;
+    if (!bm.hot && bm.alpha < 0.45) return false;
     const dx = pl.x - bm.x;
     const dy = pl.y - bm.y;
     const along = dx * bm.ca + dy * bm.sa;
-    return along >= -10 && along <= 1300 && Math.abs(-dx * bm.sa + dy * bm.ca) < 28;
+    return along >= -10 && along <= 1300 && Math.abs(-dx * bm.sa + dy * bm.ca) < bm.halfW + 6;
   });
-  if (startInvuln === 0 && elec >= 15 && onChargingBeam) {
+  const shieldUpAndBusy =
+    pl.image_index >= 8 &&
+    evalTrajectory(pl.x, pl.y, 0, 0, 6, hazards, beams) >= 15_000;
+  const sqBig = t.all("squares_big")[0];
+  const sqPinwheel =
+    sqBig !== undefined &&
+    (Number(sqBig.vars.shoot ?? 0) === 1 || t.all("cross_shot").some((cs) => Math.hypot(cs.x - pl.x, cs.y - pl.y) < 120)) &&
+    (pl.image_index >= 8 || evalTrajectory(pl.x, pl.y, 0, 0, 10, hazards, beams) < 20_000);
+  if (startInvuln === 0 && elec >= 15 && (onChargingBeam || shieldUpAndBusy || (sqPinwheel && elec >= 60))) {
     t.setKeys([VK_X]);
     t.game.step();
     return;
@@ -418,12 +434,12 @@ function stepPlayer1(t: Harness, pl: Instance, st: { magnetTicks: number; sawSlu
   const pieces = [...t.all("block"), ...t.all("sblock")].filter((b) => b.y > 0 && b.y < 460 && b.x > 16 && b.x < 624);
   const { hazards, beams } = collectHazards(t, pl.x, pl.y);
 
-  // If currently dashing (invincible!), keep Z held continuously until our planned stop frame (and only stop when safe).
+  // If currently dashing (invincible!), keep Z held continuously until our planned stop frame (and stop at the safest spot before alarm[0] expires).
   if (speed > 0) {
     const hereDanger = evalTrajectory(pl.x, pl.y, 0, 0, 8, hazards, beams);
     const alarm0 = pl.alarm[0] ?? 0;
     if (st.dashStopIn > 0) st.dashStopIn--;
-    if ((st.dashStopIn === 0 || alarm0 <= 2) && hereDanger < 250) {
+    if (((st.dashStopIn === 0 || alarm0 <= 4) && hereDanger < 250) || (alarm0 <= 2 && hereDanger < 4000)) {
       t.setKeys([]); // release Z cleanly to stop at this safe spot
       t.game.step();
       return;

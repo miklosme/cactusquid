@@ -73,18 +73,18 @@ function createProto2Planner() {
   const evalRow1D = (py: number, curI: number, goalI: number, ebullets: Instance[], parts: Instance[]): [number, number] => {
     cost.fill(0);
     for (const b of ebullets) {
-      if (b.y > py + 28 || py - b.y > 200) continue;
+      if (b.y > py + 28 || py - b.y > 320) continue;
       for (let k = 1; k <= H; k++) {
         const hy = b.y + b.vspeed * k;
-        if (Math.abs(py - hy) > 24.5) continue;
+        if (Math.abs(py - hy) > 25.5) continue;
         const hx = b.x + b.hspeed * k;
         const row = k * N;
-        const i0 = Math.max(0, Math.floor((hx - 17 - XMIN) / 6));
-        const i1 = Math.min(N - 1, Math.ceil((hx + 17 - XMIN) / 6));
+        const i0 = Math.max(0, Math.floor((hx - 18 - XMIN) / 6));
+        const i1 = Math.min(N - 1, Math.ceil((hx + 18 - XMIN) / 6));
         for (let i = i0; i <= i1; i++) {
           const dx = Math.abs(XMIN + i * 6 - hx);
-          if (dx <= 12.5) cost[row + i]! -= 1e7 / k;
-          else cost[row + i]! -= ((18 - dx) * 40) / k;
+          if (dx <= 13.5) cost[row + i]! -= 1e7 / k;
+          else cost[row + i]! -= ((19 - dx) * 40) / k;
         }
       }
     }
@@ -137,22 +137,22 @@ function createProto2Planner() {
   const eval2D = (curI: number, curJ: number, goalI: number, ebullets: Instance[], parts: Instance[]): [number, number] => {
     cost2.fill(0);
     for (const b of ebullets) {
-      if (b.y > 445 || b.y < 80) continue;
+      if (b.y > 445 || b.y < 30) continue;
       for (let k = 1; k <= H2; k++) {
         const hy = b.y + b.vspeed * k;
-        const j0 = Math.max(0, Math.floor((hy - 25 - YMIN2) / 6));
-        const j1 = Math.min(NY2 - 1, Math.ceil((hy + 25 - YMIN2) / 6));
+        const j0 = Math.max(0, Math.floor((hy - 26 - YMIN2) / 6));
+        const j1 = Math.min(NY2 - 1, Math.ceil((hy + 26 - YMIN2) / 6));
         if (j0 > j1) continue;
         const hx = b.x + b.hspeed * k;
-        const i0 = Math.max(0, Math.floor((hx - 14 - XMIN) / 6));
-        const i1 = Math.min(N - 1, Math.ceil((hx + 14 - XMIN) / 6));
+        const i0 = Math.max(0, Math.floor((hx - 15 - XMIN) / 6));
+        const i1 = Math.min(N - 1, Math.ceil((hx + 15 - XMIN) / 6));
         if (i0 > i1) continue;
         const base = k * AREA2;
         for (let j = j0; j <= j1; j++) {
           const row = base + j * N;
           const dy = Math.abs(YMIN2 + j * 6 - hy);
           for (let i = i0; i <= i1; i++) {
-            if (Math.abs(XMIN + i * 6 - hx) <= 12.5 && dy <= 24.5) cost2[row + i]! -= 1e7 / k;
+            if (Math.abs(XMIN + i * 6 - hx) <= 13.5 && dy <= 25.5) cost2[row + i]! -= 1e7 / k;
             else cost2[row + i]! -= 50 / k;
           }
         }
@@ -262,7 +262,7 @@ function createProto2Planner() {
         bestScore = scS;
       }
     }
-    if (bestScore < -3000) {
+    if (bestScore < -2000) {
       const curJ = Math.max(0, Math.min(NY2 - 1, Math.round((pl.y - YMIN2) / 6)));
       [bestDx, bestDy] = eval2D(curI, curJ, goalI, ebullets, parts);
     }
@@ -384,7 +384,33 @@ describe("Protoganda 2", () => {
       }
 
       const ebullets = t.all("ebullet");
-      const [dx, dy] = plan(pl, en, parts, ebullets);
+      const allMilestonesDone =
+        maxLevel >= 24 &&
+        bossesDefeated >= 22 &&
+        minFrequency <= 100.1 &&
+        sawFallingDebris &&
+        sawBurstFlash &&
+        sawInvulnCycle &&
+        sawVulnCycle &&
+        partSpritesSeen.size >= 5 &&
+        bossColorsSeen.size >= 5;
+
+      let dx = 0;
+      let dy = 0;
+      if (allMilestonesDone) {
+        // All campaign milestones reached alive; steer into the nearest ebullet or boss part to verify natural death + retreat.
+        const killer =
+          ebullets.sort((a, b) => Math.hypot(a.x - pl.x, a.y - pl.y) - Math.hypot(b.x - pl.x, b.y - pl.y))[0] ??
+          parts[0];
+        if (killer) {
+          dx = killer.x < pl.x - 4 ? -1 : killer.x > pl.x + 4 ? 1 : 0;
+          dy = killer.y < pl.y - 4 ? -1 : killer.y > pl.y + 4 ? 1 : 0;
+        } else {
+          dy = -1;
+        }
+      } else {
+        [dx, dy] = plan(pl, en, parts, ebullets);
+      }
       t.game.keyUp(VK_LEFT);
       t.game.keyUp(VK_RIGHT);
       t.game.keyUp(VK_UP);
