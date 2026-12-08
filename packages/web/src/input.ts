@@ -166,27 +166,29 @@ export function listenPointer(
     held.clear();
   };
   const move = (e: PointerEvent) => {
-    // A button pressed or released while another is held arrives as a `pointermove` naming the
-    // changed button (Pointer Events "chorded button interactions"), not as pointerdown/pointerup.
-    const mb = e.button >= 0 ? gmMouseButton(e.button) : 0;
-    if (mb) {
-      const isDown = (e.buttons & [1, 4, 2][e.button]!) !== 0;
-      if (isDown && !held.has(mb)) {
-        held.add(mb);
-        sink.mouseDown(mb);
-      } else if (!isDown && held.has(mb)) {
-        held.delete(mb);
-        sink.mouseUp(mb);
-      }
-    }
-    if (document.pointerLockElement === canvas) {
+    const locked = document.pointerLockElement === canvas;
+    if (locked) {
       const l = layout();
       const scale = l && l.scale > 0 ? l.scale : 1;
       sink.mouseMoveDelta(e.movementX / scale, e.movementY / scale);
-      return;
+    } else {
+      const pos = toWindow(e.clientX, e.clientY);
+      if (pos) sink.mouseMove(pos[0], pos[1]);
     }
-    const pos = toWindow(e.clientX, e.clientY);
-    if (pos) sink.mouseMove(pos[0], pos[1]);
+    // A button pressed or released while another is held arrives as a `pointermove` naming the
+    // changed button (Pointer Events "chorded button interactions"), not as pointerdown/pointerup.
+    // It follows the position update, as a pointerdown does. A press counts only when it belongs
+    // to the canvas: a button is already held there, the pointer is locked, or it is over the canvas.
+    const mb = e.button >= 0 ? gmMouseButton(e.button) : 0;
+    if (!mb) return;
+    const isDown = (e.buttons & [1, 4, 2][e.button]!) !== 0;
+    if (isDown && !held.has(mb) && (held.size > 0 || locked || e.target === canvas)) {
+      held.add(mb);
+      sink.mouseDown(mb);
+    } else if (!isDown && held.has(mb)) {
+      held.delete(mb);
+      sink.mouseUp(mb);
+    }
   };
   const down = (e: PointerEvent) => {
     if (wantsPointerLock?.() && document.pointerLockElement !== canvas) {
