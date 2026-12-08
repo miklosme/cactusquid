@@ -477,11 +477,11 @@ describe("cactus-arcade-ii bundle-only children", () => {
   //    GML verified: no final wave, boss, or win state (level rises +0.1/spawn
   //    unbounded). Exercises all 4 enemy types, max energie=4, mine scoring,
   //    64-bullet radial Z burst, objSledge, objCore/objRings, game over saving
-  //    kryzta.score + returning to title, and the game's own bgm_Unload() error
-  //    dialog on Escape before game_end().
+  //    kryzta.score + returning to title, and clean Escape exit (bgm_Unload()
+  //    on empty QP returns 1 per bgm.dll:0x6d743f37).
   // =========================================================================
   describe("kryzta", () => {
-    test("launched from arcade, exercises all enemy types & drops to max energy/score, dies saving kryzta.score to title, and opens bgm_Unload error dialog on Escape", () => {
+    test("launched from arcade, exercises all enemy types & drops to max energy/score, dies saving kryzta.score to title, and exits cleanly on Escape", () => {
       const { launcher, host } = startLauncher(1);
       const child = launchChild(launcher, host, "kryzta");
       const g = child.game;
@@ -697,20 +697,11 @@ describe("cactus-arcade-ii bundle-only children", () => {
       expect(Number(g.globals.highscore)).toBeGreaterThanOrEqual(scoreBeforeDeath);
       expect(readStoredFile(child.storage, "kryzta.score")).toBe(String(g.globals.highscore));
 
-      // Quit via Escape WITHOUT auto-dismissing dialogs: objGameplay's Escape handler calls bgm_Unload()
-      // with no argument (a bug in the original GML), which opens a non-fatal error dialog before game_end().
+      // Quit via Escape: objGameplay's Escape handler calls bgm_Unload() (bgm_UnloadById(0) returns 1
+      // on empty QP per bgm.dll:0x6d743f37), so no error dialog opens and game_end() completes cleanly.
       g.keyDown(27);
       g.step();
       g.keyUp(27);
-      expect(g.dialogs.isOpen).toBe(true);
-      expect(g.dialogs.active?.kind).toBe("error");
-      expect(g.dialogs.active?.text).toContain("Failed to unload song");
-      expect(g.ended).toBe(false);
-
-      // Dismissing the error dialog with Enter resumes the Escape handler and completes game_end().
-      g.keyDown(13);
-      g.step();
-      g.keyUp(13);
       expect(g.dialogs.isOpen).toBe(false);
       assertReturnedToLauncher(launcher, host, "kryzta");
     });
