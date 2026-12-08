@@ -377,14 +377,48 @@ export class LibOpenMpt {
 }
 
 /** Instantiates the vendored libopenmpt Emscripten JS + WASM without relying on globals or Node fs. */
-export async function initLibOpenMpt(jsText: string, wasmBytes: ArrayBuffer | Uint8Array): Promise<LibOpenMpt> {
+export async function initLibOpenMpt(
+  jsText: string,
+  wasmBytes: ArrayBuffer | Uint8Array,
+  timeoutMs: number = DEFAULT_MUSIC_OPENMPT_INIT_TIMEOUT_MS,
+  signal?: AbortSignal,
+): Promise<LibOpenMpt> {
+  if (signal?.aborted) {
+    throw signal.reason ?? new MusicFetchError("Aborted", false);
+  }
   let wasmMem: WebAssembly.Memory | null = null;
   const bytes = wasmBytes instanceof Uint8Array ? wasmBytes : new Uint8Array(wasmBytes);
   const mod: Record<string, unknown> = {};
   await new Promise<void>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const cleanup = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const finish = (err?: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (err !== undefined) reject(err);
+      else resolve();
+    };
+    const onAbort = () => {
+      finish(signal?.reason ?? new MusicFetchError("Aborted", false));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    if (timeoutMs > 0 && Number.isFinite(timeoutMs)) {
+      timer = setTimeout(() => {
+        finish(new MusicFetchError(`libopenmpt start-up timed out after ${timeoutMs}ms`, false));
+      }, timeoutMs);
+    }
     mod.instantiateWasm = (imports: WebAssembly.Imports, receive: (inst: WebAssembly.Instance) => void) => {
       WebAssembly.instantiate(bytes, imports).then(
         (res) => {
+          if (settled) return;
           for (const v of Object.values(res.instance.exports)) {
             if (v instanceof WebAssembly.Memory) {
               wasmMem = v;
@@ -393,12 +427,12 @@ export async function initLibOpenMpt(jsText: string, wasmBytes: ArrayBuffer | Ui
           }
           receive(res.instance);
         },
-        (err) => reject(err),
+        (err) => finish(err),
       );
       return {};
     };
-    mod.onRuntimeInitialized = resolve;
-    mod.onAbort = (reason: unknown) => reject(new Error(`libopenmpt abort: ${String(reason)}`));
+    mod.onRuntimeInitialized = () => finish();
+    mod.onAbort = (reason: unknown) => finish(new Error(`libopenmpt abort: ${String(reason)}`));
     const dummyRequire = (id: string) =>
       id === "crypto" || id === "node:crypto"
         ? { randomFillSync: (view: Uint8Array) => crypto.getRandomValues(view) }
@@ -406,7 +440,7 @@ export async function initLibOpenMpt(jsText: string, wasmBytes: ArrayBuffer | Ui
     try {
       new Function("libopenmpt", "require", "__dirname", jsText)(mod, dummyRequire, "/");
     } catch (err) {
-      reject(err);
+      finish(err);
     }
   });
   if (!wasmMem) throw new Error("libopenmpt WASM did not export linear memory");
@@ -415,8 +449,19 @@ export async function initLibOpenMpt(jsText: string, wasmBytes: ArrayBuffer | Ui
 
 /** Default stall timeout (ms) when a music fetch makes no progress (no headers or no body bytes). */
 export const DEFAULT_MUSIC_STALL_TIMEOUT_MS = 5000;
+/**
+ * Default minimum sustained download throughput (bytes/second) checked over each stall window once
+ * the response body starts streaming. Catches trickling responses (e.g. a few bytes every few
+ * seconds) while leaving healthy slow links (e.g. Slow 3G ~50 KB/s) unaffected; small files that
+ * finish before the first window elapses always succeed regardless of size.
+ */
+export const DEFAULT_MUSIC_MIN_BYTES_PER_SEC = 8192;
 /** Default retry count for transient music fetch failures or stalls before failing the track. */
 export const DEFAULT_MUSIC_MAX_RETRIES = 1;
+/** Default timeout (ms) for Web Audio `decodeAudioData` on a fetched stream track. */
+export const DEFAULT_MUSIC_DECODE_TIMEOUT_MS = 10000;
+/** Default timeout (ms) for initializing the libopenmpt WASM module player. */
+export const DEFAULT_MUSIC_OPENMPT_INIT_TIMEOUT_MS = 10000;
 
 class MusicFetchError extends Error {
   constructor(
@@ -452,10 +497,65 @@ function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> 
   });
 }
 
+function invokeSafe<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return fn();
+  } catch (err) {
+    return Promise.reject(err);
+  }
+}
+
+function raceWithTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  timeoutMessage: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (signal?.aborted) {
+    // Prevent unhandled rejection if `promise` later rejects after immediate abort.
+    promise.catch(() => {});
+    return Promise.reject(signal.reason ?? new MusicFetchError("Aborted", false));
+  }
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const cleanup = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const finishResolve = (value: T) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(value);
+    };
+    const finishReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
+    const onAbort = () => {
+      finishReject(signal?.reason ?? new MusicFetchError("Aborted", false));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    if (timeoutMs > 0 && Number.isFinite(timeoutMs)) {
+      timer = setTimeout(() => {
+        finishReject(new MusicFetchError(timeoutMessage, false));
+      }, timeoutMs);
+    }
+    promise.then(finishResolve, finishReject);
+  });
+}
+
 async function fetchBytesOnce(
   url: string,
   fetchFn: typeof fetch,
   stallTimeoutMs: number,
+  minBytesPerSec: number,
   externalSignal?: AbortSignal,
 ): Promise<Uint8Array> {
   if (externalSignal?.aborted) {
@@ -468,10 +568,17 @@ async function fetchBytesOnce(
   externalSignal?.addEventListener("abort", onExternalAbort, { once: true });
 
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let progressTimer: ReturnType<typeof setInterval> | null = null;
   const clearTimer = () => {
     if (timer !== null) {
       clearTimeout(timer);
       timer = null;
+    }
+  };
+  const clearProgressTimer = () => {
+    if (progressTimer !== null) {
+      clearInterval(progressTimer);
+      progressTimer = null;
     }
   };
   const armTimer = () => {
@@ -499,12 +606,34 @@ async function fetchBytesOnce(
       const reader = res.body.getReader();
       const chunks: Uint8Array[] = [];
       let total = 0;
+      let windowBytes = 0;
+      if (
+        stallTimeoutMs > 0 &&
+        Number.isFinite(stallTimeoutMs) &&
+        minBytesPerSec > 0 &&
+        Number.isFinite(minBytesPerSec)
+      ) {
+        const minBytesPerWindow = Math.max(1, Math.ceil((minBytesPerSec * stallTimeoutMs) / 1000));
+        progressTimer = setInterval(() => {
+          if (windowBytes < minBytesPerWindow) {
+            controller.abort(
+              new MusicFetchError(
+                `Transfer too slow: ${windowBytes} bytes in ${stallTimeoutMs}ms (min ${minBytesPerWindow})`,
+                true,
+              ),
+            );
+          } else {
+            windowBytes = 0;
+          }
+        }, stallTimeoutMs);
+      }
       try {
         while (true) {
           const { done, value } = await raceWithAbort(reader.read(), controller.signal);
           if (done) break;
           if (value && value.byteLength > 0) {
             armTimer();
+            windowBytes += value.byteLength;
             chunks.push(value);
             total += value.byteLength;
           }
@@ -513,6 +642,7 @@ async function fetchBytesOnce(
         void reader.cancel().catch(() => {});
         throw err;
       } finally {
+        clearProgressTimer();
         reader.releaseLock();
       }
       if (chunks.length === 1) return chunks[0]!;
@@ -529,6 +659,7 @@ async function fetchBytesOnce(
     return new Uint8Array(buf);
   } finally {
     clearTimer();
+    clearProgressTimer();
     externalSignal?.removeEventListener("abort", onExternalAbort);
   }
 }
@@ -537,6 +668,7 @@ async function fetchBytesWithRetry(
   url: string,
   fetchFn: typeof fetch,
   stallTimeoutMs: number,
+  minBytesPerSec: number,
   maxRetries: number,
   externalSignal?: AbortSignal,
 ): Promise<Uint8Array> {
@@ -545,7 +677,7 @@ async function fetchBytesWithRetry(
   for (let attempt = 0; attempt < attempts; attempt++) {
     if (externalSignal?.aborted) throw new MusicFetchError("Aborted", false);
     try {
-      return await fetchBytesOnce(url, fetchFn, stallTimeoutMs, externalSignal);
+      return await fetchBytesOnce(url, fetchFn, stallTimeoutMs, minBytesPerSec, externalSignal);
     } catch (err) {
       lastError = err;
       if (externalSignal?.aborted) throw err;
@@ -563,17 +695,20 @@ async function loadLibOpenMptFromUrl(
   baseUrl: string,
   fetchFn: typeof fetch,
   stallTimeoutMs: number,
+  minBytesPerSec: number,
   maxRetries: number,
+  initTimeoutMs: number,
   useCache: boolean,
   signal?: AbortSignal,
 ): Promise<LibOpenMpt> {
   const norm = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   const run = async () => {
+    const fetchSignal = useCache ? undefined : signal;
     const [jsBytes, wasmBytes] = await Promise.all([
-      fetchBytesWithRetry(`${norm}libopenmpt.js`, fetchFn, stallTimeoutMs, maxRetries, useCache ? undefined : signal),
-      fetchBytesWithRetry(`${norm}libopenmpt.wasm`, fetchFn, stallTimeoutMs, maxRetries, useCache ? undefined : signal),
+      fetchBytesWithRetry(`${norm}libopenmpt.js`, fetchFn, stallTimeoutMs, minBytesPerSec, maxRetries, fetchSignal),
+      fetchBytesWithRetry(`${norm}libopenmpt.wasm`, fetchFn, stallTimeoutMs, minBytesPerSec, maxRetries, fetchSignal),
     ]);
-    return initLibOpenMpt(textDecoder.decode(jsBytes), wasmBytes);
+    return initLibOpenMpt(textDecoder.decode(jsBytes), wasmBytes, initTimeoutMs, fetchSignal);
   };
   if (!useCache) return run();
   let pending = openmptCache.get(norm);
@@ -582,7 +717,7 @@ async function loadLibOpenMptFromUrl(
     pending.catch(() => openmptCache.delete(norm));
     openmptCache.set(norm, pending);
   }
-  return pending;
+  return signal ? raceWithAbort(pending, signal) : pending;
 }
 
 // ---- WebMusic (browser + headless testable MusicPort) ------------------------------------------
@@ -664,8 +799,14 @@ export interface WebMusicLoadOptions {
   loadOpenMpt?: () => Promise<LibOpenMpt>;
   /** Stall timeout in ms with no network progress before aborting a fetch attempt (default 5000). */
   stallTimeoutMs?: number;
+  /** Minimum sustained download rate (bytes/s) per stall window to abort trickling bodies (default 8192). */
+  minBytesPerSec?: number;
   /** Number of retries for transient fetch failures or stalls (default 1). */
   maxRetries?: number;
+  /** Timeout in ms for `AudioContext.decodeAudioData` on a fetched stream (default 10000). */
+  decodeTimeoutMs?: number;
+  /** Timeout in ms for initializing the libopenmpt WASM module player (default 10000). */
+  openmptInitTimeoutMs?: number;
   /** Optional hook called when a music or libopenmpt asset fails to load. */
   onLoadError?: (url: string, error: unknown) => void;
 }
@@ -678,7 +819,10 @@ interface LazyConfig {
   customFetch: boolean;
   loadOpenMpt: (() => Promise<LibOpenMpt>) | null;
   stallTimeoutMs: number;
+  minBytesPerSec: number;
   maxRetries: number;
+  decodeTimeoutMs: number;
+  openmptInitTimeoutMs: number;
   onLoadError: ((url: string, error: unknown) => void) | null;
 }
 
@@ -708,7 +852,10 @@ export class WebMusic implements MusicPort {
   private readonly customFetch: boolean;
   private readonly loadOpenMptFn: (() => Promise<LibOpenMpt>) | null;
   private readonly stallTimeoutMs: number;
+  private readonly minBytesPerSec: number;
   private readonly maxRetries: number;
+  private readonly decodeTimeoutMs: number;
+  private readonly openmptInitTimeoutMs: number;
   private readonly onLoadError: ((url: string, error: unknown) => void) | null;
   private readonly closeController = new AbortController();
   private openmptPromise: Promise<LibOpenMpt | null> | null = null;
@@ -748,7 +895,10 @@ export class WebMusic implements MusicPort {
     this.customFetch = lazy?.customFetch ?? false;
     this.loadOpenMptFn = lazy?.loadOpenMpt ?? null;
     this.stallTimeoutMs = lazy?.stallTimeoutMs ?? DEFAULT_MUSIC_STALL_TIMEOUT_MS;
+    this.minBytesPerSec = lazy?.minBytesPerSec ?? DEFAULT_MUSIC_MIN_BYTES_PER_SEC;
     this.maxRetries = lazy?.maxRetries ?? DEFAULT_MUSIC_MAX_RETRIES;
+    this.decodeTimeoutMs = lazy?.decodeTimeoutMs ?? DEFAULT_MUSIC_DECODE_TIMEOUT_MS;
+    this.openmptInitTimeoutMs = lazy?.openmptInitTimeoutMs ?? DEFAULT_MUSIC_OPENMPT_INIT_TIMEOUT_MS;
     this.onLoadError = lazy?.onLoadError ?? null;
     if (context) {
       this.masterGain = context.createGain();
@@ -824,7 +974,10 @@ export class WebMusic implements MusicPort {
       customFetch: Boolean(options.fetchFn),
       loadOpenMpt: options.loadOpenMpt ?? null,
       stallTimeoutMs: options.stallTimeoutMs ?? DEFAULT_MUSIC_STALL_TIMEOUT_MS,
+      minBytesPerSec: options.minBytesPerSec ?? DEFAULT_MUSIC_MIN_BYTES_PER_SEC,
       maxRetries: options.maxRetries ?? DEFAULT_MUSIC_MAX_RETRIES,
+      decodeTimeoutMs: options.decodeTimeoutMs ?? DEFAULT_MUSIC_DECODE_TIMEOUT_MS,
+      openmptInitTimeoutMs: options.openmptInitTimeoutMs ?? DEFAULT_MUSIC_OPENMPT_INIT_TIMEOUT_MS,
       onLoadError: options.onLoadError ?? null,
     });
   }
@@ -955,7 +1108,15 @@ export class WebMusic implements MusicPort {
     if (asset) {
       if (asset.kind === "module") {
         if (this.openmpt) {
-          mod = this.openmpt.createModule(asset.bytes);
+          try {
+            mod = this.openmpt.createModule(asset.bytes);
+          } catch (error) {
+            if (!this.closed) {
+              console.warn(`Music ${asset.file} could not be created:`, error);
+              this.onLoadError?.(entry?.url ?? asset.file, error);
+            }
+            return 0;
+          }
           if (!mod) return 0;
           ready = true;
         } else if (!entry) {
@@ -1025,6 +1186,11 @@ export class WebMusic implements MusicPort {
         this.loadQueue.push({ handle, track, entry });
       }
     }
+    // Accepted difference: when a file is listed in `pack.music`, `load()` returns a positive
+    // handle synchronously so the game does not stall on boot. If the async fetch, decode, or
+    // libopenmpt start-up later fails, the game's load-time missing-file GML branch cannot run
+    // retroactively; the hold releases and the track stays silent while subsequent DLL calls
+    // observe `isLoaded(handle) === false`.
     return handle;
   }
 
@@ -1157,14 +1323,27 @@ export class WebMusic implements MusicPort {
   private ensureOpenMpt(): Promise<LibOpenMpt | null> {
     if (this.openmpt) return Promise.resolve(this.openmpt);
     if (!this.openmptPromise) {
+      const useCache =
+        !this.customFetch &&
+        this.stallTimeoutMs === DEFAULT_MUSIC_STALL_TIMEOUT_MS &&
+        this.minBytesPerSec === DEFAULT_MUSIC_MIN_BYTES_PER_SEC &&
+        this.maxRetries === DEFAULT_MUSIC_MAX_RETRIES &&
+        this.openmptInitTimeoutMs === DEFAULT_MUSIC_OPENMPT_INIT_TIMEOUT_MS;
       const loader = this.loadOpenMptFn
-        ? this.loadOpenMptFn()
+        ? raceWithTimeout(
+            invokeSafe(() => this.loadOpenMptFn!()),
+            this.openmptInitTimeoutMs,
+            `libopenmpt start-up timed out after ${this.openmptInitTimeoutMs}ms`,
+            this.closeController.signal,
+          )
         : loadLibOpenMptFromUrl(
             this.libopenmptUrl,
             this.fetchFn,
             this.stallTimeoutMs,
+            this.minBytesPerSec,
             this.maxRetries,
-            !this.customFetch,
+            this.openmptInitTimeoutMs,
+            useCache,
             this.closeController.signal,
           );
       this.openmptPromise = loader.then(
@@ -1197,6 +1376,7 @@ export class WebMusic implements MusicPort {
             entry.url,
             this.fetchFn,
             this.stallTimeoutMs,
+            this.minBytesPerSec,
             this.maxRetries,
             this.closeController.signal,
           );
@@ -1205,7 +1385,13 @@ export class WebMusic implements MusicPort {
           if (entry.kind === "module") {
             asset = { kind: "module", bytes, file: entry.file };
           } else if (entry.kind === "stream" && this.context) {
-            const decoded = await this.context.decodeAudioData(bytes.slice().buffer);
+            const decoded = await raceWithTimeout(
+              invokeSafe(() => this.context!.decodeAudioData(bytes.slice().buffer)),
+              this.decodeTimeoutMs,
+              `Decoding ${entry.name} timed out after ${this.decodeTimeoutMs}ms`,
+              this.closeController.signal,
+            );
+            if (this.closed) return null;
             asset = { kind: "stream", buffer: decoded, file: entry.file };
           }
           if (asset) {
@@ -1228,51 +1414,62 @@ export class WebMusic implements MusicPort {
   }
 
   private async loadTrackAsync(handle: number, t: ActiveTrack, entry: ManifestEntry): Promise<void> {
+    const failTrack = (error?: unknown) => {
+      if (error !== undefined && !this.closed) {
+        console.warn(`Music ${entry.name} (${entry.url}) could not be loaded:`, error);
+        this.onLoadError?.(entry.url, error);
+      }
+      // Late failure (network, decode, or module load after `load()` returned a handle):
+      // release the hold and leave the track silent; subsequent DLL calls see `isLoaded() === false`.
+      t.failed = true;
+      t.hold = false;
+      t.playing = false;
+      t.paused = false;
+    };
+
     const [openmpt, asset] = await Promise.all([
       entry.kind === "module" ? this.ensureOpenMpt() : Promise.resolve(null),
       this.fetchAsset(entry),
     ]);
     if (this.closed || t.unloaded || this.tracks.get(handle) !== t) return;
     if (!asset || (asset.kind === "module" && !openmpt)) {
-      t.failed = true;
-      t.hold = false;
-      t.playing = false;
-      t.paused = false;
+      failTrack();
       return;
     }
 
     t.asset = asset;
-    if (asset.kind === "module") {
-      const mod = openmpt!.createModule(asset.bytes);
-      if (!mod) {
-        t.failed = true;
+    try {
+      if (asset.kind === "module") {
+        const mod = openmpt!.createModule(asset.bytes);
+        if (!mod) {
+          failTrack(new Error(`libopenmpt could not load module ${entry.name}`));
+          return;
+        }
+        t.mod = mod;
+        mod.setRepeatCount(t.loop ? -1 : 0);
+        mod.setStereoSeparation(t.panSeparation * 100);
+        if (t.pendingOrder !== null) {
+          mod.setPositionOrderRow(t.pendingOrder, 0);
+          t.pendingOrder = null;
+        } else if (t.streamOffset > 0) {
+          mod.setPositionSeconds(t.streamOffset);
+        }
+        t.ready = true;
         t.hold = false;
-        t.playing = false;
-        t.paused = false;
-        return;
+        if (t.playing && !t.paused) {
+          this.startModuleProcessor(t);
+        }
+      } else if (asset.kind === "stream") {
+        t.ready = true;
+        t.hold = false;
+        if (t.playing && !t.paused) {
+          this.startStreamSource(t, t.streamOffset);
+        }
       }
-      t.mod = mod;
-      mod.setRepeatCount(t.loop ? -1 : 0);
-      mod.setStereoSeparation(t.panSeparation * 100);
-      if (t.pendingOrder !== null) {
-        mod.setPositionOrderRow(t.pendingOrder, 0);
-        t.pendingOrder = null;
-      } else if (t.streamOffset > 0) {
-        mod.setPositionSeconds(t.streamOffset);
-      }
-      t.ready = true;
-      t.hold = false;
-      if (t.playing && !t.paused) {
-        this.startModuleProcessor(t);
-      }
-    } else if (asset.kind === "stream") {
-      t.ready = true;
-      t.hold = false;
-      if (t.playing && !t.paused) {
-        this.startStreamSource(t, t.streamOffset);
-      }
+      this.spectrumDirty = true;
+    } catch (error) {
+      failTrack(error);
     }
-    this.spectrumDirty = true;
   }
 
   unload(handle: number): void {
