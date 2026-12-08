@@ -2774,12 +2774,16 @@ def parse_movements(r, root_pos):
             raise ParseError(f"Unsupported movement type {mtype} ({mtype_name})")
         if r.p > max_end:
             max_end = r.p
+        directions_at_start = [
+            d for d in range(32) if (direction_at_start & 0xFFFFFFFF) & (1 << d)
+        ]
         items.append({
             "player": player,
             "type": mtype,
             "type_name": mtype_name,
             "moving_at_start": bool(moving_at_start),
             "direction_at_start": direction_at_start,
+            "directions_at_start": directions_at_start,
             "params": params,
         })
     return items, max_end
@@ -2897,12 +2901,12 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
         unk0 = r.u32()
         w = r.i16()
         h = r.i16()
-        r.skip(128)
-        r.skip(4)
+        reserved_header = r.read(128 + 4)
         text_raw = r.read(1024)
         nul = text_raw.find(b"\x00")
-        text_str = (text_raw[:nul] if nul != -1 else text_raw).decode("cp1252", errors="replace")
-        r.skip(256)
+        text_bytes = text_raw[:nul] if nul != -1 else text_raw
+        text_str = text_bytes.decode("latin-1")
+        reserved_after_text = r.read(256)
         trans_color = r.color()
         char_w, char_h = r.i32(), r.i32()
         char_sp_x, char_sp_y = r.i32(), r.i32()
@@ -2914,13 +2918,21 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
         image_handle = r.i16()
         charmap_raw = r.read(256)
         cm_nul = charmap_raw.find(b"\x00")
-        charmap = (charmap_raw[:cm_nul] if cm_nul != -1 else charmap_raw).decode("cp1252", errors="replace")
-        r.skip(256 + 4096 + 1024 + 2)
+        charmap_bytes = charmap_raw[:cm_nul] if cm_nul != -1 else charmap_raw
+        charmap = charmap_bytes.decode("latin-1")
+        reserved_after_charmap = r.read(256)
+        char_table_pad = r.read(2)
+        # 4096-byte per-character table (256 x 4 signed 32-bit ints, 4-byte aligned at offset 1984)
+        char_table = [
+            [r.i32(), r.i32(), r.i32(), r.i32()]
+            for _ in range(256)
+        ]
+        reserved_after_char_table = r.read(1024)
         margin_left, margin_top, margin_right, margin_bottom = r.i32(), r.i32(), r.i32(), r.i32()
         h_align, v_align = r.i32(), r.i32()
-        r.skip(4)
+        reserved_after_align = r.read(4)
         anim_type = r.u8()
-        r.skip(3)
+        anim_type_pad = r.read(3)
         anim_speed = r.i32()
         speed_count = r.i32()
         anim_params = [r.i32() for _ in range(16)]
@@ -2930,6 +2942,8 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
         ball_src = [r.i32(), r.i32()]
         ball_min = [r.i32(), r.i32()]
         ball_max = [r.i32(), r.i32()]
+        consumed = r.p
+        trailing = r.read(len(raw) - r.p) if r.p < len(raw) else b""
         txtblt_flags = [
             (0, "Transparent"),
             (1, "UseTextFuncs"),
@@ -2956,9 +2970,12 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
         align_v = {0: "Top", 1: "Center", 2: "Bottom"}
         return {
             "kind": "txtblt",
+            "unknown_0": unk0,
             "width": w,
             "height": h,
+            "reserved_header_hex": reserved_header.hex(),
             "text": text_str,
+            "reserved_after_text_hex": reserved_after_text.hex(),
             "transparent_color": trans_color,
             "transparent_color_hex": rgb_hex(trans_color),
             "char_size": [char_w, char_h],
@@ -2971,11 +2988,18 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
             "tab_width": tab_width,
             "image": image_handle,
             "character_map": charmap,
+            "character_map_hex": charmap_bytes.hex(),
+            "reserved_after_charmap_hex": reserved_after_charmap.hex(),
+            "char_table_pad_hex": char_table_pad.hex(),
+            "char_table": char_table,
+            "reserved_after_char_table_hex": reserved_after_char_table.hex(),
             "margins": {"left": margin_left, "top": margin_top, "right": margin_right, "bottom": margin_bottom},
             "horizontal_align": align_h.get(h_align, h_align),
             "vertical_align": align_v.get(v_align, v_align),
+            "reserved_after_align_hex": reserved_after_align.hex(),
             "animation_type": anim_type,
             "animation_type_name": anim_names.get(anim_type, f"Unknown({anim_type})"),
+            "anim_type_pad_hex": anim_type_pad.hex(),
             "animation_speed": anim_speed,
             "speed_count": speed_count,
             "animation_params": anim_params,
@@ -2987,7 +3011,8 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
                 "min": ball_min,
                 "max": ball_max,
             },
-            "consumed_bytes": r.p,
+            "trailing_hex": trailing.hex(),
+            "consumed_bytes": consumed,
             "total_bytes": len(raw),
         }
     elif key == "kclist":
@@ -3003,6 +3028,8 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
         one_based = r.i32()
         r.skip(12)
         lines = [r.cstr() for _ in range(line_count)]
+        consumed = r.p
+        trailing = raw[consumed:]
         list_flags = [
             (0, "FreeFlag"),
             (1, "VerticalScrollbar"),
@@ -3013,7 +3040,7 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
             (6, "3DLook"),
             (7, "ScrollToNewline"),
         ]
-        return {
+        res = {
             "kind": "kclist",
             "width": w,
             "height": h,
@@ -3026,22 +3053,30 @@ def parse_extension_data_structured(ext_name, raw, unicode_mode):
             "flags": decode_flags(flags, list_flags),
             "one_based_index": one_based == 1,
             "lines": lines,
-            "consumed_bytes": r.p,
+            "consumed_bytes": consumed,
             "total_bytes": len(raw),
         }
+        if trailing:
+            res["trailing_hex"] = trailing.hex()
+        return res
     elif key == "parser":
         r.skip(4)
         val = r.cstr_ansi(1025)
         case_sensitive = r.i16() != 0
         wildcard_search = r.i16() != 0
-        return {
+        consumed = r.p
+        trailing = raw[consumed:]
+        res = {
             "kind": "parser",
             "initial_string": val,
             "case_sensitive": case_sensitive,
             "wildcard_search": wildcard_search,
-            "consumed_bytes": r.p,
+            "consumed_bytes": consumed,
             "total_bytes": len(raw),
         }
+        if trailing:
+            res["trailing_hex"] = trailing.hex()
+        return res
     elif key in ("layer", "kcwctrl"):
         return {
             "kind": key,
@@ -3110,6 +3145,8 @@ def parse_object_common(data, object_type, unicode_mode, ext_by_type):
         r.seek(values_ofs)
         vcount = r.u16()
         out["alterable_values"] = [r.i32() for _ in range(vcount)]
+        if r.p + 4 <= len(data):
+            out["alterable_flags"] = r.u32()
 
     if strings_ofs != 0:
         r.seek(strings_ofs)
@@ -3148,12 +3185,11 @@ def parse_object_common(data, object_type, unicode_mode, ext_by_type):
             "max_size": max_size,
             "data_size": len(ext_payload),
             "data_sha256": sha256_hex(ext_payload),
+            "data_hex": ext_payload.hex(),
         }
         decoded_ext = parse_extension_data_structured(ext_name, ext_payload, unicode_mode)
         if decoded_ext is not None:
             ext_out["decoded"] = decoded_ext
-        else:
-            ext_out["data_hex"] = ext_payload.hex()
         out["extension"] = ext_out
 
     if fade_in_ofs != 0:
@@ -4287,7 +4323,11 @@ def render_events_text(frame_name, events, frame_names_by_handle):
                 lines.append(f"{pad}  OR (logical)")
                 continue
             neg = "NOT " if c["other_flags"].get("Not") else ""
-            p_strs = [format_param(p, frame_names_by_handle, group_names) for p in c["parameters"]]
+            p_strs = [
+                format_param(p, frame_names_by_handle, group_names)
+                for p in c["parameters"]
+                if p.get("code_name") != "BUFFER4"
+            ]
             p_part = f"({', '.join(p_strs)})" if p_strs else ""
             cname_disp = (
                 "NotAlways [only one action when event loops]"
@@ -4297,7 +4337,11 @@ def render_events_text(frame_name, events, frame_names_by_handle):
             lines.append(f"{pad}  + {neg}{c['object_name']}: {cname_disp}{p_part}")
 
         for a in acts:
-            p_strs = [format_param(p, frame_names_by_handle, group_names) for p in a["parameters"]]
+            p_strs = [
+                format_param(p, frame_names_by_handle, group_names)
+                for p in a["parameters"]
+                if p.get("code_name") != "BUFFER4"
+            ]
             p_part = f"({', '.join(p_strs)})" if p_strs else ""
             lines.append(f"{pad}      {a['object_name']}: {a['name']}{p_part}")
         lines.append("")
@@ -4670,10 +4714,16 @@ def dump_mmf2(exe_path, out_dir):
             ch["decoded"] = True
 
     # Pass 3: Frames (needs obj_by_handle & ext_by_type)
+    # FRAMEHANDLES maps frame_handle -> frame_index; invert to get frame_index -> frame_handle.
+    index_to_handle = {
+        frame_idx: handle
+        for handle, frame_idx in enumerate(app["frame_handles"])
+        if frame_idx >= 0
+    }
     frames = []
     default_palette = None
     for idx, ch in enumerate(frame_chunks):
-        fh = app["frame_handles"][idx] if idx < len(app["frame_handles"]) else idx
+        fh = index_to_handle.get(idx, idx)
         fmeta, fevents = parse_frame(idx, fh, ch["data"], unicode_mode, obj_by_handle, ext_by_type)
         ch["decoded"] = True
         if default_palette is None and fmeta["palette"] is not None:
@@ -4859,7 +4909,7 @@ def dump_mmf2(exe_path, out_dir):
 
     undecoded = [c for c in chunk_inventory if not c["decoded"]]
     print(
-        f"Dumped {os.path.basename(exe_path)} -> {out_dir}: "
+        f"Dumped {os.path.basename(exe_path)}: "
         + ", ".join(f"{v} {k}" for k, v in counts.items())
         + f" (undecoded top-level chunks: {len(undecoded)})"
     )

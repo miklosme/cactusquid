@@ -83,6 +83,7 @@
         "type_name": "Static",
         "moving_at_start": true,
         "direction_at_start": 0,
+        "directions_at_start": [],
         "params": {}
       }
     ],
@@ -94,6 +95,7 @@
       "max_size": 0,
       "data_size": 8,
       "data_sha256": "1909b15c34df7ca0f8ed0f85d7f8d5a273a94bc667c8992c836e41074375a950",
+      "data_hex": "0000000020002000",
       "decoded": {
         "kind": "layer",
         "raw_hex": "0000000020002000",

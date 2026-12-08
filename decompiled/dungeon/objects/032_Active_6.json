@@ -83,12 +83,14 @@
         "type_name": "Static",
         "moving_at_start": true,
         "direction_at_start": 0,
+        "directions_at_start": [],
         "params": {}
       }
     ],
     "alterable_values": [
       10
     ],
+    "alterable_flags": 0,
     "animations": {
       "0": {
         "index": 0,

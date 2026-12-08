@@ -2,7 +2,7 @@
 
 Event #1
   + Game: StartOfFrame
-      Active 5: SpreadValue(Alterable Value C, 0, 0)
+      Active 5: SpreadValue(Alterable Value C, 0)
       List: Hide
       List 2: Hide
       List 3: Hide
@@ -336,7 +336,7 @@ Event #67
 
 Event #68
   + System: OnLoop("Restart")
-      Active 5: SpreadValue(Alterable Value C, 0, 0)
+      Active 5: SpreadValue(Alterable Value C, 0)
 
 Event #69
   + System: OnLoop("Restart")

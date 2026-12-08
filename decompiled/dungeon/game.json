@@ -623,7 +623,7 @@
   "frames": [
     {
       "index": 0,
-      "handle": 2,
+      "handle": 3,
       "name": "Frame 2",
       "width": 320,
       "height": 240,
@@ -661,7 +661,7 @@
     },
     {
       "index": 2,
-      "handle": 3,
+      "handle": 0,
       "name": "Frame 1",
       "width": 32000,
       "height": 480,
@@ -680,7 +680,7 @@
     },
     {
       "index": 3,
-      "handle": 0,
+      "handle": 2,
       "name": "Frame 2",
       "width": 320,
       "height": 240,
