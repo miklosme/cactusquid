@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Preserving the games of Jonatan "cactus" Söderström by porting them to the web.</strong><br />
-  All 39 games from the cactusquid archive playable in the browser.
+  All 39 games from the <a href="https://cactusquid.rf.gd">cactusquid archive</a> playable in the browser.
 </p>
 
 <p align="center">
@@ -32,9 +32,9 @@
 
 ## How it works
 
-The games are not rewritten. Each port runs from the original decompiled code and assets, preserving the original resolution, timing, physics, audio, and quirks.
+Each port runs from the original decompiled code and assets, preserving the original resolution, timing, physics, audio, and quirks.
 
-- **Game Maker 6/7 (37 titles, including both _Cactus Arcade_ bundles):** A shared TypeScript runtime reimplements the Game Maker 6/7 runner and interprets each game's original GML, rendering 2D, 3D, surfaces, and blend modes with WebGL2 and playing sound effects, tracker modules (`.xm`/`.mod`/`.it` via libopenmpt), MIDI, and DirectSound effects through Web Audio.
+- **Game Maker 6/7 (37 titles):** A shared TypeScript runtime reimplements the Game Maker 6/7 runner and interprets each game's original GML, rendering 2D, 3D, surfaces, and blend modes with WebGL2 and playing sound effects, tracker modules (`.xm`/`.mod`/`.it` via libopenmpt), MIDI, and DirectSound effects through Web Audio.
 - **Flash / Flixel 2.11 (_Hot Throttle_):** Mechanically translated from decompiled ActionScript 3 and run on `@cactusquid/flixel`, a headless TypeScript implementation of the `flash.*` APIs and software `BitmapData` blitter with a Canvas 2D browser host.
 - **Clickteam Multimedia Fusion 2 (_Dungeon_):** `@cactusquid/mmf`, a headless TypeScript runtime for MMF2 build 249, interprets the game's original event sheets, objects, and sounds as dumped from the executable, with a Canvas 2D and Web Audio browser host.
 
