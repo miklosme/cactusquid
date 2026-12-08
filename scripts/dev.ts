@@ -46,6 +46,11 @@ const server = Bun.serve({
     await building;
     const path = normalize(join(dist, decodeURIComponent(new URL(request.url).pathname)));
     if (path !== dist && !path.startsWith(dist + sep)) return new Response("Not found", { status: 404 });
+    // Like GitHub Pages, send a folder's address without its trailing slash to the one with it.
+    const url = new URL(request.url);
+    if (!url.pathname.endsWith("/") && (await Bun.file(join(path, "index.html")).exists())) {
+      return Response.redirect(`${url.pathname}/${url.search}`, 301);
+    }
     for (const candidate of [path, join(path, "index.html")]) {
       const file = Bun.file(candidate);
       if ((await file.exists()) && (await file.stat()).isFile()) {

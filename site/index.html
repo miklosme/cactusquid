@@ -3,127 +3,124 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>cactusquid</title>
+    <title>cactus // Jonatan Soderstrom</title>
     <style>
-      :root {
-        --ink: #e9e4d4;
-        --dim: #7d786b;
-        --line: #2b2925;
-        --hot: #ff4b2b;
-        font: 16px/1.5 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-        color: var(--ink);
-        background: #0b0a09;
-      }
-      html,
+      /* The game list reproduces the index page of cactusquid.rf.gd, cactus's own site. */
       body {
-        height: 100%;
-        margin: 0;
+        background-image: url(background2.png);
+        text-align: center;
+        font-family: "Arial Narrow", Arial, sans-serif;
+        font-size: 16px;
+        background-color: #003300;
+        background-repeat: repeat-x;
+        color: #889988;
       }
       [hidden] {
         display: none !important;
       }
       a {
-        color: inherit;
+        color: white;
+        text-decoration: none;
+      }
+      a:hover {
+        color: orange;
+        text-decoration: none;
       }
       a:focus-visible,
       button:focus-visible {
-        outline: 2px solid var(--hot);
+        outline: 2px solid orange;
         outline-offset: 3px;
       }
-
-      #list {
-        max-width: 44rem;
-        margin: 0 auto;
-        padding: 4rem 1.5rem 6rem;
+      p.impact {
+        font-family: Impact, "Arial Narrow", sans-serif;
       }
-      h1 {
-        margin: 0;
-        font-size: 2.5rem;
-        line-height: 1.1;
-        letter-spacing: -0.04em;
+      #header {
+        max-width: 100%;
       }
-      #list > p {
-        margin: 0.75rem 0 0;
-        max-width: 34rem;
-        color: var(--dim);
+      .container {
+        display: block;
+        position: relative;
+        width: 256px;
+        height: auto;
+        margin: auto;
       }
-      #count {
-        color: var(--hot);
+      a.container:hover .impact {
+        color: orange;
       }
-      ol {
-        margin: 3rem 0 0;
-        padding: 0;
-        list-style: none;
-        counter-reset: game;
-        border-top: 1px solid var(--line);
+      .container > img {
+        display: block;
+        margin: auto;
       }
-      li {
-        counter-increment: game;
-        display: grid;
-        grid-template-columns: 2.5rem 1fr;
-        column-gap: 0.5rem;
-        padding: 0.55rem 0;
-        border-bottom: 1px solid var(--line);
+      .overlay {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 192px;
+        width: 256px;
+        opacity: 0;
+        transition: 0.5s ease;
+        background-color: #000000;
+        margin: auto;
       }
-      li::before {
-        content: counter(game, decimal-leading-zero);
-        color: var(--dim);
-        grid-row: span 2;
+      .container:hover .overlay,
+      .container:focus-within .overlay {
+        opacity: 1;
       }
-      li a {
-        text-decoration-color: var(--hot);
-        text-decoration-thickness: 2px;
-        text-underline-offset: 0.2em;
+      .text {
+        color: white;
+        font-size: 16px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        margin: auto;
       }
-      li a:hover {
-        color: var(--hot);
+      .pending {
+        color: #889988;
       }
-      li.pending span {
-        color: var(--dim);
-      }
-      li small {
-        grid-column: 2;
-        color: var(--dim);
-        font-size: 0.8rem;
+      footer {
+        padding-bottom: 2em;
       }
 
       #player {
+        position: fixed;
+        inset: 0;
         display: grid;
         grid-template-rows: auto 1fr;
-        height: 100%;
+        background: #000;
+        text-align: left;
       }
       #player header {
         display: flex;
         align-items: center;
         gap: 1rem;
         padding: 0.4rem 0.9rem;
-        font-size: 0.85rem;
-        border-bottom: 1px solid var(--line);
+        background: #003300;
       }
       #title {
         flex: 1;
-        color: var(--dim);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       button {
         font: inherit;
-        color: inherit;
+        color: white;
         background: none;
-        border: 1px solid var(--line);
-        padding: 0.15rem 0.6rem;
+        border: 0;
+        padding: 0;
         cursor: pointer;
       }
       button:hover {
-        border-color: var(--hot);
+        color: orange;
       }
       #stage {
         position: relative;
         min-height: 0;
-        background: #000;
       }
       #stage canvas {
         display: block;
@@ -132,22 +129,25 @@
       }
       .failure {
         margin: 2rem;
-        color: var(--hot);
+        color: orange;
       }
     </style>
   </head>
   <body>
     <main id="list">
-      <h1>cactusquid</h1>
-      <p>
-        The games of Jonatan “cactus” Söderström, running in the browser from their original Game Maker and Flash code.
-        <span id="count"></span>.
-      </p>
-      <ol id="games"></ol>
+      <center>
+        <img id="header" src="./art/header.png" alt="cactus" /><br /><br />
+        <img src="./art/headart.gif" alt="" /><br /><br /><br /><br />
+      </center>
+      <div id="games"></div>
+      <footer>
+        &#169; cactus 2020<br />
+        web ports available on <a href="https://github.com/miklosme/cactusquid">GitHub</a>
+      </footer>
     </main>
     <section id="player" hidden>
       <header>
-        <a href="#">← all games</a>
+        <a href="./">← all games</a>
         <span id="title"></span>
         <button id="fullscreen" type="button">fullscreen</button>
       </header>

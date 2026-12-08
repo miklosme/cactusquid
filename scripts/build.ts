@@ -162,10 +162,26 @@ function copyAudioFx(outdir: string): void {
   cpSync(join(ROOT, "packages/web/vendor/audio-fx"), join(outdir, "audio-fx"), { recursive: true });
 }
 
-/** Builds the site: `index.html`, its script, `libopenmpt/`, `assets/` and `games/<folder>/` for every app. */
+/**
+ * Gives every game an address of its own, `<folder>/`: a copy of the site's page whose `<base>` points
+ * back at the site's root, so its script, art and packs load from the same URLs as on the list.
+ */
+function writeGamePages(outdir: string, games: AppDefinition[]): void {
+  const page = readFileSync(join(outdir, "index.html"), "utf8");
+  if (!/<head>/i.test(page)) throw new Error("dist/index.html has no <head> to put a <base> in");
+  const copy = page.replace(/<head>/i, '<head><base href="../" />');
+  for (const game of games) {
+    mkdirSync(join(outdir, game.folder), { recursive: true });
+    writeFileSync(join(outdir, game.folder, "index.html"), copy);
+  }
+}
+
+/** Builds the site: `index.html`, its script, `site/public/`, `libopenmpt/`, `assets/` and `games/<folder>/` for every app. */
 export async function buildSite(outdir = join(ROOT, "dist"), minify = true): Promise<void> {
   rmSync(outdir, { recursive: true, force: true });
   await bundle(join(ROOT, "site/index.html"), outdir, minify);
+  // Files the index page loads by name: its background and the thumbnails from games.zip.
+  cpSync(join(ROOT, "site/public"), outdir, { recursive: true });
   copyLibOpenMpt(outdir);
   copySoundFont(outdir);
   copyAudioFx(outdir);
@@ -177,6 +193,7 @@ export async function buildSite(outdir = join(ROOT, "dist"), minify = true): Pro
     ...allApps.filter((g) => !("engine" in g) && !!g.programs),
   ];
   for (const game of ordered) await pack(game, join(outdir, "games", game.folder), siteCtx);
+  writeGamePages(outdir, allApps);
   // GitHub Pages serves the folder as it is, without running Jekyll over it.
   writeFileSync(join(outdir, ".nojekyll"), "");
 }
