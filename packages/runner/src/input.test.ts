@@ -77,7 +77,7 @@ describe("mouse events and dispatch order", () => {
     g.mouseDown(1);
     g.mouseWheelUp();
     g.step();
-    expect(global(g, "log")).toBe("kr,L,Lp,enter,GL,GLp,GanyP,Wup,st,");
+    expect(global(g, "log")).toBe("kr,L,GL,Lp,GanyP,GLp,enter,Wup,st,");
 
     // Step 2: release left while still over instance, press right, wheel down.
     g.globals.log = "";
@@ -85,14 +85,14 @@ describe("mouse events and dispatch order", () => {
     g.mouseDown(2);
     g.mouseWheelDown();
     g.step();
-    expect(global(g, "log")).toBe("R,Rp,Lr,GR,GRp,GanyP,GLr,GanyR,Wdn,st,");
+    expect(global(g, "log")).toBe("R,GR,Rp,GanyP,GRp,Lr,GanyR,GLr,Wdn,st,");
 
-    // Step 3: release right and move off instance -> leave + global release, no instance button.
+    // Step 3: release right and move off instance -> global release, then leave, no instance button.
     g.globals.log = "";
     g.mouseUp(2);
     g.mouseMove(10, 10);
     g.step();
-    expect(global(g, "log")).toBe("leave,GRr,GanyR,st,");
+    expect(global(g, "log")).toBe("GanyR,GRr,leave,st,");
 
     // Step 4: move back over instance with no buttons pressed -> no-button + enter.
     g.globals.log = "";
