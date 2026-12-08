@@ -1,12 +1,13 @@
 // Runs all browser-level verification instruments sequentially against `dist/` and fails if any fails:
 //   1. `scripts/smoke.ts` (every app + 3 children per bundle)
-//   2. `scripts/refresh-timing-check.ts` (un-slept refresh timing & frame mix)
-//   3. `scripts/hot-throttle-check.ts` (when present)
+//   2. `scripts/bundle-check.ts` (every child of Cactus Arcade and Cactus Arcade II from its launcher)
+//   3. `scripts/refresh-timing-check.ts` (un-slept refresh timing & frame mix)
+//   4. `scripts/hot-throttle-check.ts` (when present)
 //
 // Usage:
 //   bun run check:browser              use existing dist/ (building it first if missing)
 //   bun run check:browser --build      rebuild dist/ before running checks
-//   bun run check:browser --out <dir>  write smoke.txt + smoke.json into <dir>
+//   bun run check:browser --out <dir>  write smoke + bundle-check reports into <dir>
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ROOT } from "./build.ts";
@@ -49,9 +50,12 @@ async function main(): Promise<void> {
 
   const smokeArgs = ["--dist", distDir];
   if (smokeOut) smokeArgs.push("--out", smokeOut);
+  const bundleArgs = ["--dist", distDir];
+  if (smokeOut) bundleArgs.push("--out", smokeOut);
 
   const checks: CheckSpec[] = [
     { name: "smoke", script: join(ROOT, "scripts", "smoke.ts"), args: smokeArgs },
+    { name: "bundle-check", script: join(ROOT, "scripts", "bundle-check.ts"), args: bundleArgs },
     { name: "refresh-timing-check", script: join(ROOT, "scripts", "refresh-timing-check.ts"), args: [] },
     { name: "hot-throttle-check", script: join(ROOT, "scripts", "hot-throttle-check.ts"), args: [], optional: true },
   ];
