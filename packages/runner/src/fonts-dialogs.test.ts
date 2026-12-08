@@ -347,7 +347,7 @@ describe("modal dialogs (show_message, show_error, message_*)", () => {
     expect(endedCallback).toBe(1);
   });
 
-  test("show_error with abort=false resumes after dismissal", () => {
+  test("show_error with abort=false resumes after clicking Ignore", () => {
     const pack = makePack({
       [EV.CREATE]: `global.n = 0; show_error("Warning only", false)`,
       [EV.STEP]: `global.n += 1`,
@@ -355,7 +355,10 @@ describe("modal dialogs (show_message, show_error, message_*)", () => {
     const game = new Game(pack, { gfx: new NullGfx(), seed: 1 });
     game.start();
     expect(game.dialogs.isOpen).toBe(true);
-    game.keyDown(32); // Space
+    const ignoreBtn = game.dialogs.buttons.find((b) => b.action === "ignore")!;
+    game.mouseMove(ignoreBtn.rect.x + 5, ignoreBtn.rect.y + 5);
+    game.mouseDown(1);
+    game.mouseUp(1);
     expect(game.dialogs.isOpen).toBe(false);
     expect(game.ended).toBe(false);
     game.step();

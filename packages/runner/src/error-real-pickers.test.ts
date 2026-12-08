@@ -65,10 +65,10 @@ describe("error box execution flow", () => {
     expect(g.dialogs.active?.kind).toBe("error");
     expect(g.dialogs.active?.abort).toBe(false);
 
-    // Clicking Abort ends immediately without running Game End.
+    // Clicking Abort ends the game and runs Room End + Game End (GM 6/7: next_room=-400 -> EndGame -> EndRoom(true)).
     g.dialogs.dismiss(true);
     expect(g.ended).toBe(true);
-    expect(g.globals["game_end_ran"]).toBeUndefined();
+    expect(gval(g, "game_end_ran")).toBe(1);
   });
 
   test("runtime error inside a script called from an event unwinds both the script and the calling code action", () => {
@@ -182,9 +182,13 @@ describe("error box execution flow", () => {
     expect(gval(g, "ret")).toBe(42);
     expect(gval(g, "after_call")).toBe(1);
     expect(g.errorOccurred).toBe(true);
-    expect(g.errorLast).toBe("non-fatal warning");
+    expect(g.errorLast).toContain("ERROR in");
+    expect(g.errorLast).toContain("non-fatal warning");
+    expect(g.errorLast).not.toContain("FATAL ERROR");
+    expect(g.errorLast).not.toContain("___________");
     expect(g.dialogs.isOpen).toBe(true);
     expect(g.dialogs.active?.abort).toBe(false);
+    expect(g.dialogs.active?.caption).toBe("Error Messages");
 
     // Steps are held while the box is open.
     g.step();
@@ -256,15 +260,100 @@ describe("error box execution flow", () => {
     expect(g.globals["action2_ran"]).toBeUndefined();
     expect(g.globals["other_ran"]).toBeUndefined();
     expect(g.errorOccurred).toBe(true);
-    expect(g.errorLast).toBe("fatal stop");
+    expect(g.errorLast).toContain("FATAL ERROR in");
+    expect(g.errorLast).toContain("fatal stop");
     expect(g.dialogs.isOpen).toBe(true);
     expect(g.dialogs.active?.abort).toBe(true);
     expect(g.ended).toBe(false);
 
-    // Dismissing fatal box ends the game without running Game End.
+    // Dismissing fatal box ends the game and runs Room End + Game End (GM 6/7 0x540d3a -> 0x540698 -> 0x540448).
     g.keyDown(13);
     expect(g.ended).toBe(true);
-    expect(g.globals["game_end_ran"]).toBeUndefined();
+    expect(gval(g, "game_end_ran")).toBe(1);
+  });
+
+  test("secondary errors inside Room End / Game End after fatal abort are suppressed (already_aborted)", () => {
+    const pack = fixturePack({
+      objects: {
+        o: {
+          events: {
+            create: `show_error("first fatal", true);`,
+            roomEnd: `
+              global.room_end_ran = 1;
+              show_error("secondary room end", false);
+              global.room_end_after = 1;
+            `,
+          },
+        },
+      },
+      rooms: { r: { instances: [["o", 0, 0]] } },
+    });
+    pack.objects[0]!.events.push({
+      type: EV.OTHER,
+      subtype: 3, // GAME_END
+      actions: [
+        codeAction(`
+          global.game_end_ran = 1;
+          var bad; bad = 1 / 0;
+          global.game_end_after_bad = 1;
+        `),
+      ],
+    });
+    pack.settings.displayErrors = true;
+    pack.settings.abortOnError = false;
+
+    const g = new Game(pack, { gfx: new NullGfx(), seed: 1, errorDialog: true });
+    g.start();
+    expect(g.dialogs.isOpen).toBe(true);
+    expect(g.errorLast).toContain("first fatal");
+
+    // Dismiss the fatal box -> Room End and Game End run, secondary errors are silently suppressed.
+    g.keyDown(13);
+    expect(g.ended).toBe(true);
+    expect(g.dialogs.isOpen).toBe(false);
+    expect(gval(g, "room_end_ran")).toBe(1);
+    expect(gval(g, "room_end_after")).toBe(1);
+    expect(gval(g, "game_end_ran")).toBe(1);
+    expect(g.globals["game_end_after_bad"]).toBeUndefined();
+    expect(g.errorLast).toContain("first fatal");
+  });
+
+  test("error dialog keyboard defaults: Enter aborts in GM 6/7; Escape aborts in GM 7.0 and ignores non-fatal in GM 6.x", () => {
+    const makeErr = (gmVersion: string) => {
+      const pack = fixturePack({
+        objects: { o: { events: { create: `show_error("oops", false);`, step: `global.s = 1;` } } },
+        rooms: { r: { instances: [["o", 0, 0]] } },
+      });
+      pack.gmVersion = gmVersion;
+      pack.settings.raw = [gmVersion.startsWith("6") ? 600 : 702];
+      return new Game(pack, { gfx: new NullGfx(), seed: 1, errorDialog: true });
+    };
+
+    // GM 7.0: caption "Error Messages", Enter -> Abort, Escape -> Abort.
+    const g7Enter = makeErr("7.0");
+    g7Enter.start();
+    expect(g7Enter.dialogs.active?.caption).toBe("Error Messages");
+    g7Enter.keyDown(13);
+    expect(g7Enter.ended).toBe(true);
+
+    const g7Esc = makeErr("7.0");
+    g7Esc.start();
+    g7Esc.keyDown(27);
+    expect(g7Esc.ended).toBe(true);
+
+    // GM 6.x: caption "Error", Enter -> Abort, Escape -> Ignore (resumes).
+    const g6Enter = makeErr("6.1");
+    g6Enter.start();
+    expect(g6Enter.dialogs.active?.caption).toBe("Error");
+    g6Enter.keyDown(13);
+    expect(g6Enter.ended).toBe(true);
+
+    const g6Esc = makeErr("6.1");
+    g6Esc.start();
+    g6Esc.keyDown(27);
+    expect(g6Esc.ended).toBe(false);
+    g6Esc.step();
+    expect(gval(g6Esc, "s")).toBe(1);
   });
 
   test("abortOnError and displayErrors matrix for runtime errors and show_error", () => {
@@ -353,7 +442,8 @@ describe("error box execution flow", () => {
     expect(g5.dialogs.isOpen).toBe(false);
     expect(g5.ended).toBe(false);
     expect(g5.errorOccurred).toBe(true);
-    expect(g5.errorLast).toBe("soft");
+    expect(g5.errorLast).toContain("ERROR in");
+    expect(g5.errorLast).toContain("soft");
 
     // 6. show_error(msg, true): displayErrors=false, abortOnError=false -> still fatal, no box, ends immediately.
     const g6 = new Game(makePack(`show_error("hard", true)`, false, false), { gfx: new NullGfx(), seed: 1, errorDialog: true });
@@ -365,7 +455,8 @@ describe("error box execution flow", () => {
     expect(g6.dialogs.isOpen).toBe(false);
     expect(g6.ended).toBe(true);
     expect(g6.errorOccurred).toBe(true);
-    expect(g6.errorLast).toBe("hard");
+    expect(g6.errorLast).toContain("FATAL ERROR in");
+    expect(g6.errorLast).toContain("hard");
   });
 });
 

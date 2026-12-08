@@ -174,7 +174,7 @@ export class Game {
 
   private stored: RoomState[] = [];
   private sceneChange: SceneChange = null;
-  private fatalAbort = false;
+  private alreadyAborted = false;
   private gameStart = true;
   private nextId: number;
   private accumulator = 0;
@@ -449,33 +449,41 @@ export class Game {
 
   private frame(): void {
     // Game Maker global hotkeys, checked at the top of the frame before step events
-    // (GM 7.0 runner order: F1 -> Esc -> F4 -> F5 -> F6 -> F9).
-    // F1 game information (`f1HelpMenu`, raw[16]) is disabled in all 72 dumps, so it is left unwired.
+    // (GM 7.0 0x53fdf4 / GM 6.x 0x4ec8b0: checks `keyboard_lastkey` in order F1 -> Esc -> F4 -> F5 -> F6 -> F9,
+    // clearing `keyboard_lastkey = 0` when handled; GM 6.x has no F9 key).
     const settings = this.pack.settings;
+    const f1Enabled = settings.f1HelpMenu ?? Boolean(settings.raw[16]);
     const f4Enabled = settings.f4FullscreenToggle ?? Boolean(settings.raw[15]);
     const f5F6Enabled = settings.f5SaveF6Load ?? Boolean(settings.raw[18]);
     const f9Enabled = settings.f9Screenshot ?? ((settings.raw[0] ?? 0) >= 702 && Boolean(settings.raw[19]));
-    if (settings.escCloseGame && this.keysPressed.has(27)) {
-      if (this.input.keyboardLastKey === 27) this.input.keyboardLastKey = 0;
+    const lastKey = this.input.keyboardLastKey;
+    if (f1Enabled && lastKey === 112) {
+      this.input.keyboardLastKey = 0;
+      throw new NotImplemented("F1 game information dialog");
+    } else if (settings.escCloseGame && lastKey === 27) {
+      this.input.keyboardLastKey = 0;
       this.sceneChange = { kind: "end" };
       return;
-    } else if (f4Enabled && this.keysPressed.has(115) && !this.input.keyboardCheck(18)) {
-      if (this.input.keyboardLastKey === 115) this.input.keyboardLastKey = 0;
-      const next = !this.window.fullscreen;
-      this.window.fullscreen = next;
-      this.host.setFullscreen(next);
-    } else if (f5F6Enabled && this.keysPressed.has(116)) {
-      if (this.input.keyboardLastKey === 116) this.input.keyboardLastKey = 0;
-      saveGame(this, `_save${settings.gameId ?? 0}.sav`);
-    } else if (f5F6Enabled && this.keysPressed.has(117)) {
-      if (this.input.keyboardLastKey === 117) this.input.keyboardLastKey = 0;
-      const fname = `_save${settings.gameId ?? 0}.sav`;
-      if (this.files.fileExists(fname)) {
-        this.sceneChange = { kind: "load", filename: fname };
-        return;
+    } else if (f4Enabled && lastKey === 115) {
+      this.input.keyboardLastKey = 0;
+      if (!this.input.keyboardCheck(18)) {
+        const next = !this.window.fullscreen;
+        this.window.fullscreen = next;
+        this.host.setFullscreen(next);
       }
-    } else if (f9Enabled && this.keysPressed.has(120)) {
-      if (this.input.keyboardLastKey === 120) this.input.keyboardLastKey = 0;
+    } else if (f5F6Enabled && lastKey === 116) {
+      this.input.keyboardLastKey = 0;
+      saveGame(this, `_save${settings.gameId ?? 0}.sav`);
+    } else if (f5F6Enabled && lastKey === 117) {
+      this.input.keyboardLastKey = 0;
+      // GM 6.x (0x4ec9da) and 7.0 (0x53ff26) call DoLoadGame directly without io_clear and continue the step.
+      try {
+        loadGame(this, `_save${settings.gameId ?? 0}.sav`);
+      } catch (e) {
+        this.handleGmlError(e, "F6 quick load");
+      }
+    } else if (f9Enabled && lastKey === 120) {
+      this.input.keyboardLastKey = 0;
       let n = 100;
       while (this.files.fileExists(`screenshot${n}.bmp`)) n++;
       this.sprites.screenSave(`screenshot${n}.bmp`);
@@ -577,7 +585,13 @@ export class Game {
           this.loadRoom(change.room);
         } else if (change.kind === "load") {
           this.sceneChange = null;
-          loadGame(this, change.filename);
+          // Deferred game_load() calls io_clear() before DoLoadGame (GM 7.0 0x5406f4..0x54070b).
+          this.input.clearAll();
+          try {
+            loadGame(this, change.filename);
+          } catch (e) {
+            this.handleGmlError(e, "game_load");
+          }
         } else if (change.kind === "restart") {
           this.runGameEndEvents();
           // Match GM 6/7/8 (OpenGMK game.rs:1838-1852): drop every instance (including persistent),
@@ -588,12 +602,15 @@ export class Game {
           for (const k of Object.keys(this.globals)) delete this.globals[k];
           this.errorOccurred = false;
           this.errorLast = "";
-          this.fatalAbort = false;
+          this.alreadyAborted = false;
           this.gameStart = true;
           this.window.cursorSpriteFrame = 0;
           this.loadRoom(this.pack.roomOrder[0]!);
         } else {
-          if (!this.fatalAbort) this.runGameEndEvents();
+          // Both GM 6.x (0x4ed732 -> 0x4ed094 -> 0x4ece50) and 7.0 (0x540d3a -> 0x540698 -> 0x540448)
+          // run Room End and Game End even after fatal error / Abort (next_room == -400);
+          // `alreadyAborted` suppresses any secondary error dialogs during cleanup.
+          this.runGameEndEvents();
           this.audio.stopAll();
           this.ended = true;
           this.onEnd?.();
@@ -628,9 +645,9 @@ export class Game {
   requestEnd(): void {
     this.sceneChange = { kind: "end" };
   }
-  /** Requests immediate game termination from a fatal error or the Abort button (skips Room End / Game End). */
+  /** Requests game termination from a fatal error or the Abort button (`next_room = -400`, `already_aborted = true`). */
   requestAbort(): void {
-    this.fatalAbort = true;
+    this.alreadyAborted = true;
     this.sceneChange = { kind: "end" };
   }
   requestLoad(filename: string): void {
@@ -935,34 +952,36 @@ export class Game {
     if (found) this.execEvent(found.ev, found.owner, inst, other);
   }
 
-  private formatGmlError(e: GmlError, where: string, actionNum: number | undefined, abort: boolean): string {
-    const header = abort ? "FATAL ERROR in" : "ERROR in";
+  private formatErrorText(message: string, where: string, actionNum: number | undefined, fatalHeader: boolean): string {
+    const header = fatalHeader ? "FATAL ERROR in" : "ERROR in";
     const loc = actionNum !== undefined ? `action number ${actionNum}\nof ${where}` : where;
-    return `___________________________________________\n${header}\n${loc}:\n\n${e.message}`;
+    return `${header}\n${loc}:\n\n${message}`;
   }
 
   /**
-   * Handles a runtime error from GML execution per Game Maker 6/7's Global Game Settings
-   * (`displayErrors`, `abortOnError`):
+   * Handles a runtime error from GML execution per Game Maker 6/7 (`0x52cb58` -> `0x541570` -> `0x5413d0`):
    * - `NotImplemented` (runner gaps) always rethrows.
+   * - If `alreadyAborted` (`0x589790` / `0x5385ac`) is already set, silently ignores secondary errors.
    * - `GmlError` has already unwound the current code action, script call chain, and any `with`
    *   loop, so nothing remaining in the failing action executes.
-   * - Always sets `error_occurred` and `error_last`.
+   * - Formats with `"ERROR in"` (GM 6/7 passes `abort=false` to `ShowFormattedError` at `0x52cb56`,
+   *   then applies `abortOnError` inside `ShowError` at `0x541405`), and sets `error_occurred` and `error_last`.
    * - With `displayErrors=false && abortOnError=false`, skips the failing action and continues
    *   with the next action in the event.
    * - With `errorDialog=true` (browser host):
-   *   - If `abortOnError=true`, throws `FatalAbort` so no subsequent action, instance, or event
-   *     runs; opens the fatal Abort box when `displayErrors=true`, else terminates immediately.
+   *   - If `abortOnError=true`, sets `alreadyAborted`, opens the fatal Abort box when `displayErrors=true`
+   *     else requests abort, and unwinds via `FatalAbort` so no subsequent action/instance/event runs;
+   *     `settleScene()` then runs Room End and Game End (with secondary errors suppressed).
    *   - If `abortOnError=false` (`displayErrors=true`), opens GM's Abort/Ignore box and continues
-   *     to the next action (the part GM 6/7 runs after Ignore, since the interpreter cannot suspend),
-   *     then holds the game on the error box until the player chooses Ignore or Abort.
+   *     to the next action (accepted non-suspending trade-off), then holds the game on the error box.
    * - With `errorDialog=false` (headless tests / status), rethrows so failures remain visible.
    */
   private handleGmlError(e: unknown, where: string, actionNum?: number): "continue" | "stop" {
     if (e instanceof NotImplemented) throw e;
     if (!(e instanceof GmlError)) throw e;
+    if (this.alreadyAborted) return "continue";
     const { displayErrors = true, abortOnError = false } = this.pack.settings;
-    const formatted = this.formatGmlError(e, where, actionNum, abortOnError);
+    const formatted = this.formatErrorText(e.message, where, actionNum, false);
     this.errorOccurred = true;
     this.errorLast = formatted;
     if (!displayErrors && !abortOnError) {
@@ -972,10 +991,11 @@ export class Game {
     }
     if (this.errorDialog) {
       if (abortOnError) {
-        this.fatalAbort = true;
+        this.alreadyAborted = true;
         if (displayErrors) {
           this.dialogs.openError(formatted, true);
         } else {
+          this.input.clearAll();
           this.requestAbort();
         }
         throw new FatalAbort();
@@ -987,31 +1007,46 @@ export class Game {
   }
 
   /**
-   * Handles `show_error(text, abort)` per Game Maker 6/7:
-   * - Always sets `error_occurred = true` and `error_last = text`.
+   * Handles `show_error(text, abort)` per Game Maker 6/7 (`0x564534` -> `0x541570` -> `0x5413d0`):
+   * - If `alreadyAborted` is already set, returns immediately (`0x5413f8` / `0x4eda54`).
+   * - Formats `text` via `ShowFormattedError(text, abort)` using the active event context
+   *   (`"FATAL ERROR in"` iff `abort` arg is true, before `abortOnError` escalation) and sets
+   *   `error_occurred = true` and `error_last = formatted`.
    * - Effective fatality is `abort || abortOnError`.
-   * - When fatal: nothing after `show_error` in the script, caller, `with`, event, or step runs
-   *   (unwinds via `FatalAbort`). Opens the fatal Abort box if `displayErrors` is on, else ends immediately.
-   * - When non-fatal: opens the Abort/Ignore box if `displayErrors` is on, then returns so code
-   *   that GM 6/7 executes after Ignore (e.g. `bgm_Unload()` -> `game_end()` in Ping Pong and
-   *   Kryzta) runs before the box holds the game (accepted non-suspending interpreter trade-off).
+   * - When fatal: sets `alreadyAborted = true`, opens the fatal Abort box if `displayErrors` is on
+   *   else calls `requestAbort()`, and unwinds via `FatalAbort` so no subsequent action/instance/event
+   *   runs; `settleScene()` then runs Room End and Game End (with secondary errors suppressed).
+   * - When non-fatal: opens the Abort/Ignore box if `displayErrors` is on, then returns.
    */
   handleShowError(text: string, abort: boolean): void {
+    if (this.alreadyAborted) return;
     const { displayErrors = true, abortOnError = false } = this.pack.settings;
+    const cur = this.eventStack[this.eventStack.length - 1];
+    const formatted = cur
+      ? this.formatErrorText(
+          text,
+          `${eventName({ type: cur.type, subtype: cur.sub, actions: [] }, this.objects)} Event\nfor object ${this.objects[cur.owner]?.name ?? cur.owner}`,
+          1,
+          abort,
+        )
+      : `${abort ? "FATAL ERROR in" : "ERROR in"}:\n\n${text}`;
     const fatal = abort || abortOnError;
     this.errorOccurred = true;
-    this.errorLast = text;
+    this.errorLast = formatted;
     if (fatal) {
-      this.fatalAbort = true;
+      this.alreadyAborted = true;
       if (displayErrors) {
-        this.dialogs.openError(text, true);
+        this.dialogs.openError(formatted, true);
       } else {
+        this.input.clearAll();
         this.requestAbort();
       }
       throw new FatalAbort();
     }
     if (displayErrors) {
-      this.dialogs.openError(text, false);
+      this.dialogs.openError(formatted, false);
+    } else {
+      this.input.clearAll();
     }
   }
 

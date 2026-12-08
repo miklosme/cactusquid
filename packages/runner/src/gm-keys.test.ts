@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fixturePack } from "./fixture.ts";
 import { Game } from "./game.ts";
-import { MemoryStorage, NullGfx } from "./ports.ts";
+import { EV, EV_OTHER } from "./pack.ts";
+import { MemoryStorage, NullGfx, NullHost } from "./ports.ts";
+import { NotImplemented } from "./values.ts";
 
 const VK_RIGHT = 39;
 const VK_F5 = 116;
@@ -130,16 +134,197 @@ describe("Game Maker global hotkeys (F5/F6 save-load, F9 screenshot)", () => {
     expect(g.room.all[0]!.x).toBe(60);
     expect(g.room.all[0]!.vars.counter).toBe(12);
 
-    // Press F6: restores exact state captured at F5 (x=30, counter=5) and clears input.
+    // Press F6: GM 6/7 calls DoLoadGame directly at the top of the frame (restoring x=30, counter=5),
+    // and then the current step runs on the loaded room (counter -> 6).
     g.keyDown(VK_F6);
     g.step();
     g.keyUp(VK_F6);
     expect(g.room.all[0]!.x).toBe(30);
-    expect(g.room.all[0]!.vars.counter).toBe(5);
-
-    // Stepping once more must advance normally (F6 keyPress was cleared, so it does not reload again).
-    g.step();
     expect(g.room.all[0]!.vars.counter).toBe(6);
+
+    // Stepping once more advances normally (keyboard_lastkey was cleared to 0, so it does not reload again).
+    g.step();
+    expect(g.room.all[0]!.vars.counter).toBe(7);
+  });
+
+  test("hotkeys inspect keyboard_lastkey (not keysPressed), clear it to 0, and F6 preserves held keys", () => {
+    const pack = fixturePack({
+      objects: {
+        o: {
+          events: {
+            create: `count = 0;`,
+            step: `
+              if (keyboard_check(vk_right)) x += 5;
+              count += 1;
+            `,
+          },
+        },
+      },
+      rooms: { r: { instances: [["o", 10, 0]] } },
+    });
+    pack.settings.f5SaveF6Load = true;
+    pack.settings.gameId = 77;
+
+    const g = new Game(pack, { gfx: new NullGfx(), seed: 1 });
+    g.start();
+
+    // Setting keyboard_lastkey = vk_f5 from GML triggers F5 on the next step (even without keyDown)
+    // and clears keyboard_lastkey to 0.
+    g.keyboardLastKey = VK_F5;
+    g.step();
+    expect(g.files.fileExists("_save77.sav")).toBe(true);
+    expect(g.keyboardLastKey).toBe(0);
+
+    // Move away, then hold Right while pressing F6: unlike deferred game_load (which calls io_clear),
+    // F6 calls DoLoadGame directly and continues the step, so held vk_right moves x from 10 -> 15.
+    g.room.all[0]!.x = 200;
+    g.keyDown(VK_RIGHT);
+    g.keyDown(VK_F6);
+    g.step();
+    g.keyUp(VK_F6);
+    g.keyUp(VK_RIGHT);
+    expect(g.keyboardLastKey).toBe(0);
+    expect(g.room.all[0]!.x).toBe(15);
+    expect(g.room.all[0]!.vars.count).toBe(1);
+  });
+
+  test("Esc hotkey checks keyboard_lastkey and runs Room End / Game End when enabled", () => {
+    const pack = fixturePack({
+      objects: {
+        o: {
+          events: {
+            roomEnd: `global.re = 1;`,
+          },
+        },
+      },
+      rooms: { r: { instances: [["o", 0, 0]] } },
+    });
+    pack.objects[0]!.events.push({
+      type: EV.OTHER,
+      subtype: EV_OTHER.GAME_END,
+      actions: [
+        {
+          libId: 1, id: 603, kind: 7, execType: 2, question: false, not: false, relative: false,
+          appliesTo: -1, function: "", code: "", args: [`global.ge = 1;`], argKinds: [1],
+        },
+      ],
+    });
+    pack.settings.escCloseGame = true;
+
+    const g = new Game(pack, { gfx: new NullGfx(), seed: 1 });
+    g.start();
+    // Trigger via keyboard_lastkey directly (matching GM 6/7 0x53fe47 / 0x4ec8fe).
+    g.keyboardLastKey = 27;
+    g.step();
+    expect(g.keyboardLastKey).toBe(0);
+    expect(g.ended).toBe(true);
+    expect(g.globals.re).toBe(1);
+    expect(g.globals.ge).toBe(1);
+  });
+
+  test("F1 throws NotImplemented only when enabled; all 72 decompiled dumps match binary hotkey settings and disabled keys do nothing", () => {
+    const f1Pack = fixturePack({ objects: { o: {} }, rooms: { r: { instances: [["o", 0, 0]] } } });
+    f1Pack.settings.f1HelpMenu = true;
+    const gF1 = new Game(f1Pack, { gfx: new NullGfx(), seed: 1 });
+    gF1.start();
+    gF1.keyDown(112);
+    expect(() => gF1.step()).toThrow(NotImplemented);
+
+    // Collect all 72 dumps under decompiled/**/dump/game.json and verify settings against runner guards.
+    const root = join(import.meta.dir, "../../..");
+    const decompiledDir = join(root, "decompiled");
+    const dumps: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const full = join(dir, entry.name);
+        if (entry.name === "dump") {
+          dumps.push(join(full, "game.json"));
+        } else {
+          walk(full);
+        }
+      }
+    };
+    walk(decompiledDir);
+    expect(dumps.length).toBe(72);
+
+    const counts = { f1: 0, esc: 0, f4: 0, f5f6: 0, f9: 0, gm6: 0, gm7: 0 };
+    for (const jsonPath of dumps) {
+      const rawJson = JSON.parse(readFileSync(jsonPath, "latin1"));
+      const raw: number[] = rawJson.settings?.raw_ints ?? [];
+      const ver = raw[0] ?? 0;
+      const isGm7 = ver >= 702;
+      if (isGm7) counts.gm7++;
+      else counts.gm6++;
+
+      const f4 = Boolean(raw[15]);
+      const f1 = Boolean(raw[16]);
+      const esc = Boolean(raw[17]);
+      const f5f6 = Boolean(raw[18]);
+      const f9 = isGm7 && Boolean(raw[19]);
+      if (f1) counts.f1++;
+      if (esc) counts.esc++;
+      if (f4) counts.f4++;
+      if (f5f6) counts.f5f6++;
+      if (f9) counts.f9++;
+
+      // Build a minimal runner pack carrying this dump's exact settings and verify disabled keys do nothing.
+      const pack = fixturePack({ objects: { o: {} }, rooms: { r: { width: 16, height: 12, instances: [["o", 0, 0]] } } });
+      pack.gmVersion = rawJson.gm_version ?? "7.0";
+      pack.settings = {
+        startFullscreen: Boolean(raw[1]),
+        interpolate: Boolean(raw[2]),
+        showCursor: Boolean(raw[4]),
+        f4FullscreenToggle: f4,
+        f1HelpMenu: f1,
+        escCloseGame: esc,
+        f5SaveF6Load: f5f6,
+        f9Screenshot: f9,
+        gameId: rawJson.game_id ?? 0,
+        raw,
+      };
+      const gfx = new RecordingFramebufferGfx(16, 12);
+      const host = new NullHost();
+      const g = new Game(pack, { gfx, host, seed: 1 });
+      g.start();
+
+      // F1 disabled in all 72 dumps -> pressing F1 must do nothing.
+      g.keyDown(112);
+      g.step();
+      g.keyUp(112);
+      expect(g.ended).toBe(false);
+
+      if (!f4) {
+        const fsBefore = g.window.fullscreen;
+        g.keyDown(115);
+        g.step();
+        g.keyUp(115);
+        expect(g.window.fullscreen).toBe(fsBefore);
+      }
+      if (!f5f6) {
+        g.keyDown(VK_F5);
+        g.step();
+        g.keyUp(VK_F5);
+        expect(g.files.fileExists(`_save${pack.settings.gameId}.sav`)).toBe(false);
+        g.keyDown(VK_F6);
+        g.step();
+        g.keyUp(VK_F6);
+      }
+      if (!f9) {
+        g.keyDown(VK_F9);
+        g.step();
+        g.keyUp(VK_F9);
+        expect(gfx.readCalls.length).toBe(0);
+        expect(g.files.fileExists("screenshot100.bmp")).toBe(false);
+      }
+      if (!esc) {
+        g.keyDown(27);
+        g.step();
+        g.keyUp(27);
+        expect(g.ended).toBe(false);
+      }
+    }
+    expect(counts).toEqual({ f1: 0, esc: 27, f4: 1, f5f6: 2, f9: 12, gm6: 12, gm7: 60 });
   });
 
   test("F5/F6 do nothing when f5SaveF6Load is disabled", () => {

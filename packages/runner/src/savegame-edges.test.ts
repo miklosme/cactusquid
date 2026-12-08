@@ -211,11 +211,11 @@ describe("savegame edge cases (dynamic objects, non-finite numbers, __proto__, a
     g.files.writeBytes("bad_global.sav", new TextEncoder().encode(JSON.stringify(badGlobal)));
     expect(() => loadGame(g, "bad_global.sav")).toThrow(GmlError);
 
-    // Case 2: valid header/room/globals, but missing draw section.
-    const badDraw = structuredClone(savedJson);
-    badDraw.draw = null;
-    g.files.writeBytes("bad_draw.sav", new TextEncoder().encode(JSON.stringify(badDraw)));
-    expect(() => loadGame(g, "bad_draw.sav")).toThrow(GmlError);
+    // Case 2: valid header/room/globals, but malformed cursorSprite.
+    const badCursor = structuredClone(savedJson);
+    badCursor.cursorSprite = "not_an_int";
+    g.files.writeBytes("bad_cursor.sav", new TextEncoder().encode(JSON.stringify(badCursor)));
+    expect(() => loadGame(g, "bad_cursor.sav")).toThrow(GmlError);
 
     // Case 3: valid header, but room references nonexistent object id.
     const badObj = structuredClone(savedJson);

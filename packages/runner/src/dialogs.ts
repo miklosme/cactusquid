@@ -44,6 +44,8 @@ const COL_TITLE = 0x800000; // navy blue
 const COL_TITLE_ERR = 0x000080; // maroon for GM error dialog
 const COL_WHITE = 0xffffff;
 const ERROR_FONT_SPEC: FontSpec = { name: "Arial", size: 10, color: COL_BLACK, style: 0 };
+const ERROR_MEMO_FONT_SPEC: FontSpec = { name: "Courier New", size: 9, color: COL_BLACK, style: 0 };
+const GM7_ERROR_BAR = "___________________________________________\n";
 
 /**
  * Modal message/error dialog state (`show_message`, `show_error`, runtime `GmlError`, `message_*`).
@@ -78,8 +80,20 @@ export class Dialogs {
   private cachedTextFont: CachedDialogFont | null = null;
   private cachedButtonFont: CachedDialogFont | null = null;
   private cachedErrorFont: CachedDialogFont | null = null;
+  private cachedErrorMemoFont: CachedDialogFont | null = null;
 
   constructor(private readonly g: Game) {}
+
+  private isGm6(): boolean {
+    const v = this.g.pack.gmVersion;
+    const rawVer = this.g.pack.settings.raw[0];
+    if (rawVer !== undefined && rawVer > 0) return rawVer < 702;
+    return v.startsWith("6");
+  }
+
+  private errorDisplayText(dialog: ModalDialog): string {
+    return this.isGm6() ? dialog.text : `${GM7_ERROR_BAR}${dialog.text}`;
+  }
 
   get active(): ModalDialog | null {
     return this.queue[0] ?? null;
@@ -89,10 +103,9 @@ export class Dialogs {
     return this.queue.length > 0;
   }
 
-  /** Primary/default button rect (`OK`, `Ignore`, or `Abort` when fatal). */
+  /** Primary/default button rect (`OK` for messages, `Abort` for errors). */
   get buttonRect(): DialogRect {
-    const primary = this.buttons.find((b) => b.action !== "abort") ?? this.buttons[0];
-    return primary?.rect ?? { x: 0, y: 0, w: 0, h: 0 };
+    return this.buttons[0]?.rect ?? { x: 0, y: 0, w: 0, h: 0 };
   }
 
   get buttonHovered(): boolean {
@@ -120,7 +133,8 @@ export class Dialogs {
     this.queue.push({
       kind: "error",
       text,
-      caption: "Error",
+      // GM 7.0 TErrorForm DFM Caption = 'Error Messages'; GM 6.x MessageDlg(mtError) = 'Error'.
+      caption: this.isGm6() ? "Error" : "Error Messages",
       abort,
     });
     if (!wasOpen) this.onOpen();
@@ -158,10 +172,24 @@ export class Dialogs {
   }
 
   onKeyDown(vk: number): void {
-    // Enter, Space, or Escape activates the default button (OK / Ignore, or Abort when fatal).
-    if (vk === 13 || vk === 32 || vk === 27) {
-      const dialog = this.active;
-      if (dialog) this.dismiss(dialog.abort);
+    const dialog = this.active;
+    if (!dialog) return;
+    if (dialog.kind === "message") {
+      if (vk === 13 || vk === 32 || vk === 27) this.dismiss(false);
+      return;
+    }
+    // Error dialog:
+    // - Enter activates the default button: Abort (GM 7.0 TErrorForm AbortBtn.Default=True, 0x541361;
+    //   GM 6.x MessageDlg first/focused button mbAbort, 0x4edaa7).
+    // - Escape / close: GM 7.0 returns mrCancel <> mrIgnore -> Abort (0x541361);
+    //   GM 6.x returns mrCancel <> mrAbort -> Ignore when non-fatal (0x4edaa7).
+    // - Space: activates Abort when fatal.
+    if (vk === 13) {
+      this.dismiss(true);
+    } else if (vk === 27) {
+      this.dismiss(this.isGm6() ? dialog.abort : true);
+    } else if (vk === 32 && dialog.abort) {
+      this.dismiss(true);
     }
   }
 
@@ -204,19 +232,26 @@ export class Dialogs {
     return -1;
   }
 
-  private resolveDialogFont(spec: FontSpec, slot: "text" | "button" | "error"): PackFont {
+  private resolveDialogFont(spec: FontSpec, slot: "text" | "button" | "error" | "errorMemo"): PackFont {
     const bold = (spec.style & 1) !== 0;
     const italic = (spec.style & 2) !== 0;
     const key = `${spec.name}|${spec.size}|${bold ? 1 : 0}|${italic ? 1 : 0}`;
     const existing =
-      slot === "text" ? this.cachedTextFont : slot === "button" ? this.cachedButtonFont : this.cachedErrorFont;
+      slot === "text"
+        ? this.cachedTextFont
+        : slot === "button"
+          ? this.cachedButtonFont
+          : slot === "error"
+            ? this.cachedErrorFont
+            : this.cachedErrorMemoFont;
     if (existing && existing.key === key) return existing.font;
     if (existing && existing.imageId !== null) this.g.gfx.imageFree(existing.imageId);
     const entry = this.g.fonts.createDynamic(`__msg_${slot}`, spec.name, spec.size, bold, italic, 32, 255);
     const cached: CachedDialogFont = { key, font: entry.font, imageId: entry.imageId };
     if (slot === "text") this.cachedTextFont = cached;
     else if (slot === "button") this.cachedButtonFont = cached;
-    else this.cachedErrorFont = cached;
+    else if (slot === "error") this.cachedErrorFont = cached;
+    else this.cachedErrorMemoFont = cached;
     return cached.font;
   }
 
@@ -234,13 +269,14 @@ export class Dialogs {
     const isErr = dialog?.kind === "error";
 
     if (isErr && dialog) {
-      const errFont = this.resolveDialogFont(ERROR_FONT_SPEC, "error");
+      const btnFont = this.resolveDialogFont(ERROR_FONT_SPEC, "error");
+      const textFont = this.isGm6() ? btnFont : this.resolveDialogFont(ERROR_MEMO_FONT_SPEC, "errorMemo");
       const titleH = 22;
       const btnW = 75;
       const btnH = 24;
       const btnGap = 12;
       const maxAutoW = Math.max(220, Math.min(winW - 24, 480));
-      const measured = this.g.draw.measureWithFont(errFont, dialog.text, -1, maxAutoW - 36);
+      const measured = this.g.draw.measureWithFont(textFont, this.errorDisplayText(dialog), -1, maxAutoW - 36);
       const minW = dialog.abort ? 240 : 260;
       const boxW = Math.max(minW, Math.min(maxAutoW, measured.width + 40));
       const panelH = Math.max(48, Math.min(winH - titleH - btnH - 44, measured.height + 16));
@@ -264,7 +300,7 @@ export class Dialogs {
         rect: { x: startX + idx * (btnW + btnGap), y: btnY, w: btnW, h: btnH },
       }));
       this.boxRect = { x: bx, y: by, w: boxW, h: boxH };
-      return { winW, winH, titleH, textFont: errFont, btnFont: errFont, wrapW: Math.max(32, panelRect.w - 14), panelRect };
+      return { winW, winH, titleH, textFont, btnFont, wrapW: Math.max(32, panelRect.w - 14), panelRect };
     }
 
     const textFont = this.resolveDialogFont(this.textFont, "text");
@@ -356,7 +392,7 @@ export class Dialogs {
       draw.alpha = a;
       draw.halign = 0;
       draw.valign = 0;
-      draw.drawTextWithFont(textFont, panelRect.x + 7, panelRect.y + 6, dialog.text, -1, wrapW);
+      draw.drawTextWithFont(textFont, panelRect.x + 7, panelRect.y + 6, this.errorDisplayText(dialog), -1, wrapW);
     } else {
       // Message text centered in the area above the button.
       const btnY = this.buttons[0]?.rect.y ?? by + boxH - 34;

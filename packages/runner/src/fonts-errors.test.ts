@@ -267,7 +267,7 @@ describe("Game Maker 6/7 error box, error_occurred / error_last, and error scope
     expect(ended).toBe(1);
   });
 
-  test("abortOnError=true shows FATAL ERROR with only Abort button; displayErrors=false ends silently", () => {
+  test("abortOnError=true shows only Abort button (ERROR in for runtime GML errors, FATAL ERROR in for show_error(true)); displayErrors=false ends silently", () => {
     const pack = fixturePack({
       objects: { o: { events: { create: `global.x = 1 / 0` } } },
       rooms: { r: { width: 640, height: 480, instances: [["o", 0, 0]] } },
@@ -277,10 +277,25 @@ describe("Game Maker 6/7 error box, error_occurred / error_last, and error scope
     const g1 = new Game(pack, { gfx: new SpyGfx(), seed: 1, errorDialog: true });
     g1.start();
     expect(g1.dialogs.isOpen).toBe(true);
-    expect(g1.dialogs.active?.text).toContain("FATAL ERROR in");
+    // GM 6/7 runtime GML errors pass abort=false to ShowFormattedError (0x52cb56), then escalate abort in ShowError (0x541405).
+    expect(g1.dialogs.active?.text).toContain("ERROR in");
+    expect(g1.dialogs.active?.text).not.toContain("FATAL ERROR in");
     expect(g1.dialogs.buttons.map((b) => b.label)).toEqual(["Abort"]);
     g1.keyDown(13);
     expect(g1.ended).toBe(true);
+
+    // show_error(..., true) formats with FATAL ERROR in (0x564534 -> 0x541570).
+    const fatalPack = fixturePack({
+      objects: { o: { events: { create: `show_error("boom", true)` } } },
+      rooms: { r: { width: 640, height: 480, instances: [["o", 0, 0]] } },
+    });
+    const gf = new Game(fatalPack, { gfx: new SpyGfx(), seed: 1, errorDialog: true });
+    gf.start();
+    expect(gf.dialogs.isOpen).toBe(true);
+    expect(gf.dialogs.active?.text).toContain("FATAL ERROR in");
+    expect(gf.dialogs.buttons.map((b) => b.label)).toEqual(["Abort"]);
+    gf.keyDown(13);
+    expect(gf.ended).toBe(true);
 
     // displayErrors=false + abortOnError=true ends without opening a dialog.
     pack.settings.displayErrors = false;
