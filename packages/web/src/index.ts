@@ -264,7 +264,7 @@ export async function boot(options: BootOptions): Promise<RunningGame> {
       musicBaseUrl: base,
       libopenmptUrl: options.libopenmptUrl,
       soundfontUrl: options.soundfontUrl,
-      storageKey: `${baseStorageKey}:${launch.pack}`,
+      storageKey: BrowserStorage.childKey(baseStorageKey, launch.pack),
       onEnd: resume,
       onError: (error) => onChildError(error, true),
     }).then(
