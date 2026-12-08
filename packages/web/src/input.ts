@@ -166,6 +166,19 @@ export function listenPointer(
     held.clear();
   };
   const move = (e: PointerEvent) => {
+    // A button pressed or released while another is held arrives as a `pointermove` naming the
+    // changed button (Pointer Events "chorded button interactions"), not as pointerdown/pointerup.
+    const mb = e.button >= 0 ? gmMouseButton(e.button) : 0;
+    if (mb) {
+      const isDown = (e.buttons & [1, 4, 2][e.button]!) !== 0;
+      if (isDown && !held.has(mb)) {
+        held.add(mb);
+        sink.mouseDown(mb);
+      } else if (!isDown && held.has(mb)) {
+        held.delete(mb);
+        sink.mouseUp(mb);
+      }
+    }
     if (document.pointerLockElement === canvas) {
       const l = layout();
       const scale = l && l.scale > 0 ? l.scale : 1;

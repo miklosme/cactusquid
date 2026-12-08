@@ -478,7 +478,7 @@ export class Game {
       this.input.keyboardLastKey = 0;
       // GM 6.x (0x4ec9da) and 7.0 (0x53ff26) call DoLoadGame directly without io_clear and continue the step.
       try {
-        loadGame(this, `_save${settings.gameId ?? 0}.sav`);
+        loadGame(this, `_save${settings.gameId ?? 0}.sav`, false);
       } catch (e) {
         this.handleGmlError(e, "F6 quick load");
       }
@@ -569,15 +569,6 @@ export class Game {
       this.drawModalOverlay();
     }
     this.input.endStep();
-  }
-
-  private applySpeeds(i: Instance): boolean {
-    if (i.hspeed !== 0 || i.vspeed !== 0) {
-      i.x += i.hspeed;
-      i.y += i.vspeed;
-      i.bboxStale = true;
-    }
-    return this.paths.advance(i);
   }
 
   /** Carries out a pending room change, restart or end; a room's own events may ask for another. */
