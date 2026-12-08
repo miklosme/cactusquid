@@ -102,10 +102,71 @@
         background: #003300;
       }
       #title {
-        flex: 1;
+        min-width: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      #fullscreen {
+        margin-left: auto;
+      }
+      /* The controls card: a "controls" label after the title that shows the game's keys on hover or focus. */
+      #controls {
+        position: relative;
+        flex: none;
+      }
+      #controls > button {
+        color: #889988;
+        cursor: help;
+      }
+      #controls:hover > button,
+      #controls:focus-within > button {
+        color: orange;
+      }
+      #controls-card {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        left: -0.9rem;
+        z-index: 1;
+        width: max-content;
+        max-width: min(22rem, calc(100vw - 2rem));
+        padding: 0.6rem 0.9rem;
+        background: #000;
+        border: 1px solid #335533;
+        color: #889988;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.15s ease, visibility 0.15s;
+      }
+      #controls:hover #controls-card,
+      #controls:focus-within #controls-card {
+        opacity: 1;
+        visibility: visible;
+      }
+      #controls-card table {
+        border-collapse: collapse;
+      }
+      #controls-card td {
+        padding: 0.15rem 0;
+        vertical-align: baseline;
+      }
+      #controls-card td:first-child {
+        padding-right: 1rem;
+        white-space: nowrap;
+        text-align: right;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 1.4em;
+        padding: 0 0.35em;
+        margin-left: 0.2em;
+        font: inherit;
+        color: white;
+        text-align: center;
+        border: 1px solid #557755;
+        border-bottom-width: 2px;
+        border-radius: 3px;
+        background: #002200;
       }
       button {
         font: inherit;
@@ -149,6 +210,10 @@
       <header>
         <a href="./">← all games</a>
         <span id="title"></span>
+        <span id="controls" hidden>
+          <button type="button" aria-describedby="controls-card">controls</button>
+          <span id="controls-card" role="tooltip"><table><tbody></tbody></table></span>
+        </span>
         <button id="fullscreen" type="button">fullscreen</button>
       </header>
       <div id="stage"></div>

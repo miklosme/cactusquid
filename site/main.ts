@@ -1,4 +1,5 @@
 import catalogue from "../games.json";
+import { controls } from "./controls.ts";
 import { ported } from "./games.ts";
 
 const playableByFolder = new Map(ported.map((g) => [g.folder, g]));
@@ -7,6 +8,29 @@ const list = document.querySelector<HTMLElement>("#list")!;
 const player = document.querySelector<HTMLElement>("#player")!;
 const stage = document.querySelector<HTMLElement>("#stage")!;
 const title = document.querySelector<HTMLElement>("#title")!;
+const controlsTrigger = document.querySelector<HTMLElement>("#controls")!;
+const controlsRows = document.querySelector<HTMLElement>("#controls-card tbody")!;
+
+/** Fills the header's controls card for a game, or hides it when the game has no controls listed. */
+function showControls(folder: string): void {
+  const rows = controls[folder] ?? [];
+  controlsTrigger.hidden = rows.length === 0;
+  controlsRows.replaceChildren(
+    ...rows.map(({ keys, action }) => {
+      const row = document.createElement("tr");
+      const keyCell = document.createElement("td");
+      for (const key of keys) {
+        const kbd = document.createElement("kbd");
+        kbd.textContent = key;
+        keyCell.append(kbd);
+      }
+      const actionCell = document.createElement("td");
+      actionCell.textContent = action;
+      row.append(keyCell, actionCell);
+      return row;
+    }),
+  );
+}
 
 // The list keeps the order of games.json, which is chronological. Each game is a thumbnail that shows
 // its title and credits on hover, as on cactusquid.rf.gd.
@@ -81,6 +105,7 @@ async function route(): Promise<void> {
   if (!game) return;
 
   title.textContent = game.name;
+  showControls(game.folder);
   // Each visit gets a fresh canvas: a stopped game gives up its WebGL context for good.
   const canvas = document.createElement("canvas");
   stage.append(canvas);
@@ -108,6 +133,8 @@ async function route(): Promise<void> {
   }
 }
 
+// A click must not focus the trigger: focus would keep the card open over the game after the pointer leaves.
+controlsTrigger.querySelector("button")!.addEventListener("mousedown", (event) => event.preventDefault());
 document.querySelector("#fullscreen")!.addEventListener("click", () => void stage.requestFullscreen());
 window.addEventListener("popstate", () => void route());
 // Links inside the site change the address without reloading the page.
