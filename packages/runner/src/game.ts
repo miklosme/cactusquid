@@ -786,12 +786,20 @@ export class Game {
     for (let o = inst.object; o >= 0; o = this.objects[o]?.parent ?? -1) push(room.byFamily, o, inst);
   }
 
-  /** Drops the instances that fail the test from every list of a room, keeping the lists' order. */
+  /**
+   * Drops the instances that fail the test from `room.all` and rebuilds `byObject`/`byFamily` in
+   * `room.all` order, matching GM 6/7 `TRoom.RemoveDeleted` (GM 7.0 0x4b05c0 -> 0x4aece4/0x4aee7c,
+   * GM 6.x 0x4a5118 -> 0x4a383c/0x4a39d4). Guards `byId` deletion so a live replacement from
+   * `instance_change` with the same `id` is not removed.
+   */
   private prune(room: RoomState, keep: (i: Instance) => boolean): void {
-    for (const i of room.all) if (!keep(i)) room.byId.delete(i.id);
+    for (const i of room.all) if (!keep(i) && room.byId.get(i.id) === i) room.byId.delete(i.id);
     room.all = room.all.filter(keep);
-    for (const map of [room.byObject, room.byFamily]) {
-      for (const [object, list] of map) map.set(object, list.filter(keep));
+    room.byObject.clear();
+    room.byFamily.clear();
+    for (const inst of room.all) {
+      push(room.byObject, inst.object, inst);
+      for (let o = inst.object; o >= 0; o = this.objects[o]?.parent ?? -1) push(room.byFamily, o, inst);
     }
   }
 
@@ -812,9 +820,12 @@ export class Game {
     return inst;
   }
 
-  /** `instance_destroy`: runs the Destroy event, then marks the instance gone. */
+  /**
+   * `instance_destroy` (GM 7.0 0x4d86c0, GM 6.x 0x4ccfe8): runs the Destroy event unconditionally
+   * (even if already marked destroyed earlier in the same step, e.g. by a reciprocal collision),
+   * then marks the instance gone without splicing it from active lists until step-end compaction.
+   */
   destroyInstance(inst: Instance): void {
-    if (!inst.exists) return;
     this.runEvent(inst, EV.DESTROY, 0);
     inst.exists = false;
     this.anyDeleted = true;
@@ -1292,21 +1303,20 @@ export class Game {
   /**
    * Game Maker 6.x / 7.0 HandleCollisions (GM 6.x 0x4e9164, GM 7.0 0x53c22c):
    * Outer loop over `collisionPairs` `(obj1, obj2)` in ascending `(obj1, obj2)` order; middle loop
-   * over active instances of exact `obj1` in insertion order; inner loop over active instances of
-   * exact `obj2` in insertion order. Runs both sides' collision events together for each overlap,
-   * with solid rollback/re-check and destroyed-source short-circuit.
+   * captures `ExactCount(obj1)` once per pair and fetches `ExactGet(obj1, i)` each iteration; inner
+   * loop captures `ExactCount(obj2)` once per live `inst1` and fetches `ExactGet(obj2, j)` each
+   * iteration. Runs both sides' collision events together for each overlap, then on solid retry
+   * advances paths (`AdaptPath` 0x4ada80) before adding `hspeed`/`vspeed` and re-checks overlap.
    */
   private runCollisions(): void {
     for (const [obj1, obj2] of this.collisionPairs) {
-      const list1 = this.room.byObject.get(obj1);
-      if (!list1) continue;
-      for (let i = 0, n = list1.length; i < n; i++) {
-        const inst1 = list1[i];
+      const n = this.room.byObject.get(obj1)?.length ?? 0;
+      for (let i = 0; i < n; i++) {
+        const inst1 = this.room.byObject.get(obj1)?.[i];
         if (!inst1 || !inst1.isActive()) continue;
-        const list2 = this.room.byObject.get(obj2);
-        if (!list2) continue;
-        for (let j = 0, m = list2.length; j < m; j++) {
-          const inst2 = list2[j];
+        const m = this.room.byObject.get(obj2)?.length ?? 0;
+        for (let j = 0; j < m; j++) {
+          const inst2 = this.room.byObject.get(obj2)?.[j];
           if (!inst2 || !inst2.isActive() || !this.overlaps(inst1, inst2)) continue;
           if (inst1.solid || inst2.solid) {
             for (const k of [inst1, inst2]) {
@@ -1319,8 +1329,15 @@ export class Game {
           this.runEvent(inst1, EV.COLLISION, inst2.object, inst2);
           this.runEvent(inst2, EV.COLLISION, inst1.object, inst1);
           if (inst1.solid || inst2.solid) {
-            this.applySpeeds(inst1);
-            this.applySpeeds(inst2);
+            this.paths.advance(inst1);
+            this.paths.advance(inst2);
+            for (const k of [inst1, inst2]) {
+              if (k.hspeed !== 0 || k.vspeed !== 0) {
+                k.x += k.hspeed;
+                k.y += k.vspeed;
+                k.bboxStale = true;
+              }
+            }
             if (inst1.isActive() && inst2.isActive() && this.overlaps(inst1, inst2)) {
               for (const k of [inst1, inst2]) {
                 k.x = k.xprevious;
@@ -1666,9 +1683,8 @@ export class Game {
     if (found) this.execEvent(found.ev, found.owner, inst, other);
   }
 
-  copyInstance(src: Instance, perf: boolean): Instance {
-    const def = this.objects[src.object] ?? DUMMY_OBJECT;
-    const copy = new Instance(this.nextId++, src.object, def, src.x, src.y);
+  private cloneInstance(src: Instance, id: number, object: number, def: PackObject): Instance {
+    const copy = new Instance(id, object, def, src.x, src.y);
     copy.xprevious = src.xprevious;
     copy.yprevious = src.yprevious;
     copy.xstart = src.xstart;
@@ -1694,42 +1710,60 @@ export class Game {
     copy.visible = src.visible;
     copy.persistent = src.persistent;
     copy.alarm = [...src.alarm];
+    copy.path_index = src.path_index;
+    copy.path_position = src.path_position;
+    copy.path_positionprevious = src.path_positionprevious;
+    copy.path_speed = src.path_speed;
+    copy.path_scale = src.path_scale;
+    copy.path_orientation = src.path_orientation;
+    copy.path_endaction = src.path_endaction;
+    copy.path_xstart = src.path_xstart;
+    copy.path_ystart = src.path_ystart;
+    copy.timeline_index = src.timeline_index;
+    copy.timeline_position = src.timeline_position;
+    copy.timeline_speed = src.timeline_speed;
+    copy.exists = src.exists;
+    copy.active = src.active;
     for (const [k, v] of Object.entries(src.vars)) copy.vars[k] = typeof v === "object" ? [...v] : v;
+    return copy;
+  }
+
+  copyInstance(src: Instance, perf: boolean): Instance {
+    const def = this.objects[src.object] ?? DUMMY_OBJECT;
+    const copy = this.cloneInstance(src, this.nextId++, src.object, def);
     this.insert(copy);
     if (perf) this.runEvent(copy, EV.CREATE, 0);
     return copy;
   }
 
+  /**
+   * `instance_change` (GM 7.0 0x4d86dc, GM 6.x 0x4cd004):
+   * Runs Destroy on the old instance (if `perf`), clones it into a new `Instance` with the same
+   * `id` (still advancing `nextId` as `TRoom.AddInstance` does) and the new object's defaults,
+   * appends the replacement to `room.all`/`byObject`/`byFamily`, marks the old instance destroyed
+   * in place without splicing it out of active lists, and runs Create on the replacement (if `perf`).
+   */
   changeInstance(inst: Instance, object: number, perf: boolean): void {
     const def = this.objects[object];
     if (!def) throw new GmlError(`Changing instance to non-existing object: ${object}`);
     if (perf) this.runEvent(inst, EV.DESTROY, 0);
-    const oldObj = inst.object;
-    const oldList = this.room.byObject.get(oldObj);
-    if (oldList) {
-      const i = oldList.indexOf(inst);
-      if (i >= 0) oldList.splice(i, 1);
-    }
-    for (let o = oldObj; o >= 0; o = this.objects[o]?.parent ?? -1) {
-      const fl = this.room.byFamily.get(o);
-      if (fl) {
-        const i = fl.indexOf(inst);
-        if (i >= 0) fl.splice(i, 1);
-      }
-    }
-    inst.object = object;
-    inst.sprite_index = def.sprite;
-    inst.mask_index = def.mask;
-    inst.depth = def.depth;
-    inst.solid = def.solid;
-    inst.visible = def.visible;
-    inst.persistent = def.persistent;
-    inst.bboxStale = true;
-    const frames = this.sprites.get(inst.sprite_index)?.frames.length ?? 0;
-    if (frames <= Math.floor(inst.image_index)) inst.image_index = 0;
-    push(this.room.byObject, object, inst);
-    for (let o = object; o >= 0; o = this.objects[o]?.parent ?? -1) push(this.room.byFamily, o, inst);
-    if (perf) this.runEvent(inst, EV.CREATE, 0);
+    // TRoom.AddInstance increments nextId before TInstance.Assign copies old inst.id over it.
+    this.nextId++;
+    const next = this.cloneInstance(inst, inst.id, object, def);
+    next.object = object;
+    next.sprite_index = def.sprite;
+    next.mask_index = def.mask;
+    next.depth = def.depth;
+    next.solid = def.solid;
+    next.visible = def.visible;
+    next.persistent = def.persistent;
+    next.bboxStale = true;
+    const frames = this.sprites.get(next.sprite_index)?.frames.length ?? 0;
+    if (frames <= Math.floor(next.image_index)) next.image_index = 0;
+    this.insert(next);
+    inst.exists = false;
+    this.anyDeleted = true;
+    if (perf) this.runEvent(next, EV.CREATE, 0);
   }
 }
 
