@@ -1,8 +1,44 @@
-# cactusquid
+<p align="center">
+  <img src="site/art/header.png" alt="cactus // Jonatan Söderström" width="401" />
+</p>
 
-Preserving the games of Jonatan "cactus" Söderström by porting them to the web.
+<p align="center">
+  <strong>Preserving the games of Jonatan "cactus" Söderström by porting them to the web.</strong><br />
+  38 of 39 games from the cactusquid archive playable in the browser.
+</p>
 
-The games are not rewritten. A shared TypeScript runtime reimplements the Game Maker 6/7 runner and interprets each game's original GML, decompiled from the archived executables, drawing with WebGL2 on a canvas. Each game is its own small app in `apps/`; all of them build into one static site.
+<p align="center">
+  <img src="site/public/thumbs/arcade1.png" width="156" alt="Cactus Arcade" title="Cactus Arcade" />
+  <img src="site/public/thumbs/arcade2.png" width="156" alt="Cactus Arcade II" title="Cactus Arcade II" />
+  <img src="site/public/thumbs/norrland.png" width="156" alt="Norrland" title="Norrland" />
+  <img src="site/public/thumbs/fwa.png" width="156" alt="Keyboard Drumset Fucking Werewolf" title="Keyboard Drumset Fucking Werewolf" />
+  <img src="site/public/thumbs/medicals.png" width="156" alt="Mondo Medicals" title="Mondo Medicals" /><br />
+  <img src="site/public/thumbs/mondoagency.png" width="156" alt="Mondo Agency" title="Mondo Agency" />
+  <img src="site/public/thumbs/cleanasia.png" width="156" alt="Clean Asia!" title="Clean Asia!" />
+  <img src="site/public/thumbs/akuchizoku.png" width="156" alt="Akuchizoku" title="Akuchizoku" />
+  <img src="site/public/thumbs/adnauseam2.png" width="156" alt="Ad Nauseam 2" title="Ad Nauseam 2" />
+  <img src="site/public/thumbs/pingpong.png" width="156" alt="Ping Pong" title="Ping Pong" /><br />
+  <img src="site/public/thumbs/protoganda.png" width="156" alt="Protoganda: Strings" title="Protoganda: Strings" />
+  <img src="site/public/thumbs/shotgunninja.png" width="156" alt="Shotgun Ninja" title="Shotgun Ninja" />
+  <img src="site/public/thumbs/psychosomnium.png" width="156" alt="Psychosomnium" title="Psychosomnium" />
+  <img src="site/public/thumbs/illegalcommunication.png" width="156" alt="Illegal Communication" title="Illegal Communication" />
+  <img src="site/public/thumbs/infinity.png" width="156" alt="This is Infinity" title="This is Infinity" /><br />
+  <img src="site/public/thumbs/xoldiers.png" width="156" alt="xOLDIERS" title="xOLDIERS" />
+  <img src="site/public/thumbs/seizuredome.png" width="156" alt="Seizuredome" title="Seizuredome" />
+  <img src="site/public/thumbs/twa.png" width="156" alt="Ted's Wet Adventure" title="Ted's Wet Adventure" />
+  <img src="site/public/thumbs/gcttc.png" width="156" alt="God Came to the Cave" title="God Came to the Cave" />
+  <img src="site/public/thumbs/hotthrottle.png" width="156" alt="Hot Throttle" title="Hot Throttle" />
+</p>
+
+## How it works
+
+The games are not rewritten. Each port runs from the original decompiled code and assets, preserving the original resolution, timing, physics, audio, and quirks.
+
+- **Game Maker 6/7 (37 titles, including both _Cactus Arcade_ bundles):** A shared TypeScript runtime reimplements the Game Maker 6/7 runner and interprets each game's original GML, rendering 2D, 3D, surfaces, and blend modes with WebGL2 and playing sound effects, tracker modules (`.xm`/`.mod`/`.it` via libopenmpt), MIDI, and DirectSound effects through Web Audio.
+- **Flash / Flixel 2.11 (_Hot Throttle_):** Mechanically translated from decompiled ActionScript 3 and run on `@cactusquid/flixel`, a headless TypeScript implementation of the `flash.*` APIs and software `BitmapData` blitter with a Canvas 2D browser host.
+- **Not ported:** _Dungeon_ (Clickteam Fusion).
+
+Each game is its own small app in `apps/`; all 38 build into one static site reproducing the original `cactusquid.rf.gd` index, or individually as standalone pages.
 
 ## Running it
 
@@ -10,17 +46,22 @@ Needs [Bun](https://bun.sh).
 
 ```sh
 bun install
-bun run dev                              # the site at http://localhost:3000, rebuilt on change
-bun test                                 # runs the games headlessly
-bun run build                            # the static site, in dist/
-bun run build:app ted-s-wet-adventure    # one game as a standalone page, in out/
-bun run audit                            # what each game still needs from the runtime
+bun run dev                              # serve the site at http://localhost:3000, rebuilt on change
+bun test                                 # run unit tests and headless gameplay tests
+bun run typecheck                        # typecheck all workspaces
+bun run build                            # build the static site into dist/
+bun run build:app ted-s-wet-adventure    # build one game as a standalone page into out/
+bun run status                           # per-game port and verification status
+bun run audit                            # inspect GML built-in coverage across games
 ```
 
 ## Layout
 
-- `games.json`, `games.zip`: the game list and the original downloads.
-- `decompiled/`: the GML, sprites, sounds and rooms that the ports run from.
-- `packages/`: the shared runtime: GML parser, runner, asset packer, browser host.
-- `apps/`: one app per ported game.
-- `site/`: the page that lists and plays them.
+| Path                      | Contents                                                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `games.json`, `games.zip` | Canonical chronological game list and archived original downloads (Git LFS).                                                                                                 |
+| `decompiled/`             | Decompiled GML and resources for Game Maker 6/7 games, plus ActionScript 3 and assets for _Hot Throttle_.                                                                    |
+| `packages/`               | Shared runtimes: `gml` (parser), `runner` (headless GM 6/7 interpreter), `pack` (asset packer), `web` (WebGL2 & Web Audio host), and `flixel` (Flash / Flixel 2.11 runtime). |
+| `apps/`                   | 38 game apps, one per ported title, each with headless gameplay tests.                                                                                                       |
+| `site/`                   | Static site that lists and plays all ported games.                                                                                                                           |
+| `scripts/`                | Build, dev server, decompilation, AS3 translation, and verification tooling.                                                                                                 |
