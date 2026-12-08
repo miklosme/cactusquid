@@ -236,8 +236,15 @@ export class PlaybackQueue<Ops, Snap> {
 
 /** Maximum elapsed time (ms) caught up in game steps on a single tick, matching `Game.advance`. */
 const MAX_CATCH_UP_MS = 250;
-/** Fraction of a room step within which a frame delta snaps to one step, matching `Game.advance`. */
+/** Fraction of a room step within which a display frame matches the room's rate (1:1 lockstep). */
 const STEP_SNAP = 0.05;
+/**
+ * Maximum fraction of a step that a 1:1 display tick may carry as overdue debt (`stepCountdownMs < 0`)
+ * instead of starting a late partial step near the end of the display frame. Strictly < 1 so
+ * `|steps - elapsed * roomSpeed| <= 1` holds unconditionally; 0.75 keeps a 5-refresh un-slept burst
+ * (12.5 ms at 60 Hz) completing inside its display frame.
+ */
+const DEFER_STEP_FRACTION = 0.75;
 /** Rounding guard (ms) so floating-point frame deltas landing on a step boundary stay at the end of the finished step. */
 const STEP_EPS_MS = 1e-6;
 
@@ -267,82 +274,174 @@ export interface FrameLoopHooks {
  *
  * Within each display interval `[0, dtMs]`, recorded `sleep` waits and un-slept `screen_refresh`
  * bursts advance first and count against the current step's `1000 / room_speed` budget (clamped
- * at 0 so waits longer than a step never build catch-up debt). When the current step's budget
- * completes, the next step runs and immediately advances its playback across the remainder of
- * the display interval, so the canvas shows the frame the original's screen would be showing at
- * that moment of the step (with the last frame of a burst held for the rest of the step).
+ * at 0 for explicit `sleep`s and multi-step fades so waits longer than a step never build catch-up
+ * debt). Otherwise elapsed time is strictly conserved: `steps * stepMs - stepCountdownMs === elapsed`
+ * with `-DEFER_STEP_FRACTION * stepMs < stepCountdownMs <= stepMs`, so `steps` stays within one of
+ * `elapsed * room_speed` under arbitrary display jitter while 1:1 ticks defer near-boundary steps
+ * into the next tick instead of doubling/skipping frames or fabricating/discarding countdown credit.
  */
 export class FrameLoop {
-  /** Milliseconds remaining in the current step before the next step begins. */
+  /**
+   * Signed milliseconds remaining until the next step begins.
+   * Positive while waiting inside a step; negative (bounded above `-DEFER_STEP_FRACTION * stepMs`)
+   * when a 1:1 tick deferred a near-boundary step to the start of the next display frame.
+   */
   stepCountdownMs = 0;
+  private lastRoomSpeed = 0;
+  private pendingRealign = false;
+  private stepPlaybackMs = 0;
+  private inStep = false;
 
   /** Resets accumulated step countdown (e.g. after returning from a child program). */
   reset(): void {
     this.stepCountdownMs = 0;
+    this.lastRoomSpeed = 0;
+    this.pendingRealign = false;
+    this.stepPlaybackMs = 0;
+    this.inStep = false;
   }
 
   /** Advances playback and game steps across one display frame of `dtMs` milliseconds. */
   tick(dtMs: number, hooks: FrameLoopHooks): void {
     if (dtMs <= 0) return;
 
-    const nominalAtStart = 1000 / Math.max(1, hooks.roomSpeed());
-    const rateMatches = Math.abs(dtMs - nominalAtStart) < nominalAtStart * STEP_SNAP;
+    const speedAtStart = Math.max(1, hooks.roomSpeed());
+    if (this.lastRoomSpeed > 0 && speedAtStart !== this.lastRoomSpeed) {
+      if (this.stepCountdownMs < 0) this.stepCountdownMs = 0;
+      this.pendingRealign = true;
+    }
+    this.lastRoomSpeed = speedAtStart;
+
+    const wasWaitingAtStart = hooks.isPlaybackWaiting();
     let rem = dtMs;
-    if (!hooks.isPlaybackWaiting()) {
-      if (rateMatches) {
-        rem = nominalAtStart;
-        // Align leftover mid-frame phase (e.g. from a prior room speed or sleep) to the 1:1 display beat
-        // so a room running at the display's own refresh rate shows each completed step cleanly.
-        this.stepCountdownMs = 0;
-      }
-      if (rem > MAX_CATCH_UP_MS) rem = MAX_CATCH_UP_MS;
+    if (!wasWaitingAtStart && rem > MAX_CATCH_UP_MS) {
+      rem = MAX_CATCH_UP_MS;
+      if (this.stepCountdownMs < 0) this.stepCountdownMs = 0;
+      this.pendingRealign = true;
     }
 
     let beforeStepCalled = false;
+    let stepsThisTick = 0;
+
     while (rem > 0) {
       if (hooks.isPlaybackWaiting()) {
         const res = hooks.advancePlayback(rem);
         if (res.sleepConsumedMs > 0) hooks.onSleepConsumed?.(res.sleepConsumedMs);
-        this.stepCountdownMs = Math.max(0, this.stepCountdownMs - res.consumedMs);
+        const nominalNow = 1000 / Math.max(1, hooks.roomSpeed());
+        this.stepPlaybackMs += res.consumedMs;
+        const isLongOrSleepWait =
+          !this.inStep || res.sleepConsumedMs > 0 || this.stepPlaybackMs > nominalNow + STEP_EPS_MS;
+        if (isLongOrSleepWait) {
+          this.stepCountdownMs = Math.max(0, this.stepCountdownMs - res.consumedMs);
+          this.pendingRealign = true;
+        } else {
+          this.stepCountdownMs -= res.consumedMs;
+        }
         rem -= res.consumedMs;
         if (res.waiting) return;
         if (hooks.onPlaybackIdle?.()) return;
-        // If a wait finished partway through a 1:1 display frame (e.g. after a sleep or room-speed
-        // change), wait until the next display frame boundary so the next step starts on-phase.
-        const nominalNow = 1000 / Math.max(1, hooks.roomSpeed());
-        if (Math.abs(dtMs - nominalNow) < nominalNow * STEP_SNAP && rem < nominalNow - STEP_EPS_MS) {
-          this.stepCountdownMs = 0;
-          return;
+
+        // After an explicit sleep, startup wait, or multi-step fade finishes partway through a 1:1
+        // display frame, wait until the next display frame boundary so the next step starts on-phase
+        // without running catch-up steps.
+        if (this.pendingRealign) {
+          if (Math.abs(dtMs - nominalNow) < nominalNow * STEP_SNAP && rem < nominalNow - STEP_EPS_MS) {
+            this.stepCountdownMs = 0;
+            this.pendingRealign = false;
+            return;
+          }
+          if (isLongOrSleepWait && rem > nominalNow) {
+            rem = nominalNow;
+          } else if (rem > MAX_CATCH_UP_MS) {
+            rem = MAX_CATCH_UP_MS;
+          }
+          this.pendingRealign = false;
+        } else if (rem > MAX_CATCH_UP_MS) {
+          rem = MAX_CATCH_UP_MS;
         }
-        if (rem > MAX_CATCH_UP_MS) rem = MAX_CATCH_UP_MS;
         continue;
       }
 
       if (hooks.isBlocked()) {
         this.stepCountdownMs = 0;
+        this.pendingRealign = false;
+        this.stepPlaybackMs = 0;
+        this.inStep = false;
         return;
       }
 
-      if (rem <= this.stepCountdownMs + STEP_EPS_MS) {
+      const nominal = 1000 / Math.max(1, hooks.roomSpeed());
+      const rateMatches = Math.abs(dtMs - nominal) < nominal * STEP_SNAP;
+
+      // One-shot phase realignment after a room-speed change, sleep, or tab hide when the display
+      // matches the room's rate: drop stale phase once rather than on every jittered frame.
+      if (this.pendingRealign && stepsThisTick === 0 && dtMs <= MAX_CATCH_UP_MS) {
+        if (rateMatches) {
+          this.stepCountdownMs = 0;
+        }
+        this.pendingRealign = false;
+      }
+
+      if (this.stepCountdownMs >= 0 && rem <= this.stepCountdownMs + STEP_EPS_MS) {
         this.stepCountdownMs = Math.max(0, this.stepCountdownMs - rem);
         return;
       }
 
-      rem -= this.stepCountdownMs;
+      // On a 1:1 display frame, if starting a step now would leave less than DEFER_STEP_FRACTION
+      // of a step in this display frame (either as a 2nd step after jitter or right after finishing
+      // an in-progress burst), carry the exact overdue time as a negative countdown into the next
+      // tick instead of running a partial late step or discarding/fabricating elapsed time.
+      const excessMs = rem - this.stepCountdownMs;
+      if (
+        rateMatches &&
+        (stepsThisTick > 0 || wasWaitingAtStart) &&
+        excessMs < nominal * DEFER_STEP_FRACTION - STEP_EPS_MS
+      ) {
+        this.stepCountdownMs = -excessMs;
+        return;
+      }
+
+      let overdueMs = 0;
+      if (this.stepCountdownMs > 0) {
+        rem -= this.stepCountdownMs;
+      } else {
+        overdueMs = this.stepCountdownMs;
+      }
       this.stepCountdownMs = 0;
 
       if (!beforeStepCalled) {
         beforeStepCalled = true;
         hooks.onBeforeStep?.();
       }
+      const speedBeforeStep = Math.max(1, hooks.roomSpeed());
       hooks.step();
+      stepsThisTick++;
+      this.inStep = true;
+      this.stepPlaybackMs = 0;
       if (hooks.isStopped()) return;
-      this.stepCountdownMs = 1000 / Math.max(1, hooks.roomSpeed());
+
+      const speedAfterStep = Math.max(1, hooks.roomSpeed());
+      const stepNominal = 1000 / speedAfterStep;
+      if (speedAfterStep !== speedBeforeStep) {
+        // Room speed changed inside step(): do not carry overdue debt from the old rate.
+        this.lastRoomSpeed = speedAfterStep;
+        this.pendingRealign = true;
+        this.stepCountdownMs = stepNominal;
+      } else {
+        this.stepCountdownMs = stepNominal + overdueMs;
+      }
 
       // Advance the newly stepped frame's playback across the remaining time in this display frame.
       const res = hooks.advancePlayback(rem);
       if (res.sleepConsumedMs > 0) hooks.onSleepConsumed?.(res.sleepConsumedMs);
-      this.stepCountdownMs = Math.max(0, this.stepCountdownMs - res.consumedMs);
+      this.stepPlaybackMs += res.consumedMs;
+      const isLongOrSleepWait = res.sleepConsumedMs > 0 || this.stepPlaybackMs > stepNominal + STEP_EPS_MS;
+      if (isLongOrSleepWait) {
+        this.stepCountdownMs = Math.max(0, this.stepCountdownMs - res.consumedMs);
+        this.pendingRealign = true;
+      } else {
+        this.stepCountdownMs -= res.consumedMs;
+      }
       rem -= res.consumedMs;
       if (res.waiting) return;
       if (hooks.onPlaybackIdle?.()) return;

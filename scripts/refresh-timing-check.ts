@@ -23,24 +23,31 @@ window.cancelAnimationFrame = (id) => {
   scheduled.delete(id);
 };
 
+function stepDelta(dtMs: number): void {
+  simNow += dtMs;
+  const cbs = [...scheduled.values()];
+  scheduled.clear();
+  for (const cb of cbs) cb(simNow);
+}
+
 function stepFrames(fps: number, count: number): void {
   const dt = 1000 / fps;
-  for (let i = 0; i < count; i++) {
-    simNow += dt;
-    const cbs = [...scheduled.values()];
-    scheduled.clear();
-    for (const cb of cbs) cb(simNow);
-  }
+  for (let i = 0; i < count; i++) stepDelta(dt);
 }
 
 // The host holds the game while a music track it has played is still arriving. That hold lasts real
 // time, which the simulated frames above do not pass: wait it out before simulated frames count.
+async function stepDeltaHeld(game: any, dtMs: number): Promise<void> {
+  for (let waited = 0; (game.music.isWaiting?.() || game.audio.isWaiting?.()) && waited < 20000; waited += 20) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  stepDelta(dtMs);
+}
+
 async function stepFramesHeld(game: any, fps: number, count: number): Promise<void> {
+  const dt = 1000 / fps;
   for (let i = 0; i < count; i++) {
-    for (let waited = 0; game.music.isWaiting?.() && waited < 20000; waited += 20) {
-      await new Promise((r) => setTimeout(r, 20));
-    }
-    stepFrames(fps, 1);
+    await stepDeltaHeld(game, dt);
   }
 }
 
@@ -216,6 +223,78 @@ if (mode === "infinity" || mode === "infinity60") {
       ignored: g.ignoredErrorCount,
     };
   };
+} else if (mode === "jitter60") {
+  const running = await boot({
+    canvas,
+    packUrl: "/games/gamma-iv/",
+    libopenmptUrl: "/libopenmpt/",
+  });
+  simNow = performance.now();
+  (window as any).__run = async (_fps: number) => {
+    const g = running.game;
+    // Settle 1 s at 60 Hz so rmTitle is running steadily with no startup holds.
+    await stepFramesHeld(g, 60, 60);
+
+    const measureDeltas = async (deltas: number[]) => {
+      const roomBefore = g.pack.rooms[g.room.index]?.name ?? "";
+      const stepsBefore = g.steps;
+      let elapsedMs = 0;
+      let zeroStepFrames = 0;
+      let multiStepFrames = 0;
+      for (const dt of deltas) {
+        const before = g.steps;
+        await stepDeltaHeld(g, dt);
+        const ran = g.steps - before;
+        if (ran === 0) zeroStepFrames++;
+        if (ran >= 2) multiStepFrames++;
+        elapsedMs += dt;
+      }
+      const steps = g.steps - stepsBefore;
+      const expected = (elapsedMs * g.room.speed) / 1000;
+      return {
+        roomBefore,
+        roomAfter: g.pack.rooms[g.room.index]?.name ?? "",
+        roomSpeed: g.room.speed,
+        frames: deltas.length,
+        elapsedMs: Math.round(elapsedMs * 100) / 100,
+        steps,
+        expected: Math.round(expected * 100) / 100,
+        stepsPerSec: Math.round(((steps * 1000) / elapsedMs) * 100) / 100,
+        zeroStepFrames,
+        multiStepFrames,
+        ignored: g.ignoredErrorCount,
+      };
+    };
+
+    const makeTimestampJitter = (frames: number, jitterFrac: number, seed: number): number[] => {
+      let s = seed >>> 0;
+      const rand = () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return ((s >>> 0) / 0x100000000) * 2 - 1;
+      };
+      const nominal = 1000 / 60;
+      const out: number[] = [];
+      let prev = 0;
+      for (let i = 1; i <= frames; i++) {
+        const t = i * nominal + rand() * (jitterFrac * 0.5) * nominal;
+        out.push(Math.max(0.1, t - prev));
+        prev = t;
+      }
+      return out;
+    };
+
+    const neonPattern = [1000 / 60, 17.6, 1000 / 60, 2000 / 60 - 17.6];
+    const neonDeltas = Array.from({ length: 240 }, (_, i) => neonPattern[i % neonPattern.length]!);
+    const neon = await measureDeltas(neonDeltas);
+    // Reset to a clean frame boundary between jitter patterns.
+    await stepFramesHeld(g, 60, 10);
+    const jitter4 = await measureDeltas(makeTimestampJitter(240, 0.04, 0x12345678));
+    await stepFramesHeld(g, 60, 10);
+    const jitter10 = await measureDeltas(makeTimestampJitter(240, 0.1, 0x87654321));
+    return { neon, jitter4, jitter10 };
+  };
 }
 `;
 
@@ -310,7 +389,7 @@ async function main(): Promise<void> {
     await cdp.send("Runtime.enable", {}, sessionId);
     await cdp.send("Page.enable", {}, sessionId);
 
-    const runCase = async (mode: "infinity" | "infinity60" | "arcade", fps: number) => {
+    const runCase = async (mode: "infinity" | "infinity60" | "arcade" | "jitter60", fps: number) => {
       await cdp.send("Page.navigate", { url: `http://localhost:${server.port}/run?mode=${mode}` }, sessionId);
       for (let i = 0; i < 200; i++) {
         await Bun.sleep(50);
@@ -392,6 +471,30 @@ async function main(): Promise<void> {
       assert(Math.abs(arcade60.fadeMs - arcade60.expectedMs) <= 40, `arcade @ 60 Hz fade ${arcade60.fadeMs}ms vs expected ${arcade60.expectedMs}ms`);
       assert(Math.abs(arcade144.fadeMs - arcade144.expectedMs) <= 40, `arcade @ 144 Hz fade ${arcade144.fadeMs}ms vs expected ${arcade144.expectedMs}ms`);
       assert(Math.abs(arcade60.fadeMs - arcade144.fadeMs) <= 35, `arcade fade differed by rate: 60Hz=${arcade60.fadeMs}ms, 144Hz=${arcade144.fadeMs}ms`);
+    });
+
+    // 4. Jittered 60 Hz simulated display on a 60-step game (Gamma IV rmTitle)
+    const jitter = await runCase("jitter60", 60);
+    console.log("gamma-iv jitter60 (neon):", JSON.stringify(jitter.neon));
+    console.log("gamma-iv jitter60 (±4%):", JSON.stringify(jitter.jitter4));
+    console.log("gamma-iv jitter60 (±10%):", JSON.stringify(jitter.jitter10));
+    check(() => {
+      for (const [label, r] of [
+        ["neon", jitter.neon],
+        ["±4%", jitter.jitter4],
+        ["±10%", jitter.jitter10],
+      ] as const) {
+        assert(r.roomSpeed === 60, `gamma-iv ${label}: expected roomSpeed 60, got ${r.roomSpeed}`);
+        assert(r.ignored === 0, `gamma-iv ${label}: ignored errors = ${r.ignored}`);
+        assert(
+          Math.abs(r.steps - r.expected) <= 1.01,
+          `gamma-iv ${label}: got ${r.steps} steps (${r.stepsPerSec}/s), expected ${r.expected}`,
+        );
+      }
+      assert(
+        jitter.jitter4.zeroStepFrames === 0 && jitter.jitter4.multiStepFrames === 0,
+        `gamma-iv ±4% (<5%): expected strictly 1 step/frame, got zero=${jitter.jitter4.zeroStepFrames}, multi=${jitter.jitter4.multiStepFrames}`,
+      );
     });
 
     if (failures.length > 0) {

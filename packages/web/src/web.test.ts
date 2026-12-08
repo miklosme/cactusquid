@@ -721,4 +721,298 @@ describe("FrameLoop chronological step and burst presentation (fake clock)", () 
     });
     expect(advanceCalls).toBe(0);
   });
+
+  test("neon's >5% jitter sequence [16.6667, 17.6, 16.6667, 15.7333] runs 60 steps/s, not 75", () => {
+    const seq = [1000 / 60, 17.6, 1000 / 60, 2000 / 60 - 17.6]; // exact 60.00 Hz mean (sum = 66.6667 ms)
+    for (const refreshesPerStep of [0, 5]) {
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let steps = 0;
+      const hooks = {
+        roomSpeed: () => 60,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+          for (let i = 1; i <= refreshesPerStep; i++) {
+            q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+          }
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) => q.advance(ms, { onOps: () => {}, onSnapshot: () => {} }),
+      };
+
+      let elapsedMs = 0;
+      for (let i = 0; i < 60; i++) {
+        const dt = seq[i % seq.length]!;
+        elapsedMs += dt;
+        loop.tick(dt, hooks);
+      }
+      expect(elapsedMs).toBeCloseTo(1000, 5);
+      expect(steps).toBe(60);
+
+      // Over 10 seconds (600 ticks): still exact 600 steps, zero cumulative drift.
+      for (let i = 0; i < 540; i++) {
+        const dt = seq[i % seq.length]!;
+        elapsedMs += dt;
+        loop.tick(dt, hooks);
+      }
+      expect(elapsedMs).toBeCloseTo(10000, 4);
+      expect(steps).toBe(600);
+    }
+  });
+
+  test("random jitter (1%, 5%, 10%, 25%) around 60 Hz and 144 Hz stays within 1 step of elapsed*speed across 20/30/40/60 Hz rooms, and 1:1 <5% jitter stays strictly 1 step/frame", () => {
+    // Deterministic xorshift32 PRNG for reproducible fake-clock jitter runs.
+    const makeRng = (seed: number) => {
+      let s = seed >>> 0;
+      return () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return ((s >>> 0) / 0x100000000) * 2 - 1; // [-1, 1)
+      };
+    };
+
+    const runJittered = (
+      displayFps: number,
+      roomSpeed: number,
+      jitterFrac: number,
+      mode: "timestamp" | "interval",
+      refreshesPerStep: number,
+      seed: number,
+    ) => {
+      const rand = makeRng(seed);
+      const nominalDisplayMs = 1000 / displayFps;
+      const totalFrames = displayFps * 10; // 10 seconds
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let steps = 0;
+      let shown = 0;
+      let zeroStepFrames = 0;
+      let multiStepFrames = 0;
+      let frame5Count = 0;
+
+      const hooks = {
+        roomSpeed: () => roomSpeed,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+          for (let i = 1; i <= refreshesPerStep; i++) {
+            q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+          }
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) =>
+          q.advance(ms, {
+            onOps: (d, p) => {
+              if (p) shown = d;
+            },
+            onSnapshot: (d) => {
+              shown = d;
+            },
+          }),
+      };
+
+      let elapsedMs = 0;
+      let prevTimeMs = 0;
+      for (let f = 1; f <= totalFrames; f++) {
+        let dt: number;
+        if (mode === "timestamp") {
+          // Real-display timestamp jitter: each vsync timestamp jitters by ±(jitterFrac/2) around
+          // the ideal grid so every dt = t[f] - t[f-1] has jitter within ±jitterFrac.
+          const t = f * nominalDisplayMs + rand() * (jitterFrac * 0.5) * nominalDisplayMs;
+          dt = Math.max(0.1, t - prevTimeMs);
+          prevTimeMs = t;
+        } else {
+          // Independent per-interval jitter: dt = nominal * (1 + U(-jitterFrac, +jitterFrac)).
+          dt = nominalDisplayMs * (1 + rand() * jitterFrac);
+        }
+        elapsedMs += dt;
+        const before = steps;
+        loop.tick(dt, hooks);
+        const ran = steps - before;
+        if (ran === 0) zeroStepFrames++;
+        if (ran >= 2) multiStepFrames++;
+        if (shown === 5) frame5Count++;
+      }
+
+      const expected = (elapsedMs * roomSpeed) / 1000;
+      return { steps, expected, diff: Math.abs(steps - expected), zeroStepFrames, multiStepFrames, frame5Count, totalFrames };
+    };
+
+    let seed = 0x51a7c0de;
+    for (const displayFps of [60, 144]) {
+      for (const roomSpeed of [20, 30, 40, 60]) {
+        for (const jitterFrac of [0.01, 0.05, 0.1, 0.25]) {
+          for (const mode of ["timestamp", "interval"] as const) {
+            for (const refreshes of [0, 5]) {
+              const res = runJittered(displayFps, roomSpeed, jitterFrac, mode, refreshes, seed++);
+              expect(res.diff).toBeLessThanOrEqual(1 + 1e-6);
+            }
+          }
+        }
+      }
+    }
+
+    // At 1:1 (60 Hz display on a 60 Hz room) when jitter is under 5% (1% and 4.9%),
+    // every single display frame runs exactly 1 step (no 0-step or 2-step frames) and completes the 5-refresh burst.
+    for (const jitterFrac of [0.01, 0.049]) {
+      for (const refreshes of [0, 5]) {
+        const res = runJittered(60, 60, jitterFrac, "timestamp", refreshes, seed++);
+        expect(res.diff).toBeLessThanOrEqual(1);
+        expect(res.zeroStepFrames).toBe(0);
+        expect(res.multiStepFrames).toBe(0);
+        expect(res.steps).toBe(res.totalFrames);
+        if (refreshes === 5) expect(res.frame5Count).toBe(res.totalFrames);
+      }
+    }
+  });
+
+  test("single 100 ms hitch matches the old loop's catch-up bound and hidden tab (5 s) does not fast-forward", () => {
+    // The old loop capped catch-up at MAX_CATCH_UP_MS = 250 ms per tick, so a 100 ms hitch runs
+    // at most ceil(100 / (1000 / roomSpeed)) steps (2, 3, 4, 6 for 20, 30, 40, 60 Hz) and a 5 s
+    // hidden tab runs at most floor(250 / (1000 / roomSpeed)) steps (15 at 60 Hz, not 300).
+    for (const roomSpeed of [20, 30, 40, 60]) {
+      const loop = new FrameLoop();
+      let steps = 0;
+      const hooks = {
+        roomSpeed: () => roomSpeed,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+        },
+        isPlaybackWaiting: () => false,
+        advancePlayback: () => ({ waiting: false, consumedMs: 0, sleepConsumedMs: 0 }),
+      };
+      // Prime 10 steady frames at 60 Hz.
+      for (let i = 0; i < 10; i++) loop.tick(1000 / 60, hooks);
+      const beforeHitch = steps;
+      loop.tick(100, hooks);
+      const hitchSteps = steps - beforeHitch;
+      const oldMaxFor100ms = Math.ceil((100 * roomSpeed) / 1000);
+      expect(hitchSteps).toBeLessThanOrEqual(oldMaxFor100ms);
+      expect(hitchSteps).toBeGreaterThanOrEqual(Math.floor((100 * roomSpeed) / 1000));
+
+      // Hidden tab: 5000 ms tick must not fast-forward 5 * roomSpeed steps; capped at 250 ms.
+      const beforeHide = steps;
+      loop.tick(5000, hooks);
+      const hideSteps = steps - beforeHide;
+      expect(hideSteps).toBeLessThanOrEqual(Math.ceil((250 * roomSpeed) / 1000));
+      expect(hideSteps).toBeLessThan(roomSpeed); // far below 5 * roomSpeed
+
+      // After returning from hidden tab, 1:1 60 Hz room resumes steady 1 step/frame with no drift.
+      if (roomSpeed === 60) {
+        const afterHide = steps;
+        for (let i = 0; i < 60; i++) loop.tick(1000 / 60, hooks);
+        expect(steps - afterHide).toBe(60);
+      }
+    }
+  });
+
+  test("room-speed change (40 Hz -> 60 Hz), mid-frame sleep, and 100-refresh fade realign without catch-up bursts", () => {
+    // 1. Room-speed change 40 Hz -> 60 Hz on a 60 Hz display realigns to 1 step/frame and 100% frame 5.
+    {
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let speed = 40;
+      let steps = 0;
+      let shown = 0;
+      const dt = 1000 / 60;
+      const hooks = {
+        roomSpeed: () => speed,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+          if (steps === 15) speed = 60;
+          for (let i = 1; i <= 5; i++) q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) =>
+          q.advance(ms, {
+            onOps: (d, p) => {
+              if (p) shown = d;
+            },
+            onSnapshot: (d) => {
+              shown = d;
+            },
+          }),
+      };
+      for (let i = 0; i < 30; i++) loop.tick(dt, hooks); // crosses step 15 mid-phase and settles
+      const before = steps;
+      let f5 = 0;
+      for (let i = 0; i < 60; i++) {
+        const s0 = steps;
+        loop.tick(dt, hooks);
+        expect(steps - s0).toBe(1);
+        if (shown === 5) f5++;
+      }
+      expect(steps - before).toBe(60);
+      expect(f5).toBe(60);
+    }
+
+    // 2. Sleep ending partway through a 60 Hz frame (25 ms sleep) realigns to next display frame, no catch-up burst.
+    {
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let steps = 0;
+      const dt = 1000 / 60;
+      const hooks = {
+        roomSpeed: () => 60,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+          if (steps === 1) {
+            q.items.push({ kind: "ops", data: 1, present: true, refresh: true });
+            q.items.push({ kind: "wait", ms: 25 });
+          } else {
+            q.items.push({ kind: "ops", data: steps, present: true, refresh: false });
+          }
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) => q.advance(ms, { onOps: () => {}, onSnapshot: () => {} }),
+      };
+      loop.tick(dt, hooks); // step 1 starts, consumes 16.67 ms of 25 ms sleep
+      expect(steps).toBe(1);
+      loop.tick(dt, hooks); // finishes remaining 8.33 ms sleep partway through tick -> realigns to next frame
+      expect(steps).toBe(1);
+      for (let i = 0; i < 60; i++) {
+        const s0 = steps;
+        loop.tick(dt, hooks);
+        expect(steps - s0).toBe(1);
+      }
+      expect(steps).toBe(61);
+    }
+
+    // 3. Long un-slept 100-refresh fade (250 ms) that continues stepping afterward does not burst catch-up steps.
+    {
+      const q = new PlaybackQueue<number, number>();
+      const loop = new FrameLoop();
+      let steps = 0;
+      const dt = 1000 / 60;
+      const hooks = {
+        roomSpeed: () => 60,
+        isStopped: () => false,
+        isBlocked: () => false,
+        step: () => {
+          steps++;
+          if (steps === 1) {
+            for (let i = 1; i <= 100; i++) q.items.push({ kind: "ops", data: i, present: true, refresh: true });
+          }
+        },
+        isPlaybackWaiting: () => q.isWaiting(),
+        advancePlayback: (ms: number) => q.advance(ms, { onOps: () => {}, onSnapshot: () => {} }),
+      };
+      // 15 frames at 60 Hz = 250 ms finishes the 100-refresh fade.
+      for (let i = 0; i < 15; i++) loop.tick(dt, hooks);
+      expect(steps).toBe(1);
+      // Next frame runs exactly 1 step (no 15-step catch-up burst!).
+      loop.tick(dt, hooks);
+      expect(steps).toBe(2);
+    }
+  });
 });
