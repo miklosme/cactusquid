@@ -653,6 +653,29 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
     expect(rt.ended).toBe(false);
   });
 
+  test("Return on the ending queues the application's end for the next step and reports no destination frame", () => {
+    const script = JSON.parse(
+      readFileSync(resolve(import.meta.dir, "playthrough.json"), "utf8"),
+    ) as PlaythroughScript;
+    const rt = createDungeonRuntime({ seed: script.seed });
+    outer: for (const [count, keys] of script.runs) {
+      for (let i = 0; i < count; i++) {
+        rt.step(keys);
+        if (rt.frame === 3) break outer;
+      }
+    }
+    expect(rt.frame).toBe(3);
+    rt.step([]);
+    expect(rt.transitionPending).toBe(false);
+    rt.step([VK_RETURN]);
+    // The step that reads Return still shows the ending; the host must paint it before the exit.
+    expect(rt.ended).toBe(false);
+    expect(rt.transitionPending).toBe(true);
+    expect(rt.pendingFrame).toBeNull();
+    rt.step([]);
+    expect(rt.ended).toBe(true);
+  });
+
   test("walk animation poses per step from standstill: first pose held 1 step, then a new pose every 2 steps", () => {
     // Capture measurement (reference/INDEX.md, "Walk animation frame duration" + round-2 neon F3 / sol F4):
     //   Sources: 2.0x vaud/motion-run-walk-scroll/frame_023.png..frame_059.png and

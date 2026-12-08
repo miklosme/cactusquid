@@ -224,6 +224,11 @@ export class MmfRuntime {
     return this.frameIndex;
   }
 
+  /** Whether the last step queued a frame change (or the application's end past the last frame) for the next `step()`. */
+  get transitionPending(): boolean {
+    return this.pendingTransition.kind !== "none";
+  }
+
   /** Frame index the next `step()` will load before running, or `null` if staying or ending. */
   get pendingFrame(): number | null {
     if (this.pendingTransition.kind === "restartApp") return this.game.frames.length > 0 ? 0 : null;

@@ -1113,6 +1113,36 @@ describe("@cactusquid/mmf/web", () => {
     expect(presented).toEqual([1, 3]);
   });
 
+  test("MmfFrameLoop ends a catch-up batch at Return on the last frame, whose change has no destination frame", () => {
+    let leaving = false;
+    let ended = false;
+    let steps = 0;
+    const presented: number[] = [];
+    const hooks: MmfFrameLoopHooks = {
+      getFrameRate: () => 60,
+      // NextFrame on the last frame ends the application: there is no frame to load.
+      getPendingFrame: () => null,
+      isTransitionPending: () => leaving,
+      isStopped: () => false,
+      isEnded: () => ended,
+      isHidden: () => false,
+      isFrameAudioReady: () => true,
+      prioritizeFrameAudio: () => {},
+      stepOnce: () => {
+        steps++;
+        if (leaving) ended = true;
+        else leaving = true;
+      },
+      present: () => presented.push(steps),
+    };
+    const loop = new MmfFrameLoop();
+    expect(loop.tick(34, hooks)).toBe(1);
+    expect(ended).toBe(false);
+    expect(presented).toEqual([1]);
+    expect(loop.tick(17, hooks)).toBe(1);
+    expect(ended).toBe(true);
+  });
+
   test("MmfFrameLoop asks for failed audio again when the step that enters a frame queues the next change", () => {
     let pending: number | null = 2;
     const calls: string[] = [];

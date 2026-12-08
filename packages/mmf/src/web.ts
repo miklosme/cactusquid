@@ -1317,6 +1317,11 @@ export class MmfFramePacer {
 export interface MmfFrameLoopHooks {
   getFrameRate: () => number;
   getPendingFrame: () => number | null;
+  /**
+   * Whether the last step queued any change for the next one, including `NextFrame` on the last
+   * frame, which ends the application and has no frame to report. Defaults to `getPendingFrame() !== null`.
+   */
+  isTransitionPending?: () => boolean;
   isStopped: () => boolean;
   isEnded: () => boolean;
   isHidden: () => boolean;
@@ -1410,7 +1415,7 @@ export class MmfFrameLoop {
       () =>
         !hooks.isStopped() &&
         !hooks.isEnded() &&
-        !(batch > 0 && hooks.getPendingFrame() !== null) &&
+        !(batch > 0 && (hooks.isTransitionPending?.() ?? hooks.getPendingFrame() !== null)) &&
         !checkHold(),
       () => {
         batch++;
@@ -1570,6 +1575,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   const loopHooks: MmfFrameLoopHooks = {
     getFrameRate: () => runtime.frameRate,
     getPendingFrame: () => runtime.pendingFrame,
+    isTransitionPending: () => runtime.transitionPending,
     isStopped: () => stopped,
     isEnded: () => runtime.ended,
     isHidden: () => document.hidden,
