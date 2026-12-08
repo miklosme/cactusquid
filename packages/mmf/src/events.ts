@@ -1,0 +1,1106 @@
+import { shapesCollide } from "./collision.ts";
+import { NotImplemented } from "./errors.ts";
+import { evaluateExpression, type ExpressionContext } from "./expressions.ts";
+import type { MmfInstance, MmfLayer } from "./instance.ts";
+import {
+  OBJ_TYPE,
+  type MmfAction,
+  type MmfCondition,
+  type MmfEventGroup,
+  type MmfExpressionToken,
+  type MmfFrameData,
+  type MmfParameter,
+  type MmfPositionParam,
+} from "./types.ts";
+import {
+  addValues,
+  compareValues,
+  mmfInt,
+  subValues,
+  toInt,
+  toStringVal,
+  unpackColorRef,
+  type MmfValue,
+} from "./value.ts";
+
+const QUALIFIER_BIT = 0x8000;
+const QUALIFIER_MASK = 0x07ff;
+
+export function isQualifierHandle(objectInfo: number): boolean {
+  return (objectInfo & QUALIFIER_BIT) !== 0;
+}
+
+/** Services the runtime provides to the event engine. */
+export interface EventHost {
+  readonly layers: MmfLayer[];
+  getInstancesByObjectInfo(objectInfo: number): MmfInstance[];
+  destroyInstance(inst: MmfInstance): void;
+  isKeyDown(vk: number): boolean;
+  isKeyPressed(vk: number): boolean;
+  randomInt(max: number): number;
+  pickDirection(mask: number): number;
+  getExtensionName(objectType: number): string | undefined;
+  // Game / Frame actions
+  requestNextFrame(): void;
+  requestEndApplication(): void;
+  requestRestartApplication(): void;
+  centerDisplayX(x: number): void;
+  getXLeftFrame(): number;
+  setFrameRate(fps: number): void;
+  setBackgroundColor(r: number, g: number, b: number): void;
+  // Audio
+  playChannelSample(handle: number, channel: number, loops: number): void;
+  setChannelVolume(channel: number, volume: number): void;
+  // Window Control
+  getWindowWidth(): number;
+  getWindowHeight(): number;
+  getClientWidth(): number;
+  getClientHeight(): number;
+  setWindowWidth(w: number): void;
+  setWindowHeight(h: number): void;
+}
+
+class GroupContainer {
+  readonly id: number;
+  readonly name: string;
+  readonly parent: GroupContainer | null;
+  enabled: boolean;
+
+  constructor(id: number, name: string, enabled: boolean, parent: GroupContainer | null) {
+    this.id = id;
+    this.name = name;
+    this.enabled = enabled;
+    this.parent = parent;
+  }
+
+  isEnabled(): boolean {
+    return this.enabled && (this.parent === null || this.parent.isEnabled());
+  }
+}
+
+interface CompiledEventGroup {
+  readonly identifier: number;
+  readonly container: GroupContainer;
+  readonly branches: MmfCondition[][];
+  readonly isOrFiltered: boolean;
+  readonly notAlways: boolean;
+  readonly isStartOfFrame: boolean;
+  readonly onLoopParam: MmfParameter | null;
+  readonly actions: MmfAction[];
+  /** NotAlways state (matches Anaconda player.pyx:221-234,259-262). */
+  notAlwaysEnabled: boolean;
+  notAlwaysLoopCount: number;
+}
+
+interface LoopState {
+  index: number;
+  stopped: boolean;
+}
+
+type ConditionHandler = (cond: MmfCondition, engine: EventEngine) => boolean;
+type ActionHandler = (action: MmfAction, engine: EventEngine) => void;
+
+function evalParamExpr(param: MmfParameter | undefined, engine: EventEngine): MmfValue {
+  if (!param) return mmfInt(0);
+  if ("tokens" in param && Array.isArray(param.tokens)) {
+    return engine.evalTokens(param.tokens);
+  }
+  if ("value" in param && typeof param.value === "number") {
+    return mmfInt(param.value);
+  }
+  return mmfInt(0);
+}
+
+function getComparisonOp(param: MmfParameter | undefined): number {
+  if (param && "comparison" in param && typeof param.comparison === "number") {
+    return param.comparison;
+  }
+  return 0;
+}
+
+function getShortOrExpr(param: MmfParameter | undefined, engine: EventEngine): number {
+  if (!param) return 0;
+  if (param.code === 10 || param.code === 50 || param.code === 25) return param.value;
+  return toInt(evalParamExpr(param, engine));
+}
+
+function getDirectionFromParam(param: MmfParameter | undefined, engine: EventEngine): number {
+  if (!param) return 0;
+  if (param.code === 29) return engine.host.pickDirection(param.value);
+  return toInt(evalParamExpr(param, engine)) & 31;
+}
+
+/**
+ * Helper for per-instance conditions: iterates in MMF2/Chowdren reverse creation order,
+ * narrows selection to matching instances, and returns true iff at least one matched.
+ */
+function filterObjectCondition(
+  cond: MmfCondition,
+  engine: EventEngine,
+  predicate: (inst: MmfInstance) => boolean,
+): boolean {
+  const candidates = engine.getSelectedInstances(cond.objectInfo);
+  const kept: MmfInstance[] = [];
+  for (const inst of candidates) {
+    engine.setSelectedInstances(cond.objectInfo, [inst]);
+    if (predicate(inst) !== cond.negated) {
+      kept.push(inst);
+    }
+  }
+  engine.setSelectedInstances(cond.objectInfo, kept);
+  return kept.length > 0;
+}
+
+/**
+ * Helper for per-instance actions: iterates selected instances in reverse creation order,
+ * setting `actionObjectIndex` and single-instance scope for expressions during each call.
+ */
+function forEachSelectedInstance(
+  action: MmfAction,
+  engine: EventEngine,
+  fn: (inst: MmfInstance, index: number) => void,
+): void {
+  const instances = engine.getSelectedInstances(action.objectInfo);
+  const prevIndex = engine.actionObjectIndex;
+  const prevSelection = engine.snapshotSelection();
+  for (let i = 0; i < instances.length; i++) {
+    const inst = instances[i]!;
+    if (inst.destroyed) continue;
+    engine.actionObjectIndex = i;
+    engine.setSelectedInstances(action.objectInfo, [inst]);
+    fn(inst, i);
+  }
+  engine.restoreSelection(prevSelection);
+  engine.actionObjectIndex = prevIndex;
+}
+
+function checkBackdropOverlap(inst: MmfInstance, host: EventHost): boolean {
+  if (inst.destroyed) return false;
+  const layer = host.layers[inst.layerIndex];
+  if (!layer) return false;
+  const shape = inst.getCollisionShape();
+  if (!shape) return false;
+  return layer.obstacles.overlaps(shape);
+}
+
+// ---------- Condition Tables ----------
+
+/** Meta/structural conditions handled during sheet compilation. */
+export const META_CONDITIONS = new Set<string>([
+  "-1:-24", // OrFiltered
+  "-1:-16", // OnLoop
+  "-1:-11", // GroupEnd
+  "-1:-10", // NewGroup
+  "-1:-7", // NotAlways
+  "-3:-1", // StartOfFrame
+]);
+
+export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
+  // Keyboard (-6)
+  [
+    "-6:-2", // KeyDown
+    (cond, engine) => {
+      const p = cond.parameters[0];
+      const vk = p && p.code === 14 ? p.key : 0;
+      return engine.host.isKeyDown(vk) !== cond.negated;
+    },
+  ],
+  [
+    "-6:-1", // KeyPressed
+    (cond, engine) => {
+      const p = cond.parameters[0];
+      const vk = p && p.code === 14 ? p.key : 0;
+      return engine.host.isKeyPressed(vk) !== cond.negated;
+    },
+  ],
+
+  // System (-1)
+  [
+    "-1:-1", // Always
+    () => true,
+  ],
+  [
+    "-1:-3", // Compare (Compare two general values; does not scope objects)
+    (cond, engine) => {
+      const lhs = evalParamExpr(cond.parameters[0], engine);
+      const rhs = evalParamExpr(cond.parameters[1], engine);
+      const op = getComparisonOp(cond.parameters[1]);
+      return compareValues(op, lhs, rhs) !== cond.negated;
+    },
+  ],
+
+  // Active (2)
+  [
+    "2:-29", // ObjectVisible
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const layer = engine.host.layers[inst.layerIndex];
+        return inst.visible && (layer ? layer.visible : true);
+      }),
+  ],
+  [
+    "2:-27", // CompareAlterableValue
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const idx = getShortOrExpr(cond.parameters[0], engine);
+        const rhs = evalParamExpr(cond.parameters[1], engine);
+        const op = getComparisonOp(cond.parameters[1]);
+        return compareValues(op, inst.getAlterableValue(idx), rhs);
+      }),
+  ],
+  [
+    "2:-25", // FlagOn
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const idx = toInt(evalParamExpr(cond.parameters[0], engine));
+        return inst.getFlag(idx);
+      }),
+  ],
+  [
+    "2:-24", // FlagOff
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const idx = toInt(evalParamExpr(cond.parameters[0], engine));
+        return !inst.getFlag(idx);
+      }),
+  ],
+  [
+    "2:-23", // IsOverlappingBackground
+    (cond, engine) => filterObjectCondition(cond, engine, (inst) => checkBackdropOverlap(inst, engine.host)),
+  ],
+  [
+    "2:-17", // CompareX
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const rhs = evalParamExpr(cond.parameters[0], engine);
+        const op = getComparisonOp(cond.parameters[0]);
+        return compareValues(op, mmfInt(inst.x), rhs);
+      }),
+  ],
+  [
+    "2:-16", // CompareY
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const rhs = evalParamExpr(cond.parameters[0], engine);
+        const op = getComparisonOp(cond.parameters[0]);
+        return compareValues(op, mmfInt(inst.y), rhs);
+      }),
+  ],
+  [
+    "2:-4", // IsOverlapping
+    (cond, engine) => {
+      const otherParam = cond.parameters[0];
+      const otherInfo = otherParam && otherParam.code === 1 ? otherParam.objectInfo : 0;
+      const listA = cond.negated
+        ? engine.getAllInstancesReverse(cond.objectInfo)
+        : engine.getSelectedInstances(cond.objectInfo);
+      const listB = cond.negated
+        ? engine.getAllInstancesReverse(otherInfo)
+        : engine.getSelectedInstances(otherInfo);
+
+      const matchedA: MmfInstance[] = [];
+      const matchedBSet = new Set<MmfInstance>();
+      for (const a of listA) {
+        if (a.destroyed) continue;
+        const shapeA = a.getCollisionShape();
+        if (!shapeA) continue;
+        let aHit = false;
+        for (const b of listB) {
+          if (a === b || b.destroyed || a.layerIndex !== b.layerIndex) continue;
+          const shapeB = b.getCollisionShape();
+          if (!shapeB) continue;
+          if (shapesCollide(shapeA, shapeB)) {
+            aHit = true;
+            matchedBSet.add(b);
+          }
+        }
+        if (aHit) matchedA.push(a);
+      }
+
+      if (!cond.negated) {
+        const matchedB = listB.filter((b) => matchedBSet.has(b));
+        engine.setSelectedInstances(cond.objectInfo, matchedA);
+        engine.setSelectedInstances(otherInfo, matchedB);
+      }
+      return (matchedA.length > 0) !== cond.negated;
+    },
+  ],
+  [
+    "2:-3", // AnimationPlaying
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const animIdx = getShortOrExpr(cond.parameters[0], engine);
+        return inst.active !== null && inst.active.currentAnimIndex === animIdx;
+      }),
+  ],
+  [
+    "2:-1", // AnimationFrame
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const rhs = evalParamExpr(cond.parameters[0], engine);
+        const op = getComparisonOp(cond.parameters[0]);
+        return compareValues(op, mmfInt(inst.active?.frameIndex ?? 0), rhs);
+      }),
+  ],
+
+  // Counter (7)
+  [
+    "7:-81", // CompareCounter
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const rhs = evalParamExpr(cond.parameters[0], engine);
+        const op = getComparisonOp(cond.parameters[0]);
+        return compareValues(op, inst.counter?.value ?? mmfInt(0), rhs);
+      }),
+  ],
+  [
+    "7:-29", // ObjectVisible (Counter)
+    (cond, engine) =>
+      filterObjectCondition(cond, engine, (inst) => {
+        const layer = engine.host.layers[inst.layerIndex];
+        return inst.visible && (layer ? layer.visible : true);
+      }),
+  ],
+]);
+
+/** Extension condition handlers keyed by `${extensionName}:${extId}` where `extId = -81 - num`. */
+export const EXTENSION_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
+  [
+    "kclist:4", // HasFocus (num -85)
+    (cond, engine) => filterObjectCondition(cond, engine, (inst) => inst.kclist?.hasFocus ?? false),
+  ],
+]);
+
+export function supportsCondition(objectType: number, objectTypeName: string, num: number): boolean {
+  const key = `${objectType}:${num}`;
+  if (META_CONDITIONS.has(key)) return true;
+  if (objectType >= OBJ_TYPE.EXTENSION_BASE && num <= -81) {
+    return EXTENSION_CONDITION_HANDLERS.has(`${objectTypeName}:${-81 - num}`);
+  }
+  return BUILTIN_CONDITION_HANDLERS.has(key);
+}
+
+// ---------- Action Tables ----------
+
+function resolvePositions(pos: MmfPositionParam, engine: EventEngine): [number, number][] {
+  if (pos.objectInfoParent !== 0xffff) {
+    const parents = engine.getSelectedInstances(pos.objectInfoParent);
+    const out: [number, number][] = [];
+    for (const p of parents) {
+      if (pos.actionPoint) {
+        const [ax, ay] = p.getActionPoint();
+        out.push([ax + pos.x, ay + pos.y]);
+      } else {
+        out.push([p.x + pos.x, p.y + pos.y]);
+      }
+    }
+    return out;
+  }
+  return [[pos.x, pos.y]];
+}
+
+export const BUILTIN_ACTION_HANDLERS = new Map<string, ActionHandler>([
+  // Game (-3)
+  ["-3:0", (_a, engine) => engine.host.requestNextFrame()], // NextFrame
+  ["-3:4", (_a, engine) => engine.host.requestEndApplication()], // EndApplication
+  ["-3:5", (_a, engine) => engine.host.requestRestartApplication()], // RestartApplication
+  [
+    "-3:8", // CenterDisplayX
+    (action, engine) => engine.host.centerDisplayX(toInt(evalParamExpr(action.parameters[0], engine))),
+  ],
+  [
+    "-3:16", // SetFrameRate
+    (action, engine) => engine.host.setFrameRate(toInt(evalParamExpr(action.parameters[0], engine))),
+  ],
+  [
+    "-3:23", // SetFrameBackgroundColor
+    (action, engine) => {
+      const colorRef = toInt(evalParamExpr(action.parameters[0], engine));
+      const [r, g, b] = unpackColorRef(colorRef);
+      engine.host.setBackgroundColor(r, g, b);
+    },
+  ],
+
+  // Speaker (-2)
+  [
+    "-2:11", // PlayChannelSample
+    (action, engine) => {
+      const sampleParam = action.parameters[0];
+      const handle = sampleParam && sampleParam.code === 6 ? sampleParam.handle : -1;
+      const channel = toInt(evalParamExpr(action.parameters[1], engine));
+      if (handle >= 0) engine.host.playChannelSample(handle, channel, 1);
+    },
+  ],
+  [
+    "-2:12", // PlayLoopingChannelSample
+    (action, engine) => {
+      const sampleParam = action.parameters[0];
+      const handle = sampleParam && sampleParam.code === 6 ? sampleParam.handle : -1;
+      const channel = toInt(evalParamExpr(action.parameters[1], engine));
+      const loops = toInt(evalParamExpr(action.parameters[2], engine));
+      if (handle >= 0) engine.host.playChannelSample(handle, channel, loops);
+    },
+  ],
+  [
+    "-2:17", // SetChannelVolume
+    (action, engine) => {
+      const channel = toInt(evalParamExpr(action.parameters[0], engine));
+      const volume = toInt(evalParamExpr(action.parameters[1], engine));
+      engine.host.setChannelVolume(channel, volume);
+    },
+  ],
+
+  // System (-1)
+  ["-1:0", () => {}], // Skip (group header no-op)
+  [
+    "-1:6", // ActivateGroup
+    (action, engine) => {
+      const p = action.parameters[0];
+      if (p && p.code === 39) engine.setGroupEnabled(p.id, true);
+    },
+  ],
+  [
+    "-1:7", // DeactivateGroup
+    (action, engine) => {
+      const p = action.parameters[0];
+      if (p && p.code === 39) engine.setGroupEnabled(p.id, false);
+    },
+  ],
+  [
+    "-1:14", // StartLoop
+    (action, engine) => {
+      const name = toStringVal(evalParamExpr(action.parameters[0], engine));
+      const times = toInt(evalParamExpr(action.parameters[1], engine));
+      engine.runFastLoop(name, times);
+    },
+  ],
+  [
+    "-1:15", // StopLoop
+    (action, engine) => {
+      const name = toStringVal(evalParamExpr(action.parameters[0], engine));
+      engine.stopFastLoop(name);
+    },
+  ],
+
+  // Active (2)
+  [
+    "2:1", // SetPosition (note: MMF2 SetPosition sets X/Y only, not layer)
+    (action, engine) => {
+      const posParam = action.parameters[0];
+      if (!posParam || posParam.code !== 16) return;
+      const positions = resolvePositions(posParam.position, engine);
+      if (positions.length === 0) return;
+      const targets = engine.getSelectedInstances(action.objectInfo);
+      for (let i = 0; i < targets.length; i++) {
+        const inst = targets[i]!;
+        if (inst.destroyed) continue;
+        const [tx, ty] = positions[i % positions.length]!;
+        inst.x = Math.trunc(tx);
+        inst.y = Math.trunc(ty);
+      }
+    },
+  ],
+  [
+    "2:2", // SetX
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.x = toInt(evalParamExpr(action.parameters[0], engine));
+      }),
+  ],
+  [
+    "2:3", // SetY
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.y = toInt(evalParamExpr(action.parameters[0], engine));
+      }),
+  ],
+  [
+    "2:15", // StopAnimation
+    (action, engine) => forEachSelectedInstance(action, engine, (inst) => inst.stopAnimation()),
+  ],
+  [
+    "2:16", // StartAnimation
+    (action, engine) => forEachSelectedInstance(action, engine, (inst) => inst.startAnimation()),
+  ],
+  [
+    "2:17", // ForceAnimation
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.forceAnimation(getShortOrExpr(action.parameters[0], engine));
+      }),
+  ],
+  [
+    "2:23", // SetDirection
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.setDirection(getDirectionFromParam(action.parameters[0], engine));
+      }),
+  ],
+  [
+    "2:24", // Destroy
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        engine.host.destroyInstance(inst);
+      }),
+  ],
+  [
+    "2:26", // Hide
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.visible = false;
+      }),
+  ],
+  [
+    "2:27", // Show
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.visible = true;
+      }),
+  ],
+  [
+    "2:31", // SetAlterableValue
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        const idx = getShortOrExpr(action.parameters[0], engine);
+        const val = evalParamExpr(action.parameters[1], engine);
+        inst.setAlterableValue(idx, val);
+      }),
+  ],
+  [
+    "2:32", // AddToAlterable
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        const idx = getShortOrExpr(action.parameters[0], engine);
+        const val = evalParamExpr(action.parameters[1], engine);
+        inst.setAlterableValue(idx, addValues(inst.getAlterableValue(idx), val));
+      }),
+  ],
+  [
+    "2:33", // SubtractFromAlterable
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        const idx = getShortOrExpr(action.parameters[0], engine);
+        const val = evalParamExpr(action.parameters[1], engine);
+        inst.setAlterableValue(idx, subValues(inst.getAlterableValue(idx), val));
+      }),
+  ],
+  [
+    "2:34", // SpreadValue (iterates in reverse creation order, matching MMF2 / Anaconda / Chowdren)
+    (action, engine) => {
+      const idx = getShortOrExpr(action.parameters[0], engine);
+      const start = toInt(evalParamExpr(action.parameters[1], engine));
+      const instances = engine.getSelectedInstances(action.objectInfo);
+      for (let i = 0; i < instances.length; i++) {
+        instances[i]!.setAlterableValue(idx, mmfInt(start + i));
+      }
+    },
+  ],
+  [
+    "2:35", // EnableFlag
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.setFlag(toInt(evalParamExpr(action.parameters[0], engine)), true);
+      }),
+  ],
+  [
+    "2:36", // DisableFlag
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.setFlag(toInt(evalParamExpr(action.parameters[0], engine)), false);
+      }),
+  ],
+
+  // Counter (7)
+  [
+    "7:27", // Show
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.visible = true;
+      }),
+  ],
+  [
+    "7:80", // SetCounterValue
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.setCounterValue(evalParamExpr(action.parameters[0], engine));
+      }),
+  ],
+  [
+    "7:81", // AddCounterValue
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        if (!inst.counter) return;
+        const delta = evalParamExpr(action.parameters[0], engine);
+        inst.setCounterValue(addValues(inst.counter.value, delta));
+      }),
+  ],
+]);
+
+/** Extension action handlers keyed by `${extensionName}:${extId}` where `extId = num - 80`. */
+export const EXTENSION_ACTION_HANDLERS = new Map<string, ActionHandler>([
+  // Layer object
+  [
+    "Layer:32", // HideLayerByIndex (num 112, 1-based layer index)
+    (action, engine) => {
+      const idx = toInt(evalParamExpr(action.parameters[0], engine)) - 1;
+      const layer = engine.host.layers[idx];
+      if (layer) layer.visible = false;
+    },
+  ],
+
+  // Text Blitter (txtblt)
+  [
+    "txtblt:0", // SetText (num 80)
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        if (inst.txtblt) {
+          inst.txtblt.text = toStringVal(evalParamExpr(action.parameters[0], engine));
+        }
+      }),
+  ],
+
+  // List (kclist)
+  [
+    "kclist:11", // Hide (num 91)
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        inst.visible = false;
+        if (inst.kclist) inst.kclist.hasFocus = false;
+      }),
+  ],
+  [
+    "kclist:21", // LoseFocus (num 101)
+    (action, engine) =>
+      forEachSelectedInstance(action, engine, (inst) => {
+        if (inst.kclist) inst.kclist.hasFocus = false;
+      }),
+  ],
+
+  // Window Control (kcwctrl)
+  [
+    "kcwctrl:3", // SetWindowWidth (num 83)
+    (action, engine) => {
+      engine.host.setWindowWidth(toInt(evalParamExpr(action.parameters[0], engine)));
+    },
+  ],
+  [
+    "kcwctrl:4", // SetWindowHeight (num 84)
+    (action, engine) => {
+      engine.host.setWindowHeight(toInt(evalParamExpr(action.parameters[0], engine)));
+    },
+  ],
+]);
+
+export function supportsAction(objectType: number, objectTypeName: string, num: number): boolean {
+  if (objectType >= OBJ_TYPE.EXTENSION_BASE && num >= 80) {
+    return EXTENSION_ACTION_HANDLERS.has(`${objectTypeName}:${num - 80}`);
+  }
+  return BUILTIN_ACTION_HANDLERS.has(`${objectType}:${num}`);
+}
+
+// ---------- Event Engine ----------
+
+export class EventEngine {
+  readonly host: EventHost;
+  private readonly qualifiers = new Map<number, number[]>();
+  private readonly containers = new Map<number, GroupContainer>();
+  private readonly startOfFrameEvents: CompiledEventGroup[] = [];
+  private readonly alwaysEvents: CompiledEventGroup[] = [];
+  private readonly onLoopEvents: CompiledEventGroup[] = [];
+  private readonly loops = new Map<string, LoopState>();
+
+  private selectedInstances = new Map<number, MmfInstance[]>();
+  private loopCount = 0;
+  private started = false;
+  actionObjectIndex = -1;
+
+  private readonly exprCtx: ExpressionContext;
+
+  constructor(frameData: MmfFrameData, host: EventHost) {
+    this.host = host;
+
+    for (const q of frameData.qualifiers) {
+      this.qualifiers.set(q.qualifierId, [...q.members]);
+    }
+
+    this.exprCtx = {
+      getInstance: (oi) => this.getExpressionInstance(oi),
+      getAllInstances: (oi) => this.getAllInstancesReverse(oi),
+      randomInt: (max) => this.host.randomInt(max),
+      getLoopIndex: (name) => this.loops.get(name.toLowerCase())?.index ?? 0,
+      getXLeftFrame: () => this.host.getXLeftFrame(),
+      getWindowWidth: () => this.host.getWindowWidth(),
+      getWindowHeight: () => this.host.getWindowHeight(),
+      getClientWidth: () => this.host.getClientWidth(),
+      getClientHeight: () => this.host.getClientHeight(),
+      getExtensionName: (ot) => this.host.getExtensionName(ot),
+    };
+
+    this.compile(frameData.eventGroups);
+  }
+
+  private compile(rawGroups: MmfEventGroup[]): void {
+    const root = new GroupContainer(-1, "__root__", true, null);
+    let currentContainer = root;
+
+    for (const raw of rawGroups) {
+      if (raw.conditions.length === 0) continue;
+      const first = raw.conditions[0]!;
+
+      // NewGroup (-1, -10)
+      if (first.objectType === OBJ_TYPE.SYSTEM && first.num === -10) {
+        const gp = first.parameters[0];
+        const id = gp && gp.code === 38 ? gp.id : 0;
+        const name = gp && gp.code === 38 ? gp.name : "";
+        const inactive = gp && gp.code === 38 ? gp.inactive : false;
+        const container = new GroupContainer(id, name, !inactive, currentContainer);
+        this.containers.set(id, container);
+        currentContainer = container;
+        continue;
+      }
+
+      // GroupEnd (-1, -11)
+      if (first.objectType === OBJ_TYPE.SYSTEM && first.num === -11) {
+        if (currentContainer.parent) currentContainer = currentContainer.parent;
+        continue;
+      }
+
+      // Split on OrFiltered (-1, -24) and extract NotAlways (-1, -7) which qualifies the whole event.
+      let isOrFiltered = false;
+      let notAlways = false;
+      const branches: MmfCondition[][] = [];
+      let currentBranch: MmfCondition[] = [];
+
+      for (const c of raw.conditions) {
+        if (c.objectType === OBJ_TYPE.SYSTEM && c.num === -24) {
+          isOrFiltered = true;
+          if (currentBranch.length > 0) {
+            branches.push(currentBranch);
+            currentBranch = [];
+          }
+          continue;
+        }
+        if (c.objectType === OBJ_TYPE.SYSTEM && c.num === -7) {
+          notAlways = true;
+          continue;
+        }
+        // Validate every non-meta condition is implemented (fail fast, no silent stubs).
+        if (!supportsCondition(c.objectType, c.objectTypeName, c.num)) {
+          throw new NotImplemented(`Condition ${c.objectTypeName}(${c.objectType}):${c.num} (${c.name})`);
+        }
+        currentBranch.push(c);
+      }
+      if (currentBranch.length > 0) branches.push(currentBranch);
+      if (branches.length === 0) continue;
+
+      // Validate every action is implemented.
+      for (const a of raw.actions) {
+        if (!supportsAction(a.objectType, a.objectTypeName, a.num)) {
+          throw new NotImplemented(`Action ${a.objectTypeName}(${a.objectType}):${a.num} (${a.name})`);
+        }
+      }
+
+      const b0First = branches[0]![0]!;
+      const isStartOfFrame = b0First.objectType === OBJ_TYPE.GAME && b0First.num === -1;
+      const isOnLoop = b0First.objectType === OBJ_TYPE.SYSTEM && b0First.num === -16;
+
+      // Strip trigger condition (StartOfFrame / OnLoop) from branch 0 since dispatch handles it.
+      const compiledBranches = branches.map((b, bi) =>
+        bi === 0 && (isStartOfFrame || isOnLoop) ? b.slice(1) : b,
+      );
+
+      const compiled: CompiledEventGroup = {
+        identifier: raw.identifier,
+        container: currentContainer,
+        branches: compiledBranches,
+        isOrFiltered,
+        notAlways,
+        isStartOfFrame,
+        onLoopParam: isOnLoop ? (b0First.parameters[0] ?? null) : null,
+        actions: raw.actions,
+        notAlwaysEnabled: true,
+        notAlwaysLoopCount: -1,
+      };
+
+      if (isStartOfFrame) {
+        this.startOfFrameEvents.push(compiled);
+      } else if (isOnLoop) {
+        this.onLoopEvents.push(compiled);
+      } else {
+        this.alwaysEvents.push(compiled);
+      }
+    }
+  }
+
+  /** Runs one event-loop pass (including StartOfFrame on the very first step). */
+  step(): void {
+    this.loopCount += 1;
+    if (!this.started) {
+      this.started = true;
+      for (const ev of this.startOfFrameEvents) {
+        this.executeGroup(ev);
+      }
+    }
+    for (const ev of this.alwaysEvents) {
+      this.executeGroup(ev);
+    }
+  }
+
+  setGroupEnabled(id: number, enabled: boolean): void {
+    const c = this.containers.get(id);
+    if (c) c.enabled = enabled;
+  }
+
+  resolveHandles(objectInfo: number): number[] {
+    if (isQualifierHandle(objectInfo)) {
+      return this.qualifiers.get(objectInfo & QUALIFIER_MASK) ?? [];
+    }
+    return [objectInfo];
+  }
+
+  /**
+   * Returns all live instances of `objectInfo` (or qualifier members) in reverse creation order
+   * (newest to oldest), matching MMF2 / Chowdren `ObjectIterator`.
+   */
+  getAllInstancesReverse(objectInfo: number): MmfInstance[] {
+    const handles = this.resolveHandles(objectInfo);
+    const out: MmfInstance[] = [];
+    for (const h of handles) {
+      const list = this.host.getInstancesByObjectInfo(h);
+      for (let i = list.length - 1; i >= 0; i--) {
+        const inst = list[i]!;
+        if (!inst.destroyed) out.push(inst);
+      }
+    }
+    return out;
+  }
+
+  getSelectedInstances(objectInfo: number): MmfInstance[] {
+    const handles = this.resolveHandles(objectInfo);
+    const out: MmfInstance[] = [];
+    for (const h of handles) {
+      const sel = this.selectedInstances.get(h);
+      if (sel !== undefined) {
+        for (const inst of sel) {
+          if (!inst.destroyed) out.push(inst);
+        }
+      } else {
+        const list = this.host.getInstancesByObjectInfo(h);
+        for (let i = list.length - 1; i >= 0; i--) {
+          const inst = list[i]!;
+          if (!inst.destroyed) out.push(inst);
+        }
+      }
+    }
+    return out;
+  }
+
+  setSelectedInstances(objectInfo: number, instances: MmfInstance[]): void {
+    const handles = this.resolveHandles(objectInfo);
+    if (handles.length === 1) {
+      this.selectedInstances.set(handles[0]!, instances);
+      return;
+    }
+    for (const h of handles) {
+      this.selectedInstances.set(
+        h,
+        instances.filter((inst) => inst.objectInfo === h),
+      );
+    }
+  }
+
+  snapshotSelection(): Map<number, MmfInstance[]> {
+    const copy = new Map<number, MmfInstance[]>();
+    for (const [k, v] of this.selectedInstances) {
+      copy.set(k, [...v]);
+    }
+    return copy;
+  }
+
+  restoreSelection(snap: Map<number, MmfInstance[]>): void {
+    this.selectedInstances = snap;
+  }
+
+  private getExpressionInstance(objectInfo: number): MmfInstance | null {
+    const list = this.getSelectedInstances(objectInfo);
+    if (list.length === 0) return null;
+    if (this.actionObjectIndex >= 0) {
+      return list[this.actionObjectIndex % list.length]!;
+    }
+    // Outside an action loop, MMF2/Chowdren returns back_selection (index 0 in reverse order = newest).
+    return list[0]!;
+  }
+
+  evalTokens(tokens: readonly MmfExpressionToken[]): MmfValue {
+    return evaluateExpression(tokens, this.exprCtx);
+  }
+
+  private evalCondition(cond: MmfCondition): boolean {
+    if (cond.objectType >= OBJ_TYPE.EXTENSION_BASE && cond.num <= -81) {
+      const extName = this.host.getExtensionName(cond.objectType) ?? cond.objectTypeName;
+      const handler = EXTENSION_CONDITION_HANDLERS.get(`${extName}:${-81 - cond.num}`);
+      if (!handler) {
+        throw new NotImplemented(`Extension condition ${extName}(${cond.objectType}):${cond.num} (${cond.name})`);
+      }
+      return handler(cond, this);
+    }
+    const handler = BUILTIN_CONDITION_HANDLERS.get(`${cond.objectType}:${cond.num}`);
+    if (!handler) {
+      throw new NotImplemented(`Condition ${cond.objectTypeName}(${cond.objectType}):${cond.num} (${cond.name})`);
+    }
+    return handler(cond, this);
+  }
+
+  private execAction(action: MmfAction): void {
+    if (action.objectType >= OBJ_TYPE.EXTENSION_BASE && action.num >= 80) {
+      const extName = this.host.getExtensionName(action.objectType) ?? action.objectTypeName;
+      const handler = EXTENSION_ACTION_HANDLERS.get(`${extName}:${action.num - 80}`);
+      if (!handler) {
+        throw new NotImplemented(`Extension action ${extName}(${action.objectType}):${action.num} (${action.name})`);
+      }
+      handler(action, this);
+      return;
+    }
+    const handler = BUILTIN_ACTION_HANDLERS.get(`${action.objectType}:${action.num}`);
+    if (!handler) {
+      throw new NotImplemented(`Action ${action.objectTypeName}(${action.objectType}):${action.num} (${action.name})`);
+    }
+    handler(action, this);
+  }
+
+  private executeGroup(ev: CompiledEventGroup): void {
+    if (!ev.container.isEnabled()) return;
+
+    const prevSelection = this.selectedInstances;
+    let passed = false;
+
+    if (!ev.isOrFiltered) {
+      this.selectedInstances = new Map();
+      passed = true;
+      const branch = ev.branches[0]!;
+      for (const cond of branch) {
+        if (!this.evalCondition(cond)) {
+          passed = false;
+          break;
+        }
+      }
+    } else {
+      // OR (filtered): evaluate every branch independently, union selections from passing branches,
+      // and mark objects only touched by failing branches as empty.
+      const unionSelected = new Map<number, MmfInstance[]>();
+      const touchedInFalse = new Set<number>();
+      for (const branch of ev.branches) {
+        this.selectedInstances = new Map();
+        let branchPassed = true;
+        for (const cond of branch) {
+          if (!this.evalCondition(cond)) {
+            branchPassed = false;
+            break;
+          }
+        }
+        if (branchPassed) {
+          passed = true;
+          for (const [h, list] of this.selectedInstances) {
+            const existing = unionSelected.get(h);
+            if (!existing) {
+              unionSelected.set(h, [...list]);
+            } else {
+              for (const inst of list) {
+                if (!existing.includes(inst)) existing.push(inst);
+              }
+            }
+          }
+        } else {
+          for (const h of this.selectedInstances.keys()) {
+            touchedInFalse.add(h);
+          }
+        }
+      }
+      for (const h of touchedInFalse) {
+        if (!unionSelected.has(h)) unionSelected.set(h, []);
+      }
+      this.selectedInstances = unionSelected;
+    }
+
+    // Whole-event NotAlways ("only one action when event loops").
+    if (!passed) {
+      if (ev.notAlways) {
+        ev.notAlwaysEnabled = true;
+      }
+      this.selectedInstances = prevSelection;
+      return;
+    }
+
+    if (ev.notAlways && !ev.notAlwaysEnabled) {
+      if (ev.notAlwaysLoopCount + 1 < this.loopCount) {
+        ev.notAlwaysEnabled = true;
+      } else {
+        ev.notAlwaysLoopCount = this.loopCount;
+        this.selectedInstances = prevSelection;
+        return;
+      }
+    }
+
+    for (const action of ev.actions) {
+      this.execAction(action);
+    }
+
+    if (ev.notAlways) {
+      ev.notAlwaysEnabled = false;
+      ev.notAlwaysLoopCount = this.loopCount;
+    }
+    this.selectedInstances = prevSelection;
+  }
+
+  /** Executes a synchronous fast loop (MMF2 StartLoop). */
+  runFastLoop(name: string, times: number): void {
+    const key = name.toLowerCase();
+    let loop = this.loops.get(key);
+    if (!loop) {
+      loop = { index: 0, stopped: false };
+      this.loops.set(key, loop);
+    }
+
+    const oldIndex = loop.index;
+    const oldStopped = loop.stopped;
+    const savedSelection = this.snapshotSelection();
+    const savedActionIndex = this.actionObjectIndex;
+
+    loop.stopped = false;
+    this.actionObjectIndex = -1;
+
+    const matching: CompiledEventGroup[] = [];
+    for (const ev of this.onLoopEvents) {
+      if (!ev.onLoopParam) continue;
+      const evName = toStringVal(evalParamExpr(ev.onLoopParam, this)).toLowerCase();
+      if (evName === key) matching.push(ev);
+    }
+
+    let i = 0;
+    while (true) {
+      if (times >= 0 && i >= times) break;
+      loop.index = i;
+      for (const ev of matching) {
+        this.executeGroup(ev);
+      }
+      if (loop.stopped) break;
+      i = loop.index + 1;
+    }
+
+    loop.index = oldIndex;
+    loop.stopped = oldStopped;
+    this.actionObjectIndex = savedActionIndex;
+    this.restoreSelection(savedSelection);
+  }
+
+  stopFastLoop(name: string): void {
+    const key = name.toLowerCase();
+    let loop = this.loops.get(key);
+    if (!loop) {
+      loop = { index: 0, stopped: true };
+      this.loops.set(key, loop);
+    } else {
+      loop.stopped = true;
+    }
+  }
+}
