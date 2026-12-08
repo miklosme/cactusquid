@@ -1528,13 +1528,74 @@ registerProcessor("gm-midi-voice", GmMidiVoiceProcessor);
 /**
  * Generates the self-contained Web Worker script used as a fallback only when
  * `AudioContext.audioWorklet` is unavailable (for example over plain non-localhost HTTP).
- * Renders each MIDI once via `renderMidiLoopToPcm` and transfers the PCM back; pass 1
- * serves one-shot plays without re-rendering.
+ * Supports chunked streaming via `MidiSynthStream` (identical samples to the AudioWorklet and
+ * offline renderers for both looping and one-shot playback with full release/effect tail) as
+ * well as direct full-buffer renders (`renderLoop`, `renderOneShot`).
  */
 export function createMidiWorkerScript(): string {
   return `
-const { parseSoundFont, renderMidiLoopToPcm } = (${createMidiEngine.toString()})();
+const { parseSoundFont, MidiSynthStream, renderMidiToPcm, renderMidiLoopToPcm } = (${createMidiEngine.toString()})();
 let sf = null;
+const activeStreams = new Map();
+const DEFAULT_CHUNK_SECS = [0.5, 1, 2, 4, 8];
+
+function cancelStream(id) {
+  const job = activeStreams.get(id);
+  if (!job) return;
+  job.cancelled = true;
+  if (job.timer !== null) {
+    clearTimeout(job.timer);
+    job.timer = null;
+  }
+  activeStreams.delete(id);
+}
+
+function pumpStream(id) {
+  const job = activeStreams.get(id);
+  if (!job || job.cancelled) return;
+  job.timer = null;
+  try {
+    const remaining = job.stream.totalFrames - job.emitted;
+    if (remaining <= 0) {
+      activeStreams.delete(id);
+      return;
+    }
+    const sec = job.chunkSecs[Math.min(job.chunkIndex, job.chunkSecs.length - 1)];
+    const targetFrames = Math.max(1, Math.round(sec * job.sampleRate));
+    const frameCount = Math.min(remaining, targetFrames);
+    const left = new Float32Array(frameCount);
+    const right = new Float32Array(frameCount);
+    job.stream.render(left, right);
+    const startFrame = job.emitted;
+    const chunkIndex = job.chunkIndex++;
+    job.emitted += frameCount;
+    const done = job.emitted >= job.stream.totalFrames;
+    if (done) activeStreams.delete(id);
+    self.postMessage(
+      {
+        type: "streamChunk",
+        id,
+        chunkIndex,
+        startFrame,
+        frameCount,
+        totalFrames: job.stream.totalFrames,
+        loopFrames: job.stream.loopFrames,
+        sampleRate: job.sampleRate,
+        loop: job.loop,
+        done,
+        left: left.buffer,
+        right: right.buffer,
+      },
+      [left.buffer, right.buffer],
+    );
+    if (!done && !job.cancelled && activeStreams.has(id)) {
+      job.timer = setTimeout(() => pumpStream(id), 0);
+    }
+  } catch (err) {
+    activeStreams.delete(id);
+    self.postMessage({ type: "streamError", id, message: String(err) });
+  }
+}
 
 self.onmessage = (ev) => {
   const msg = ev.data;
@@ -1545,6 +1606,35 @@ self.onmessage = (ev) => {
       self.postMessage({ type: "sf2Ready" });
     } catch (err) {
       self.postMessage({ type: "sf2Error", message: String(err) });
+    }
+    return;
+  }
+  if (msg.type === "streamCancel") {
+    cancelStream(msg.id);
+    return;
+  }
+  if (msg.type === "streamStart") {
+    try {
+      if (!sf) throw new Error("SoundFont not loaded");
+      cancelStream(msg.id);
+      const loop = Boolean(msg.loop);
+      const tailSec = msg.tailSec ?? 2.0;
+      const stream = new MidiSynthStream(msg.midi, sf, msg.sampleRate, { loop, tailSec });
+      const chunkSecs = Array.isArray(msg.chunkSecs) && msg.chunkSecs.length > 0 ? msg.chunkSecs : DEFAULT_CHUNK_SECS;
+      activeStreams.set(msg.id, {
+        stream,
+        sampleRate: msg.sampleRate,
+        loop,
+        chunkSecs,
+        chunkIndex: 0,
+        emitted: 0,
+        cancelled: false,
+        timer: null,
+      });
+      pumpStream(msg.id);
+    } catch (err) {
+      activeStreams.delete(msg.id);
+      self.postMessage({ type: "streamError", id: msg.id, message: String(err) });
     }
     return;
   }
@@ -1561,6 +1651,26 @@ self.onmessage = (ev) => {
           sampleRate: pcm.sampleRate,
           loopStartFrame: pcm.loopStartFrame,
           loopEndFrame: pcm.loopEndFrame,
+        },
+        [pcm.left.buffer, pcm.right.buffer],
+      );
+    } catch (err) {
+      self.postMessage({ type: "renderError", id: msg.id, message: String(err) });
+    }
+    return;
+  }
+  if (msg.type === "renderOneShot") {
+    try {
+      if (!sf) throw new Error("SoundFont not loaded");
+      const pcm = renderMidiToPcm(msg.midi, sf, msg.sampleRate, msg.tailSec ?? 2.0, 1);
+      self.postMessage(
+        {
+          type: "renderedOneShot",
+          id: msg.id,
+          left: pcm.left.buffer,
+          right: pcm.right.buffer,
+          sampleRate: pcm.sampleRate,
+          totalFrames: pcm.left.length,
         },
         [pcm.left.buffer, pcm.right.buffer],
       );
