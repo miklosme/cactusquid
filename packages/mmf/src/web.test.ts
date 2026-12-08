@@ -1048,4 +1048,73 @@ describe("@cactusquid/mmf/web", () => {
       console.warn = origWarn;
     }
   });
+  test("MmfFrameLoop drops key presses made during a hold and asks once per frame entry for failed audio again", () => {
+    let pending: number | null = 2;
+    let ready = false;
+    const calls: string[] = [];
+    const hooks: MmfFrameLoopHooks = {
+      getFrameRate: () => 60,
+      getPendingFrame: () => pending,
+      isStopped: () => false,
+      isEnded: () => false,
+      isHidden: () => false,
+      isFrameAudioReady: () => ready,
+      prioritizeFrameAudio: () => {},
+      retryFrameAudio: (fi) => calls.push(`retry ${fi}`),
+      discardPressEdges: () => calls.push("discard"),
+      stepOnce: () => {
+        calls.push("step");
+        pending = null;
+      },
+      present: () => {},
+    };
+    const loop = new MmfFrameLoop();
+    loop.tick(17, hooks);
+    loop.tick(17, hooks);
+    expect(loop.holding).toBe(true);
+    expect(calls).toEqual(["retry 2", "discard", "discard"]);
+    ready = true;
+    expect(loop.tick(17, hooks)).toBe(1);
+    expect(calls).toEqual(["retry 2", "discard", "discard", "discard", "step"]);
+
+    // The next entry into a frame asks again, once.
+    pending = 0;
+    loop.tick(17, hooks);
+    loop.tick(17, hooks);
+    expect(calls.filter((c) => c.startsWith("retry"))).toEqual(["retry 2", "retry 0"]);
+  });
+
+  test("MmfWebAudio.retryFailedHandles requests a failed sample again so it plays on the next entry", async () => {
+    const origWarn = console.warn;
+    console.warn = () => {};
+    try {
+      const fake = makeFakeAudioContext("running");
+      let attempts = 0;
+      const audio = new MmfWebAudio("./pack/", [{ handle: 1, name: "music", format: "OGG", file: "sounds/001_music.ogg" }], {
+        createContext: () => fake.ctx,
+        fetchFn: () => {
+          attempts++;
+          return Promise.resolve(
+            attempts === 1 ? new Response("Gone", { status: 404 }) : new Response(new Uint8Array(2000), { status: 200 }),
+          );
+        },
+      });
+      await audio.preloadHandles([1]);
+      expect(audio.areHandlesSettled([1])).toBe(true);
+      audio.playChannelSample(1, 32, 0);
+      expect(fake.sources.length).toBe(0);
+
+      audio.retryFailedHandles([1]);
+      expect(audio.areHandlesSettled([1])).toBe(false);
+      await audio.prioritizeHandles([1]);
+      expect(attempts).toBe(2);
+      expect(audio.areHandlesSettled([1])).toBe(true);
+      audio.playChannelSample(1, 32, 0);
+      expect(fake.sources.length).toBe(1);
+      expect(fake.sources[0]!.startedWith).toEqual([[0]]);
+      audio.dispose();
+    } finally {
+      console.warn = origWarn;
+    }
+  });
 });

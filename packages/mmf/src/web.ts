@@ -1037,6 +1037,11 @@ export class MmfWebAudio implements MmfAudioPort {
     return true;
   }
 
+  /** Forgets that these handles failed to load, so the next request for them fetches again. */
+  retryFailedHandles(handles: readonly number[]): void {
+    for (const h of handles) this.failed.delete(h);
+  }
+
   /** Kicks off fetch + decode for the given sample handles in parallel and resolves when settled. */
   preloadHandles(handles: readonly number[]): Promise<void> {
     if (this.disposed || handles.length === 0) return Promise.resolve();
@@ -1317,6 +1322,10 @@ export interface MmfFrameLoopHooks {
   isHidden: () => boolean;
   isFrameAudioReady: (frameIndex: number) => boolean;
   prioritizeFrameAudio: (frameIndex: number) => void;
+  /** Called once when a frame change is first seen pending: lets failed samples of that frame load again. */
+  retryFrameAudio?: (frameIndex: number) => void;
+  /** Called while a hold lasts: key presses made on a held picture reach no frame. */
+  discardPressEdges?: () => void;
   stepOnce: () => void;
   present: () => void;
 }
@@ -1331,6 +1340,7 @@ export class MmfFrameLoop {
   readonly pacer = new MmfFramePacer();
   holding = false;
   holdMs = 0;
+  private retriedPending = false;
 
   reset(): void {
     this.pacer.reset();
@@ -1345,7 +1355,14 @@ export class MmfFrameLoop {
 
     const checkHold = (): boolean => {
       const nextFrame = hooks.getPendingFrame();
-      if (nextFrame === null) return false;
+      if (nextFrame === null) {
+        this.retriedPending = false;
+        return false;
+      }
+      if (!this.retriedPending) {
+        this.retriedPending = true;
+        hooks.retryFrameAudio?.(nextFrame);
+      }
       if (hooks.isFrameAudioReady(nextFrame)) return false;
       hooks.prioritizeFrameAudio(nextFrame);
       return true;
@@ -1355,12 +1372,14 @@ export class MmfFrameLoop {
       this.holding = true;
       this.holdMs += Math.max(0, dtMs);
       this.pacer.reset();
+      hooks.discardPressEdges?.();
       return 0;
     }
 
     if (this.holding) {
       this.holding = false;
       this.pacer.reset();
+      hooks.discardPressEdges?.();
       if (!hooks.isStopped() && !hooks.isEnded()) {
         hooks.stepOnce();
         if (!hooks.isStopped()) hooks.present();
@@ -1535,6 +1554,8 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     prioritizeFrameAudio: (frameIndex) => {
       void audio.prioritizeHandles(plan.frameRequired[frameIndex] ?? []);
     },
+    retryFrameAudio: (frameIndex) => audio.retryFailedHandles(plan.frameRequired[frameIndex] ?? []),
+    discardPressEdges: () => keyboard.pendingPresses.clear(),
     stepOnce,
     present,
   };
