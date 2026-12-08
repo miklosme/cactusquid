@@ -135,24 +135,29 @@ function getDirectionFromParam(param: MmfParameter | undefined, engine: EventEng
 }
 
 /**
- * Helper for per-instance conditions: iterates in MMF2/Chowdren reverse creation order,
- * narrows selection to matching instances, and returns true iff at least one matched.
+ * Helper for per-instance conditions matching MMF2 build 249 `evaObject` (0x40e200) /
+ * `evaExpObject` (0x40e490): iterates currently selected instances in reverse creation order,
+ * mutating `oilListSelected` in place by removing failing instances as it goes (without
+ * narrowing selection to `[inst]` during expression evaluation), and returns true iff at least
+ * one instance remains selected.
  */
 function filterObjectCondition(
   cond: MmfCondition,
   engine: EventEngine,
   predicate: (inst: MmfInstance) => boolean,
+  respectsNegation: boolean,
 ): boolean {
-  const candidates = engine.getSelectedInstances(cond.objectInfo);
-  const kept: MmfInstance[] = [];
+  const candidates = engine.initObjectSelection(cond.objectInfo);
+  if (candidates.length === 0) return false;
+  let keptCount = candidates.length;
+  const negate = respectsNegation && cond.negated;
   for (const inst of candidates) {
-    engine.setSelectedInstances(cond.objectInfo, [inst]);
-    if (predicate(inst) !== cond.negated) {
-      kept.push(inst);
+    if (predicate(inst) === negate) {
+      engine.deselectInstance(inst);
+      keptCount -= 1;
     }
   }
-  engine.setSelectedInstances(cond.objectInfo, kept);
-  return kept.length > 0;
+  return keptCount > 0;
 }
 
 /**
@@ -180,6 +185,10 @@ function forEachSelectedInstance(
 
 function checkBackdropOverlap(inst: MmfInstance, host: EventHost): boolean {
   if (inst.destroyed) return false;
+  // stdrt.exe:0x441467-0x441484: sleeping sprite objects have roc.rcSprite == NULL;
+  // fine-collision Actives (!collisionBox) return false immediately, while CollisionBox
+  // Actives (SF_COLBOX) jump to 0x4414be and still test box overlap against backdrops.
+  if (inst.inactive && !inst.def.collisionBox) return false;
   const layer = host.layers[inst.layerIndex];
   if (!layer) return false;
   const shape = inst.getCollisionShape();
@@ -229,71 +238,93 @@ export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
     (cond) => !cond.negated,
   ],
   [
-    "-1:-3", // Compare (Compare two general values; does not scope objects)
+    "-1:-3", // Compare (stdrt.exe:0x40a6c0; does not scope objects, ignores EVFLAG2_NOT)
     (cond, engine) => {
       const lhs = evalParamExpr(cond.parameters[0], engine);
       const rhs = evalParamExpr(cond.parameters[1], engine);
       const op = getComparisonOp(cond.parameters[1]);
-      return compareValues(op, lhs, rhs) !== cond.negated;
+      return compareValues(op, lhs, rhs);
     },
   ],
 
   // Active (2)
   [
-    "2:-29", // ObjectVisible
-    (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const layer = engine.host.layers[inst.layerIndex];
-        return inst.visible && (layer ? layer.visible : true);
-      }),
+    "2:-29", // ObjectVisible (stdrt.exe:0x40f2a0 -> 0x40f280: checks RSFLAG_HIDDEN only, not layer visibility)
+    (cond, engine) => filterObjectCondition(cond, engine, (inst) => inst.visible, false),
   ],
   [
-    "2:-27", // CompareAlterableValue
+    "2:-27", // CompareAlterableValue (stdrt.exe:0x40e710: index < 0 || >= 26 fails immediately)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const idx = getShortOrExpr(cond.parameters[0], engine);
-        const rhs = evalParamExpr(cond.parameters[1], engine);
-        const op = getComparisonOp(cond.parameters[1]);
-        return compareValues(op, inst.getAlterableValue(idx), rhs);
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const idx = getShortOrExpr(cond.parameters[0], engine);
+          if (idx < 0 || idx >= 26) return false;
+          const rhs = evalParamExpr(cond.parameters[1], engine);
+          const op = getComparisonOp(cond.parameters[1]);
+          return compareValues(op, inst.getAlterableValue(idx), rhs);
+        },
+        false,
+      ),
   ],
   [
-    "2:-25", // FlagOn
+    "2:-25", // FlagOn (stdrt.exe:0x40e520 -> 0x40e4f0)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const idx = toInt(evalParamExpr(cond.parameters[0], engine));
-        return inst.getFlag(idx);
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const idx = toInt(evalParamExpr(cond.parameters[0], engine));
+          return inst.getFlag(idx);
+        },
+        false,
+      ),
   ],
   [
-    "2:-24", // FlagOff
+    "2:-24", // FlagOff (stdrt.exe:0x40e560 -> 0x40e530)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const idx = toInt(evalParamExpr(cond.parameters[0], engine));
-        return !inst.getFlag(idx);
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const idx = toInt(evalParamExpr(cond.parameters[0], engine));
+          return !inst.getFlag(idx);
+        },
+        false,
+      ),
   ],
   [
-    "2:-23", // IsOverlappingBackground
-    (cond, engine) => filterObjectCondition(cond, engine, (inst) => checkBackdropOverlap(inst, engine.host)),
+    "2:-23", // IsOverlappingBackground (stdrt.exe:0x40f080 -> 0x40f020 -> 0x441440)
+    (cond, engine) => filterObjectCondition(cond, engine, (inst) => checkBackdropOverlap(inst, engine.host), true),
   ],
   [
-    "2:-17", // CompareX
+    "2:-17", // CompareX (stdrt.exe:0x40e5d0 -> 0x40e5b0 via 0x40e490: int RHS via 0x412b50)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const rhs = evalParamExpr(cond.parameters[0], engine);
-        const op = getComparisonOp(cond.parameters[0]);
-        return compareValues(op, mmfInt(inst.x), rhs);
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const rhs = toInt(evalParamExpr(cond.parameters[0], engine));
+          const op = getComparisonOp(cond.parameters[0]);
+          return compareValues(op, mmfInt(inst.x), mmfInt(rhs));
+        },
+        false,
+      ),
   ],
   [
-    "2:-16", // CompareY
+    "2:-16", // CompareY (stdrt.exe:0x40e600 -> 0x40e5e0 via 0x40e490: int RHS via 0x412b50)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const rhs = evalParamExpr(cond.parameters[0], engine);
-        const op = getComparisonOp(cond.parameters[0]);
-        return compareValues(op, mmfInt(inst.y), rhs);
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const rhs = toInt(evalParamExpr(cond.parameters[0], engine));
+          const op = getComparisonOp(cond.parameters[0]);
+          return compareValues(op, mmfInt(inst.y), mmfInt(rhs));
+        },
+        false,
+      ),
   ],
   [
     "2:-4", // IsOverlapping
@@ -303,97 +334,123 @@ export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
         throw new NotImplemented(`IsOverlapping expects OBJECT parameter, got ${otherParam?.codeName ?? "none"}`);
       }
       const otherInfo = otherParam.objectInfo;
-      if (cond.negated) {
-        // MMF2 build 249 stdrt.exe:0x0040e8d0 (matching Chowdren system.py:493-498,
-        // base/overlap.cpp:447-472 on all non-empty cases):
-        // - Tests currently selected instances of object A against all live instances of object B.
-        // - If A has 0 selected/live instances: returns true (stdrt.exe:0x40e931-0x40e94d -> 0x406910).
-        // - If any selected instance of A overlaps any live instance of B: returns false
-        //   (stdrt.exe:0x40eb05-0x40eb16 checks remainingCountA >= initialCountA).
-        // - Otherwise, if B has 0 selected/live instances: returns false (stdrt.exe:0x40eb25-0x40eb38).
-        // - Otherwise: leaves both A's and B's selections unchanged and returns true.
-        const listA = engine.getSelectedInstances(cond.objectInfo);
-        if (listA.length === 0) return true;
-        const allB = engine.getAllInstancesReverse(otherInfo);
-        for (const a of listA) {
-          if (a.destroyed) continue;
+
+      // MMF2 build 249 stdrt.exe:0x0040e8d0 calling 0x00441530 -> mmfs2.dll:0x1000e000:
+      // Phase 1 (40e92b-40eb16): iterate currently selected instances of A (evt_FirstObject).
+      // - If A has 0 selected/live instances: return cond.negated immediately without touching B
+      //   (40e931-40e94d -> 0x406910).
+      // - Test each selected A against ALL live awake instances of B. Sleeping Actives have their
+      //   sprite unlinked by DelSprite (0x401f15, mmfs2.dll:0x1000c090) and roc.rcSprite = NULL
+      //   (0x401f1a), so 0x441530 / 0x1000e000 never reports a collision when a.inactive || b.inactive.
+      // - Record every colliding live B in `collidedB` regardless of B's prior selection.
+      // - Update A's selection in place: positive keeps colliding A; negated removes colliding A
+      //   and fails immediately if remainingCountA < initialCountA (40eb05-40eb16).
+      // Phase 2 (40eb17-40ebb9): iterate currently selected instances of B (evt_FirstObject,
+      //   seeing Phase 1's updated A selection if A and B share object handles).
+      // - If B has 0 selected/live instances: return false (40eb25-40eb38).
+      // - Positive keeps selected B in `collidedB`; negated removes selected B in `collidedB`
+      //   (empty here, preserving B's selection). Return remainingCountB > 0.
+      const listA = engine.initObjectSelection(cond.objectInfo);
+      if (listA.length === 0) return cond.negated;
+
+      const allB = engine.getAllInstancesReverse(otherInfo);
+      const collidedB = new Set<MmfInstance>();
+      let remainingA = listA.length;
+
+      for (const a of listA) {
+        let aHit = false;
+        if (!a.destroyed && !a.inactive) {
           const shapeA = a.getCollisionShape();
-          if (!shapeA) continue;
-          for (const b of allB) {
-            if (a === b || b.destroyed || a.layerIndex !== b.layerIndex) continue;
-            const shapeB = b.getCollisionShape();
-            if (!shapeB) continue;
-            if (shapesCollide(shapeA, shapeB)) {
-              return false;
+          if (shapeA) {
+            for (const b of allB) {
+              if (a === b || b.destroyed || b.inactive || a.layerIndex !== b.layerIndex) continue;
+              const shapeB = b.getCollisionShape();
+              if (!shapeB) continue;
+              if (shapesCollide(shapeA, shapeB)) {
+                aHit = true;
+                collidedB.add(b);
+              }
             }
           }
         }
-        return engine.getSelectedInstances(otherInfo).length > 0;
-      }
-
-      const listA = engine.getSelectedInstances(cond.objectInfo);
-      const listB = engine.getSelectedInstances(otherInfo);
-
-      const matchedA: MmfInstance[] = [];
-      const matchedBSet = new Set<MmfInstance>();
-      for (const a of listA) {
-        if (a.destroyed) continue;
-        const shapeA = a.getCollisionShape();
-        if (!shapeA) continue;
-        let aHit = false;
-        for (const b of listB) {
-          if (a === b || b.destroyed || a.layerIndex !== b.layerIndex) continue;
-          const shapeB = b.getCollisionShape();
-          if (!shapeB) continue;
-          if (shapesCollide(shapeA, shapeB)) {
-            aHit = true;
-            matchedBSet.add(b);
-          }
+        if (aHit === cond.negated) {
+          engine.deselectInstance(a);
+          remainingA -= 1;
         }
-        if (aHit) matchedA.push(a);
       }
 
-      const matchedB = listB.filter((b) => matchedBSet.has(b));
-      engine.setSelectedInstances(cond.objectInfo, matchedA);
-      engine.setSelectedInstances(otherInfo, matchedB);
-      return matchedA.length > 0;
+      if (cond.negated) {
+        if (remainingA < listA.length) return false;
+      } else {
+        if (remainingA === 0) return false;
+      }
+
+      const listB = engine.initObjectSelection(otherInfo);
+      if (listB.length === 0) return false;
+
+      let remainingB = listB.length;
+      for (const b of listB) {
+        const inCollided = collidedB.has(b);
+        if (inCollided === cond.negated) {
+          engine.deselectInstance(b);
+          remainingB -= 1;
+        }
+      }
+      return remainingB > 0;
     },
   ],
   [
-    "2:-3", // AnimationPlaying
+    "2:-3", // AnimationPlaying (stdrt.exe:0x40f5b0 -> 0x40f570/0x40f520: checks raAnimOn == idx && raAnimNumberOfFrame != 0)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const animIdx = getShortOrExpr(cond.parameters[0], engine);
-        return inst.active !== null && inst.active.currentAnimIndex === animIdx;
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const animIdx = getShortOrExpr(cond.parameters[0], engine);
+          const a = inst.active;
+          if (!a || a.currentAnimIndex !== animIdx || !a.currentDir || a.currentDir.frames.length === 0) {
+            return false;
+          }
+          if (a.loopsLeft === 0) return false;
+          if (a.currentDir.frames.length === 1 && a.currentDir.minSpeed === 0) return false;
+          return true;
+        },
+        true,
+      ),
   ],
   [
-    "2:-1", // AnimationFrame
+    "2:-1", // AnimationFrame (stdrt.exe:0x40e700 -> 0x40e6d0 via 0x40e490: int RHS via 0x412b50)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const rhs = evalParamExpr(cond.parameters[0], engine);
-        const op = getComparisonOp(cond.parameters[0]);
-        return compareValues(op, mmfInt(inst.active?.frameIndex ?? 0), rhs);
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const rhs = toInt(evalParamExpr(cond.parameters[0], engine));
+          const op = getComparisonOp(cond.parameters[0]);
+          return compareValues(op, mmfInt(inst.active?.frameIndex ?? 0), mmfInt(rhs));
+        },
+        false,
+      ),
   ],
 
   // Counter (7)
   [
-    "7:-81", // CompareCounter
+    "7:-81", // CompareCounter (stdrt.exe:0x40d6d0)
     (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const rhs = evalParamExpr(cond.parameters[0], engine);
-        const op = getComparisonOp(cond.parameters[0]);
-        return compareValues(op, inst.counter?.value ?? mmfInt(0), rhs);
-      }),
+      filterObjectCondition(
+        cond,
+        engine,
+        (inst) => {
+          const rhs = evalParamExpr(cond.parameters[0], engine);
+          const op = getComparisonOp(cond.parameters[0]);
+          return compareValues(op, inst.counter?.value ?? mmfInt(0), rhs);
+        },
+        false,
+      ),
   ],
   [
-    "7:-29", // ObjectVisible (Counter)
-    (cond, engine) =>
-      filterObjectCondition(cond, engine, (inst) => {
-        const layer = engine.host.layers[inst.layerIndex];
-        return inst.visible && (layer ? layer.visible : true);
-      }),
+    "7:-29", // ObjectVisible (Counter; stdrt.exe:0x40f2a0 -> 0x40f280: checks RSFLAG_HIDDEN only)
+    (cond, engine) => filterObjectCondition(cond, engine, (inst) => inst.visible, false),
   ],
 ]);
 
@@ -404,7 +461,7 @@ export const EXTENSION_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
     // Accepted difference: in the Windows MMF2 runtime, kclist is a native Win32 list-box
     // control that can take keyboard focus. A browser/headless runtime has no such control,
     // so HasFocus is never true (negated NOT HasFocus still scopes normally).
-    (cond, engine) => filterObjectCondition(cond, engine, () => false),
+    (cond, engine) => filterObjectCondition(cond, engine, () => false, true),
   ],
 ]);
 
@@ -1019,6 +1076,42 @@ export class EventEngine {
     return out;
   }
 
+  /**
+   * Mirrors `evt_FirstObject` (stdrt.exe:0x442d10 / 0x442e50): initializes `oilListSelected`
+   * for any member handle not yet selected in this event (to all live instances in reverse
+   * creation order) and returns a snapshot array of the instances to iterate.
+   */
+  initObjectSelection(objectInfo: number): MmfInstance[] {
+    const handles = this.resolveHandles(objectInfo);
+    const out: MmfInstance[] = [];
+    for (const h of handles) {
+      let sel = this.selectedInstances.get(h);
+      if (sel === undefined) {
+        sel = [];
+        const list = this.host.getInstancesByObjectInfo(h);
+        for (let i = list.length - 1; i >= 0; i--) {
+          const inst = list[i]!;
+          if (!inst.destroyed) sel.push(inst);
+        }
+        this.selectedInstances.set(h, sel);
+      } else {
+        for (let i = sel.length - 1; i >= 0; i--) {
+          if (sel[i]!.destroyed) sel.splice(i, 1);
+        }
+      }
+      for (const inst of sel) out.push(inst);
+    }
+    return out;
+  }
+
+  /** Mirrors `evt_DeleteCurrentObject` (stdrt.exe:0x443140): removes `inst` from its OI selection in place. */
+  deselectInstance(inst: MmfInstance): void {
+    const sel = this.selectedInstances.get(inst.objectInfo);
+    if (!sel) return;
+    const idx = sel.indexOf(inst);
+    if (idx >= 0) sel.splice(idx, 1);
+  }
+
   setSelectedInstances(objectInfo: number, instances: MmfInstance[]): void {
     const handles = this.resolveHandles(objectInfo);
     if (handles.length === 1) {
@@ -1046,12 +1139,17 @@ export class EventEngine {
   }
 
   private getExpressionInstance(objectInfo: number): MmfInstance | null {
-    const list = this.getSelectedInstances(objectInfo);
-    if (list.length === 0) return null;
+    let list = this.getSelectedInstances(objectInfo);
+    if (list.length === 0) {
+      // stdrt.exe:0x443522, 0x4435b3, 0x44382b (exp_GetObject): when the selected list is
+      // empty, fall back to all live instances (oilObject) in reverse creation order.
+      list = this.getAllInstancesReverse(objectInfo);
+      if (list.length === 0) return null;
+    }
     if (this.actionObjectIndex >= 0) {
       return list[this.actionObjectIndex % list.length]!;
     }
-    // Outside an action loop, MMF2/Chowdren returns back_selection (index 0 in reverse order = newest).
+    // Outside an action loop, MMF2 returns the head of oilListSelected (newest surviving).
     return list[0]!;
   }
 
