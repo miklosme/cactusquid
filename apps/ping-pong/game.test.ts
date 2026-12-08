@@ -60,7 +60,7 @@ describe("Ping Pong", () => {
     expect(pack.unsupported).toEqual([]);
   });
 
-  test("it opens via loadroom onto intro, and Escape triggers the bgm_Unload error box then ends", () => {
+  test("it opens via loadroom onto intro, and Escape cleanly ends without a bgm_Unload error box", () => {
     const t = play();
     // loadroom creation code immediately calls room_goto_next() -> intro.
     expect(t.room()).toBe("intro");
@@ -68,12 +68,9 @@ describe("Ping Pong", () => {
     expect(t.names()).toContain("objExit");
     expect(t.game.windowSize()).toEqual([1024, 240]);
 
-    // Pressing Escape on intro calls bgm_Unload() with no song loaded, which opens an error box, then game_end().
+    // Pressing Escape on intro calls bgm_Unload() (bgm_UnloadById(0) -> empty QP node returns 1 per
+    // bgm.dll:0x6d743f37), so no error box opens and game_end() runs cleanly.
     t.tap(VK_ESCAPE);
-    expect(t.game.dialogs.isOpen).toBe(true);
-    expect(t.game.dialogs.active?.kind).toBe("error");
-    expect(t.ended()).toBe(false);
-    t.tap(VK_ENTER);
     expect(t.game.dialogs.isOpen).toBe(false);
     expect(t.ended()).toBe(true);
   });

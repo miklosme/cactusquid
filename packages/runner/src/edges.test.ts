@@ -222,15 +222,16 @@ describe("T5 runner edges against OpenGMK", () => {
               // Wrong arity returns 0 without throwing
               global.bad_arity = external_call(f_init, 44100);
 
-              // Valid init
-              external_call(f_init, 44100, 16);
+              // Valid init (freq index 1..3, channels 1..512) and loaded slot 1 so SetMasterVolume applies
+              external_call(f_init, 3, 16);
+              external_call(f_load, 1, "song.xm");
               // String passed for ty_real coerces to 0 without throwing
               external_call(f_setv, 150);
               external_call(f_setv, "not-a-number");
               global.vol_after_str = external_call(f_getv);
 
               // Real passed for ty_string coerces to "" (not "123")
-              global.load_real = external_call(f_load, 0, 123);
+              global.load_real = external_call(f_load, 2, 123);
             `,
           },
         },
@@ -238,7 +239,7 @@ describe("T5 runner edges against OpenGMK", () => {
       rooms: { r0: { instances: [["o", 0, 0]] } },
     });
     const loadedPaths: string[] = [];
-    const music = new SilentMusic([]);
+    const music = new SilentMusic([{ name: "song.xm", file: "song.xm" }]);
     const origLoad = music.load.bind(music);
     music.load = (path: string) => {
       loadedPaths.push(path);
@@ -250,7 +251,7 @@ describe("T5 runner edges against OpenGMK", () => {
     expect(global(g, "unknown")).toBe(0);
     expect(global(g, "bad_arity")).toBe(0);
     expect(global(g, "vol_after_str")).toBe(0);
-    expect(loadedPaths).toEqual([""]);
+    expect(loadedPaths).toEqual(["song.xm", ""]);
   });
 
   // 5. action_if_variable mixed types and action_if_score real threshold

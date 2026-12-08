@@ -443,13 +443,12 @@ describe("cactus-arcade-ii launcher and twin children", () => {
     }
     expect(roomName(g)).toBe("intro");
 
-    // Escape on intro calls bgm_Unload() with no argument (objExit.gml:9), which triggers
-    // show_error via bgm_UnloadById(0) returning 0; assert the error dialog opens, dismiss it, and exit.
+    // Escape on intro calls bgm_Unload() with no argument (objExit.gml:9); bgm_UnloadById(0) returns 1
+    // on an empty QP node per bgm.dll:0x6d743f37, so no error dialog opens and the game exits cleanly.
     g.keyDown(27);
     g.step();
     g.keyUp(27);
-    expect(g.dialogs.isOpen).toBe(true);
-    g.dialogs.dismiss();
+    expect(g.dialogs.isOpen).toBe(false);
     stepN(g, 4);
     assertReturnedToLauncher(launcher, host, "pingpong");
   });

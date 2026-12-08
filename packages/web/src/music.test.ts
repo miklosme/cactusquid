@@ -199,20 +199,20 @@ describe("jbfmod dispatcher metadata with a real module", () => {
               f_psep = external_define(dll, "SetPanSeperation", dll_cdecl, ty_real, 1, ty_real);
               f_err = external_define(dll, "GetErrorCode", dll_cdecl, ty_real, 0);
 
-              external_call(f_init, 44100, 32);
+              external_call(f_init, 3, 32);
               global.missingOk = external_call(f_load, 9, "nope.xm");
               global.missingErr = external_call(f_err);
 
-              global.loadXm = external_call(f_load, 0, "algar_-_five.xm");
-              global.loadMod = external_call(f_load, 1, "a_minute.mod");
-              external_call(f_play, 0);
+              global.loadXm = external_call(f_load, 1, "algar_-_five.xm");
+              global.loadMod = external_call(f_load, 2, "a_minute.mod");
+              external_call(f_play, 1);
 
               global.plen = external_call(f_plen);
-              global.xmInst = external_call(f_ninst, 0);
-              global.xmSamp = external_call(f_nsamp, 0);
-              global.xmType = external_call(f_type, 0);
-              global.modType = external_call(f_type, 1);
-              global.modSamp = external_call(f_nsamp, 1);
+              global.xmInst = external_call(f_ninst, 1);
+              global.xmSamp = external_call(f_nsamp, 1);
+              global.xmType = external_call(f_type, 1);
+              global.modType = external_call(f_type, 2);
+              global.modSamp = external_call(f_nsamp, 2);
               global.psepOk = external_call(f_psep, 0.75);
             `,
           },
@@ -225,7 +225,7 @@ describe("jbfmod dispatcher metadata with a real module", () => {
     game.start();
 
     expect(global(game, "missingOk")).toBe(0);
-    expect(global(game, "missingErr")).toBe(1);
+    expect(global(game, "missingErr")).toBe(2); // jbfmod.dll:0x409f34 File not found
     expect(global(game, "loadXm")).toBe(1);
     expect(global(game, "loadMod")).toBe(1);
     expect(Number(global(game, "plen"))).toBeGreaterThan(0);
@@ -276,10 +276,10 @@ describe("jbfmod dispatcher metadata with a real module", () => {
               f_nch = external_define(dll, "GetNumChannels", dll_cdecl, ty_real, 1, ty_real);
               f_pch = external_define(dll, "GetChannelsPlaying", dll_cdecl, ty_real, 0);
 
-              external_call(f_init, 44100, 32);
-              external_call(f_load, 0, "SUICIDE_loop.xm");
-              external_call(f_play, 0);
-              global.totalCh = external_call(f_nch, 0);
+              external_call(f_init, 3, 32);
+              external_call(f_load, 1, "SUICIDE_loop.xm");
+              external_call(f_play, 1);
+              global.totalCh = external_call(f_nch, 1);
             `,
             step: `
               global.playingCh = external_call(f_pch);
@@ -1010,9 +1010,9 @@ describe("WebMusic lazy loading", () => {
               f_jb_ex   = external_define("jbfmod.dll", "GetSongExists", dll_cdecl, ty_real, 1, ty_real);
               f_jb_ec   = external_define("jbfmod.dll", "GetErrorCode", dll_cdecl, ty_real, 0);
               f_jb_em   = external_define("jbfmod.dll", "GetErrorMessage", dll_cdecl, ty_string, 0);
-              external_call(f_jb_init, 44100, 32);
-              external_call(f_jb_load, 0, "jb_bad.xm");
-              external_call(f_jb_play, 0);
+              external_call(f_jb_init, 3, 32);
+              external_call(f_jb_load, 1, "jb_bad.xm");
+              external_call(f_jb_play, 1);
 
               // supersound.dll
               f_ss_load = external_define("supersound.dll", "SS_LoadSound", dll_cdecl, ty_string, 1, ty_string);
@@ -1035,10 +1035,10 @@ describe("WebMusic lazy loading", () => {
               global.bgmReplay = external_call(f_bgm_play, s_bgm, 1);
               global.bgmReplayErr = external_call(f_bgm_err);
 
-              global.jbExists = external_call(f_jb_ex, 0);
+              global.jbExists = external_call(f_jb_ex, 1);
               global.jbErrCode = external_call(f_jb_ec);
               global.jbErrMsg = external_call(f_jb_em);
-              global.jbReplay = external_call(f_jb_play, 0);
+              global.jbReplay = external_call(f_jb_play, 1);
 
               global.ssPlaying = external_call(f_ss_ispl, s_ss);
 
@@ -1066,22 +1066,22 @@ describe("WebMusic lazy loading", () => {
     // Hold ends immediately; never hangs.
     expect(music.isWaiting()).toBe(false);
 
-    // Next step observes each DLL's load error path.
+    // Next step observes each DLL's load error path (accepted late async failure -> invalidated handle).
     game.step();
     expect(global(game, "bgmLoaded")).toBe(0);
-    expect(global(game, "bgmPlaying")).toBe(-1);
-    expect(global(game, "bgmErr")).toBe("Failed to load bgm_bad.xm");
+    expect(global(game, "bgmPlaying")).toBe(0xffffffff);
+    expect(global(game, "bgmErr")).toBe("Failed to load module - Could not open file.");
     expect(global(game, "bgmReplay")).toBe(0);
-    expect(global(game, "bgmReplayErr")).toBe("Failed to load bgm_bad.xm");
+    expect(global(game, "bgmReplayErr")).toBe("Failed to load module - Could not open file.");
 
     expect(global(game, "jbExists")).toBe(0);
-    expect(global(game, "jbErrCode")).toBe(1);
-    expect(global(game, "jbErrMsg")).toBe("Failed to load jb_bad.xm");
+    expect(global(game, "jbErrCode")).toBe(5);
+    expect(global(game, "jbErrMsg")).toBe("Error 5 - Not a known module file type");
     expect(global(game, "jbReplay")).toBe(0);
 
     expect(global(game, "ssPlaying")).toBe("-1");
 
-    expect(global(game, "sxPlaying")).toBe(0);
+    expect(global(game, "sxPlaying")).toBe(-1);
     expect(global(game, "sxReplay")).toBe(-1);
 
     music.close();
@@ -1240,9 +1240,9 @@ describe("WebMusic lazy loading", () => {
     ]);
 
     game.step();
-    expect(global(game, "sxPlaying")).toBe(0);
-    expect(global(game, "bgmPlaying")).toBe(-1);
-    expect(global(game, "bgmErr")).toBe("Failed to load stalled.xm");
+    expect(global(game, "sxPlaying")).toBe(-1);
+    expect(global(game, "bgmPlaying")).toBe(0xffffffff);
+    expect(global(game, "bgmErr")).toBe("Failed to load module - Could not open file.");
     music.close();
   });
 
@@ -1544,11 +1544,11 @@ describe("WebMusic lazy loading", () => {
               f_jb_type = external_define("jbfmod.dll", "GetType", dll_cdecl, ty_real, 1, ty_real);
               f_jb_isp  = external_define("jbfmod.dll", "InitSpectrum", dll_cdecl, ty_real, 0);
               f_jb_gsp  = external_define("jbfmod.dll", "GetSpectrum", dll_cdecl, ty_real, 1, ty_real);
-              external_call(f_jb_init, 44100, 32);
+              external_call(f_jb_init, 3, 32);
               external_call(f_jb_isp);
-              external_call(f_jb_load, 0, "a_minute.mod");
-              external_call(f_jb_load, 1, "algar_-_five.xm");
-              external_call(f_jb_play, 0);
+              external_call(f_jb_load, 1, "a_minute.mod");
+              external_call(f_jb_load, 2, "algar_-_five.xm");
+              external_call(f_jb_play, 1);
 
               // SXMS
               f_sx_cs = external_define("SXMS-3.dll", "sxfmod_system_createSound", dll_cdecl, ty_real, 4, ty_string, ty_real, ty_real, ty_real);
@@ -1559,7 +1559,7 @@ describe("WebMusic lazy loading", () => {
               f_sx_cs2 = external_define("SXMS-3.dll", "sxfmod_channel_getSpectrum", dll_cdecl, ty_real, 4, ty_real, ty_real, ty_real, ty_real);
               f_sx_gs = external_define("SXMS-3.dll", "sxfmod_getSpectrum", dll_cdecl, ty_real, 1, ty_real);
               external_call(f_sx_cs, "old.ogg", 0, 0, 0);
-              external_call(f_sx_ps, 0, 0, 0);
+              sx_ch = external_call(f_sx_ps, 0, 0, 0);
               phase = 0;
             `,
             step: `
@@ -1568,29 +1568,29 @@ describe("WebMusic lazy loading", () => {
                 // While Track A & old.ogg are ready and playing: advance order and populate SXMS spectrum.
                 external_call(f_jb_seto, 2);
                 global.oldJbSpec = external_call(f_jb_gsp, 16);
-                external_call(f_sx_cs2, 0, 512, 0, 0);
+                external_call(f_sx_cs2, sx_ch, 512, 0, 0);
                 global.oldSxSpec = external_call(f_sx_gs, 16);
               } else if (phase == 2) {
-                // Switch both jbfmod and SXMS (reusing channel 0) to pending tracks on this step!
-                external_call(f_jb_play, 1);
+                // Switch both jbfmod and SXMS to pending tracks on this step!
+                external_call(f_jb_play, 2);
                 external_call(f_sx_cs, "Mother.mp3", 0, 0, 1);
-                external_call(f_sx_ps, 1, 0, 0);
+                sx_ch = external_call(f_sx_ps, 1, 0, 0);
 
                 global.newJbPlaying = external_call(f_jb_ispl);
                 global.newJbTime = external_call(f_jb_time);
                 global.newJbOrder = external_call(f_jb_ord);
                 global.newJbRow = external_call(f_jb_row);
                 global.newJbBpm = external_call(f_jb_bpm);
-                global.newJbType = external_call(f_jb_type, 1);
+                global.newJbType = external_call(f_jb_type, 2);
                 global.newJbSpec = external_call(f_jb_gsp, 16);
 
-                global.newSxPlaying = external_call(f_sx_ip, 0);
-                global.newSxPos = external_call(f_sx_gp, 0);
+                global.newSxPlaying = external_call(f_sx_ip, sx_ch);
+                global.newSxPos = external_call(f_sx_gp, sx_ch);
                 global.newSxLen = external_call(f_sx_gl, 1);
                 // Reading SXMS spectrum before refreshing must not return stale cached bins,
                 // and refreshing while only pending tracks play must return 0.
                 global.newSxSpecBefore = external_call(f_sx_gs, 16);
-                external_call(f_sx_cs2, 0, 512, 0, 0);
+                external_call(f_sx_cs2, sx_ch, 512, 0, 0);
                 global.newSxSpecAfter = external_call(f_sx_gs, 16);
               }
             `,
@@ -1687,7 +1687,7 @@ describe("WebMusic lazy loading", () => {
     expect(global(game2, "bgmOldPl")).toBe(0);
     expect(global(game2, "bgmNewPl")).toBe(1);
     expect(global(game2, "bgmNewPos")).toBe(0);
-    expect(Number(global(game2, "bgmNewLen"))).toBeCloseTo(209.789, 3);
+    expect(global(game2, "bgmNewLen")).toBe(209); // bgm.dll:0x6d744864..0x6d7448bb returns truncated integer seconds
 
     expect(global(game2, "ssOldPl")).toBe("0");
     expect(global(game2, "ssNewPl")).toBe("1");
@@ -1779,13 +1779,13 @@ describe("WebMusic lazy loading", () => {
               f_jb_init = external_define("jbfmod.dll", "Init", dll_cdecl, ty_real, 2, ty_real, ty_real);
               f_jb_load = external_define("jbfmod.dll", "LoadSong", dll_cdecl, ty_real, 2, ty_real, ty_string);
               f_jb_ex   = external_define("jbfmod.dll", "GetSongExists", dll_cdecl, ty_real, 1, ty_real);
-              external_call(f_jb_init, 44100, 32);
-              external_call(f_jb_load, 0, "jb_pending.xm");
-              global.jbExistsInitial = external_call(f_jb_ex, 0);
+              external_call(f_jb_init, 3, 32);
+              external_call(f_jb_load, 1, "jb_pending.xm");
+              global.jbExistsInitial = external_call(f_jb_ex, 1);
             `,
             step: `
               global.bgmLoadedAfter = external_call(f_bgm_isld, s_bgm);
-              global.jbExistsAfter = external_call(f_jb_ex, 0);
+              global.jbExistsAfter = external_call(f_jb_ex, 1);
             `,
           },
         },
@@ -2236,23 +2236,26 @@ describe("WebMusic lazy loading", () => {
               f_jb_ispl = external_define("jbfmod.dll", "IsPlaying", dll_cdecl, ty_real, 0);
               f_jb_ec   = external_define("jbfmod.dll", "GetErrorCode", dll_cdecl, ty_real, 0);
               f_jb_em   = external_define("jbfmod.dll", "GetErrorMessage", dll_cdecl, ty_string, 0);
-              external_call(f_jb_init, 44100, 32);
-              // Absent from pack: fails synchronously.
+              external_call(f_jb_init, 3, 32);
+              // Absent from pack: fails synchronously with native error codes.
+              global.jbBadSlotLoad = external_call(f_jb_load, 0, "jb_late.mod");
+              global.jbBadSlotErr = external_call(f_jb_ec);
               global.jbMissLoad = external_call(f_jb_load, 5, "missing.xm");
               global.jbMissErrCode = external_call(f_jb_ec);
               global.jbMissErrMsg = external_call(f_jb_em);
               global.jbMissPlay = external_call(f_jb_play, 5);
+              global.jbMissPlayCode = external_call(f_jb_ec);
               global.jbMissPlayMsg = external_call(f_jb_em);
-              // Present in pack, fails late.
-              global.jbLateLoadRet = external_call(f_jb_load, 0, "jb_late.mod");
-              global.jbLatePlayRet = external_call(f_jb_play, 0);
+              // Present in pack, fails late (using valid native slot 1).
+              global.jbLateLoadRet = external_call(f_jb_load, 1, "jb_late.mod");
+              global.jbLatePlayRet = external_call(f_jb_play, 1);
 
               // ---- 3. supersound.dll ----
               f_ss_load = external_define("supersound.dll", "SS_LoadSound", dll_stdcall, ty_string, 1, ty_string);
               f_ss_play = external_define("supersound.dll", "SS_PlaySound", dll_stdcall, ty_string, 1, ty_string);
               f_ss_loop = external_define("supersound.dll", "SS_LoopSound", dll_stdcall, ty_string, 1, ty_string);
               f_ss_ispl = external_define("supersound.dll", "SS_IsSoundPlaying", dll_stdcall, ty_string, 1, ty_string);
-              // Absent from pack: fails synchronously.
+              // Absent from pack: fails synchronously with "No" (supersound.dll:0x1000112f).
               global.ssMissLoad = external_call(f_ss_load, "missing.ogg");
               global.ssMissPlay = external_call(f_ss_play, global.ssMissLoad);
               global.ssMissIsPl = external_call(f_ss_ispl, global.ssMissLoad);
@@ -2279,11 +2282,11 @@ describe("WebMusic lazy loading", () => {
               global.bgmLateErr = external_call(f_bgm_err);
               global.bgmLateReplay = external_call(f_bgm_play, s_bgm, 1);
 
-              global.jbLateExists = external_call(f_jb_ex, 0);
+              global.jbLateExists = external_call(f_jb_ex, 1);
               global.jbLatePlaying = external_call(f_jb_ispl);
               global.jbLateErrCode = external_call(f_jb_ec);
               global.jbLateErrMsg = external_call(f_jb_em);
-              global.jbLateReplay = external_call(f_jb_play, 0);
+              global.jbLateReplay = external_call(f_jb_play, 1);
 
               global.ssLatePlaying = external_call(f_ss_ispl, s_ss);
 
@@ -2299,36 +2302,40 @@ describe("WebMusic lazy loading", () => {
     const game = new Game(pack, { gfx: new NullGfx(), music });
     game.start();
 
-    // Synchronous missing-from-pack results match each original DLL.
+    // Synchronous missing-from-pack results match each original DLL binary.
     expect(global(game, "bgmMissLoad")).toBe(0);
-    expect(global(game, "bgmMissErr")).toBe("Failed to load missing.xm");
+    expect(global(game, "bgmMissErr")).toBe("Failed to load module - Could not open file.");
     expect(global(game, "bgmMissPlayId")).toBe(0);
-    expect(global(game, "bgmMissPlayIdErr")).toBe("Failed to play song - QP song not loaded.");
+    expect(global(game, "bgmMissPlayIdErr")).toBe("Failed to play song - Invalid song ID.");
     expect(global(game, "bgmMissPlayFn")).toBe(0);
-    expect(global(game, "bgmMissPlayFnErr")).toBe("Failed to load missing.xm");
+    expect(global(game, "bgmMissPlayFnErr")).toBe("Failed to load module - Could not open file.");
 
+    expect(global(game, "jbBadSlotLoad")).toBe(0);
+    expect(global(game, "jbBadSlotErr")).toBe(23);
     expect(global(game, "jbMissLoad")).toBe(0);
-    expect(global(game, "jbMissErrCode")).toBe(1);
-    expect(global(game, "jbMissErrMsg")).toBe("Failed to load missing.xm");
+    expect(global(game, "jbMissErrCode")).toBe(2);
+    expect(global(game, "jbMissErrMsg")).toBe("Error 2 - File not found");
     expect(global(game, "jbMissPlay")).toBe(0);
-    expect(global(game, "jbMissPlayMsg")).toBe("No song in slot");
+    expect(global(game, "jbMissPlayCode")).toBe(8);
+    expect(global(game, "jbMissPlayMsg")).toBe("Error 8 - No song in slot");
 
-    expect(global(game, "ssMissLoad")).toBe("0");
-    expect(global(game, "ssMissPlay")).toBe("");
+    expect(global(game, "ssMissLoad")).toBe("No");
+    expect(global(game, "ssMissPlay")).toBe("0");
     expect(global(game, "ssMissIsPl")).toBe("-1");
 
     expect(global(game, "sxMissLoad")).toBe(0);
     expect(global(game, "sxMissPlay")).toBe(-1);
 
-    // Pack-listed tracks returned synchronous handles/success and are currently holding.
+    // Accepted async browser difference: pack-listed tracks return synchronous handles/success
+    // and hold until settled; late network/decode failures cannot re-run the game's load branch.
     expect(Number(global(game, "bgmLateLoadRet"))).toBeGreaterThan(0);
     expect(global(game, "bgmLatePlayRet")).toBe(1);
     expect(global(game, "jbLateLoadRet")).toBe(1);
     expect(global(game, "jbLatePlayRet")).toBe(1);
     expect(Number(global(game, "ssLateLoadRet"))).toBeGreaterThan(0);
-    expect(global(game, "ssLateLoopRet")).toBe("");
+    expect(global(game, "ssLateLoopRet")).toBe("0");
     expect(global(game, "sxLateLoadRet")).toBe(1);
-    expect(Number(global(game, "sxLatePlayRet"))).toBeGreaterThanOrEqual(0);
+    expect(Number(global(game, "sxLatePlayRet"))).toBeGreaterThan(0);
     expect(music.isWaiting()).toBe(true);
 
     // Wait past 40ms decode + openmpt start-up timeouts.
@@ -2338,22 +2345,22 @@ describe("WebMusic lazy loading", () => {
     expect(errors).toContain("http://test/pack/music/ss_late.ogg");
     expect(errors).toContain("http://test/pack/music/sx_late.mp3");
 
-    // Game steps silently; subsequent DLL calls see invalidated handles and errors.
+    // Game steps silently; subsequent DLL calls see invalidated handles and native error states.
     game.step();
     expect(global(game, "bgmLateLoaded")).toBe(0);
-    expect(global(game, "bgmLatePlaying")).toBe(-1);
-    expect(global(game, "bgmLateErr")).toBe("Failed to load bgm_late.mod");
+    expect(global(game, "bgmLatePlaying")).toBe(0xffffffff);
+    expect(global(game, "bgmLateErr")).toBe("Failed to load module - Could not open file.");
     expect(global(game, "bgmLateReplay")).toBe(0);
 
     expect(global(game, "jbLateExists")).toBe(0);
     expect(global(game, "jbLatePlaying")).toBe(0);
-    expect(global(game, "jbLateErrCode")).toBe(1);
-    expect(global(game, "jbLateErrMsg")).toBe("Failed to load jb_late.mod");
+    expect(global(game, "jbLateErrCode")).toBe(5);
+    expect(global(game, "jbLateErrMsg")).toBe("Error 5 - Not a known module file type");
     expect(global(game, "jbLateReplay")).toBe(0);
 
     expect(global(game, "ssLatePlaying")).toBe("-1");
 
-    expect(global(game, "sxLatePlaying")).toBe(0);
+    expect(global(game, "sxLatePlaying")).toBe(-1);
     expect(global(game, "sxLateReplay")).toBe(-1);
 
     music.close();
