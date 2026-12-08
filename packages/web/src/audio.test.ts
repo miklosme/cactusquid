@@ -25,8 +25,16 @@ import {
 import type { PackSound } from "@cactusquid/runner";
 import {
   createVoiceEffectRoute,
+  DEFAULT_AUDIO_MIN_BYTES_PER_SEC,
+  DEFAULT_FLANGER_WORKLET_TIMEOUT_MS,
+  DEFAULT_MIDI_CHUNK_TIMEOUT_MS,
+  DEFAULT_MIDI_INIT_TIMEOUT_MS,
   DEFAULT_MIDI_MAX_RETRIES,
   DEFAULT_MIDI_STALL_TIMEOUT_MS,
+  DEFAULT_MIDI_WORKLET_TIMEOUT_MS,
+  DEFAULT_SOUND_DECODE_TIMEOUT_MS,
+  DEFAULT_SOUND_MAX_RETRIES,
+  DEFAULT_SOUND_STALL_TIMEOUT_MS,
   MIDI_HOLD_TIMEOUT_MS,
   MIDI_TAIL_SEC,
   WebAudio,
@@ -1049,7 +1057,7 @@ class MockWebAudioContext extends MockFxContext {
   }[] = [];
   readonly workletNodes: ReturnType<ReturnType<typeof createMockMidiWorkletHost>["createNode"]>[] = [];
   readonly workletHost: ReturnType<typeof createMockMidiWorkletHost>;
-  readonly audioWorklet: { addModule: (urlOrScript: string) => Promise<void> } | undefined;
+  audioWorklet: { addModule: (urlOrScript: string) => Promise<void> } | undefined;
   readonly addedModules: string[] = [];
   closed = false;
 
@@ -1960,6 +1968,7 @@ describe("WebAudio off-startup MIDI scheduling, hold, and playback semantics", (
           context: ctx as unknown as AudioContext,
           fetch: mockFetch,
           midiStallTimeoutMs: 40, // total stream time ~50 ms > 40 ms, but each gap ~25 ms < 40 ms
+          midiMinBytesPerSec: 0, // tiny 40-byte MIDI: test stall-timer reset specifically
           midiMaxRetries: 0,
           createWorkletNode: (_c, name, opts) => {
             const node = ctx.workletHost.createNode(name, opts);
@@ -2158,6 +2167,852 @@ describe("WebAudio off-startup MIDI scheduling, hold, and playback semantics", (
       else (globalThis as any).window = origWindow;
       if (origDocument === undefined) delete (globalThis as any).document;
       else (globalThis as any).document = origDocument;
+    }
+  });
+});
+
+describe("Bounded audio startup and MIDI setup settlement (independent of hold release)", () => {
+  const sfBytes = new Uint8Array(readFileSync(SF2_PATH));
+  const keitaBytes = new Uint8Array(readFileSync(join(ROOT, GAME_MIDIS[4].path)));
+  const tinyMidiBytes = makeSyntheticMidi(480, 500_000, [
+    { delta: 0, bytes: [0x90, 60, 100] },
+    { delta: 240, bytes: [0x80, 60, 0] },
+  ]);
+
+  const makeSound = (name: string, file: string, kind: number, effects = 0): PackSound => ({
+    name,
+    kind,
+    volume: 1,
+    pan: 0,
+    effects,
+    file,
+  });
+
+  function makeBytesResponse(bytes: Uint8Array): Response {
+    const copy = bytes.slice();
+    return new Response(copy.buffer, { status: 200 });
+  }
+
+  function createWorkingMockWorker(script: string) {
+    const mockSelf: { onmessage: ((ev: { data: any }) => void) | null; postMessage: (msg: any) => void } = {
+      onmessage: null,
+      postMessage(msg: any) {
+        worker.onmessage?.({ data: msg });
+      },
+    };
+    const worker = {
+      onmessage: null as ((ev: { data: any }) => void) | null,
+      onerror: null as ((ev: any) => void) | null,
+      onmessageerror: null as ((ev: any) => void) | null,
+      terminated: false,
+      postMessage(msg: any) {
+        mockSelf.onmessage?.({ data: msg });
+      },
+      terminate() {
+        this.terminated = true;
+      },
+    };
+    new Function("self", script)(mockSelf);
+    return worker;
+  }
+
+  it("exposes principled default timeout and throughput limits for startup and MIDI setup", () => {
+    expect(DEFAULT_AUDIO_MIN_BYTES_PER_SEC).toBe(8192);
+    expect(DEFAULT_SOUND_STALL_TIMEOUT_MS).toBe(5000);
+    expect(DEFAULT_SOUND_MAX_RETRIES).toBe(1);
+    expect(DEFAULT_SOUND_DECODE_TIMEOUT_MS).toBe(10_000);
+    expect(DEFAULT_FLANGER_WORKLET_TIMEOUT_MS).toBe(5000);
+    expect(DEFAULT_MIDI_STALL_TIMEOUT_MS).toBe(5000);
+    expect(DEFAULT_MIDI_MAX_RETRIES).toBe(1);
+    expect(DEFAULT_MIDI_WORKLET_TIMEOUT_MS).toBe(5000);
+    expect(DEFAULT_MIDI_INIT_TIMEOUT_MS).toBe(10_000);
+    expect(DEFAULT_MIDI_CHUNK_TIMEOUT_MS).toBe(5000);
+  });
+
+  it("settles never-settling MIDI AudioWorklet registration, falls back to Worker then main thread, or fails once cleanly", async () => {
+    const warnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.map((a) => String(a)).join(" "));
+
+    const okFetch = ((url: string | URL | Request) =>
+      Promise.resolve(makeBytesResponse(String(url).endsWith(".sf2") ? sfBytes : tinyMidiBytes))) as typeof fetch;
+
+    try {
+      // 1. addModule never settles + working Worker -> times out, warns, falls back once to Worker, plays cleanly
+      {
+        warnings.length = 0;
+        let addModuleCalls = 0;
+        let workerCreates = 0;
+        const ctx = new MockWebAudioContext(true);
+        ctx.audioWorklet = {
+          addModule: () => {
+            addModuleCalls++;
+            return new Promise<void>(() => {});
+          },
+        };
+        const audio = await WebAudio.load([makeSound("bgm", "title.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          midiHoldTimeoutMs: 60_000, // far larger than test wait -> hold cannot release it
+          midiWorkletTimeoutMs: 25,
+          createWorker: (script) => {
+            workerCreates++;
+            return createWorkingMockWorker(script) as unknown as Worker;
+          },
+        });
+
+        audio.play(0, true);
+        await new Promise((r) => setTimeout(r, 90));
+        expect(addModuleCalls).toBe(1);
+        expect(workerCreates).toBe(1);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBeGreaterThanOrEqual(1);
+        expect(warnings.some((w) => w.includes("AudioWorklet"))).toBe(true);
+
+        // Second play uses cached fallback directly without re-calling addModule or creating another Worker
+        audio.play(0, true);
+        expect(addModuleCalls).toBe(1);
+        expect(workerCreates).toBe(1);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        audio.close();
+      }
+
+      // 2. addModule never settles + Worker disabled + main-thread createBuffer throws -> fails once cleanly
+      {
+        warnings.length = 0;
+        let addModuleCalls = 0;
+        let createBufferCalls = 0;
+        const ctx = new MockWebAudioContext(true);
+        ctx.audioWorklet = {
+          addModule: () => {
+            addModuleCalls++;
+            return new Promise<void>(() => {});
+          },
+        };
+        ctx.createBuffer = () => {
+          createBufferCalls++;
+          throw new Error("createBuffer unavailable");
+        };
+        const audio = await WebAudio.load([makeSound("bgm", "title.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          midiHoldTimeoutMs: 60_000,
+          midiWorkletTimeoutMs: 25,
+          createWorker: null,
+        });
+
+        audio.play(0, true);
+        await new Promise((r) => setTimeout(r, 90));
+        expect(addModuleCalls).toBe(1);
+        expect(createBufferCalls).toBe(1);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(warnings.some((w) => w.includes("AudioWorklet"))).toBe(true);
+        expect(warnings.some((w) => w.includes("/pack/sounds/title.mid"))).toBe(true);
+
+        // Subsequent play fails immediately without re-running addModule or main-thread render
+        audio.play(0, true);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(addModuleCalls).toBe(1);
+        expect(createBufferCalls).toBe(1);
+        audio.close();
+      }
+    } finally {
+      console.warn = origWarn;
+    }
+  });
+
+  it("handles Worker creation throw, Worker init timeout, and corrupt SoundFont parse across all routes once", async () => {
+    const warnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.map((a) => String(a)).join(" "));
+
+    const okFetch = ((url: string | URL | Request) =>
+      Promise.resolve(makeBytesResponse(String(url).endsWith(".sf2") ? sfBytes : tinyMidiBytes))) as typeof fetch;
+
+    try {
+      // 1. Worker creation throws synchronously -> warns, falls back once to main-thread PCM
+      {
+        warnings.length = 0;
+        let workerAttempts = 0;
+        const ctx = new MockWebAudioContext(false);
+        const audio = await WebAudio.load([makeSound("bgm", "a.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          midiHoldTimeoutMs: 60_000,
+          createWorker: () => {
+            workerAttempts++;
+            throw new Error("CSP blocked Worker");
+          },
+        });
+
+        audio.play(0, true);
+        await waitMacrotasks(30);
+        expect(workerAttempts).toBe(1);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBe(1);
+        expect(warnings.some((w) => w.includes("Worker"))).toBe(true);
+        audio.close();
+      }
+
+      // 2. Worker never replies sf2Ready -> times out, terminates Worker, falls back once to main-thread PCM
+      {
+        warnings.length = 0;
+        let terminated = false;
+        const ctx = new MockWebAudioContext(false);
+        const audio = await WebAudio.load([makeSound("bgm", "a.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          midiHoldTimeoutMs: 60_000,
+          midiInitTimeoutMs: 25,
+          createWorker: () =>
+            ({
+              onmessage: null,
+              onerror: null,
+              onmessageerror: null,
+              postMessage() {},
+              terminate() {
+                terminated = true;
+              },
+            }) as unknown as Worker,
+        });
+
+        audio.play(0, true);
+        await new Promise((r) => setTimeout(r, 80));
+        expect(terminated).toBe(true);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBe(1);
+        expect(warnings.some((w) => w.includes("timed out"))).toBe(true);
+        audio.close();
+      }
+
+      // 3. Corrupt SoundFont bytes fail AudioWorklet -> Worker -> main thread once, then settle midiMode="failed"
+      {
+        warnings.length = 0;
+        let workerCreates = 0;
+        const corruptSf = new Uint8Array([0x00, 0x01, 0x02, 0x03, 0x04]);
+        const corruptFetch = ((url: string | URL | Request) =>
+          Promise.resolve(makeBytesResponse(String(url).endsWith(".sf2") ? corruptSf : tinyMidiBytes))) as typeof fetch;
+        const ctx = new MockWebAudioContext(true);
+        const audio = await WebAudio.load([makeSound("bgm", "a.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: corruptFetch,
+          soundfontUrl: "/assets/bad.sf2",
+          midiHoldTimeoutMs: 60_000,
+          createWorkletNode: (_c, name, opts) => {
+            const node = ctx.workletHost.createNode(name, opts);
+            ctx.workletNodes.push(node);
+            return node as unknown as AudioWorkletNode;
+          },
+          createWorker: (script) => {
+            workerCreates++;
+            return createWorkingMockWorker(script) as unknown as Worker;
+          },
+        });
+
+        audio.play(0, true);
+        await waitMacrotasks(30);
+        expect(workerCreates).toBe(1);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(warnings.some((w) => w.includes("/assets/bad.sf2"))).toBe(true);
+
+        // Second play fails immediately without re-trying worklet, Worker, or parse
+        const warnCount = warnings.length;
+        audio.play(0, true);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(workerCreates).toBe(1);
+        expect(warnings.length).toBe(warnCount);
+        audio.close();
+      }
+    } finally {
+      console.warn = origWarn;
+    }
+  });
+
+  it("settles missing Worker first chunk (recovers via main thread, fails cleanly if main thread fails, and cancels on stop)", async () => {
+    const warnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.map((a) => String(a)).join(" "));
+
+    const okFetch = ((url: string | URL | Request) =>
+      Promise.resolve(makeBytesResponse(String(url).endsWith(".sf2") ? sfBytes : tinyMidiBytes))) as typeof fetch;
+
+    const makeSilentStreamWorker = () => {
+      const state = { terminated: false, streamStarts: 0, streamCancels: 0 };
+      const worker = {
+        onmessage: null as ((ev: { data: any }) => void) | null,
+        onerror: null as ((ev: any) => void) | null,
+        onmessageerror: null as ((ev: any) => void) | null,
+        postMessage(msg: any) {
+          if (msg?.type === "loadSf2") {
+            queueMicrotask(() => this.onmessage?.({ data: { type: "sf2Ready" } }));
+          } else if (msg?.type === "streamStart") {
+            state.streamStarts++;
+            // Intentionally never emits streamChunk
+          } else if (msg?.type === "streamCancel") {
+            state.streamCancels++;
+          }
+        },
+        terminate() {
+          state.terminated = true;
+        },
+      };
+      return { worker, state };
+    };
+
+    try {
+      // 1. Missing first chunk -> times out, warns with URL, retires Worker, recovers once via main-thread PCM
+      {
+        warnings.length = 0;
+        const { worker, state } = makeSilentStreamWorker();
+        const ctx = new MockWebAudioContext(false);
+        const audio = await WebAudio.load([makeSound("bgm", "stall0.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          midiHoldTimeoutMs: 60_000,
+          midiChunkTimeoutMs: 30,
+          createWorker: () => worker as unknown as Worker,
+        });
+
+        audio.play(0, true);
+        await flushMicrotasks(30);
+        expect(state.streamStarts).toBe(1);
+        expect(audio.isWaiting()).toBe(true);
+        expect(audio.isPlaying(0)).toBe(true);
+
+        await new Promise((r) => setTimeout(r, 80));
+        expect(state.terminated).toBe(true);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBe(1);
+        expect(warnings.some((w) => w.includes("/pack/sounds/stall0.mid") && w.includes("first chunk"))).toBe(true);
+        audio.close();
+      }
+
+      // 2. Missing first chunk AND main-thread fallback also fails -> settles cleanly to not waiting, not playing
+      {
+        warnings.length = 0;
+        const { worker, state } = makeSilentStreamWorker();
+        const ctx = new MockWebAudioContext(false);
+        ctx.createBuffer = () => {
+          throw new Error("no AudioBuffer");
+        };
+        const audio = await WebAudio.load([makeSound("bgm", "stall0fail.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          midiHoldTimeoutMs: 60_000,
+          midiChunkTimeoutMs: 30,
+          createWorker: () => worker as unknown as Worker,
+        });
+
+        audio.play(0, true);
+        await new Promise((r) => setTimeout(r, 80));
+        expect(state.terminated).toBe(true);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(warnings.some((w) => w.includes("/pack/sounds/stall0fail.mid"))).toBe(true);
+        audio.close();
+      }
+
+      // 3. Cancellation via stop() while awaiting missing first chunk clears state and cancels Worker stream immediately
+      {
+        warnings.length = 0;
+        const { worker, state } = makeSilentStreamWorker();
+        const ctx = new MockWebAudioContext(false);
+        const audio = await WebAudio.load([makeSound("bgm", "cancel0.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          midiHoldTimeoutMs: 60_000,
+          midiChunkTimeoutMs: 40,
+          createWorker: () => worker as unknown as Worker,
+        });
+
+        audio.play(0, true);
+        await flushMicrotasks(40);
+        expect(state.streamStarts).toBe(1);
+        expect(audio.isWaiting()).toBe(true);
+        expect(audio.isPlaying(0)).toBe(true);
+
+        audio.stop(0);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(state.streamCancels).toBe(1);
+
+        // Even after chunk timeout elapses, cancelled play never warns, terminates Worker, or starts fallback
+        await new Promise((r) => setTimeout(r, 90));
+        expect(state.terminated).toBe(false);
+        expect(ctx.bufferSources.length).toBe(0);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(warnings).toEqual([]);
+        audio.close();
+      }
+    } finally {
+      console.warn = origWarn;
+    }
+  });
+
+  it("settles missing Worker later chunk (recovers seamlessly via main thread or stops voice cleanly on fallback failure)", async () => {
+    const warnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.map((a) => String(a)).join(" "));
+
+    const keitaFetch = ((url: string | URL | Request) =>
+      Promise.resolve(makeBytesResponse(String(url).endsWith(".sf2") ? sfBytes : keitaBytes))) as typeof fetch;
+
+    const createOneChunkThenStallWorker = (script: string) => {
+      const state = { chunksSent: 0, terminated: false };
+      const mockSelf: { onmessage: ((ev: { data: any }) => void) | null; postMessage: (msg: any) => void } = {
+        onmessage: null,
+        postMessage(msg: any) {
+          if (msg?.type === "streamChunk") {
+            if (state.chunksSent > 0) return; // drop chunk 1+ forever
+            state.chunksSent++;
+          }
+          worker.onmessage?.({ data: msg });
+        },
+      };
+      const worker = {
+        onmessage: null as ((ev: { data: any }) => void) | null,
+        onerror: null as ((ev: any) => void) | null,
+        onmessageerror: null as ((ev: any) => void) | null,
+        postMessage(msg: any) {
+          mockSelf.onmessage?.({ data: msg });
+        },
+        terminate() {
+          state.terminated = true;
+        },
+      };
+      new Function("self", script)(mockSelf);
+      return { worker, state };
+    };
+
+    try {
+      // 1. Chunk 0 arrives, chunk 1 never arrives -> times out, warns with URL, retires Worker, schedules main-thread tail
+      {
+        warnings.length = 0;
+        let stateRef: { chunksSent: number; terminated: boolean } | null = null;
+        const ctx = new MockWebAudioContext(false);
+        (ctx as { sampleRate: number }).sampleRate = 22050;
+        const audio = await WebAudio.load([makeSound("keita", "sndKeita.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: keitaFetch,
+          midiHoldTimeoutMs: 60_000,
+          midiChunkTimeoutMs: 40,
+          createWorker: (script) => {
+            const w = createOneChunkThenStallWorker(script);
+            stateRef = w.state;
+            return w.worker as unknown as Worker;
+          },
+        });
+
+        audio.play(0, true);
+        await flushMicrotasks(60);
+        expect(stateRef!.chunksSent).toBe(1);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBe(1);
+
+        // Wait for later-chunk timeout to trigger recovery via main-thread fallback
+        await new Promise((r) => setTimeout(r, 150));
+        expect(stateRef!.terminated).toBe(true);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBe(2);
+        const tailSrc = ctx.bufferSources[1]!;
+        expect(tailSrc.loop).toBe(true);
+        expect(tailSrc.loopStart).toBeGreaterThan(0);
+        expect(tailSrc.started[0]!.offset).toBeCloseTo(0.5, 4);
+        expect(warnings.some((w) => w.includes("/pack/sounds/sndKeita.mid") && w.includes("chunk 1"))).toBe(true);
+        audio.close();
+      }
+
+      // 2. Chunk 0 arrives, chunk 1 never arrives AND main-thread fallback fails -> stops voice immediately so isPlaying=false
+      {
+        warnings.length = 0;
+        let stateRef: { chunksSent: number; terminated: boolean } | null = null;
+        const ctx = new MockWebAudioContext(false);
+        (ctx as { sampleRate: number }).sampleRate = 22050;
+        const origCreateBuffer = ctx.createBuffer.bind(ctx);
+        let buffersCreated = 0;
+        ctx.createBuffer = (channels: number, length: number, sampleRate: number) => {
+          buffersCreated++;
+          // Allow chunk 0 buffer creation, then fail main-thread fallback buffer creation
+          if (buffersCreated > 1) throw new Error("fallback buffer failed");
+          return origCreateBuffer(channels, length, sampleRate);
+        };
+        const audio = await WebAudio.load([makeSound("keita", "sndKeita.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: keitaFetch,
+          midiHoldTimeoutMs: 60_000,
+          midiChunkTimeoutMs: 40,
+          createWorker: (script) => {
+            const w = createOneChunkThenStallWorker(script);
+            stateRef = w.state;
+            return w.worker as unknown as Worker;
+          },
+        });
+
+        audio.play(0, true);
+        await flushMicrotasks(60);
+        expect(stateRef!.chunksSent).toBe(1);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBe(1);
+
+        await new Promise((r) => setTimeout(r, 150));
+        expect(stateRef!.terminated).toBe(true);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(ctx.bufferSources[0]!.stopped).toBe(true);
+        expect(warnings.some((w) => w.includes("/pack/sounds/sndKeita.mid"))).toBe(true);
+        audio.close();
+      }
+    } finally {
+      console.warn = origWarn;
+    }
+  });
+
+  it("falls back when MIDI AudioWorklet voice creation fails and settles on worklet voice error", async () => {
+    const warnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.map((a) => String(a)).join(" "));
+
+    const okFetch = ((url: string | URL | Request) =>
+      Promise.resolve(makeBytesResponse(String(url).endsWith(".sf2") ? sfBytes : tinyMidiBytes))) as typeof fetch;
+
+    try {
+      // 1. gm-midi-bank succeeds, gm-midi-voice throws -> warns and recovers via fallback
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        const audio = await WebAudio.load([makeSound("bgm", "voicefail.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          createWorker: null,
+          createWorkletNode: (_c, name, opts) => {
+            if (name === "gm-midi-voice") throw new Error("voice processor missing");
+            const node = ctx.workletHost.createNode(name, opts);
+            ctx.workletNodes.push(node);
+            return node as unknown as AudioWorkletNode;
+          },
+        });
+
+        audio.play(0, true);
+        await waitMacrotasks(30);
+        expect(audio.isWaiting()).toBe(false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(ctx.bufferSources.length).toBe(1);
+        expect(warnings.some((w) => w.includes("/pack/sounds/voicefail.mid"))).toBe(true);
+        audio.close();
+      }
+
+      // 2. Worklet voice posts { type: "error" } -> logs warning and settles isPlaying -> false
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        const audio = await WebAudio.load([makeSound("bgm", "voiceerr.mid", 1)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: okFetch,
+          createWorkletNode: (_c, name, opts) => {
+            const node = ctx.workletHost.createNode(name, opts);
+            ctx.workletNodes.push(node);
+            return node as unknown as AudioWorkletNode;
+          },
+        });
+
+        audio.play(0, true);
+        await waitMacrotasks(30);
+        expect(audio.isPlaying(0)).toBe(true);
+        const voiceNode = ctx.workletNodes.find((n) => n.name === "gm-midi-voice")!;
+        voiceNode.port.onmessage?.({ data: { type: "error", message: "synth error" } });
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(warnings.some((w) => w.includes("/pack/sounds/voiceerr.mid"))).toBe(true);
+        audio.close();
+      }
+    } finally {
+      console.warn = origWarn;
+    }
+  });
+
+  it("bounds ordinary sound fetches on startup (stall retry, trickle abort, slow healthy link, 404) and never-settling decode", async () => {
+    const warnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.map((a) => String(a)).join(" "));
+
+    try {
+      // 1. Stalled sound fetch (headers never arrive) retries once, warns with URL, starts with that sound silent while healthy sound plays
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        let stalledReqs = 0;
+        const mockFetch = ((url: string | URL | Request, init?: RequestInit) => {
+          const s = String(url);
+          if (s.includes("hung.wav")) {
+            stalledReqs++;
+            return new Promise<Response>((_res, rej) => {
+              init?.signal?.addEventListener("abort", () => rej(init.signal?.reason ?? new Error("aborted")), {
+                once: true,
+              });
+            });
+          }
+          return Promise.resolve(new Response(new Uint8Array(64), { status: 200 }));
+        }) as typeof fetch;
+
+        const audio = await WebAudio.load(
+          [makeSound("stalled", "hung.wav", 0), makeSound("ok", "good.wav", 0)],
+          "/pack/",
+          {
+            context: ctx as unknown as AudioContext,
+            fetch: mockFetch,
+            soundStallTimeoutMs: 35,
+            soundMaxRetries: 1,
+          },
+        );
+
+        expect(stalledReqs).toBe(2);
+        expect(warnings.some((w) => w.includes("/pack/sounds/hung.wav"))).toBe(true);
+
+        // Healthy sound plays; stalled sound is silent without spamming another warning
+        const warnsAfterLoad = warnings.length;
+        audio.play(0, false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(warnings.length).toBe(warnsAfterLoad);
+        audio.play(1, false);
+        expect(audio.isPlaying(1)).toBe(true);
+        audio.close();
+      }
+
+      // 2. Trickling sound body aborts via minBytesPerSec, retries once, warns with URL; transient stall recovers on retry
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        let trickleReqs = 0;
+        let flakyReqs = 0;
+        const timers: ReturnType<typeof setInterval>[] = [];
+        const mockFetch = ((url: string | URL | Request, init?: RequestInit) => {
+          const s = String(url);
+          if (s.includes("trickle.wav")) {
+            trickleReqs++;
+            const stream = new ReadableStream<Uint8Array>({
+              start(controller) {
+                const iv = setInterval(() => {
+                  if (init?.signal?.aborted) {
+                    clearInterval(iv);
+                    return;
+                  }
+                  try {
+                    controller.enqueue(new Uint8Array(8).fill(1));
+                  } catch {
+                    clearInterval(iv);
+                  }
+                }, 15);
+                timers.push(iv);
+              },
+            });
+            return Promise.resolve(new Response(stream, { status: 200 }));
+          }
+          flakyReqs++;
+          if (flakyReqs === 1) {
+            return new Promise<Response>((_res, rej) => {
+              init?.signal?.addEventListener("abort", () => rej(init.signal?.reason ?? new Error("aborted")), {
+                once: true,
+              });
+            });
+          }
+          return Promise.resolve(new Response(new Uint8Array(64), { status: 200 }));
+        }) as typeof fetch;
+
+        const audio = await WebAudio.load(
+          [makeSound("trickle", "trickle.wav", 0), makeSound("flaky", "flaky.wav", 0)],
+          "/pack/",
+          {
+            context: ctx as unknown as AudioContext,
+            fetch: mockFetch,
+            soundStallTimeoutMs: 55,
+            soundMinBytesPerSec: DEFAULT_AUDIO_MIN_BYTES_PER_SEC,
+            soundMaxRetries: 1,
+          },
+        );
+        for (const iv of timers) clearInterval(iv);
+
+        expect(trickleReqs).toBe(2);
+        expect(flakyReqs).toBe(2);
+        expect(warnings.some((w) => w.includes("/pack/sounds/trickle.wav"))).toBe(true);
+        audio.play(0, false);
+        expect(audio.isPlaying(0)).toBe(false);
+        audio.play(1, false);
+        expect(audio.isPlaying(1)).toBe(true);
+        audio.close();
+      }
+
+      // 3. Slow healthy link (~40 KB/s > 8 KiB/s floor, total duration > stallTimeoutMs) is waited for and plays cleanly
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        let slowReqs = 0;
+        const mockFetch = ((_url: string | URL | Request, init?: RequestInit) => {
+          slowReqs++;
+          const stream = new ReadableStream<Uint8Array>({
+            async start(controller) {
+              for (let i = 0; i < 6; i++) {
+                if (init?.signal?.aborted) return;
+                controller.enqueue(new Uint8Array(1024).fill(i + 1));
+                await new Promise((r) => setTimeout(r, 25));
+              }
+              controller.close();
+            },
+          });
+          return Promise.resolve(new Response(stream, { status: 200 }));
+        }) as typeof fetch;
+
+        const audio = await WebAudio.load([makeSound("slow", "slow.wav", 0)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: mockFetch,
+          soundStallTimeoutMs: 65,
+          soundMinBytesPerSec: DEFAULT_AUDIO_MIN_BYTES_PER_SEC,
+          soundMaxRetries: 1,
+        });
+
+        expect(slowReqs).toBe(1);
+        expect(warnings).toEqual([]);
+        audio.play(0, false);
+        expect(audio.isPlaying(0)).toBe(true);
+        audio.close();
+      }
+
+      // 4. Non-retryable 404 fails on attempt 1 with URL warning; never-settling decodeAudioData times out and starts cleanly
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        let missingReqs = 0;
+        let decodeCalls = 0;
+        const origDecode = ctx.decodeAudioData.bind(ctx);
+        ctx.decodeAudioData = () => {
+          decodeCalls++;
+          if (decodeCalls === 1) return new Promise<AudioBuffer>(() => {}); // hung decode on sound 1
+          return origDecode();
+        };
+        const mockFetch = ((url: string | URL | Request) => {
+          const s = String(url);
+          if (s.includes("missing.ogg")) {
+            missingReqs++;
+            return Promise.resolve(new Response(null, { status: 404 }));
+          }
+          return Promise.resolve(new Response(new Uint8Array(64), { status: 200 }));
+        }) as typeof fetch;
+
+        const audio = await WebAudio.load(
+          [
+            makeSound("missing", "missing.ogg", 0),
+            makeSound("stuckDecode", "stuck.mp3", 0),
+            makeSound("healthy", "good.wav", 0),
+          ],
+          "/pack/",
+          {
+            context: ctx as unknown as AudioContext,
+            fetch: mockFetch,
+            soundDecodeTimeoutMs: 35,
+            soundMaxRetries: 1,
+          },
+        );
+
+        expect(missingReqs).toBe(1);
+        expect(warnings.some((w) => w.includes("/pack/sounds/missing.ogg"))).toBe(true);
+        expect(warnings.some((w) => w.includes("/pack/sounds/stuck.mp3"))).toBe(true);
+        audio.play(0, false);
+        audio.play(1, false);
+        audio.play(2, false);
+        expect(audio.isPlaying(0)).toBe(false);
+        expect(audio.isPlaying(1)).toBe(false);
+        expect(audio.isPlaying(2)).toBe(true);
+        audio.close();
+      }
+    } finally {
+      console.warn = origWarn;
+    }
+  });
+
+  it("bounds flanger AudioWorklet registration and falls back to feedforward comb or dry output with warnings", async () => {
+    const warnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.map((a) => String(a)).join(" "));
+
+    const wavFetch = ((_url: string | URL | Request) =>
+      Promise.resolve(new Response(new Uint8Array(64), { status: 200 }))) as typeof fetch;
+
+    try {
+      // 1. Never-settling flanger addModule times out, warns with worklet URL, falls back to feedforward comb
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        ctx.audioWorklet = {
+          addModule: () => new Promise<void>(() => {}),
+        };
+        let workletNodeCalls = 0;
+        const audio = await WebAudio.load([makeSound("flanged", "hit.wav", 0, SE_FLANGER)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: wavFetch,
+          flangerWorkletUrl: "/fx/flanger-worklet.js",
+          flangerWorkletTimeoutMs: 30,
+          createWorkletNode: () => {
+            workletNodeCalls++;
+            throw new Error("should not be called when worklet registration timed out");
+          },
+        });
+
+        expect(warnings.some((w) => w.includes("/fx/flanger-worklet.js"))).toBe(true);
+        audio.play(0, false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(workletNodeCalls).toBe(0);
+        audio.close();
+      }
+
+      // 2. Flanger worklet registered, but createWorkletNode("dsfx-flanger") throws -> falls back to feedforward comb
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(true);
+        ctx.audioWorklet = {
+          addModule: async () => {},
+        };
+        const audio = await WebAudio.load([makeSound("flanged", "hit.wav", 0, SE_FLANGER)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: wavFetch,
+          createWorkletNode: () => {
+            throw new Error("dsfx-flanger unavailable");
+          },
+        });
+
+        audio.play(0, false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(warnings.some((w) => w.includes("feedforward fallback"))).toBe(true);
+        audio.close();
+      }
+
+      // 3. Effect chain construction throws (even fallback) -> warns and falls back to dry output
+      {
+        warnings.length = 0;
+        const ctx = new MockWebAudioContext(false);
+        ctx.createDelay = () => {
+          throw new Error("DelayNode failed");
+        };
+        const audio = await WebAudio.load([makeSound("echoed", "hit.wav", 0, SE_ECHO)], "/pack/", {
+          context: ctx as unknown as AudioContext,
+          fetch: wavFetch,
+        });
+
+        audio.play(0, false);
+        expect(audio.isPlaying(0)).toBe(true);
+        expect(warnings.some((w) => w.includes("dry output"))).toBe(true);
+        audio.close();
+      }
+    } finally {
+      console.warn = origWarn;
     }
   });
 });

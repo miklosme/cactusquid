@@ -362,21 +362,25 @@ function buildFlanger(
 ): { input: FxAudioNode; output: FxAudioNode } {
   const p = DSFX_DEFAULTS.flanger;
   if (ctx.createWorkletNode) {
-    const node = ctx.createWorkletNode("dsfx-flanger", {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
-      outputChannelCount: [2],
-      processorOptions: {
-        wetDryMix: p.wetDryMix,
-        delaySec: p.delaySec,
-        depthSec: p.depthSec,
-        feedback: p.feedback,
-        frequencyHz: p.frequencyHz,
-        phaseRad: (p.phaseDeg * Math.PI) / 180,
-      },
-    });
-    worklets.push(node);
-    return { input: node, output: node };
+    try {
+      const node = ctx.createWorkletNode("dsfx-flanger", {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        outputChannelCount: [2],
+        processorOptions: {
+          wetDryMix: p.wetDryMix,
+          delaySec: p.delaySec,
+          depthSec: p.depthSec,
+          feedback: p.feedback,
+          frequencyHz: p.frequencyHz,
+          phaseRad: (p.phaseDeg * Math.PI) / 180,
+        },
+      });
+      worklets.push(node);
+      return { input: node, output: node };
+    } catch (error) {
+      console.warn("Flanger AudioWorklet node creation failed; using feedforward fallback:", error);
+    }
   }
 
   // Feedforward fallback when AudioWorklet is unavailable (never creates a feedback cycle
