@@ -505,7 +505,8 @@ export class Game {
     if (stopFrame()) return;
     this.runAlarms();
     if (stopFrame()) return;
-    this.runKeyEvents(EV.KEYBOARD, this.keysDown);
+    // GM 6.x (0x4e9608) and GM 7.0 (0x53c6d0): EV_KEYBOARD tests key_down || key_pressed.
+    this.runKeyEvents(EV.KEYBOARD, this.keysDown, this.keysPressed);
     if (stopFrame()) return;
     this.runKeyEvents(EV.KEYPRESS, this.keysPressed);
     if (stopFrame()) return;
@@ -516,22 +517,27 @@ export class Game {
     this.runObjectEvent(EV.STEP, 0);
     if (stopFrame()) return;
 
-    for (const i of room.all) {
+    // GM 6.x (0x4ed215..0x4ed29e) and GM 7.0 (0x54083b..0x5408c2) single movement loop:
+    // per instance: friction (leaving speed==0 untouched) & gravity -> path advance ->
+    // End of Path -> x += hspeed, y += vspeed.
+    for (const i of [...room.all]) {
       if (!i.isActive()) continue;
-      if (i.friction !== 0) {
-        if (i.speed >= 0) i.setSpeed(i.friction > i.speed ? 0 : i.speed - i.friction);
-        else i.setSpeed(i.friction > -i.speed ? 0 : i.speed + i.friction);
+      if (i.friction !== 0 && i.speed !== 0) {
+        if (i.speed > 0) i.setSpeed(i.speed - i.friction < 0 ? 0 : i.speed - i.friction);
+        else i.setSpeed(i.speed + i.friction > 0 ? 0 : i.speed + i.friction);
       }
       if (i.gravity !== 0) {
         const a = (i.gravity_direction * Math.PI) / 180;
         i.setHV(i.hspeed + Math.cos(a) * i.gravity, i.vspeed - Math.sin(a) * i.gravity);
       }
-    }
-    for (const i of [...room.all]) {
-      if (!i.isActive()) continue;
-      if (this.applySpeeds(i)) {
+      if (this.paths.advance(i)) {
         this.runEvent(i, EV.OTHER, EV_OTHER.END_OF_PATH);
         if (stopFrame()) return;
+      }
+      if (i.hspeed !== 0 || i.vspeed !== 0) {
+        i.x += i.hspeed;
+        i.y += i.vspeed;
+        i.bboxStale = true;
       }
     }
 
@@ -718,12 +724,13 @@ export class Game {
     const leaving: RoomState | undefined = this.room;
     let persistent: Instance[] = [];
     if (leaving) {
+      // GM 6/7 EndRoom (GM6 0x4ece70, GM7 0x540468): remove deleted instances before Room End.
+      this.removeDeleted();
       this.runOtherEvent(EV_OTHER.ROOM_END);
       // A room change asked for during Room End is ignored.
       this.sceneChange = null;
-      this.removeDeleted();
-      persistent = leaving.all.filter((i) => i.persistent && i.active);
-      if (persistent.length > 0) this.prune(leaving, (i) => !(i.persistent && i.active));
+      persistent = leaving.all.filter((i) => i.exists && i.persistent && i.active);
+      if (persistent.length > 0) this.prune(leaving, (i) => !(i.exists && i.persistent && i.active));
       if (leaving.persistent && !this.gameStart) this.stored.push(leaving);
     }
     this.room = next;
@@ -756,8 +763,8 @@ export class Game {
     }
     for (const { inst, code } of created) {
       if (!inst.exists) continue;
-      // Game Maker 6/7 runs the Create event before the instance's creation code.
-      this.runEvent(inst, EV.CREATE, 0);
+      // GM 6.x (0x4ecc89->0x4ecca3) and GM 7.0 (0x54028e->0x5402a8) run instance creation code
+      // before the object's Create event (`swap_creation_events` was added only in GM 8.1).
       if (code.trim()) {
         const where = `creation code of instance ${inst.id}`;
         try {
@@ -766,6 +773,7 @@ export class Game {
           this.handleGmlError(e, where);
         }
       }
+      this.runEvent(inst, EV.CREATE, 0);
     }
     if (this.gameStart) {
       this.runOtherEvent(EV_OTHER.GAME_START);
@@ -1097,17 +1105,18 @@ export class Game {
     }
   }
 
-  private runKeyEvents(type: number, keys: Set<number>): void {
+  private runKeyEvents(type: number, keys: Set<number>, also?: Set<number>): void {
     const map = this.holders.get(type);
     if (!map) return;
     for (const sub of [...map.keys()].sort((a, b) => a - b)) {
-      if (sub > 1 && this.input.checkIndirect(keys, sub)) {
+      if (sub > 1 && (this.input.checkIndirect(keys, sub) || (also !== undefined && this.input.checkIndirect(also, sub)))) {
         this.runObjectEvent(type, sub);
         if (this.sceneChange) return;
       }
     }
     // Subtype 1 is "any key", subtype 0 "no key".
-    this.runObjectEvent(type, keys.size > 0 ? 1 : 0);
+    const any = keys.size > 0 || (also !== undefined && also.size > 0);
+    this.runObjectEvent(type, any ? 1 : 0);
   }
 
   private pointHits(inst: Instance, px: number, py: number): boolean {
@@ -1118,7 +1127,13 @@ export class Game {
     return pointInInstance(inst, mask, px, py);
   }
 
-  /** Dispatches mouse events in Game Maker / OpenGMK order: instance buttons, enter/leave, global buttons, wheel. */
+  /**
+   * Dispatches mouse events in GM 6.x (`0x4e99dc`) / GM 7.0 (`0x53caa4`) order:
+   * per-button held (down || pressed: instance then global), no-button,
+   * per-button pressed (instance, global any 12, global button 53..55),
+   * per-button released (instance, global any 13, global button 56..58),
+   * enter/leave, wheel.
+   */
   private runMouseEvents(): void {
     const map = this.holders.get(EV.MOUSE);
     if (!map) return;
@@ -1142,58 +1157,47 @@ export class Game {
     };
     const overNow = (inst: Instance) => this.pointHits(inst, mx, my);
 
-    if (this.input.mouseCheckButton(1)) runAtPoint(0, overNow);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButton(2)) runAtPoint(1, overNow);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButton(3)) runAtPoint(2, overNow);
-    if (this.sceneChange) return;
-    if (!this.input.mouseCheckButton(-1)) runAtPoint(3, overNow);
-    if (this.sceneChange) return;
+    let anyHeld = false;
+    for (let btn = 1; btn <= 3; btn++) {
+      if (this.input.mouseCheckButton(btn) || this.input.mouseCheckButtonPressed(btn)) {
+        anyHeld = true;
+        runAtPoint(btn - 1, overNow);
+        if (this.sceneChange) return;
+        this.runObjectEvent(EV.MOUSE, 49 + btn);
+        if (this.sceneChange) return;
+      }
+    }
+    if (!anyHeld) {
+      runAtPoint(3, overNow);
+      if (this.sceneChange) return;
+    }
 
-    if (this.input.mouseCheckButtonPressed(1)) runAtPoint(4, overNow);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButtonPressed(2)) runAtPoint(5, overNow);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButtonPressed(3)) runAtPoint(6, overNow);
-    if (this.sceneChange) return;
+    for (let btn = 1; btn <= 3; btn++) {
+      if (this.input.mouseCheckButtonPressed(btn)) {
+        runAtPoint(btn + 3, overNow);
+        if (this.sceneChange) return;
+        this.runObjectEvent(EV.MOUSE, 12);
+        if (this.sceneChange) return;
+        this.runObjectEvent(EV.MOUSE, 52 + btn);
+        if (this.sceneChange) return;
+      }
+    }
 
-    if (this.input.mouseCheckButtonReleased(1)) runAtPoint(7, overNow);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButtonReleased(2)) runAtPoint(8, overNow);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButtonReleased(3)) runAtPoint(9, overNow);
-    if (this.sceneChange) return;
+    for (let btn = 1; btn <= 3; btn++) {
+      if (this.input.mouseCheckButtonReleased(btn)) {
+        runAtPoint(btn + 6, overNow);
+        if (this.sceneChange) return;
+        this.runObjectEvent(EV.MOUSE, 13);
+        if (this.sceneChange) return;
+        this.runObjectEvent(EV.MOUSE, 55 + btn);
+        if (this.sceneChange) return;
+      }
+    }
 
     runAtPoint(10, (inst) => this.pointHits(inst, mx, my) && !this.pointHits(inst, pmx, pmy));
     if (this.sceneChange) return;
     runAtPoint(11, (inst) => !this.pointHits(inst, mx, my) && this.pointHits(inst, pmx, pmy));
     if (this.sceneChange) return;
-
-    if (this.input.mouseCheckButton(1)) this.runObjectEvent(EV.MOUSE, 50);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButton(2)) this.runObjectEvent(EV.MOUSE, 51);
-    if (this.sceneChange) return;
-    if (this.input.mouseCheckButton(3)) this.runObjectEvent(EV.MOUSE, 52);
-    if (this.sceneChange) return;
-
-    // GM 5.x global any-pressed (12) / any-released (13) fire after each matching button.
-    for (const [btn, sub] of [[1, 53], [2, 54], [3, 55]] as const) {
-      if (this.input.mouseCheckButtonPressed(btn)) {
-        this.runObjectEvent(EV.MOUSE, sub);
-        if (this.sceneChange) return;
-        this.runObjectEvent(EV.MOUSE, 12);
-        if (this.sceneChange) return;
-      }
-    }
-    for (const [btn, sub] of [[1, 56], [2, 57], [3, 58]] as const) {
-      if (this.input.mouseCheckButtonReleased(btn)) {
-        this.runObjectEvent(EV.MOUSE, sub);
-        if (this.sceneChange) return;
-        this.runObjectEvent(EV.MOUSE, 13);
-        if (this.sceneChange) return;
-      }
-    }
 
     if (this.input.wheelUp) this.runObjectEvent(EV.MOUSE, 60);
     if (this.sceneChange) return;
@@ -1233,21 +1237,24 @@ export class Game {
                 ? inst.bboxRight < 0 || inst.bboxBottom < 0 || inst.bboxLeft > width || inst.bboxTop > height
                 : inst.bboxLeft < 0 || inst.bboxTop < 0 || inst.bboxRight > width || inst.bboxBottom > height;
           } else {
-            hit = Math.floor(inst.x) < 0 || Math.floor(inst.y) < 0 || Math.ceil(inst.x) > width || Math.ceil(inst.y) > height;
+            // GM 7.0 (0x53d0e5, 0x53d211): spriteless instances compare raw double x/y.
+            hit = inst.x < 0 || inst.y < 0 || inst.x > width || inst.y > height;
           }
           if (hit) this.runEvent(inst, EV.OTHER, sub);
         }
       }
     }
+    if (!this.room.viewsEnabled) return;
     for (const [base, outside] of [
       [40, true],
       [50, false],
     ] as const) {
       for (let v = 0; v < 8; v++) {
+        const view = this.room.views[v];
+        if (!view?.visible) continue;
         const sub = base + v;
         const objects = map.get(sub);
         if (!objects) continue;
-        const view = this.room.views[v]!;
         const left = view.x;
         const top = view.y;
         const right = view.x + view.w;
@@ -1257,7 +1264,7 @@ export class Game {
           if (!list) continue;
           for (let i = 0, n = list.length; i < n; i++) {
             const inst = list[i]!;
-            if (!inst.exists) continue;
+            if (!inst.isActive()) continue;
             let hit: boolean;
             if (this.maskSprite(inst)) {
               this.refreshBbox(inst);
@@ -1265,7 +1272,7 @@ export class Game {
                 ? inst.bboxRight < left || inst.bboxBottom < top || inst.bboxLeft > right || inst.bboxTop > bottom
                 : inst.bboxLeft < left || inst.bboxTop < top || inst.bboxRight > right || inst.bboxBottom > bottom;
             } else {
-              hit = Math.floor(inst.x) < left || Math.floor(inst.y) < top || Math.ceil(inst.x) > right || Math.ceil(inst.y) > bottom;
+              hit = inst.x < left || inst.y < top || inst.x > right || inst.y > bottom;
             }
             if (hit) this.runEvent(inst, EV.OTHER, sub);
           }
@@ -1612,7 +1619,9 @@ export class Game {
     if (this.d3d.active) this.d3d.setDepth(12000);
     this.rooms.drawRoomBackgrounds(false, x, y, w, h, angle);
     const custom = this.holders.get(EV.DRAW)?.get(0);
-    const insts = [...this.room.all];
+    // GM 6.x (0x4b4fce) and GM 7.0 (0x4c057c): iterate live room.all so instances created
+    // during a Draw event (appended to room.all) are drawn in the same view pass.
+    const insts = this.room.all;
     const tiles = [...this.room.tiles];
     let ii = 0;
     let ti = 0;

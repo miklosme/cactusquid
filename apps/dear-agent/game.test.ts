@@ -215,16 +215,15 @@ function makeControls(t: Harness) {
     const p = t.one("objPlayer");
     if (!p) return;
     t.tap(dir === "L" ? VK_LEFT : VK_RIGHT);
-    t.game.keyDown(VK_Z);
-    for (let i = 0; i < max; i++) {
+    const hasTarget = () => {
       const p2 = t.one("objPlayer");
-      if (!p2) break;
-      const target = t
-        .burnables()
-        .find((b) => Math.abs(b.y - p2.y) < tol && (dir === "L" ? b.x < p2.x : b.x > p2.x));
-      if (!target) break;
-      t.game.step();
-    }
+      return p2
+        ? t.burnables().some((b) => Math.abs(b.y - p2.y) < tol && (dir === "L" ? b.x < p2.x : b.x > p2.x))
+        : false;
+    };
+    if (!hasTarget()) return;
+    t.game.keyDown(VK_Z);
+    for (let i = 0; i < max && hasTarget(); i++) t.game.step();
     t.game.keyUp(VK_Z);
   };
 
