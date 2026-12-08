@@ -1485,12 +1485,19 @@ class GmMidiVoiceProcessor extends AudioWorkletProcessor {
     const opts = (options && options.processorOptions) || {};
     this.alive = true;
     this.ended = false;
-    this.synth = sharedSoundFont && opts.midi
-      ? new MidiSynthStream(opts.midi, sharedSoundFont, sampleRate, {
-          loop: Boolean(opts.loop),
-          tailSec: opts.tailSec ?? 2.0,
-        })
-      : null;
+    this.synth = null;
+    try {
+      this.synth = sharedSoundFont && opts.midi
+        ? new MidiSynthStream(opts.midi, sharedSoundFont, sampleRate, {
+            loop: Boolean(opts.loop),
+            tailSec: opts.tailSec ?? 2.0,
+          })
+        : null;
+    } catch (err) {
+      this.alive = false;
+      this.port.postMessage({ type: "error", message: String(err) });
+      return;
+    }
     if (!this.synth) {
       this.alive = false;
       this.port.postMessage({ type: "ended" });
@@ -1508,15 +1515,23 @@ class GmMidiVoiceProcessor extends AudioWorkletProcessor {
     if (!output || output.length === 0) return true;
     const outL = output[0];
     const outR = output.length > 1 ? output[1] : outL;
-    const stillGoing = this.synth.render(outL, outR);
-    if (!stillGoing && !this.ended) {
+    try {
+      const stillGoing = this.synth.render(outL, outR);
+      if (!stillGoing && !this.ended) {
+        this.ended = true;
+        this.alive = false;
+        this.synth = null;
+        this.port.postMessage({ type: "ended" });
+        return false;
+      }
+      return true;
+    } catch (err) {
       this.ended = true;
       this.alive = false;
       this.synth = null;
-      this.port.postMessage({ type: "ended" });
+      this.port.postMessage({ type: "error", message: String(err) });
       return false;
     }
-    return true;
   }
 }
 

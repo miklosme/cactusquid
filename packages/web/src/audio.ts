@@ -29,10 +29,31 @@ export const MIDI_TAIL_SEC = 2.0;
  * fetching/initializing. After this limit gameplay resumes and the MIDI starts as soon as ready.
  */
 export const MIDI_HOLD_TIMEOUT_MS = 10_000;
+/**
+ * Default minimum sustained download throughput (bytes/second) checked over each stall window once
+ * a response body starts streaming. Matches `music.ts` (8 KiB/s): catches trickling responses while
+ * waiting patiently for slow healthy links (e.g. Slow 3G ~50 KB/s); small files completing before
+ * the first window elapses always succeed regardless of size.
+ */
+export const DEFAULT_AUDIO_MIN_BYTES_PER_SEC = 8192;
+/** Default stall timeout (ms) when an ordinary sound fetch makes no progress (no headers or body bytes). */
+export const DEFAULT_SOUND_STALL_TIMEOUT_MS = 5000;
+/** Default retry count for transient ordinary sound fetch failures or stalls before starting with that sound silent. */
+export const DEFAULT_SOUND_MAX_RETRIES = 1;
+/** Default timeout (ms) for Web Audio `decodeAudioData` on a fetched sound before starting with that sound silent. */
+export const DEFAULT_SOUND_DECODE_TIMEOUT_MS = 10_000;
+/** Default timeout (ms) for registering the flanger AudioWorklet module before falling back to feedforward comb. */
+export const DEFAULT_FLANGER_WORKLET_TIMEOUT_MS = 5000;
 /** Default stall timeout (ms) when a SoundFont or MIDI fetch makes no progress (no headers or body bytes). */
 export const DEFAULT_MIDI_STALL_TIMEOUT_MS = 5000;
 /** Default retry count for transient SoundFont or MIDI fetch failures or stalls before failing playback. */
 export const DEFAULT_MIDI_MAX_RETRIES = 1;
+/** Default timeout (ms) for registering the in-memory MIDI AudioWorklet module before falling back. */
+export const DEFAULT_MIDI_WORKLET_TIMEOUT_MS = 5000;
+/** Default timeout (ms) for AudioWorklet/Worker SoundFont parse handshake before falling back. */
+export const DEFAULT_MIDI_INIT_TIMEOUT_MS = 10_000;
+/** Default timeout (ms) waiting for the first or any subsequent PCM chunk from the MIDI Worker before falling back. */
+export const DEFAULT_MIDI_CHUNK_TIMEOUT_MS = 5000;
 /** Target amount of streamed fallback PCM kept scheduled ahead on the audio thread. */
 const FALLBACK_SCHEDULE_AHEAD_SEC = 4.0;
 /** Small lead (s) when scheduling multi-chunk fallback audio on a running AudioContext so chunk seams stay sample-exact. */
@@ -45,6 +66,14 @@ class AudioFetchError extends Error {
   ) {
     super(message);
     this.name = "AudioFetchError";
+  }
+}
+
+function invokeSafe<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return fn();
+  } catch (err) {
+    return Promise.reject(err);
   }
 }
 
@@ -75,10 +104,56 @@ function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> 
   });
 }
 
+function raceWithTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  timeoutMessage: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (signal?.aborted) {
+    promise.catch(() => {});
+    return Promise.reject(signal.reason ?? new AudioFetchError("Aborted", false));
+  }
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const cleanup = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const finishResolve = (value: T) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(value);
+    };
+    const finishReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
+    const onAbort = () => {
+      finishReject(signal?.reason ?? new AudioFetchError("Aborted", false));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    if (timeoutMs > 0 && Number.isFinite(timeoutMs)) {
+      timer = setTimeout(() => {
+        finishReject(new AudioFetchError(timeoutMessage, false));
+      }, timeoutMs);
+    }
+    promise.then(finishResolve, finishReject);
+  });
+}
+
 async function fetchBytesOnce(
   url: string,
   fetchFn: typeof fetch,
   stallTimeoutMs: number,
+  minBytesPerSec: number,
   externalSignal?: AbortSignal,
 ): Promise<Uint8Array> {
   if (externalSignal?.aborted) {
@@ -91,10 +166,17 @@ async function fetchBytesOnce(
   externalSignal?.addEventListener("abort", onExternalAbort, { once: true });
 
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let progressTimer: ReturnType<typeof setInterval> | null = null;
   const clearTimer = () => {
     if (timer !== null) {
       clearTimeout(timer);
       timer = null;
+    }
+  };
+  const clearProgressTimer = () => {
+    if (progressTimer !== null) {
+      clearInterval(progressTimer);
+      progressTimer = null;
     }
   };
   const armTimer = () => {
@@ -108,7 +190,7 @@ async function fetchBytesOnce(
 
   try {
     armTimer();
-    const res = await raceWithAbort(fetchFn(url, { signal: controller.signal }), controller.signal);
+    const res = await raceWithAbort(invokeSafe(() => fetchFn(url, { signal: controller.signal })), controller.signal);
     if (!res.ok) {
       clearTimer();
       void res.body?.cancel?.().catch(() => {});
@@ -122,12 +204,34 @@ async function fetchBytesOnce(
       const reader = res.body.getReader();
       const chunks: Uint8Array[] = [];
       let total = 0;
+      let windowBytes = 0;
+      if (
+        stallTimeoutMs > 0 &&
+        Number.isFinite(stallTimeoutMs) &&
+        minBytesPerSec > 0 &&
+        Number.isFinite(minBytesPerSec)
+      ) {
+        const minBytesPerWindow = Math.max(1, Math.ceil((minBytesPerSec * stallTimeoutMs) / 1000));
+        progressTimer = setInterval(() => {
+          if (windowBytes < minBytesPerWindow) {
+            controller.abort(
+              new AudioFetchError(
+                `Transfer too slow: ${windowBytes} bytes in ${stallTimeoutMs}ms (min ${minBytesPerWindow})`,
+                true,
+              ),
+            );
+          } else {
+            windowBytes = 0;
+          }
+        }, stallTimeoutMs);
+      }
       try {
         while (true) {
           const { done, value } = await raceWithAbort(reader.read(), controller.signal);
           if (done) break;
           if (value && value.byteLength > 0) {
             armTimer();
+            windowBytes += value.byteLength;
             chunks.push(value);
             total += value.byteLength;
           }
@@ -136,6 +240,7 @@ async function fetchBytesOnce(
         void reader.cancel().catch(() => {});
         throw err;
       } finally {
+        clearProgressTimer();
         reader.releaseLock();
       }
       if (chunks.length === 1) return chunks[0]!;
@@ -148,10 +253,11 @@ async function fetchBytesOnce(
       return out;
     }
 
-    const buf = await raceWithAbort(res.arrayBuffer(), controller.signal);
+    const buf = await raceWithAbort(invokeSafe(() => res.arrayBuffer()), controller.signal);
     return new Uint8Array(buf);
   } finally {
     clearTimer();
+    clearProgressTimer();
     externalSignal?.removeEventListener("abort", onExternalAbort);
   }
 }
@@ -160,6 +266,7 @@ async function fetchBytesWithRetry(
   url: string,
   fetchFn: typeof fetch,
   stallTimeoutMs: number,
+  minBytesPerSec: number,
   maxRetries: number,
   externalSignal?: AbortSignal,
 ): Promise<Uint8Array> {
@@ -168,7 +275,7 @@ async function fetchBytesWithRetry(
   for (let attempt = 0; attempt < attempts; attempt++) {
     if (externalSignal?.aborted) throw new AudioFetchError("Aborted", false);
     try {
-      return await fetchBytesOnce(url, fetchFn, stallTimeoutMs, externalSignal);
+      return await fetchBytesOnce(url, fetchFn, stallTimeoutMs, minBytesPerSec, externalSignal);
     } catch (err) {
       lastError = err;
       if (externalSignal?.aborted) throw err;
@@ -254,6 +361,7 @@ interface PendingMidiPlay {
   cancelled: boolean;
   startedAt: number;
   hold: boolean;
+  onCancel?: () => void;
 }
 
 interface MidiLoopRange {
@@ -291,6 +399,7 @@ interface FallbackStreamJob {
   resolveFirstChunk: (ok: boolean) => void;
   firstChunkSettled: boolean;
   pendingCount: number;
+  chunkTimer: ReturnType<typeof setTimeout> | null;
   listeners: Set<FallbackStreamListener>;
 }
 
@@ -301,14 +410,30 @@ export interface WebAudioOptions {
   soundfontUrl?: string;
   /** URL of the DirectSound flanger AudioWorklet module (defaults to `"./audio-fx/flanger-worklet.js"`). */
   flangerWorkletUrl?: string;
+  /** Maximum ms to wait for flanger AudioWorklet registration before falling back to feedforward comb (defaults to `DEFAULT_FLANGER_WORKLET_TIMEOUT_MS`). */
+  flangerWorkletTimeoutMs?: number;
+  /** Stall timeout (ms) for ordinary sound fetches with no progress (defaults to `DEFAULT_SOUND_STALL_TIMEOUT_MS`). */
+  soundStallTimeoutMs?: number;
+  /** Minimum sustained download throughput (bytes/sec) for ordinary sound fetches (defaults to `DEFAULT_AUDIO_MIN_BYTES_PER_SEC`). */
+  soundMinBytesPerSec?: number;
+  /** Retry count for transient ordinary sound fetch errors/stalls (defaults to `DEFAULT_SOUND_MAX_RETRIES`). */
+  soundMaxRetries?: number;
+  /** Maximum ms to wait for Web Audio `decodeAudioData` on a fetched sound (defaults to `DEFAULT_SOUND_DECODE_TIMEOUT_MS`). */
+  soundDecodeTimeoutMs?: number;
   /** Maximum ms `isWaiting()` holds while a played MIDI is still loading (defaults to `MIDI_HOLD_TIMEOUT_MS`). */
   midiHoldTimeoutMs?: number;
   /** Stall timeout (ms) for SoundFont and MIDI fetches with no progress (defaults to `DEFAULT_MIDI_STALL_TIMEOUT_MS`). */
   midiStallTimeoutMs?: number;
+  /** Minimum sustained download throughput (bytes/sec) for SoundFont and MIDI fetches (defaults to `DEFAULT_AUDIO_MIN_BYTES_PER_SEC`). */
+  midiMinBytesPerSec?: number;
   /** Retry count for transient SoundFont and MIDI fetch errors/stalls (defaults to `DEFAULT_MIDI_MAX_RETRIES`). */
   midiMaxRetries?: number;
-  /** Maximum ms to wait for AudioWorklet/Worker SoundFont init handshake before falling back (defaults to `midiHoldTimeoutMs`). */
+  /** Maximum ms to wait for MIDI AudioWorklet module registration before falling back (defaults to `midiInitTimeoutMs` if provided, else `DEFAULT_MIDI_WORKLET_TIMEOUT_MS`). */
+  midiWorkletTimeoutMs?: number;
+  /** Maximum ms to wait for AudioWorklet/Worker SoundFont init handshake before falling back (defaults to `DEFAULT_MIDI_INIT_TIMEOUT_MS`). */
   midiInitTimeoutMs?: number;
+  /** Maximum ms to wait for each Worker MIDI PCM chunk (first or subsequent) before falling back (defaults to `midiInitTimeoutMs` if provided, else `DEFAULT_MIDI_CHUNK_TIMEOUT_MS`). */
+  midiChunkTimeoutMs?: number;
   /** Optional custom AudioContext (for headless unit tests). */
   context?: AudioContext;
   /** Optional custom fetch function (for headless unit tests). */
@@ -328,22 +453,25 @@ function fetchSoundFontBytes(
   url: string,
   fetchFn: typeof fetch,
   stallTimeoutMs: number,
+  minBytesPerSec: number,
   maxRetries: number,
   useCache: boolean,
   signal?: AbortSignal,
 ): Promise<Uint8Array> {
   if (useCache) {
-    const cached = soundfontBytesCache.get(url);
-    if (cached) return cached;
+    let cached = soundfontBytesCache.get(url);
+    if (!cached) {
+      cached = fetchBytesWithRetry(url, fetchFn, stallTimeoutMs, minBytesPerSec, maxRetries, undefined).catch(
+        (error) => {
+          soundfontBytesCache.delete(url);
+          throw error;
+        },
+      );
+      soundfontBytesCache.set(url, cached);
+    }
+    return signal ? raceWithAbort(cached, signal) : cached;
   }
-  const pending = fetchBytesWithRetry(url, fetchFn, stallTimeoutMs, maxRetries, useCache ? undefined : signal).catch(
-    (error) => {
-      if (useCache) soundfontBytesCache.delete(url);
-      throw error;
-    },
-  );
-  if (useCache) soundfontBytesCache.set(url, pending);
-  return pending;
+  return fetchBytesWithRetry(url, fetchFn, stallTimeoutMs, minBytesPerSec, maxRetries, signal);
 }
 
 function getParsedSoundFont(bytes: Uint8Array): SoundFont {
@@ -403,15 +531,24 @@ export class WebAudio implements AudioPort {
   private readonly nowFn: () => number;
   private readonly createWorkletNodeFn: (ctx: AudioContext, name: string, options?: AudioWorkletNodeOptions) => AudioWorkletNode;
   private readonly createWorkerFn: ((script: string) => Worker) | null;
+  private readonly flangerWorkletTimeoutMs: number;
+  private readonly soundStallTimeoutMs: number;
+  private readonly soundMinBytesPerSec: number;
+  private readonly soundMaxRetries: number;
+  private readonly soundDecodeTimeoutMs: number;
   private readonly midiHoldTimeoutMs: number;
   private readonly midiStallTimeoutMs: number;
+  private readonly midiMinBytesPerSec: number;
   private readonly midiMaxRetries: number;
+  private readonly midiWorkletTimeoutMs: number;
   private readonly midiInitTimeoutMs: number;
+  private readonly midiChunkTimeoutMs: number;
   private readonly soundfontUrl: string;
 
   private hasMidi = false;
   private midiMode: MidiMode = "uninit";
   private midiEnginePromise: Promise<MidiMode> | null = null;
+  private midiFallbackPromise: Promise<boolean> | null = null;
   private midiPrefetchStarted = false;
   private prefetchRaf = 0;
   private sfBytes: Uint8Array | null = null;
@@ -440,15 +577,27 @@ export class WebAudio implements AudioPort {
         : typeof Worker === "function" && typeof Blob === "function" && typeof URL?.createObjectURL === "function"
           ? (script: string) => {
               const url = URL.createObjectURL(new Blob([script], { type: "text/javascript" }));
-              const worker = new Worker(url);
-              URL.revokeObjectURL(url);
-              return worker;
+              try {
+                return new Worker(url);
+              } finally {
+                URL.revokeObjectURL(url);
+              }
             }
           : null;
+    this.flangerWorkletTimeoutMs = options?.flangerWorkletTimeoutMs ?? DEFAULT_FLANGER_WORKLET_TIMEOUT_MS;
+    this.soundStallTimeoutMs = options?.soundStallTimeoutMs ?? DEFAULT_SOUND_STALL_TIMEOUT_MS;
+    this.soundMinBytesPerSec = options?.soundMinBytesPerSec ?? DEFAULT_AUDIO_MIN_BYTES_PER_SEC;
+    this.soundMaxRetries = options?.soundMaxRetries ?? DEFAULT_SOUND_MAX_RETRIES;
+    this.soundDecodeTimeoutMs = options?.soundDecodeTimeoutMs ?? DEFAULT_SOUND_DECODE_TIMEOUT_MS;
     this.midiHoldTimeoutMs = options?.midiHoldTimeoutMs ?? MIDI_HOLD_TIMEOUT_MS;
     this.midiStallTimeoutMs = options?.midiStallTimeoutMs ?? DEFAULT_MIDI_STALL_TIMEOUT_MS;
+    this.midiMinBytesPerSec = options?.midiMinBytesPerSec ?? DEFAULT_AUDIO_MIN_BYTES_PER_SEC;
     this.midiMaxRetries = options?.midiMaxRetries ?? DEFAULT_MIDI_MAX_RETRIES;
-    this.midiInitTimeoutMs = options?.midiInitTimeoutMs ?? this.midiHoldTimeoutMs;
+    this.midiInitTimeoutMs = options?.midiInitTimeoutMs ?? DEFAULT_MIDI_INIT_TIMEOUT_MS;
+    this.midiWorkletTimeoutMs =
+      options?.midiWorkletTimeoutMs ?? options?.midiInitTimeoutMs ?? DEFAULT_MIDI_WORKLET_TIMEOUT_MS;
+    this.midiChunkTimeoutMs =
+      options?.midiChunkTimeoutMs ?? options?.midiInitTimeoutMs ?? DEFAULT_MIDI_CHUNK_TIMEOUT_MS;
     this.soundfontUrl = options?.soundfontUrl ?? "./soundfont/gm-subset.sf2";
 
     this.master = this.context.createGain();
@@ -545,45 +694,82 @@ export class WebAudio implements AudioPort {
    * Fetches and decodes non-MIDI sounds of a pack found under `baseUrl`.
    * `.mid` sounds are registered for off-startup real-time AudioWorklet synthesis so the first
    * frame is never blocked on MIDI synthesis or SoundFont loading.
+   *
+   * Every network fetch, decode, and AudioWorklet registration is bounded so a stalled sound or
+   * effect module never blocks the game from starting: stalled fetches retry once, slow healthy
+   * links are waited for, failed sounds start silent with a warning naming the URL, and a failed
+   * flanger worklet falls back to the feedforward comb.
    */
   static async load(sounds: (PackSound | null)[], baseUrl: string, options?: WebAudioOptions): Promise<WebAudio> {
     const audio = new WebAudio(sounds, options);
     const hasFlanger = sounds.some((s) => s && (s.effects & SE_FLANGER) !== 0);
-    let workletReady = false;
-    if (hasFlanger && audio.context.audioWorklet && !audio.isContextClosed()) {
+
+    const loadFlangerWorklet = async (): Promise<boolean> => {
+      if (!hasFlanger || !audio.context.audioWorklet || audio.closed || audio.isContextClosed()) {
+        return false;
+      }
       const workletUrl = options?.flangerWorkletUrl ?? "./audio-fx/flanger-worklet.js";
       try {
-        await audio.context.audioWorklet.addModule(workletUrl);
-        workletReady = true;
+        await raceWithTimeout(
+          invokeSafe(() => audio.context.audioWorklet.addModule(workletUrl)),
+          audio.flangerWorkletTimeoutMs,
+          `Flanger AudioWorklet (${workletUrl}) registration timed out after ${audio.flangerWorkletTimeoutMs}ms`,
+          audio.closeController.signal,
+        );
+        return !audio.closed && !audio.isContextClosed();
       } catch (error) {
-        console.warn(`Flanger AudioWorklet (${workletUrl}) could not be loaded; using feedforward fallback:`, error);
+        if (!audio.closed) {
+          console.warn(`Flanger AudioWorklet (${workletUrl}) could not be loaded; using feedforward fallback:`, error);
+        }
+        return false;
       }
-    }
-    audio.initEffects(workletReady);
+    };
 
-    await Promise.all(
-      sounds.map(async (s, i) => {
-        if (!s?.file || audio.closed || audio.isContextClosed()) return;
-        const url = `${baseUrl}sounds/${encodeURIComponent(s.file)}`;
-        if (/\.midi?$/i.test(s.file)) {
-          audio.midiUrls[i] = url;
-          audio.hasMidi = true;
-          return;
-        }
-        if (!/\.(wav|mp3|ogg)$/i.test(s.file)) return;
-        try {
-          const response = await audio.fetchFn(url);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          if (audio.closed || audio.isContextClosed()) return;
-          audio.buffers[i] = await audio.context.decodeAudioData(await response.arrayBuffer());
-        } catch (error) {
-          if (!audio.closed) {
-            console.warn(`Sound ${s.name} (${s.file}) could not be loaded:`, error);
-            audio.warned.add(i);
+    const [workletReady] = await Promise.all([
+      loadFlangerWorklet(),
+      Promise.all(
+        sounds.map(async (s, i) => {
+          if (!s?.file || audio.closed || audio.isContextClosed()) return;
+          const url = `${baseUrl}sounds/${encodeURIComponent(s.file)}`;
+          if (/\.midi?$/i.test(s.file)) {
+            audio.midiUrls[i] = url;
+            audio.hasMidi = true;
+            return;
           }
-        }
-      }),
-    );
+          if (!/\.(wav|mp3|ogg)$/i.test(s.file)) return;
+          try {
+            const bytes = await fetchBytesWithRetry(
+              url,
+              audio.fetchFn,
+              audio.soundStallTimeoutMs,
+              audio.soundMinBytesPerSec,
+              audio.soundMaxRetries,
+              audio.closeController.signal,
+            );
+            if (audio.closed || audio.isContextClosed()) return;
+            const arrayBuffer =
+              bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+                ? (bytes.buffer as ArrayBuffer)
+                : bytes.slice().buffer;
+            const decoded = await raceWithTimeout(
+              invokeSafe(() => audio.context.decodeAudioData(arrayBuffer)),
+              audio.soundDecodeTimeoutMs,
+              `Sound decode timed out after ${audio.soundDecodeTimeoutMs}ms`,
+              audio.closeController.signal,
+            );
+            if (audio.closed || audio.isContextClosed()) return;
+            audio.buffers[i] = decoded;
+          } catch (error) {
+            if (!audio.closed) {
+              console.warn(`Sound ${s.name} (${url}) could not be loaded:`, error);
+              audio.warned.add(i);
+            }
+          }
+        }),
+      ),
+    ]);
+
+    audio.initEffects(workletReady);
 
     // Schedule background MIDI SoundFont + small `.mid` prefetch after the first frame paints.
     if (audio.hasMidi && !audio.closed && typeof requestAnimationFrame === "function") {
@@ -648,6 +834,7 @@ export class WebAudio implements AudioPort {
         this.soundfontUrl,
         this.fetchFn,
         this.midiStallTimeoutMs,
+        this.midiMinBytesPerSec,
         this.midiMaxRetries,
         this.useDefaultFetch,
         this.closeController.signal,
@@ -659,27 +846,44 @@ export class WebAudio implements AudioPort {
         const workletAvailable = Boolean(this.context.audioWorklet) && !this.isContextClosed();
 
         if (workletAvailable) {
+          const moduleAbort = new AbortController();
+          const onCloseAbort = () => moduleAbort.abort(this.closeController.signal.reason);
+          this.closeController.signal.addEventListener("abort", onCloseAbort, { once: true });
+
+          const registerWorklet = async (): Promise<boolean> => {
+            const workletScript = createMidiWorkletScript();
+            let blobUrl: string | null = null;
+            try {
+              const target =
+                typeof Blob === "function" && typeof URL?.createObjectURL === "function"
+                  ? (blobUrl = URL.createObjectURL(new Blob([workletScript], { type: "text/javascript" })))
+                  : workletScript;
+              await raceWithTimeout(
+                invokeSafe(() => this.context.audioWorklet.addModule(target)),
+                this.midiWorkletTimeoutMs,
+                `MIDI AudioWorklet registration timed out after ${this.midiWorkletTimeoutMs}ms`,
+                moduleAbort.signal,
+              );
+              return !this.closed && !this.isContextClosed();
+            } catch (error) {
+              if (!this.closed && !moduleAbort.signal.aborted) {
+                console.warn("MIDI AudioWorklet could not be registered; using fallback renderer:", error);
+              }
+              return false;
+            } finally {
+              if (blobUrl) URL.revokeObjectURL(blobUrl);
+            }
+          };
+
           let moduleLoaded = false;
-          const workletScript = createMidiWorkletScript();
-          let blobUrl: string | null = null;
+          let sfBytes: Uint8Array;
           try {
-            if (typeof Blob === "function" && typeof URL?.createObjectURL === "function") {
-              blobUrl = URL.createObjectURL(new Blob([workletScript], { type: "text/javascript" }));
-              await this.context.audioWorklet.addModule(blobUrl);
-            } else {
-              await this.context.audioWorklet.addModule(workletScript);
-            }
-            moduleLoaded = true;
-          } catch (error) {
-            if (!this.closed) {
-              console.warn("MIDI AudioWorklet could not be registered; using fallback renderer:", error);
-            }
+            [moduleLoaded, sfBytes] = await Promise.all([registerWorklet(), sfPromise]);
           } finally {
-            if (blobUrl) URL.revokeObjectURL(blobUrl);
+            moduleAbort.abort(new AudioFetchError("Worklet registration cancelled", false));
+            this.closeController.signal.removeEventListener("abort", onCloseAbort);
           }
 
-          if (this.closed || this.isContextClosed()) return "failed";
-          const sfBytes = await sfPromise;
           if (this.closed || this.isContextClosed()) return "failed";
           this.sfBytes = sfBytes;
 
@@ -698,6 +902,9 @@ export class WebAudio implements AudioPort {
                   }
                   this.closeHooks.delete(onClose);
                   bankNode.port.onmessage = null;
+                  if ("onprocessorerror" in bankNode) {
+                    (bankNode as { onprocessorerror: ((ev: Event) => void) | null }).onprocessorerror = null;
+                  }
                   try {
                     bankNode.disconnect();
                   } catch {
@@ -717,8 +924,17 @@ export class WebAudio implements AudioPort {
                   if (ev.data?.type === "ready") finish();
                   else finish(new Error(ev.data?.message ?? "SoundFont parse failed in AudioWorklet"));
                 };
-                const copy = sfBytes.slice().buffer;
-                bankNode.port.postMessage({ type: "loadSf2", buffer: copy }, [copy]);
+                if ("onprocessorerror" in bankNode) {
+                  (bankNode as { onprocessorerror: ((ev: Event) => void) | null }).onprocessorerror = () => {
+                    finish(new Error("MIDI AudioWorklet processor error during SoundFont init"));
+                  };
+                }
+                try {
+                  const copy = sfBytes.slice().buffer;
+                  bankNode.port.postMessage({ type: "loadSf2", buffer: copy }, [copy]);
+                } catch (err) {
+                  finish(err);
+                }
               });
               if (this.closed || this.isContextClosed()) return "failed";
               this.midiMode = "worklet";
@@ -735,21 +951,8 @@ export class WebAudio implements AudioPort {
           this.sfBytes = sfBytes;
         }
 
-        // Fallback path when AudioWorklet is unavailable: chunked Web Worker streaming.
-        if (this.createWorkerFn && this.sfBytes && !this.closed && !this.isContextClosed()) {
-          try {
-            await this.initFallbackWorker(this.sfBytes);
-          } catch (error) {
-            if (!this.closed) {
-              console.warn("MIDI Worker fallback failed; using on-demand PCM fallback:", error);
-            }
-            this.midiWorker?.terminate();
-            this.midiWorker = null;
-          }
-        }
-        if (this.closed || this.isContextClosed()) return "failed";
-        this.midiMode = "fallback";
-        return "fallback";
+        // Fallback path when AudioWorklet is unavailable or failed: try Worker once, then main-thread PCM.
+        return await this.initFallbackEngine();
       } catch (error) {
         if (!this.closed) {
           console.warn(`MIDI SoundFont (${this.soundfontUrl}) could not be loaded:`, error);
@@ -760,6 +963,75 @@ export class WebAudio implements AudioPort {
     })();
 
     return this.midiEnginePromise;
+  }
+
+  private async initFallbackEngine(): Promise<MidiMode> {
+    if (this.closed || this.isContextClosed() || !this.sfBytes) {
+      this.midiMode = "failed";
+      return "failed";
+    }
+    if (this.createWorkerFn && !this.midiWorker) {
+      try {
+        await this.initFallbackWorker(this.sfBytes);
+      } catch (error) {
+        if (!this.closed) {
+          console.warn("MIDI Worker fallback failed; using on-demand PCM fallback:", error);
+        }
+        this.terminateWorker();
+      }
+    }
+    if (this.closed || this.isContextClosed()) return "failed";
+    if (!this.midiWorker) {
+      // Main-thread fallback is the final route: validate SoundFont parse once now so corrupt
+      // SoundFonts settle to `"failed"` immediately instead of failing on every subsequent play.
+      try {
+        getParsedSoundFont(this.sfBytes);
+      } catch (error) {
+        if (!this.closed) {
+          console.warn(`MIDI SoundFont (${this.soundfontUrl}) could not be parsed:`, error);
+        }
+        this.midiMode = "failed";
+        return "failed";
+      }
+    }
+    this.midiMode = "fallback";
+    return "fallback";
+  }
+
+  private fallbackFromWorklet(): Promise<boolean> {
+    if (this.closed || this.isContextClosed() || !this.sfBytes) {
+      this.midiMode = "failed";
+      return Promise.resolve(false);
+    }
+    if (this.midiMode === "fallback") return Promise.resolve(true);
+    if (this.midiMode === "failed") return Promise.resolve(false);
+    if (this.midiFallbackPromise) return this.midiFallbackPromise;
+    this.midiFallbackPromise = this.initFallbackEngine().then((mode) => mode === "fallback");
+    return this.midiFallbackPromise;
+  }
+
+  private terminateWorker(): void {
+    const worker = this.midiWorker;
+    if (!worker) return;
+    this.midiWorker = null;
+    worker.onmessage = null;
+    worker.onerror = null;
+    if ("onmessageerror" in worker) {
+      (worker as { onmessageerror: ((ev: MessageEvent) => void) | null }).onmessageerror = null;
+    }
+    try {
+      worker.terminate();
+    } catch {
+      // Already terminated
+    }
+  }
+
+  private retireBrokenWorker(reason: string, alreadyWarned = false): void {
+    if (!alreadyWarned && !this.closed) {
+      console.warn(`MIDI Worker failed (${reason}); falling back to main-thread PCM renderer`);
+    }
+    this.terminateWorker();
+    this.failAllStreamJobs(reason);
   }
 
   private initFallbackWorker(sfBytes: Uint8Array): Promise<void> {
@@ -775,31 +1047,33 @@ export class WebAudio implements AudioPort {
         }
         this.closeHooks.delete(onClose);
       };
-      const onClose = () => {
+      const finish = (err?: unknown) => {
         if (settled) return;
         settled = true;
         cleanup();
         worker.onmessage = null;
         worker.onerror = null;
-        resolve();
+        if ("onmessageerror" in worker) {
+          (worker as { onmessageerror: ((ev: MessageEvent) => void) | null }).onmessageerror = null;
+        }
+        if (err !== undefined) reject(err);
+        else resolve();
       };
+      const onClose = () => finish();
       this.closeHooks.add(onClose);
       if (this.midiInitTimeoutMs > 0 && Number.isFinite(this.midiInitTimeoutMs)) {
         timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          worker.onmessage = null;
-          worker.onerror = null;
-          reject(new Error(`MIDI Worker init timed out after ${this.midiInitTimeoutMs}ms`));
+          finish(new Error(`MIDI Worker init timed out after ${this.midiInitTimeoutMs}ms`));
         }, this.midiInitTimeoutMs);
       }
       worker.onerror = (err) => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        reject(err);
+        finish(err ?? new Error("MIDI Worker error during init"));
       };
+      if ("onmessageerror" in worker) {
+        (worker as { onmessageerror: ((ev: MessageEvent) => void) | null }).onmessageerror = () => {
+          finish(new Error("MIDI Worker message deserialization error during init"));
+        };
+      }
       worker.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || settled) return;
@@ -807,17 +1081,47 @@ export class WebAudio implements AudioPort {
           settled = true;
           cleanup();
           worker.onmessage = (e) => this.handleWorkerMessage(e.data);
-          worker.onerror = () => this.failAllStreamJobs("MIDI worker crashed");
+          worker.onerror = () => this.retireBrokenWorker("MIDI worker crashed");
+          if ("onmessageerror" in worker) {
+            (worker as { onmessageerror: ((ev: MessageEvent) => void) | null }).onmessageerror = () =>
+              this.retireBrokenWorker("MIDI worker message error");
+          }
           resolve();
         } else if (msg.type === "sf2Error") {
-          settled = true;
-          cleanup();
-          reject(new Error(msg.message ?? "SoundFont load failed in Worker"));
+          finish(new Error(msg.message ?? "SoundFont load failed in Worker"));
         }
       };
-      const copy = sfBytes.slice().buffer;
-      worker.postMessage({ type: "loadSf2", buffer: copy }, [copy]);
+      try {
+        const copy = sfBytes.slice().buffer;
+        worker.postMessage({ type: "loadSf2", buffer: copy }, [copy]);
+      } catch (err) {
+        finish(err);
+      }
     });
+  }
+
+  private clearJobChunkTimer(job: FallbackStreamJob): void {
+    if (job.chunkTimer !== null) {
+      clearTimeout(job.chunkTimer);
+      job.chunkTimer = null;
+    }
+  }
+
+  private armJobChunkTimer(job: FallbackStreamJob): void {
+    this.clearJobChunkTimer(job);
+    if (job.done || job.failed || job.cancelled) return;
+    if (this.midiChunkTimeoutMs > 0 && Number.isFinite(this.midiChunkTimeoutMs)) {
+      job.chunkTimer = setTimeout(() => {
+        job.chunkTimer = null;
+        if (job.done || job.failed || job.cancelled || this.closed) return;
+        const def = this.sounds[job.sound];
+        const url = this.midiUrls[job.sound] ?? def?.file ?? "no data";
+        const stage = job.firstChunkSettled ? `chunk ${job.chunks.length}` : "first chunk";
+        const reason = `MIDI sound ${def?.name ?? job.sound} (${url}) Worker timed out waiting for ${stage} after ${this.midiChunkTimeoutMs}ms`;
+        console.warn(`${reason}; trying main-thread PCM fallback`);
+        this.retireBrokenWorker(reason, true);
+      }, this.midiChunkTimeoutMs);
+    }
   }
 
   private handleWorkerMessage(msg: {
@@ -837,7 +1141,7 @@ export class WebAudio implements AudioPort {
   }): void {
     if (!msg || msg.id === undefined) return;
     const job = this.midiStreamJobsById.get(msg.id);
-    if (!job || job.cancelled) return;
+    if (!job || job.cancelled || job.failed || job.done) return;
 
     if (this.closed || this.isContextClosed()) {
       this.finishStreamJobError(job, null);
@@ -846,7 +1150,8 @@ export class WebAudio implements AudioPort {
 
     if (msg.type === "streamError") {
       const def = this.sounds[job.sound];
-      console.warn(`MIDI sound ${def?.name ?? job.sound} worker stream failed:`, msg.message);
+      const url = this.midiUrls[job.sound] ?? def?.file ?? "no data";
+      console.warn(`MIDI sound ${def?.name ?? job.sound} (${url}) worker stream failed:`, msg.message);
       this.finishStreamJobError(job, msg.message ?? "Worker stream error");
       return;
     }
@@ -867,6 +1172,7 @@ export class WebAudio implements AudioPort {
     });
 
     if (msg.done) {
+      this.clearJobChunkTimer(job);
       try {
         const total = Math.max(1, job.totalFrames);
         const buf = this.context.createBuffer(2, total, job.sampleRate);
@@ -893,7 +1199,8 @@ export class WebAudio implements AudioPort {
       } catch (err) {
         if (!this.closed) {
           const def = this.sounds[job.sound];
-          console.warn(`MIDI sound ${def?.name ?? job.sound} buffer assembly failed:`, err);
+          const url = this.midiUrls[job.sound] ?? def?.file ?? "no data";
+          console.warn(`MIDI sound ${def?.name ?? job.sound} (${url}) buffer assembly failed:`, err);
         }
         this.finishStreamJobError(job, String(err));
         return;
@@ -914,10 +1221,13 @@ export class WebAudio implements AudioPort {
       job.firstChunkSettled = true;
       job.resolveFirstChunk(true);
     }
+    this.armJobChunkTimer(job);
     for (const listener of [...job.listeners]) listener.onChunk();
   }
 
   private finishStreamJobError(job: FallbackStreamJob, _reason: string | null): void {
+    if (job.done || job.failed || job.cancelled) return;
+    this.clearJobChunkTimer(job);
     job.failed = true;
     job.chunks.length = 0;
     this.midiStreamJobs.delete(job.key);
@@ -932,6 +1242,7 @@ export class WebAudio implements AudioPort {
 
   private cancelStreamJob(job: FallbackStreamJob): void {
     if (job.done || job.failed || job.cancelled) return;
+    this.clearJobChunkTimer(job);
     job.cancelled = true;
     job.chunks.length = 0;
     this.midiStreamJobs.delete(job.key);
@@ -985,10 +1296,12 @@ export class WebAudio implements AudioPort {
       resolveFirstChunk,
       firstChunkSettled: false,
       pendingCount: 0,
+      chunkTimer: null,
       listeners: new Set(),
     };
     this.midiStreamJobs.set(key, job);
     this.midiStreamJobsById.set(id, job);
+    this.armJobChunkTimer(job);
     try {
       this.midiWorker!.postMessage({
         type: "streamStart",
@@ -999,6 +1312,11 @@ export class WebAudio implements AudioPort {
         tailSec: MIDI_TAIL_SEC,
       });
     } catch (err) {
+      if (!this.closed) {
+        const def = this.sounds[sound];
+        const url = this.midiUrls[sound] ?? def?.file ?? "no data";
+        console.warn(`MIDI sound ${def?.name ?? sound} (${url}) Worker streamStart failed:`, err);
+      }
       this.finishStreamJobError(job, String(err));
     }
     return job;
@@ -1020,6 +1338,7 @@ export class WebAudio implements AudioPort {
           url,
           this.fetchFn,
           this.midiStallTimeoutMs,
+          this.midiMinBytesPerSec,
           this.midiMaxRetries,
           this.closeController.signal,
         );
@@ -1043,10 +1362,20 @@ export class WebAudio implements AudioPort {
 
   private renderMidiFallbackSync(sound: number, parsed: ParsedMidi, loop: boolean): AudioBuffer | null {
     if (this.closed || this.isContextClosed() || !this.sfBytes) return null;
+    if (this.midiMode === "failed" || this.midiFailed.has(sound)) return null;
     if (loop && this.midiLoopBuffers[sound]) return this.midiLoopBuffers[sound];
     if (!loop && this.midiOneShotBuffers[sound]) return this.midiOneShotBuffers[sound];
+    let sf: SoundFont;
     try {
-      const sf = getParsedSoundFont(this.sfBytes);
+      sf = getParsedSoundFont(this.sfBytes);
+    } catch (error) {
+      if (!this.closed) {
+        console.warn(`MIDI SoundFont (${this.soundfontUrl}) could not be parsed:`, error);
+      }
+      this.midiMode = "failed";
+      return null;
+    }
+    try {
       if (loop) {
         const loopPcm = renderMidiLoopToPcm(parsed, sf, this.context.sampleRate);
         if (this.closed || this.isContextClosed()) return null;
@@ -1071,7 +1400,10 @@ export class WebAudio implements AudioPort {
     } catch (error) {
       if (!this.closed) {
         const def = this.sounds[sound];
-        console.warn(`MIDI sound ${def?.name ?? sound} PCM fallback failed:`, error);
+        const url = this.midiUrls[sound] ?? def?.file ?? "no data";
+        console.warn(`MIDI sound ${def?.name ?? sound} (${url}) PCM fallback failed:`, error);
+        this.midiFailed.add(sound);
+        this.warned.add(sound);
       }
       return null;
     }
@@ -1138,8 +1470,9 @@ export class WebAudio implements AudioPort {
     // Fast path: engine and parsed MIDI (or cached fallback buffer) are ready -> zero hold.
     const parsedReady = this.midiParsed[sound];
     if (this.midiMode === "worklet" && parsedReady) {
-      this.startMidiWorkletVoice(sound, parsedReady, loop);
-      return;
+      if (this.startMidiWorkletVoice(sound, parsedReady, loop)) return;
+      if (this.closed || this.isContextClosed()) return;
+      // Worklet voice creation failed; fall through to the pending path to try fallback once.
     }
     if (this.midiMode === "fallback") {
       const cached = loop ? this.midiLoopBuffers[sound] : this.midiOneShotBuffers[sound];
@@ -1163,6 +1496,7 @@ export class WebAudio implements AudioPort {
 
     const removePending = () => {
       pending.hold = false;
+      pending.onCancel = undefined;
       const at = list.indexOf(pending);
       if (at >= 0) list.splice(at, 1);
     };
@@ -1179,9 +1513,13 @@ export class WebAudio implements AudioPort {
           return;
         }
         if (mode === "worklet") {
-          removePending();
-          this.startMidiWorkletVoice(sound, parsed, loop);
-          return;
+          if (this.startMidiWorkletVoice(sound, parsed, loop)) {
+            removePending();
+            return;
+          }
+          if (pending.cancelled || this.closed || this.isContextClosed()) return;
+          const recovered = await this.fallbackFromWorklet();
+          if (pending.cancelled || this.closed || this.isContextClosed() || !recovered) return;
         }
 
         // Fallback mode: check cache first, then stream from Worker, or render on main thread.
@@ -1195,14 +1533,28 @@ export class WebAudio implements AudioPort {
         if (this.midiWorker) {
           const job = this.getOrStartFallbackStream(sound, parsed, loop);
           job.pendingCount++;
+          let released = false;
+          const releaseWaiter = () => {
+            if (released) return;
+            released = true;
+            job.pendingCount = Math.max(0, job.pendingCount - 1);
+            if (!job.done && !job.failed && !job.cancelled && job.pendingCount === 0 && job.listeners.size === 0) {
+              this.cancelStreamJob(job);
+            }
+          };
+          pending.onCancel = releaseWaiter;
           let ok = false;
           try {
             ok = await job.firstChunkReady;
           } finally {
-            job.pendingCount = Math.max(0, job.pendingCount - 1);
+            pending.onCancel = undefined;
+            if (!released) {
+              released = true;
+              job.pendingCount = Math.max(0, job.pendingCount - 1);
+            }
           }
           if (pending.cancelled || this.closed || this.isContextClosed()) {
-            if (!job.done && job.pendingCount === 0 && job.listeners.size === 0) {
+            if (!job.done && !job.failed && !job.cancelled && job.pendingCount === 0 && job.listeners.size === 0) {
               this.cancelStreamJob(job);
             }
             return;
@@ -1229,10 +1581,10 @@ export class WebAudio implements AudioPort {
     })();
   }
 
-  private startMidiWorkletVoice(sound: number, parsed: ParsedMidi, loop: boolean): void {
+  private startMidiWorkletVoice(sound: number, parsed: ParsedMidi, loop: boolean): boolean {
     const def = this.sounds[sound];
     const dest = this.gains[sound];
-    if (!def || !dest || this.closed || this.isContextClosed()) return;
+    if (!def || !dest || this.closed || this.isContextClosed()) return false;
 
     let node: AudioWorkletNode;
     try {
@@ -1246,8 +1598,12 @@ export class WebAudio implements AudioPort {
           tailSec: MIDI_TAIL_SEC,
         },
       });
-    } catch {
-      return;
+    } catch (error) {
+      if (!this.closed && !this.isContextClosed()) {
+        const url = this.midiUrls[sound] ?? def.file ?? "no data";
+        console.warn(`MIDI AudioWorklet voice creation failed for ${def.name} (${url}); trying fallback renderer:`, error);
+      }
+      return false;
     }
 
     const startTime = this.context.currentTime;
@@ -1257,15 +1613,25 @@ export class WebAudio implements AudioPort {
         this.context.sampleRate;
     const effects = def.effects & 31;
     let route: VoiceEffectRoute | null = null;
+    if (effects !== 0 && this.fxCtx) {
+      try {
+        route = createVoiceEffectRoute(this.fxCtx, effects, this.reverbImpulse, node, dest, loop, startTime, duration);
+      } catch (error) {
+        if (!this.closed) {
+          console.warn(`Sound ${def.name} effect chain failed; falling back to dry output:`, error);
+        }
+        route = null;
+      }
+    }
     try {
-      route =
-        effects !== 0 && this.fxCtx
-          ? createVoiceEffectRoute(this.fxCtx, effects, this.reverbImpulse, node, dest, loop, startTime, duration)
-          : null;
       if (!route) {
         node.connect(dest);
       }
-    } catch {
+    } catch (error) {
+      if (!this.closed && !this.isContextClosed()) {
+        const url = this.midiUrls[sound] ?? def.file ?? "no data";
+        console.warn(`MIDI AudioWorklet voice connection failed for ${def.name} (${url}); trying fallback renderer:`, error);
+      }
       route?.stop();
       try {
         node.port.postMessage("stop");
@@ -1277,7 +1643,7 @@ export class WebAudio implements AudioPort {
       } catch {
         // Already disconnected
       }
-      return;
+      return false;
     }
 
     let stopped = false;
@@ -1289,6 +1655,9 @@ export class WebAudio implements AudioPort {
         if (stopped) return;
         stopped = true;
         node.port.onmessage = null;
+        if ("onprocessorerror" in node) {
+          (node as { onprocessorerror: ((ev: Event) => void) | null }).onprocessorerror = null;
+        }
         try {
           node.port.postMessage("stop");
         } catch {
@@ -1302,14 +1671,33 @@ export class WebAudio implements AudioPort {
         }
       },
     };
+    const endVoice = () => {
+      const at = voices.indexOf(voice);
+      if (at >= 0) voices.splice(at, 1);
+      voice.stop();
+    };
     voices.push(voice);
     node.port.onmessage = (ev) => {
       if (ev.data?.type === "ended") {
-        const at = voices.indexOf(voice);
-        if (at >= 0) voices.splice(at, 1);
-        voice.stop();
+        endVoice();
+      } else if (ev.data?.type === "error") {
+        if (!this.closed) {
+          const url = this.midiUrls[sound] ?? def.file ?? "no data";
+          console.warn(`MIDI AudioWorklet voice error for ${def.name} (${url}):`, ev.data?.message);
+        }
+        endVoice();
       }
     };
+    if ("onprocessorerror" in node) {
+      (node as { onprocessorerror: ((ev: Event) => void) | null }).onprocessorerror = () => {
+        if (!this.closed) {
+          const url = this.midiUrls[sound] ?? def.file ?? "no data";
+          console.warn(`MIDI AudioWorklet processor error for ${def.name} (${url})`);
+        }
+        endVoice();
+      };
+    }
+    return true;
   }
 
   private startMidiFallbackStreamVoice(sound: number, job: FallbackStreamJob, loop: boolean): void {
@@ -1334,15 +1722,20 @@ export class WebAudio implements AudioPort {
     try {
       voiceGain = this.context.createGain();
       voiceGain.gain.value = 1;
-      route =
-        effects !== 0 && this.fxCtx
-          ? createVoiceEffectRoute(this.fxCtx, effects, this.reverbImpulse, voiceGain, dest, loop, t0, totalDurationSec)
-          : null;
+      if (effects !== 0 && this.fxCtx) {
+        try {
+          route = createVoiceEffectRoute(this.fxCtx, effects, this.reverbImpulse, voiceGain, dest, loop, t0, totalDurationSec);
+        } catch (error) {
+          if (!this.closed) {
+            console.warn(`Sound ${def.name} effect chain failed; falling back to dry output:`, error);
+          }
+          route = null;
+        }
+      }
       if (!route) {
         voiceGain.connect(dest);
       }
     } catch {
-      route?.stop();
       return;
     }
 
@@ -1359,43 +1752,67 @@ export class WebAudio implements AudioPort {
       voice.stop();
     };
 
+    const scheduleFullBufferTail = (
+      buf: AudioBuffer,
+      totalFrames: number,
+      loopRange: MidiLoopRange | undefined,
+      loopFrames: number,
+    ): boolean => {
+      tailScheduled = true;
+      if (!loop && scheduledFrames >= totalFrames) {
+        if (activeSources.size === 0) finishVoice();
+        return true;
+      }
+      try {
+        const src = this.context.createBufferSource();
+        src.buffer = buf;
+        src.loop = loop;
+        if (loop && loopRange) {
+          src.loopStart = loopRange.start;
+          src.loopEnd = loopRange.end;
+        }
+        src.connect(voiceGain);
+        const offsetFrames =
+          loop && scheduledFrames >= totalFrames ? loopFrames : Math.min(scheduledFrames, totalFrames);
+        const nominalWhen = t0 + Math.min(scheduledFrames, totalFrames) / sr;
+        const when = Math.max(nominalWhen, this.context.currentTime);
+        if (
+          route &&
+          !loop &&
+          when > nominalWhen &&
+          route.gate.gain.cancelScheduledValues &&
+          route.gate.gain.setValueAtTime
+        ) {
+          route.gate.gain.cancelScheduledValues(0);
+          route.gate.gain.setValueAtTime(1, this.context.currentTime);
+          route.gate.gain.setValueAtTime(0, when + Math.max(0, totalFrames - offsetFrames) / sr);
+        }
+        activeSources.add(src);
+        src.onended = () => {
+          activeSources.delete(src);
+          try {
+            src.disconnect();
+          } catch {
+            // Already disconnected
+          }
+          if (!stopped && !this.closed && !loop && activeSources.size === 0) {
+            finishVoice();
+          }
+        };
+        src.start(when, offsetFrames / sr);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
     const scheduleAhead = () => {
       if (stopped || this.closed || this.isContextClosed()) return;
 
       // Once the Worker finishes assembling the full AudioBuffer, schedule one single node for
       // all remaining audio (and infinite steady-state pass-2 looping when `loop === true`).
       if (job.done && job.buffer && !tailScheduled) {
-        tailScheduled = true;
-        if (!loop && scheduledFrames >= job.totalFrames) {
-          if (activeSources.size === 0) finishVoice();
-          return;
-        }
-        try {
-          const src = this.context.createBufferSource();
-          src.buffer = job.buffer;
-          src.loop = loop;
-          if (loop && job.loopRange) {
-            src.loopStart = job.loopRange.start;
-            src.loopEnd = job.loopRange.end;
-          }
-          src.connect(voiceGain);
-          const offsetFrames = loop && scheduledFrames >= job.totalFrames ? job.loopFrames : scheduledFrames;
-          const nominalWhen = t0 + Math.min(scheduledFrames, job.totalFrames) / sr;
-          const when = Math.max(nominalWhen, this.context.currentTime);
-          activeSources.add(src);
-          src.onended = () => {
-            activeSources.delete(src);
-            try {
-              src.disconnect();
-            } catch {
-              // Already disconnected
-            }
-            if (!stopped && !this.closed && !loop && activeSources.size === 0) {
-              finishVoice();
-            }
-          };
-          src.start(when, offsetFrames / sr);
-        } catch {
+        if (!scheduleFullBufferTail(job.buffer, job.totalFrames, job.loopRange, job.loopFrames)) {
           if (activeSources.size === 0) finishVoice();
         }
         return;
@@ -1404,6 +1821,7 @@ export class WebAudio implements AudioPort {
       // Stream individual chunks while maintaining a bounded lookahead on the audio thread.
       while (
         !job.done &&
+        !job.failed &&
         nextChunkIndex < job.chunks.length &&
         (activeSources.size === 0 || t0 + scheduledFrames / sr - this.context.currentTime < FALLBACK_SCHEDULE_AHEAD_SEC)
       ) {
@@ -1431,11 +1849,11 @@ export class WebAudio implements AudioPort {
               // Already disconnected
             }
             if (stopped || this.closed || this.isContextClosed()) return;
-            if (job.done && tailScheduled && !loop && activeSources.size === 0) {
+            if (tailScheduled && !loop && activeSources.size === 0) {
               finishVoice();
               return;
             }
-            if (job.failed && activeSources.size === 0) {
+            if (job.failed && !tailScheduled && activeSources.size === 0) {
               finishVoice();
               return;
             }
@@ -1456,8 +1874,25 @@ export class WebAudio implements AudioPort {
       onComplete() {
         scheduleAhead();
       },
-      onError() {
-        if (!stopped && activeSources.size === 0) finishVoice();
+      onError: () => {
+        if (stopped || tailScheduled) return;
+        if (this.closed || this.isContextClosed()) {
+          finishVoice();
+          return;
+        }
+        // Mid-stream Worker failure or chunk timeout: try main-thread PCM fallback once to seamlessly
+        // finish the sound; if that also fails, stop the voice immediately so `isPlaying` settles false.
+        const parsed = this.midiParsed[sound];
+        const buf = parsed ? this.renderMidiFallbackSync(sound, parsed, loop) : null;
+        if (stopped || this.closed || this.isContextClosed() || !buf) {
+          finishVoice();
+          return;
+        }
+        const loopRange = loop ? this.midiLoopRanges[sound] : undefined;
+        const loopFrames = loopRange ? Math.round(loopRange.start * buf.sampleRate) : 0;
+        if (!scheduleFullBufferTail(buf, buf.length, loopRange, loopFrames)) {
+          finishVoice();
+        }
       },
     };
 
@@ -1468,7 +1903,7 @@ export class WebAudio implements AudioPort {
         if (stopped) return;
         stopped = true;
         job.listeners.delete(listener);
-        if (!job.done && job.pendingCount === 0 && job.listeners.size === 0) {
+        if (!job.done && !job.failed && !job.cancelled && job.pendingCount === 0 && job.listeners.size === 0) {
           this.cancelStreamJob(job);
         }
         for (const src of activeSources) {
@@ -1524,15 +1959,20 @@ export class WebAudio implements AudioPort {
         source.loopStart = loopRange.start;
         source.loopEnd = loopRange.end;
       }
-      route =
-        effects !== 0 && this.fxCtx
-          ? createVoiceEffectRoute(this.fxCtx, effects, this.reverbImpulse, source, dest, loop, startTime, duration)
-          : null;
+      if (effects !== 0 && this.fxCtx) {
+        try {
+          route = createVoiceEffectRoute(this.fxCtx, effects, this.reverbImpulse, source, dest, loop, startTime, duration);
+        } catch (error) {
+          if (!this.closed) {
+            console.warn(`Sound ${def.name} effect chain failed; falling back to dry output:`, error);
+          }
+          route = null;
+        }
+      }
       if (!route) {
         source.connect(dest);
       }
     } catch {
-      route?.stop();
       return;
     }
 
@@ -1592,6 +2032,8 @@ export class WebAudio implements AudioPort {
       for (const p of pending.splice(0)) {
         p.cancelled = true;
         p.hold = false;
+        p.onCancel?.();
+        p.onCancel = undefined;
       }
     }
     const voices = this.voices[sound];
@@ -1646,11 +2088,8 @@ export class WebAudio implements AudioPort {
     }
     for (const hook of [...this.closeHooks]) hook();
     this.closeHooks.clear();
-    if (this.midiWorker) {
-      this.failAllStreamJobs("Closed");
-      this.midiWorker.terminate();
-      this.midiWorker = null;
-    }
+    this.failAllStreamJobs("Closed");
+    this.terminateWorker();
     this.defer = null;
     this.pendingPlay.clear();
     this.stopAllNow();
