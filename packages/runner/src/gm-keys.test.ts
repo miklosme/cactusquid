@@ -88,12 +88,14 @@ describe("Game Maker global hotkeys (F5/F6 save-load, F9 screenshot)", () => {
           events: {
             create: `
               counter = 0;
+              draws = 0;
               global.loads_checked = 0;
             `,
             step: `
               if (keyboard_check(vk_right)) x += 5;
               counter += 1;
             `,
+            draw: `draws += 1;`,
           },
         },
       },
@@ -121,6 +123,7 @@ describe("Game Maker global hotkeys (F5/F6 save-load, F9 screenshot)", () => {
     expect(g.room.all[0]!.vars.counter).toBe(5);
 
     // Press F5: saves at the top of the frame (x=30, counter=5), then the step runs (counter -> 6).
+    const drawsAtSave = Number(g.room.all[0]!.vars.draws);
     g.keyDown(VK_F5);
     g.step();
     g.keyUp(VK_F5);
@@ -141,6 +144,8 @@ describe("Game Maker global hotkeys (F5/F6 save-load, F9 screenshot)", () => {
     g.keyUp(VK_F6);
     expect(g.room.all[0]!.x).toBe(30);
     expect(g.room.all[0]!.vars.counter).toBe(6);
+    // The loaded step draws once: the loader itself does not draw.
+    expect(g.room.all[0]!.vars.draws).toBe(drawsAtSave + 1);
 
     // Stepping once more advances normally (keyboard_lastkey was cleared to 0, so it does not reload again).
     g.step();

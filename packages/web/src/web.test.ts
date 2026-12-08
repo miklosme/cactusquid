@@ -103,6 +103,16 @@ describe("web host fixes (items 14-17)", () => {
       canvas.dispatch("lostpointercapture", {});
       expect(events.slice(-2)).toEqual(["down:2", "up:2"]);
 
+      // A second button pressed and released while the first is held arrives as `pointermove`
+      // (aim with right, shoot with left): each change reaches the game once.
+      const before = events.length;
+      canvas.dispatch("pointerdown", { button: 2, pointerId: 3, clientX: 20, clientY: 40, preventDefault() {} });
+      win.dispatch("pointermove", { button: 0, buttons: 3, clientX: 20, clientY: 40 });
+      win.dispatch("pointermove", { button: -1, buttons: 3, clientX: 22, clientY: 40 });
+      win.dispatch("pointermove", { button: 0, buttons: 2, clientX: 22, clientY: 40 });
+      win.dispatch("pointerup", { button: 2, pointerId: 3, clientX: 22, clientY: 40 });
+      expect(events.slice(before).filter((e) => !e.startsWith("move:"))).toEqual(["down:2", "down:1", "up:1", "up:2"]);
+
       // Under pointer lock (scale=2), movementX=10, movementY=-6 -> delta (5, -3).
       doc.pointerLockElement = canvas;
       win.dispatch("pointermove", { movementX: 10, movementY: -6 });

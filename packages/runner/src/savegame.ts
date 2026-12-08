@@ -679,8 +679,10 @@ export function saveGame(g: Game, filename: string): void {
  *   `GmlError` with GM 6/7's error text without mutating live game state.
  * - Does not call `io_clear()` itself: deferred `game_load()` clears input before calling this
  *   (GM 7.0 `0x5406ff`), while F6 calls `DoLoadGame` directly (GM 7.0 `0x53ff26`).
+ * - `draw` false (F6): the step that called this goes on and draws the loaded room itself, so
+ *   drawing here too would run every Draw event twice in one step.
  */
-export function loadGame(g: Game, filename: string): boolean {
+export function loadGame(g: Game, filename: string, draw = true): boolean {
   const bytes = g.files.readBytes(filename);
   if (!bytes) return false;
 
@@ -743,7 +745,7 @@ export function loadGame(g: Game, filename: string): boolean {
   g.window.syncRoom(w, h, g.room.caption);
   g.gfx.frameBegin(w, h);
   g.gfx.setView(0, 0, w, h, 0, 0, w, h, 0);
-  if (g.timing.autoDraw && !g.dialogs.isOpen) {
+  if (draw && g.timing.autoDraw && !g.dialogs.isOpen) {
     g.drawRoom();
     g.gfx.frameEnd();
   }
