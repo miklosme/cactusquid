@@ -13,9 +13,12 @@ export interface MmfAudioPort {
 
 /**
  * Maps an MMF2 channel volume (`0..100`) to a linear Web Audio gain (`0..1`), matching
- * MMF2's `mmfs2.dll` DirectSound attenuation curve:
- * `dsb = trunc(log10(v / 100) * (10000 / 3))` hundredths of a dB (`-10000` at `v <= 0`, `0` at `v >= 100`),
- * giving linear gain `10 ** (dsb / 2000)` (~`(v / 100) ** (5 / 3)`).
+ * MMF2's `stdrt.exe` + `mmfs2.dll` DirectSound attenuation chain:
+ * `SetChannelVolume` (`mmfs2.dll` ordinal 809, `0x10009f50`) clamps `channelVol` to `0..100`,
+ * scales by `mainVol` (initialized to `100` at `0x10005c5c`) via `floor(mainVol * channelVol / 10)`
+ * (`0..1000`), and passes `v = 10 * channelVol` to `0x1003d1c0` -> `0x1003b520`, which computes
+ * `dsb = trunc(log10(v * 0.001) * (10000 / 3))` hundredths of a dB (`-10000` at `v <= 0`, `0` at
+ * `v >= 1000`) for `IDirectSoundBuffer::SetVolume`, giving linear gain `10 ** (dsb / 2000)`.
  */
 export function mmfVolumeToGain(volume: number): number {
   const v = Math.max(0, Math.min(100, Math.trunc(volume)));

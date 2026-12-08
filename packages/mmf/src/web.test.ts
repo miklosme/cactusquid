@@ -5,6 +5,7 @@ import { encodePng } from "@cactusquid/pack";
 import { decodePngRgba, loadMmfDumpFromDir } from "./node.ts";
 import { MmfRuntime } from "./runtime.ts";
 import {
+  attachMmfKeyboard,
   decodePngRgbaAsync,
   eventToMmfVirtualKey,
   hydrateMmfPack,
@@ -12,6 +13,7 @@ import {
   MmfFramePacer,
   mmfVolumeToGain,
   MmfWebAudio,
+  planMmfAudioPreload,
   serializeMmfPack,
   shouldHandleMmfKeyEvent,
   type AtlasPlacement,
@@ -513,5 +515,202 @@ describe("@cactusquid/mmf/web", () => {
     } finally {
       (globalThis as { document?: unknown }).document = prevDoc;
     }
+  });
+
+  test("attachMmfKeyboard releases held keys on blur, visibilitychange (no blur), pagehide, and focusin to page control", () => {
+    const winListeners = new Map<string, Set<(e: Event) => void>>();
+    const docListeners = new Map<string, Set<(e: Event) => void>>();
+    const fakeWin = {
+      addEventListener(type: string, fn: (e: Event) => void) {
+        let s = winListeners.get(type);
+        if (!s) winListeners.set(type, (s = new Set()));
+        s.add(fn);
+      },
+      removeEventListener(type: string, fn: (e: Event) => void) {
+        winListeners.get(type)?.delete(fn);
+      },
+      dispatch(type: string, e: unknown = {}) {
+        for (const fn of [...(winListeners.get(type) ?? [])]) fn(e as Event);
+      },
+    };
+    const fakeDoc = {
+      hidden: false,
+      addEventListener(type: string, fn: (e: Event) => void) {
+        let s = docListeners.get(type);
+        if (!s) docListeners.set(type, (s = new Set()));
+        s.add(fn);
+      },
+      removeEventListener(type: string, fn: (e: Event) => void) {
+        docListeners.get(type)?.delete(fn);
+      },
+      dispatch(type: string, e: unknown = {}) {
+        for (const fn of [...(docListeners.get(type) ?? [])]) fn(e as Event);
+      },
+    };
+    const canvas = { tagName: "CANVAS", closest: () => null } as unknown as HTMLCanvasElement;
+    const button = {
+      tagName: "BUTTON",
+      closest: (sel: string) => (sel.includes("button") ? {} : null),
+    } as unknown as EventTarget;
+    const body = { tagName: "BODY", closest: () => null } as unknown as EventTarget;
+
+    let unlocks = 0;
+    const visEvents: boolean[] = [];
+    const kb = attachMmfKeyboard({
+      canvas,
+      win: fakeWin as unknown as Window,
+      doc: fakeDoc as unknown as Document,
+      onUnlock: () => unlocks++,
+      onVisibilityChange: (hidden) => visEvents.push(hidden),
+    });
+
+    const pressRight = () => {
+      let prevented = false;
+      fakeWin.dispatch("keydown", {
+        code: "ArrowRight",
+        key: "ArrowRight",
+        target: canvas,
+        metaKey: false,
+        ctrlKey: false,
+        shiftKey: false,
+        repeat: false,
+        preventDefault: () => {
+          prevented = true;
+        },
+      });
+      return prevented;
+    };
+
+    // 1. Visibility-only tab hide (Chrome switching tabs without blur) releases held Right.
+    expect(pressRight()).toBe(true);
+    expect(unlocks).toBe(1);
+    expect(kb.consumeStepInput()).toEqual({ keys: [39], pressed: [39] });
+    expect(kb.consumeStepInput()).toEqual({ keys: [39], pressed: [] });
+    fakeDoc.hidden = true;
+    fakeDoc.dispatch("visibilitychange");
+    expect(visEvents).toEqual([true]);
+    // Keydown while hidden is ignored.
+    expect(pressRight()).toBe(false);
+    fakeDoc.hidden = false;
+    fakeDoc.dispatch("visibilitychange");
+    expect(visEvents).toEqual([true, false]);
+    expect(kb.consumeStepInput()).toEqual({ keys: [], pressed: [] });
+
+    // 2. Window blur releases held keys.
+    expect(pressRight()).toBe(true);
+    fakeWin.dispatch("blur");
+    expect(kb.consumeStepInput()).toEqual({ keys: [], pressed: [] });
+
+    // 3. Pagehide releases held keys.
+    expect(pressRight()).toBe(true);
+    fakeWin.dispatch("pagehide");
+    expect(kb.consumeStepInput()).toEqual({ keys: [], pressed: [] });
+
+    // 4. Focus moving to an interactive page control releases held keys; focus on canvas/body does not.
+    expect(pressRight()).toBe(true);
+    fakeDoc.dispatch("focusin", { target: body });
+    expect(kb.consumeStepInput()).toEqual({ keys: [39], pressed: [39] });
+    fakeDoc.dispatch("focusin", { target: canvas });
+    expect(kb.consumeStepInput()).toEqual({ keys: [39], pressed: [] });
+    fakeDoc.dispatch("focusin", { target: button });
+    expect(kb.consumeStepInput()).toEqual({ keys: [], pressed: [] });
+
+    // 5. Real Dungeon physics check: releasing via visibilitychange matches a normal keyup deceleration (10 px, not 132 px).
+    const dump = loadMmfDumpFromDir(DUNGEON_DUMP);
+    const rt = new MmfRuntime(dump, { seed: 1 });
+    rt.step([13], [13]);
+    for (let i = 0; i < 40 && rt.frame !== 2; i++) rt.step([], []);
+    for (let i = 0; i < 20; i++) rt.step([], []); // land on floor
+    expect(pressRight()).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      const { keys, pressed } = kb.consumeStepInput();
+      rt.step(keys, pressed);
+    }
+    const xBeforeHide = rt.objects(9)[0]!.x;
+    fakeDoc.hidden = true;
+    fakeDoc.dispatch("visibilitychange");
+    fakeDoc.hidden = false;
+    fakeDoc.dispatch("visibilitychange");
+    for (let i = 0; i < 33; i++) {
+      const { keys, pressed } = kb.consumeStepInput();
+      rt.step(keys, pressed);
+    }
+    const xAfterReturn = rt.objects(9)[0]!.x;
+    expect(xAfterReturn - xBeforeHide).toBe(10); // 4 + 3 + 2 + 1 px deceleration, then stopped
+
+    // 6. dispose removes every listener.
+    kb.dispose();
+    for (const s of winListeners.values()) expect(s.size).toBe(0);
+    for (const s of docListeners.values()) expect(s.size).toBe(0);
+  });
+
+  test("planMmfAudioPreload awaits only Frame-0 WAVs and orders music by frame appearance (ending track last)", () => {
+    const dump = loadMmfDumpFromDir(DUNGEON_DUMP);
+    const plan = planMmfAudioPreload(dump.frames, [...dump.sounds.values()]);
+    // Frame 0 WAVs only: gameover_0 (4) and die (3); OGG music and Frame-2 WAVs never block boot.
+    expect(plan.initialSfx).toEqual([4, 3]);
+    // Title music (7) is first in background preload; ending track (5) is last.
+    expect(plan.priorityOrder[0]).toBe(7);
+    expect(plan.priorityOrder[plan.priorityOrder.length - 1]).toBe(5);
+    expect(new Set(plan.priorityOrder)).toEqual(new Set(dump.sounds.keys()));
+  });
+
+  test("MmfWebAudio preloadHandles fetches only requested handles and late-arriving samples start at catch-up offset", async () => {
+    let fakeNow = 10.0;
+    const fake = makeFakeAudioContext("running");
+    Object.defineProperty(fake.ctx, "currentTime", { get: () => fakeNow });
+
+    const fetched: string[] = [];
+    const resolvers = new Map<string, (res: Response) => void>();
+    const sounds = [
+      { handle: 0, name: "jump", format: "WAV", file: "sounds/000_jump.wav" },
+      { handle: 3, name: "die", format: "WAV", file: "sounds/003_die.wav" },
+      { handle: 5, name: "music_1", format: "OGG", file: "sounds/005_music_1.ogg" },
+      { handle: 7, name: "music_0", format: "OGG", file: "sounds/007_music_0.ogg" },
+    ];
+    const audio = new MmfWebAudio("./pack/", sounds, {
+      createContext: () => fake.ctx,
+      fetchFn: (url) => {
+        fetched.push(url);
+        if (url.includes("003_die.wav")) {
+          return Promise.resolve(new Response(new Uint8Array(800), { status: 200 })); // duration 0.8s
+        }
+        return new Promise<Response>((resolve) => {
+          resolvers.set(url, resolve);
+        });
+      },
+    });
+
+    // Boot awaits only Frame-0 WAV handle [3]: does NOT wait on ending track (5) or title music (7).
+    await audio.preloadHandles([3]);
+    expect(fetched).toEqual(["./pack/sounds/003_die.wav"]);
+
+    // Play looping music_0 (handle 7) before its bytes arrive; it arrives 1.5s later (buffer duration 4.0s).
+    audio.playChannelSample(7, 32, 0);
+    expect(fake.sources.length).toBe(0);
+    fakeNow = 11.5;
+    resolvers.get("./pack/sounds/007_music_0.ogg")!(new Response(new Uint8Array(4000), { status: 200 }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(fake.sources.length).toBe(1);
+    expect(fake.sources[0]!.loop).toBe(true);
+    expect(fake.sources[0]!.startedWith).toEqual([[0, 1.5]]);
+
+    // Play a late-arriving one-shot jump (duration 0.5s) whose response arrives 2.0s late -> skipped (expired).
+    audio.playChannelSample(0, 1, 1);
+    fakeNow = 13.5;
+    resolvers.get("./pack/sounds/000_jump.wav")!(new Response(new Uint8Array(500), { status: 200 }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(fake.sources.length).toBe(1);
+
+    // Play finite 3-loop ending sample (duration 2.0s -> total 6.0s) arriving 2.5s late -> starts at 0.5s for 3.5s.
+    audio.playChannelSample(5, 2, 3);
+    fakeNow = 16.0;
+    resolvers.get("./pack/sounds/005_music_1.ogg")!(new Response(new Uint8Array(2000), { status: 200 }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(fake.sources.length).toBe(2);
+    expect(fake.sources[1]!.loop).toBe(true);
+    expect(fake.sources[1]!.startedWith).toEqual([[0, 0.5, 3.5]]);
+
+    audio.dispose();
   });
 });

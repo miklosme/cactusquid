@@ -394,6 +394,151 @@ export function eventToMmfVirtualKey(event: Pick<KeyboardEvent, "key" | "code">)
   return BY_CODE[event.code] ?? 0;
 }
 
+export interface MmfKeyboardState {
+  readonly heldByCode: Map<string, number>;
+  readonly pendingPresses: Set<number>;
+  /** Consumes pending press edges and returns `{ keys, pressed }` for one runtime step. */
+  consumeStepInput(): { keys: number[]; pressed: number[] };
+  /** Releases all held keys and clears pending press edges. */
+  clear(): void;
+  /** Removes all DOM listeners and clears held keys. */
+  dispose(): void;
+}
+
+export interface AttachMmfKeyboardOptions {
+  canvas: HTMLCanvasElement;
+  win?: Pick<Window, "addEventListener" | "removeEventListener">;
+  doc?: Pick<Document, "addEventListener" | "removeEventListener" | "hidden">;
+  onUnlock?: () => void;
+  onVisibilityChange?: (hidden: boolean) => void;
+}
+
+/**
+ * Attaches keyboard and focus/visibility listeners for an MMF2 canvas.
+ * Releases held keys on every way the game can lose the keyboard: window `blur`,
+ * `pagehide`, tab hide (`visibilitychange` with `document.hidden`), and focus moving
+ * to an interactive page control (`focusin`).
+ */
+export function attachMmfKeyboard(options: AttachMmfKeyboardOptions): MmfKeyboardState {
+  const { canvas } = options;
+  const win = options.win ?? window;
+  const doc = options.doc ?? document;
+  const heldByCode = new Map<string, number>();
+  const pendingPresses = new Set<number>();
+
+  const clear = () => {
+    heldByCode.clear();
+    pendingPresses.clear();
+  };
+
+  const onKeyDown = (e: Event) => {
+    const ke = e as KeyboardEvent;
+    if (doc.hidden) return;
+    if (!shouldHandleMmfKeyEvent(ke, canvas)) return;
+    options.onUnlock?.();
+    const vk = eventToMmfVirtualKey(ke);
+    if (!vk) return;
+    ke.preventDefault();
+    if (ke.repeat) return;
+    heldByCode.set(ke.code, vk);
+    pendingPresses.add(vk);
+  };
+
+  const onKeyUp = (e: Event) => {
+    const ke = e as KeyboardEvent;
+    heldByCode.delete(ke.code);
+  };
+
+  const onFocusIn = (e: Event) => {
+    if (isPageControlTarget(e.target, canvas)) {
+      clear();
+    }
+  };
+
+  const onVisibilityChange = () => {
+    if (doc.hidden) {
+      clear();
+    }
+    options.onVisibilityChange?.(Boolean(doc.hidden));
+  };
+
+  win.addEventListener("keydown", onKeyDown);
+  win.addEventListener("keyup", onKeyUp);
+  win.addEventListener("blur", clear);
+  win.addEventListener("pagehide", clear);
+  doc.addEventListener("focusin", onFocusIn);
+  doc.addEventListener("visibilitychange", onVisibilityChange);
+
+  return {
+    heldByCode,
+    pendingPresses,
+    consumeStepInput() {
+      const keys = new Set<number>(heldByCode.values());
+      const pressed = [...pendingPresses];
+      for (const vk of pressed) keys.add(vk);
+      pendingPresses.clear();
+      return { keys: [...keys], pressed };
+    },
+    clear,
+    dispose() {
+      win.removeEventListener("keydown", onKeyDown);
+      win.removeEventListener("keyup", onKeyUp);
+      win.removeEventListener("blur", clear);
+      win.removeEventListener("pagehide", clear);
+      doc.removeEventListener("focusin", onFocusIn);
+      doc.removeEventListener("visibilitychange", onVisibilityChange);
+      clear();
+    },
+  };
+}
+
+/**
+ * Walks `frames` in execution order and plans audio preloading:
+ * - `initialSfx`: uncompressed (`WAV`) samples referenced by Frame 0, which boot awaits alongside
+ *   `atlas.png` (matching `packages/web` awaiting short SFX while never blocking boot on music),
+ * - `priorityOrder`: every sample handle ordered by earliest frame of appearance so background
+ *   preload fetches Frame 0's music first and later frames' tracks after.
+ */
+export function planMmfAudioPreload(
+  frames: readonly MmfFrameData[],
+  sounds: readonly MmfSoundInfo[],
+): { initialSfx: number[]; priorityOrder: number[] } {
+  const byHandle = new Map<number, MmfSoundInfo>();
+  for (const s of sounds) byHandle.set(s.handle, s);
+
+  const priorityOrder: number[] = [];
+  const seen = new Set<number>();
+  const frame0Handles = new Set<number>();
+
+  for (let i = 0; i < frames.length; i++) {
+    const frame = frames[i]!;
+    for (const group of frame.eventGroups) {
+      for (const action of group.actions) {
+        for (const param of action.parameters) {
+          if (param.code === 6 && byHandle.has(param.handle)) {
+            if (i === 0) frame0Handles.add(param.handle);
+            if (!seen.has(param.handle)) {
+              seen.add(param.handle);
+              priorityOrder.push(param.handle);
+            }
+          }
+        }
+      }
+    }
+  }
+  for (const s of sounds) {
+    if (!seen.has(s.handle)) {
+      seen.add(s.handle);
+      priorityOrder.push(s.handle);
+    }
+  }
+
+  const initialSfx = priorityOrder.filter(
+    (h) => frame0Handles.has(h) && byHandle.get(h)!.format.toUpperCase() === "WAV",
+  );
+  return { initialSfx, priorityOrder };
+}
+
 // ---- Web Audio channel player ------------------------------------------------------------------
 
 export interface MmfWebAudioOptions {
@@ -539,6 +684,7 @@ export class MmfWebAudio implements MmfAudioPort {
     const p = (async () => {
       try {
         const res = await this.fetchFn(url);
+        if (this.disposed) return null;
         if (!res.ok) {
           console.warn(`MMF2 sound ${info.name} (${url}) failed: HTTP ${res.status}`);
           return null;
@@ -558,6 +704,21 @@ export class MmfWebAudio implements MmfAudioPort {
     })();
     this.pending.set(handle, p);
     return p;
+  }
+
+  /** Kicks off fetch + decode for the given sample handles in order. */
+  preloadHandles(handles: readonly number[]): Promise<void> {
+    if (this.disposed || handles.length === 0) return Promise.resolve();
+    this.ensureContext();
+    const list: number[] = [];
+    const seen = new Set<number>();
+    for (const h of handles) {
+      if (!seen.has(h) && this.soundByHandle.has(h)) {
+        seen.add(h);
+        list.push(h);
+      }
+    }
+    return Promise.all(list.map((h) => this.loadBuffer(h))).then(() => {});
   }
 
   /** Kicks off background fetch + decode for all samples (WAV first, then OGG music). */
@@ -606,10 +767,29 @@ export class MmfWebAudio implements MmfAudioPort {
     loops: number,
     generation: number,
   ): void {
-    const startWithBuffer = (buf: AudioBuffer | null) => {
+    const ctxAtRequest = this.ensureContext();
+    const requestedAtCtxSec =
+      ctxAtRequest && typeof ctxAtRequest.currentTime === "number" && Number.isFinite(ctxAtRequest.currentTime)
+        ? ctxAtRequest.currentTime
+        : 0;
+
+    const startWithBuffer = (buf: AudioBuffer | null, isLate: boolean) => {
       if (this.disposed || !buf || ch.generation !== generation) return;
       const ctx = this.ensureContext();
       if (!ctx || ctx.state === "closed") return;
+
+      const nowCtxSec =
+        typeof ctx.currentTime === "number" && Number.isFinite(ctx.currentTime) ? ctx.currentTime : 0;
+      const catchUpSec = isLate ? Math.max(0, nowCtxSec - requestedAtCtxSec) : 0;
+
+      // Skip late-arriving finite samples whose entire duration has already elapsed.
+      if (loops === 1 && catchUpSec > 0 && buf.duration > 0 && catchUpSec >= buf.duration) {
+        return;
+      }
+      if (loops > 1 && catchUpSec > 0 && buf.duration > 0 && catchUpSec >= buf.duration * Math.trunc(loops)) {
+        return;
+      }
+
       this.stopChannelSource(ch);
       const gain = this.ensureChannelGain(ctx, ch);
       gain.gain.value = mmfVolumeToGain(ch.volume);
@@ -630,13 +810,26 @@ export class MmfWebAudio implements MmfAudioPort {
       try {
         if (loops <= 0) {
           src.loop = true;
-          src.start(0);
+          if (catchUpSec > 0 && buf.duration > 0) {
+            src.start(0, catchUpSec % buf.duration);
+          } else {
+            src.start(0);
+          }
         } else if (loops === 1) {
           src.loop = false;
-          src.start(0);
+          if (catchUpSec > 0) {
+            src.start(0, catchUpSec);
+          } else {
+            src.start(0);
+          }
         } else {
+          const totalDuration = buf.duration * Math.trunc(loops);
           src.loop = true;
-          src.start(0, 0, buf.duration * Math.trunc(loops));
+          if (catchUpSec > 0 && buf.duration > 0) {
+            src.start(0, catchUpSec % buf.duration, totalDuration - catchUpSec);
+          } else {
+            src.start(0, 0, totalDuration);
+          }
         }
       } catch (err) {
         if (ch.source === src) ch.source = null;
@@ -646,9 +839,9 @@ export class MmfWebAudio implements MmfAudioPort {
 
     const cached = this.buffers.get(handle);
     if (cached) {
-      startWithBuffer(cached);
+      startWithBuffer(cached, false);
     } else {
-      void this.loadBuffer(handle).then(startWithBuffer);
+      void this.loadBuffer(handle).then((buf) => startWithBuffer(buf, true));
     }
   }
 
@@ -805,6 +998,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   if (!packRes.ok) throw new Error(`${packUrl}game.json: HTTP ${packRes.status}`);
   const pack = (await packRes.json()) as MmfPack;
 
+  const { initialSfx, priorityOrder } = planMmfAudioPreload(pack.frames, pack.sounds);
   const audio = new MmfWebAudio(packUrl, pack.sounds, {
     samplesWhenNotFocused: pack.samplesWhenNotFocused,
   });
@@ -815,7 +1009,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
         if (!res.ok) throw new Error(`${packUrl}${pack.atlas.file}: HTTP ${res.status}`);
         return decodePngRgbaAsync(new Uint8Array(await res.arrayBuffer()));
       }),
-      audio.preload(),
+      audio.preloadHandles(initialSfx),
     ]);
   } catch (error) {
     audio.dispose();
@@ -849,35 +1043,14 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   let lastNow = -1;
   const pacer = new MmfFramePacer();
 
-  const heldByCode = new Map<string, number>();
-  const pendingPresses = new Set<number>();
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (!shouldHandleMmfKeyEvent(e, canvas)) return;
-    audio.unlock();
-    const vk = eventToMmfVirtualKey(e);
-    if (!vk) return;
-    e.preventDefault();
-    if (e.repeat) return;
-    heldByCode.set(e.code, vk);
-    pendingPresses.add(vk);
-  };
-
-  const onKeyUp = (e: KeyboardEvent) => {
-    heldByCode.delete(e.code);
-  };
-
-  const onBlur = () => {
-    heldByCode.clear();
-    pendingPresses.clear();
-  };
-
-  const onFocusIn = (e: FocusEvent) => {
-    if (isPageControlTarget(e.target, canvas)) {
-      heldByCode.clear();
-      pendingPresses.clear();
-    }
-  };
+  const keyboard = attachMmfKeyboard({
+    canvas,
+    onUnlock: () => audio.unlock(),
+    onVisibilityChange: (hidden) => {
+      pacer.reset();
+      if (!hidden) lastNow = -1;
+    },
+  });
 
   const onPointerDown = () => {
     canvas.focus({ preventScroll: true });
@@ -889,10 +1062,7 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     stopped = true;
     cancelAnimationFrame(rafId);
     rafId = 0;
-    window.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("keyup", onKeyUp);
-    window.removeEventListener("blur", onBlur);
-    document.removeEventListener("focusin", onFocusIn);
+    keyboard.dispose();
     canvas.removeEventListener("pointerdown", onPointerDown);
     audio.dispose();
   };
@@ -913,11 +1083,8 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
   };
 
   const stepOnce = () => {
-    const keys = new Set<number>(heldByCode.values());
-    const pressed = [...pendingPresses];
-    for (const vk of pressed) keys.add(vk);
-    pendingPresses.clear();
-    runtime.step([...keys], pressed);
+    const { keys, pressed } = keyboard.consumeStepInput();
+    runtime.step(keys, pressed);
     steps++;
     if (runtime.ended) {
       present();
@@ -939,16 +1106,16 @@ export async function bootMmf(options: BootMmfOptions): Promise<RunningMmfGame> 
     },
   };
 
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
-  window.addEventListener("blur", onBlur);
-  document.addEventListener("focusin", onFocusIn);
   canvas.addEventListener("pointerdown", onPointerDown);
 
-  // Run and present the initial frame immediately.
+  // Run and present the initial frame immediately (with keyboard already listening),
+  // then preload remaining samples (music & later-frame SFX) in frame order without blocking.
   try {
     stepOnce();
-    if (!stopped) present();
+    if (!stopped) {
+      present();
+      void audio.preloadHandles(priorityOrder);
+    }
   } catch (error) {
     fail(error);
     return { runtime, stop };
