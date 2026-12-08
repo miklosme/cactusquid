@@ -11,4 +11,5 @@ Dungeon v2.00 is a Clickteam Multimedia Fusion 2 (build 249) game (320×240, 60 
 ## Accepted differences
 
 - Browser constraints shared with the other ports: audio unlocks on the first key press or pointer click; the 320×240 canvas scales to fit the window with nearest-neighbor rendering; the desktop window title, icon, menu bar, `Window Control` 2× window resize, and Alt+F4 behave as a web page does. `EndApplication` (and `NextFrame` past the ending frame) stops the game and returns to the site list on the hosted site.
+- Native List-box focus (`kclist:HasFocus` / `LoseFocus`): in the original Windows executable, `List`, `List 2`, and `List 3` are native Win32 list-box controls that can take keyboard focus, and Frame 2's Events #6–#8 immediately give focus back (`HasFocus -> LoseFocus`). A browser page has no such Win32 control, so `kclist:HasFocus` is always false and `kclist:LoseFocus` is a no-op.
 - The RNG is seeded (Mulberry32) and does not reproduce the original runner's sequence.

@@ -1,3 +1,4 @@
+import { NotImplemented } from "./errors.ts";
 import type { MmfInstance, MmfLayer } from "./instance.ts";
 import {
   COUNTER_DISPLAY,
@@ -53,7 +54,13 @@ function blendPixel(
     dst[di + 1] = dg > 0 ? dg : 0;
     dst[di + 2] = db > 0 ? db : 0;
     dst[di + 3] = 255;
+  } else {
+    throw new NotImplemented(`Ink effect ${inkEffect}`);
   }
+}
+
+function rectsIntersect(x: number, y: number, w: number, h: number, dstW: number, dstH: number): boolean {
+  return w > 0 && h > 0 && x < dstW && y < dstH && x + w > 0 && y + h > 0;
 }
 
 function blitSubImage(
@@ -182,7 +189,11 @@ function drawTextBlitter(
 ): void {
   const tb = inst.def.txtblt;
   const state = inst.txtblt;
-  if (!tb || !state) return;
+  if (!tb || !state) throw new NotImplemented("Text Blitter missing properties/state");
+  if (!rectsIntersect(sx, sy, tb.width, tb.height, dstW, dstH)) return;
+  if (tb.drawVertical || tb.variableWidth || tb.edgeFade || tb.balloon || (tb.animationType ?? 0) !== 0) {
+    throw new NotImplemented("Unsupported Text Blitter rendering mode");
+  }
   const img = game.images.get(tb.image);
   if (!img || tb.charWidth <= 0 || tb.charHeight <= 0) return;
 
@@ -267,48 +278,68 @@ function drawInstance(
   const sx = inst.followFrame ? inst.x - scrollX : inst.x;
   const sy = inst.followFrame ? inst.y - scrollY : inst.y;
   const ink = inst.def.inkEffect;
+  if (inst.def.inkEffectParam !== 0) {
+    throw new NotImplemented(`Ink effect parameter ${inst.def.inkEffectParam} for ink effect ${ink}`);
+  }
 
-  if (inst.objectType === OBJ_TYPE.QUICK_BACKDROP && inst.def.quickBackdrop) {
+  if (inst.objectType === OBJ_TYPE.QUICK_BACKDROP) {
     const qb = inst.def.quickBackdrop;
-    if (qb.shape.fillType === 1 && qb.shape.color1) {
-      fillRect(dst, dstW, dstH, sx, sy, qb.width, qb.height, qb.shape.color1, ink);
-    } else if (qb.shape.fillType === 3 && qb.shape.image !== undefined) {
-      const img = game.images.get(qb.shape.image);
-      if (img && img.width > 0 && img.height > 0) {
-        const rx1 = Math.max(0, sx);
-        const ry1 = Math.max(0, sy);
-        const rx2 = Math.min(dstW, sx + qb.width);
-        const ry2 = Math.min(dstH, sy + qb.height);
-        if (rx1 < rx2 && ry1 < ry2) {
-          const startTileX = Math.floor((rx1 - sx) / img.width);
-          const endTileX = Math.floor((rx2 - 1 - sx) / img.width);
-          const startTileY = Math.floor((ry1 - sy) / img.height);
-          const endTileY = Math.floor((ry2 - 1 - sy) / img.height);
-          for (let ty = startTileY; ty <= endTileY; ty++) {
-            for (let tx = startTileX; tx <= endTileX; tx++) {
-              blitSubImage(
-                dst,
-                dstW,
-                dstH,
-                img,
-                0,
-                0,
-                img.width,
-                img.height,
-                sx + tx * img.width,
-                sy + ty * img.height,
-                ink,
-                rx1,
-                ry1,
-                rx2,
-                ry2,
-              );
+    if (!qb) throw new NotImplemented("QuickBackdrop missing properties");
+    if (!rectsIntersect(sx, sy, qb.width, qb.height, dstW, dstH)) return;
+    if (qb.shape.shape !== 2) {
+      throw new NotImplemented(`Rendering QuickBackdrop shape ${qb.shape.shape}`);
+    }
+    if (qb.shape.borderSize > 0) {
+      throw new NotImplemented(`Rendering QuickBackdrop border (size=${qb.shape.borderSize})`);
+    }
+    switch (qb.shape.fillType) {
+      case 0: // None fill draws nothing in MMF2.
+        return;
+      case 1:
+        if (!qb.shape.color1) throw new NotImplemented("QuickBackdrop Solid fill missing color1");
+        fillRect(dst, dstW, dstH, sx, sy, qb.width, qb.height, qb.shape.color1, ink);
+        return;
+      case 3: {
+        if (qb.shape.image === undefined) throw new NotImplemented("QuickBackdrop Motif fill missing image");
+        const img = game.images.get(qb.shape.image);
+        if (img && img.width > 0 && img.height > 0) {
+          const rx1 = Math.max(0, sx);
+          const ry1 = Math.max(0, sy);
+          const rx2 = Math.min(dstW, sx + qb.width);
+          const ry2 = Math.min(dstH, sy + qb.height);
+          if (rx1 < rx2 && ry1 < ry2) {
+            const startTileX = Math.floor((rx1 - sx) / img.width);
+            const endTileX = Math.floor((rx2 - 1 - sx) / img.width);
+            const startTileY = Math.floor((ry1 - sy) / img.height);
+            const endTileY = Math.floor((ry2 - 1 - sy) / img.height);
+            for (let ty = startTileY; ty <= endTileY; ty++) {
+              for (let tx = startTileX; tx <= endTileX; tx++) {
+                blitSubImage(
+                  dst,
+                  dstW,
+                  dstH,
+                  img,
+                  0,
+                  0,
+                  img.width,
+                  img.height,
+                  sx + tx * img.width,
+                  sy + ty * img.height,
+                  ink,
+                  rx1,
+                  ry1,
+                  rx2,
+                  ry2,
+                );
+              }
             }
           }
         }
+        return;
       }
+      default:
+        throw new NotImplemented(`Rendering QuickBackdrop fill type ${qb.shape.fillType}`);
     }
-    return;
   }
 
   if (inst.objectType === OBJ_TYPE.BACKDROP) {
@@ -339,23 +370,83 @@ function drawInstance(
     return;
   }
 
-  if (inst.objectType === OBJ_TYPE.COUNTER && inst.counter && inst.def.counter) {
-    if (inst.counter.displayType === COUNTER_DISPLAY.NUMBERS) {
-      const text = inst.formatCounterText();
-      let curX = sx;
-      for (let i = text.length - 1; i >= 0; i--) {
-        const img = inst.getCounterDigitImage(text[i]!);
-        if (!img) continue;
-        curX -= img.width;
-        blitSubImage(dst, dstW, dstH, img, 0, 0, img.width, img.height, curX, sy - img.height, ink);
+  if (inst.objectType === OBJ_TYPE.COUNTER) {
+    if (!inst.counter || !inst.def.counter) {
+      throw new NotImplemented("Counter missing properties/state");
+    }
+    const w = inst.def.counter.width;
+    const h = inst.def.counter.height;
+    switch (inst.counter.displayType) {
+      case COUNTER_DISPLAY.HIDDEN:
+        // In MMF2, Hidden counters draw nothing by design (counter.py:119,264; counter.cpp:143).
+        return;
+      case COUNTER_DISPLAY.NUMBERS: {
+        const text = inst.formatCounterText();
+        let curX = sx;
+        for (let i = text.length - 1; i >= 0; i--) {
+          const img = inst.getCounterDigitImage(text[i]!);
+          if (!img) continue;
+          curX -= img.width;
+          blitSubImage(dst, dstW, dstH, img, 0, 0, img.width, img.height, curX, sy - img.height, ink);
+        }
+        return;
       }
+      case COUNTER_DISPLAY.VERTICAL_BAR:
+      case COUNTER_DISPLAY.HORIZONTAL_BAR:
+        if (w > 0 && h > 0 && !rectsIntersect(sx, sy, w, h, dstW, dstH)) return;
+        throw new NotImplemented(`Rendering Counter display type ${inst.counter.displayType}`);
+      case COUNTER_DISPLAY.ANIMATION:
+        if (w > 0 && h > 0 && !rectsIntersect(sx, sy, w, h, dstW, dstH)) return;
+        throw new NotImplemented(`Rendering Counter display type ${inst.counter.displayType} (Animation)`);
+      case COUNTER_DISPLAY.TEXT:
+        if (
+          w > 0 &&
+          h > 0 &&
+          !rectsIntersect(sx, sy, w, h, dstW, dstH) &&
+          !rectsIntersect(sx - w, sy - h, w, h, dstW, dstH)
+        ) {
+          return;
+        }
+        throw new NotImplemented(`Rendering Counter display type ${inst.counter.displayType} (Text)`);
+      default:
+        throw new NotImplemented(`Rendering Counter display type ${inst.counter.displayType}`);
+    }
+  }
+
+  if (inst.objectType === OBJ_TYPE.TEXT) {
+    if (!inst.def.text) throw new NotImplemented("Text object missing properties");
+    if (rectsIntersect(sx, sy, inst.def.text.width, inst.def.text.height, dstW, dstH)) {
+      throw new NotImplemented("Rendering visible Text object");
     }
     return;
   }
 
   if (inst.def.extensionName === "txtblt") {
     drawTextBlitter(dst, dstW, dstH, inst, sx, sy, game);
+    return;
   }
+
+  if (inst.def.extensionName === "kclist") {
+    if (!inst.def.kclist) throw new NotImplemented("kclist object missing properties");
+    if (rectsIntersect(sx, sy, inst.def.kclist.width, inst.def.kclist.height, dstW, dstH)) {
+      throw new NotImplemented("Rendering visible kclist (List) object");
+    }
+    return;
+  }
+
+  // Non-visual control extensions never render anything in the original MMF2 runtime.
+  if (
+    inst.def.extensionName === "Layer" ||
+    inst.def.extensionName === "kcwctrl" ||
+    inst.def.extensionName === "parser"
+  ) {
+    return;
+  }
+
+  throw new NotImplemented(
+    `Rendering object type ${inst.def.objectTypeName}(${inst.objectType})` +
+      (inst.def.extensionName ? ` [${inst.def.extensionName}]` : ""),
+  );
 }
 
 /** Renders the current frame state headlessly into a 32-bit RGBA buffer at window resolution. */

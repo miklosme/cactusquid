@@ -72,7 +72,6 @@ export interface TextBlitterRuntimeState {
 export interface ListRuntimeState {
   lines: string[];
   oneBasedIndex: boolean;
-  hasFocus: boolean;
 }
 
 export interface CounterRuntimeState {
@@ -142,6 +141,9 @@ export class MmfInstance {
     if (!SUPPORTED_INK_EFFECTS.has(def.inkEffect)) {
       throw new NotImplemented(`Ink effect ${def.inkEffect}`);
     }
+    if (def.inkEffectParam !== 0) {
+      throw new NotImplemented(`Ink effect parameter ${def.inkEffectParam} for ink effect ${def.inkEffect}`);
+    }
     for (const m of def.movements) {
       if (!SUPPORTED_MOVEMENTS.has(m.type)) {
         throw new NotImplemented(`Movement type ${m.typeName} (${m.type})`);
@@ -170,9 +172,16 @@ export class MmfInstance {
       this.flags[i] = ((def.alterableFlags >>> i) & 1) !== 0;
     }
 
-    if (def.objectType === OBJ_TYPE.ACTIVE) {
+    if (def.objectType === OBJ_TYPE.QUICK_BACKDROP) {
+      if (!def.quickBackdrop) throw new NotImplemented("QuickBackdrop missing properties");
+    } else if (def.objectType === OBJ_TYPE.BACKDROP) {
+      if (!def.backdrop) throw new NotImplemented("Backdrop missing properties");
+    } else if (def.objectType === OBJ_TYPE.ACTIVE) {
       this.initActive(rng);
-    } else if (def.objectType === OBJ_TYPE.COUNTER && def.counter) {
+    } else if (def.objectType === OBJ_TYPE.TEXT) {
+      if (!def.text) throw new NotImplemented("Text object missing properties");
+    } else if (def.objectType === OBJ_TYPE.COUNTER) {
+      if (!def.counter) throw new NotImplemented("Counter object missing properties");
       this.counter = {
         value: mmfInt(def.counter.initial),
         minimum: def.counter.minimum,
@@ -180,7 +189,8 @@ export class MmfInstance {
         displayType: def.counter.displayType,
       };
       this.setCounterValue(mmfInt(def.counter.initial));
-    } else if (def.extensionName === "txtblt" && def.txtblt) {
+    } else if (def.extensionName === "txtblt") {
+      if (!def.txtblt) throw new NotImplemented("txtblt object missing properties");
       const lookup = new Int32Array(256).fill(-1);
       const mapStr = def.txtblt.characterMap;
       for (let i = 0; i < mapStr.length; i++) {
@@ -191,15 +201,15 @@ export class MmfInstance {
         text: def.txtblt.text,
         charMapLookup: lookup,
       };
-    } else if (def.extensionName === "kclist" && def.kclist) {
+    } else if (def.extensionName === "kclist") {
+      if (!def.kclist) throw new NotImplemented("kclist object missing properties");
       if (def.kclist.hideOnStart) this.visible = false;
       this.kclist = {
         lines: [...def.kclist.lines],
         oneBasedIndex: def.kclist.oneBasedIndex,
-        hasFocus: false,
       };
-    } else if (def.extensionName === "parser" && def.parser) {
-      this.parserString = def.parser.initialString;
+    } else if (def.extensionName === "parser") {
+      this.parserString = def.parser?.initialString ?? "";
     }
   }
 
@@ -427,6 +437,12 @@ export class MmfInstance {
     }
     if (this.def.objectType === OBJ_TYPE.QUICK_BACKDROP && this.def.quickBackdrop) {
       const qb = this.def.quickBackdrop;
+      if (qb.shape.shape !== 2) {
+        throw new NotImplemented(`Collision shape for QuickBackdrop shape ${qb.shape.shape}`);
+      }
+      if (qb.collisionMode !== COLLISION_MODE.BOX) {
+        throw new NotImplemented(`QuickBackdrop collision mode ${qb.collisionMode}`);
+      }
       return {
         x1: this.x,
         y1: this.y,
@@ -456,24 +472,29 @@ export class MmfInstance {
       };
     }
     if (this.def.objectType === OBJ_TYPE.COUNTER && this.def.counter) {
-      if (this.def.counter.displayType === COUNTER_DISPLAY.NUMBERS) {
-        const text = this.formatCounterText();
-        let w = 0;
-        let h = 0;
-        for (let i = 0; i < text.length; i++) {
-          const img = this.getCounterDigitImage(text[i]!);
-          if (img) {
-            w += img.width;
-            if (img.height > h) h = img.height;
+      switch (this.def.counter.displayType) {
+        case COUNTER_DISPLAY.HIDDEN:
+          return null;
+        case COUNTER_DISPLAY.NUMBERS: {
+          const text = this.formatCounterText();
+          let w = 0;
+          let h = 0;
+          for (let i = 0; i < text.length; i++) {
+            const img = this.getCounterDigitImage(text[i]!);
+            if (img) {
+              w += img.width;
+              if (img.height > h) h = img.height;
+            }
           }
+          return { x1: this.x - w, y1: this.y - h, x2: this.x, y2: this.y, width: w, height: h, isBox: true, mask: null };
         }
-        return { x1: this.x - w, y1: this.y - h, x2: this.x, y2: this.y, width: w, height: h, isBox: true, mask: null };
+        default:
+          throw new NotImplemented(`Collision shape for Counter display type ${this.def.counter.displayType}`);
       }
-      const w = this.def.counter.width;
-      const h = this.def.counter.height;
-      return { x1: this.x, y1: this.y, x2: this.x + w, y2: this.y + h, width: w, height: h, isBox: true, mask: null };
     }
-    return null;
+    throw new NotImplemented(
+      `Collision shape for object type ${this.def.objectTypeName}(${this.def.objectType})`,
+    );
   }
 
   getCounterDigitImage(ch: string): MmfImage | null {
@@ -501,6 +522,9 @@ export class MmfLayer {
   readonly obstacles = new ObstacleIndex();
 
   constructor(def: MmfLayerDef) {
+    if (def.wrapHorizontally || def.wrapVertically) {
+      throw new NotImplemented(`Layer wrapping (horizontal=${def.wrapHorizontally}, vertical=${def.wrapVertically})`);
+    }
     this.index = def.index;
     this.name = def.name;
     this.visible = def.visible;
@@ -512,9 +536,16 @@ export class MmfLayer {
     if (inst.isBackdrop) {
       this.backInstances.push(inst);
       const obs = inst.def.backdrop?.obstacleType ?? inst.def.quickBackdrop?.obstacleType ?? OBSTACLE.NONE;
-      if (obs === OBSTACLE.SOLID || obs === OBSTACLE.LADDER) {
-        const shape = inst.getCollisionShape();
-        if (shape) this.obstacles.add(shape);
+      switch (obs) {
+        case OBSTACLE.NONE:
+          break;
+        case OBSTACLE.SOLID: {
+          const shape = inst.getCollisionShape();
+          if (shape) this.obstacles.add(shape);
+          break;
+        }
+        default:
+          throw new NotImplemented(`Backdrop obstacle type ${obs}`);
       }
     } else {
       this.instances.push(inst);

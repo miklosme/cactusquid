@@ -1,3 +1,5 @@
+import { NotImplemented } from "./errors.ts";
+
 /**
  * MMF2 runtime value representation.
  * Distinguishes integers from floating-point numbers so `/` and `mod` match MMF2's
@@ -126,7 +128,7 @@ export function compareValues(op: number, lhs: MmfValue, rhs: MmfValue): boolean
       case 3: return lhs.value < rhs.value;
       case 4: return lhs.value >= rhs.value;
       case 5: return lhs.value > rhs.value;
-      default: return false;
+      default: throw new NotImplemented(`Comparison operator ${op}`);
     }
   }
   const a = toNumber(lhs);
@@ -138,7 +140,7 @@ export function compareValues(op: number, lhs: MmfValue, rhs: MmfValue): boolean
     case 3: return a < b;
     case 4: return a >= b;
     case 5: return a > b;
-    default: return false;
+    default: throw new NotImplemented(`Comparison operator ${op}`);
   }
 }
 

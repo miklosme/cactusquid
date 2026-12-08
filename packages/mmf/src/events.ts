@@ -83,7 +83,7 @@ interface CompiledEventGroup {
   readonly identifier: number;
   readonly container: GroupContainer;
   readonly branches: MmfCondition[][];
-  readonly isOrFiltered: boolean;
+  readonly orType: "none" | "filtered" | "logical";
   readonly notAlways: boolean;
   readonly isStartOfFrame: boolean;
   readonly onLoopParam: MmfParameter | null;
@@ -102,31 +102,34 @@ type ConditionHandler = (cond: MmfCondition, engine: EventEngine) => boolean;
 type ActionHandler = (action: MmfAction, engine: EventEngine) => void;
 
 function evalParamExpr(param: MmfParameter | undefined, engine: EventEngine): MmfValue {
-  if (!param) return mmfInt(0);
+  if (!param) throw new NotImplemented("Missing expression parameter");
   if ("tokens" in param && Array.isArray(param.tokens)) {
     return engine.evalTokens(param.tokens);
   }
   if ("value" in param && typeof param.value === "number") {
     return mmfInt(param.value);
   }
-  return mmfInt(0);
+  throw new NotImplemented(`Unsupported expression parameter ${param.codeName} (${param.code})`);
 }
 
 function getComparisonOp(param: MmfParameter | undefined): number {
-  if (param && "comparison" in param && typeof param.comparison === "number") {
-    return param.comparison;
+  if (!param || !("comparison" in param) || typeof param.comparison !== "number") {
+    throw new NotImplemented(`Missing comparison operator on parameter ${param?.codeName ?? "none"}`);
   }
-  return 0;
+  if (param.comparison < 0 || param.comparison > 5) {
+    throw new NotImplemented(`Comparison operator ${param.comparison}`);
+  }
+  return param.comparison;
 }
 
 function getShortOrExpr(param: MmfParameter | undefined, engine: EventEngine): number {
-  if (!param) return 0;
+  if (!param) throw new NotImplemented("Missing numeric parameter");
   if (param.code === 10 || param.code === 50 || param.code === 25) return param.value;
   return toInt(evalParamExpr(param, engine));
 }
 
 function getDirectionFromParam(param: MmfParameter | undefined, engine: EventEngine): number {
-  if (!param) return 0;
+  if (!param) throw new NotImplemented("Missing direction parameter");
   if (param.code === 29) return engine.host.pickDirection(param.value);
   return toInt(evalParamExpr(param, engine)) & 31;
 }
@@ -188,6 +191,7 @@ function checkBackdropOverlap(inst: MmfInstance, host: EventHost): boolean {
 
 /** Meta/structural conditions handled during sheet compilation. */
 export const META_CONDITIONS = new Set<string>([
+  "-1:-25", // OrLogical
   "-1:-24", // OrFiltered
   "-1:-16", // OnLoop
   "-1:-11", // GroupEnd
@@ -202,23 +206,27 @@ export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
     "-6:-2", // KeyDown
     (cond, engine) => {
       const p = cond.parameters[0];
-      const vk = p && p.code === 14 ? p.key : 0;
-      return engine.host.isKeyDown(vk) !== cond.negated;
+      if (!p || p.code !== 14) {
+        throw new NotImplemented(`KeyDown expects KEY parameter, got ${p?.codeName ?? "none"}`);
+      }
+      return engine.host.isKeyDown(p.key) !== cond.negated;
     },
   ],
   [
     "-6:-1", // KeyPressed
     (cond, engine) => {
       const p = cond.parameters[0];
-      const vk = p && p.code === 14 ? p.key : 0;
-      return engine.host.isKeyPressed(vk) !== cond.negated;
+      if (!p || p.code !== 14) {
+        throw new NotImplemented(`KeyPressed expects KEY parameter, got ${p?.codeName ?? "none"}`);
+      }
+      return engine.host.isKeyPressed(p.key) !== cond.negated;
     },
   ],
 
   // System (-1)
   [
     "-1:-1", // Always
-    () => true,
+    (cond) => !cond.negated,
   ],
   [
     "-1:-3", // Compare (Compare two general values; does not scope objects)
@@ -291,7 +299,10 @@ export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
     "2:-4", // IsOverlapping
     (cond, engine) => {
       const otherParam = cond.parameters[0];
-      const otherInfo = otherParam && otherParam.code === 1 ? otherParam.objectInfo : 0;
+      if (!otherParam || otherParam.code !== 1) {
+        throw new NotImplemented(`IsOverlapping expects OBJECT parameter, got ${otherParam?.codeName ?? "none"}`);
+      }
+      const otherInfo = otherParam.objectInfo;
       const listA = cond.negated
         ? engine.getAllInstancesReverse(cond.objectInfo)
         : engine.getSelectedInstances(cond.objectInfo);
@@ -368,7 +379,10 @@ export const BUILTIN_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
 export const EXTENSION_CONDITION_HANDLERS = new Map<string, ConditionHandler>([
   [
     "kclist:4", // HasFocus (num -85)
-    (cond, engine) => filterObjectCondition(cond, engine, (inst) => inst.kclist?.hasFocus ?? false),
+    // Accepted difference: in the Windows MMF2 runtime, kclist is a native Win32 list-box
+    // control that can take keyboard focus. A browser/headless runtime has no such control,
+    // so HasFocus is never true (negated NOT HasFocus still scopes normally).
+    (cond, engine) => filterObjectCondition(cond, engine, () => false),
   ],
 ]);
 
@@ -383,21 +397,80 @@ export function supportsCondition(objectType: number, objectTypeName: string, nu
 
 // ---------- Action Tables ----------
 
-function resolvePositions(pos: MmfPositionParam, engine: EventEngine): [number, number][] {
-  if (pos.objectInfoParent !== 0xffff) {
-    const parents = engine.getSelectedInstances(pos.objectInfoParent);
-    const out: [number, number][] = [];
-    for (const p of parents) {
-      if (pos.actionPoint) {
-        const [ax, ay] = p.getActionPoint();
-        out.push([ax + pos.x, ay + pos.y]);
-      } else {
-        out.push([p.x + pos.x, p.y + pos.y]);
-      }
+/**
+ * Rotates a relative (x, y) offset by an MMF2 0..31 direction (0=right, 8=up, 16=left, 24=down).
+ * Matches Chowdren base/mathcommon.h:290-315 (`get_dir`) and base/common.h:425-433 (`transform_pos`).
+ */
+function transformOffsetByDirection(x: number, y: number, dir: number): [number, number] {
+  const d = dir & 31;
+  let c: number;
+  let s: number;
+  switch (d) {
+    case 0:
+      c = 1;
+      s = 0;
+      break;
+    case 8:
+      c = 0;
+      s = -1;
+      break;
+    case 16:
+      c = -1;
+      s = 0;
+      break;
+    case 24:
+      c = 0;
+      s = 1;
+      break;
+    default: {
+      const r = (d * 11.25 * Math.PI) / 180;
+      c = Math.cos(r);
+      s = -Math.sin(r);
+      break;
     }
-    return out;
   }
-  return [[pos.x, pos.y]];
+  return [Math.trunc(x * c - y * s), Math.trunc(x * s + y * c)];
+}
+
+interface ResolvedPosition {
+  x: number;
+  y: number;
+  parent: MmfInstance | null;
+}
+
+function resolvePositions(pos: MmfPositionParam, engine: EventEngine): ResolvedPosition[] {
+  if ((pos.flagsRaw & ~0x0f) !== 0) {
+    throw new NotImplemented(`SetPosition unsupported position flags 0x${pos.flagsRaw.toString(16)}`);
+  }
+  if (pos.initialDirection && pos.defaultDirection) {
+    throw new NotImplemented("SetPosition with both InitialDirection and DefaultDirection");
+  }
+  if (!pos.initialDirection && !pos.defaultDirection && pos.direction !== 0) {
+    throw new NotImplemented(`SetPosition with explicit direction mask ${pos.direction}`);
+  }
+  if (pos.objectInfoParent === 0xffff) {
+    if (pos.directionFlag || pos.actionPoint || pos.initialDirection) {
+      throw new NotImplemented("SetPosition parent-relative flag without parent object");
+    }
+    return [{ x: pos.x, y: pos.y, parent: null }];
+  }
+
+  const parents = engine.getSelectedInstances(pos.objectInfoParent);
+  const out: ResolvedPosition[] = [];
+  for (const p of parents) {
+    let ox = pos.x;
+    let oy = pos.y;
+    if (pos.directionFlag) {
+      [ox, oy] = transformOffsetByDirection(ox, oy, p.active?.direction ?? 0);
+    }
+    if (pos.actionPoint) {
+      const [ax, ay] = p.getActionPoint();
+      out.push({ x: ax + ox, y: ay + oy, parent: p });
+    } else {
+      out.push({ x: p.x + ox, y: p.y + oy, parent: p });
+    }
+  }
+  return out;
 }
 
 export const BUILTIN_ACTION_HANDLERS = new Map<string, ActionHandler>([
@@ -427,19 +500,25 @@ export const BUILTIN_ACTION_HANDLERS = new Map<string, ActionHandler>([
     "-2:11", // PlayChannelSample
     (action, engine) => {
       const sampleParam = action.parameters[0];
-      const handle = sampleParam && sampleParam.code === 6 ? sampleParam.handle : -1;
+      if (!sampleParam || sampleParam.code !== 6) {
+        throw new NotImplemented(`PlayChannelSample expects SAMPLE parameter, got ${sampleParam?.codeName ?? "none"}`);
+      }
       const channel = toInt(evalParamExpr(action.parameters[1], engine));
-      if (handle >= 0) engine.host.playChannelSample(handle, channel, 1);
+      engine.host.playChannelSample(sampleParam.handle, channel, 1);
     },
   ],
   [
     "-2:12", // PlayLoopingChannelSample
     (action, engine) => {
       const sampleParam = action.parameters[0];
-      const handle = sampleParam && sampleParam.code === 6 ? sampleParam.handle : -1;
+      if (!sampleParam || sampleParam.code !== 6) {
+        throw new NotImplemented(
+          `PlayLoopingChannelSample expects SAMPLE parameter, got ${sampleParam?.codeName ?? "none"}`,
+        );
+      }
       const channel = toInt(evalParamExpr(action.parameters[1], engine));
       const loops = toInt(evalParamExpr(action.parameters[2], engine));
-      if (handle >= 0) engine.host.playChannelSample(handle, channel, loops);
+      engine.host.playChannelSample(sampleParam.handle, channel, loops);
     },
   ],
   [
@@ -452,19 +531,25 @@ export const BUILTIN_ACTION_HANDLERS = new Map<string, ActionHandler>([
   ],
 
   // System (-1)
-  ["-1:0", () => {}], // Skip (group header no-op)
+  ["-1:0", () => {}], // Skip (MMF2 authentic no-op placeholder action on NewGroup/GroupEnd headers)
   [
     "-1:6", // ActivateGroup
     (action, engine) => {
       const p = action.parameters[0];
-      if (p && p.code === 39) engine.setGroupEnabled(p.id, true);
+      if (!p || p.code !== 39) {
+        throw new NotImplemented(`ActivateGroup expects GROUPPOINTER parameter, got ${p?.codeName ?? "none"}`);
+      }
+      engine.setGroupEnabled(p.id, true);
     },
   ],
   [
     "-1:7", // DeactivateGroup
     (action, engine) => {
       const p = action.parameters[0];
-      if (p && p.code === 39) engine.setGroupEnabled(p.id, false);
+      if (!p || p.code !== 39) {
+        throw new NotImplemented(`DeactivateGroup expects GROUPPOINTER parameter, got ${p?.codeName ?? "none"}`);
+      }
+      engine.setGroupEnabled(p.id, false);
     },
   ],
   [
@@ -485,19 +570,29 @@ export const BUILTIN_ACTION_HANDLERS = new Map<string, ActionHandler>([
 
   // Active (2)
   [
-    "2:1", // SetPosition (note: MMF2 SetPosition sets X/Y only, not layer)
+    "2:1", // SetPosition
+    // In MMF2, SetPosition never changes the target's layer (POSITION.layer is only used by
+    // CreateObject: mmfparser/player/event/actions/extension.pyx:116-127, create.py:53-62;
+    // Chowdren/chowdren/writers/events/system.py:1181-1185,1291-1341). Dungeon Events #14,
+    // #75 (Active 17), and #80 also carry layer=0 in POSITION for Layer-2 objects.
     (action, engine) => {
       const posParam = action.parameters[0];
-      if (!posParam || posParam.code !== 16) return;
-      const positions = resolvePositions(posParam.position, engine);
+      if (!posParam || posParam.code !== 16) {
+        throw new NotImplemented(`SetPosition expects POSITION parameter, got ${posParam?.codeName ?? "none"}`);
+      }
+      const pos = posParam.position;
+      const positions = resolvePositions(pos, engine);
       if (positions.length === 0) return;
       const targets = engine.getSelectedInstances(action.objectInfo);
       for (let i = 0; i < targets.length; i++) {
         const inst = targets[i]!;
         if (inst.destroyed) continue;
-        const [tx, ty] = positions[i % positions.length]!;
-        inst.x = Math.trunc(tx);
-        inst.y = Math.trunc(ty);
+        const resolved = positions[i % positions.length]!;
+        inst.x = Math.trunc(resolved.x);
+        inst.y = Math.trunc(resolved.y);
+        if (pos.initialDirection && resolved.parent) {
+          inst.setDirection(resolved.parent.active?.direction ?? 0);
+        }
       }
     },
   ],
@@ -666,15 +761,13 @@ export const EXTENSION_ACTION_HANDLERS = new Map<string, ActionHandler>([
     (action, engine) =>
       forEachSelectedInstance(action, engine, (inst) => {
         inst.visible = false;
-        if (inst.kclist) inst.kclist.hasFocus = false;
       }),
   ],
   [
     "kclist:21", // LoseFocus (num 101)
-    (action, engine) =>
-      forEachSelectedInstance(action, engine, (inst) => {
-        if (inst.kclist) inst.kclist.hasFocus = false;
-      }),
+    // Accepted difference: no native Win32 list-box control can hold focus in a browser/headless
+    // runtime, so relinquishing focus is a no-op (matches kclist:HasFocus always returning false).
+    () => {},
   ],
 
   // Window Control (kcwctrl)
@@ -751,11 +844,11 @@ export class EventEngine {
       // NewGroup (-1, -10)
       if (first.objectType === OBJ_TYPE.SYSTEM && first.num === -10) {
         const gp = first.parameters[0];
-        const id = gp && gp.code === 38 ? gp.id : 0;
-        const name = gp && gp.code === 38 ? gp.name : "";
-        const inactive = gp && gp.code === 38 ? gp.inactive : false;
-        const container = new GroupContainer(id, name, !inactive, currentContainer);
-        this.containers.set(id, container);
+        if (!gp || gp.code !== 38) {
+          throw new NotImplemented(`NewGroup expects GROUP parameter, got ${gp?.codeName ?? "none"}`);
+        }
+        const container = new GroupContainer(gp.id, gp.name, !gp.inactive, currentContainer);
+        this.containers.set(gp.id, container);
         currentContainer = container;
         continue;
       }
@@ -766,15 +859,22 @@ export class EventEngine {
         continue;
       }
 
-      // Split on OrFiltered (-1, -24) and extract NotAlways (-1, -7) which qualifies the whole event.
-      let isOrFiltered = false;
+      // Split on OrFiltered (-1, -24) or OrLogical (-1, -25) and extract NotAlways (-1, -7).
+      let orType: "none" | "filtered" | "logical" = "none";
       let notAlways = false;
       const branches: MmfCondition[][] = [];
       let currentBranch: MmfCondition[] = [];
 
       for (const c of raw.conditions) {
-        if (c.objectType === OBJ_TYPE.SYSTEM && c.num === -24) {
-          isOrFiltered = true;
+        if (c.objectType === OBJ_TYPE.SYSTEM && (c.num === -10 || c.num === -11)) {
+          throw new NotImplemented(`Unexpected group marker ${c.name} (${c.num}) inside event conditions`);
+        }
+        if (c.objectType === OBJ_TYPE.SYSTEM && (c.num === -24 || c.num === -25)) {
+          const nextOrType = c.num === -25 ? "logical" : "filtered";
+          if (orType !== "none" && orType !== nextOrType) {
+            throw new NotImplemented("Mixing OrFiltered and OrLogical in one event");
+          }
+          orType = nextOrType;
           if (currentBranch.length > 0) {
             branches.push(currentBranch);
             currentBranch = [];
@@ -814,7 +914,7 @@ export class EventEngine {
         identifier: raw.identifier,
         container: currentContainer,
         branches: compiledBranches,
-        isOrFiltered,
+        orType,
         notAlways,
         isStartOfFrame,
         onLoopParam: isOnLoop ? (b0First.parameters[0] ?? null) : null,
@@ -969,13 +1069,36 @@ export class EventEngine {
     handler(action, this);
   }
 
+  /**
+   * Collects every concrete object handle statically referenced for scoping by conditions in a branch
+   * (including qualifier members and OBJECT parameters such as IsOverlapping's target object).
+   */
+  private collectBranchObjectHandles(branch: readonly MmfCondition[]): Set<number> {
+    const handles = new Set<number>();
+    for (const cond of branch) {
+      if (cond.objectType >= 0) {
+        for (const h of this.resolveHandles(cond.objectInfo)) {
+          handles.add(h);
+        }
+      }
+      for (const p of cond.parameters) {
+        if (p.code === 1) {
+          for (const h of this.resolveHandles(p.objectInfo)) {
+            handles.add(h);
+          }
+        }
+      }
+    }
+    return handles;
+  }
+
   private executeGroup(ev: CompiledEventGroup): void {
     if (!ev.container.isEnabled()) return;
 
     const prevSelection = this.selectedInstances;
     let passed = false;
 
-    if (!ev.isOrFiltered) {
+    if (ev.orType === "none") {
       this.selectedInstances = new Map();
       passed = true;
       const branch = ev.branches[0]!;
@@ -986,10 +1109,18 @@ export class EventEngine {
         }
       }
     } else {
-      // OR (filtered): evaluate every branch independently, union selections from passing branches,
-      // and mark objects only touched by failing branches as empty.
+      // OR (filtered) and OR (logical) per Chowdren (converter.py:2639-2682,2785-2823) and MMF2:
+      // - Each branch evaluates independently with a fresh selection.
+      // - Only PASSING branches contribute their selections to the union (failing branches never
+      //   leak partial selections from earlier conditions, unlike Anaconda player.pyx:212).
+      // - For OR (filtered): every object handle statically referenced in a failing branch
+      //   (including conditions skipped after short-circuit) gets an empty selection unless a
+      //   passing branch also selected/referenced it.
+      // - For OR (logical): objects only referenced in failing branches stay unfiltered (all instances).
       const unionSelected = new Map<number, MmfInstance[]>();
-      const touchedInFalse = new Set<number>();
+      const passedUnfiltered = new Set<number>();
+      const referencedInFailed = new Set<number>();
+
       for (const branch of ev.branches) {
         this.selectedInstances = new Map();
         let branchPassed = true;
@@ -999,6 +1130,7 @@ export class EventEngine {
             break;
           }
         }
+        const branchHandles = this.collectBranchObjectHandles(branch);
         if (branchPassed) {
           passed = true;
           for (const [h, list] of this.selectedInstances) {
@@ -1011,14 +1143,27 @@ export class EventEngine {
               }
             }
           }
-        } else {
-          for (const h of this.selectedInstances.keys()) {
-            touchedInFalse.add(h);
+          for (const h of branchHandles) {
+            if (!this.selectedInstances.has(h)) {
+              passedUnfiltered.add(h);
+            }
+          }
+        } else if (ev.orType === "filtered") {
+          for (const h of branchHandles) {
+            referencedInFailed.add(h);
           }
         }
       }
-      for (const h of touchedInFalse) {
-        if (!unionSelected.has(h)) unionSelected.set(h, []);
+
+      for (const h of passedUnfiltered) {
+        unionSelected.delete(h);
+      }
+      if (ev.orType === "filtered") {
+        for (const h of referencedInFailed) {
+          if (!unionSelected.has(h) && !passedUnfiltered.has(h)) {
+            unionSelected.set(h, []);
+          }
+        }
       }
       this.selectedInstances = unionSelected;
     }

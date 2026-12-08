@@ -85,7 +85,6 @@ export function captureInstanceSnapshot(inst: MmfInstance, creationIndex: number
       ? {
           lines: inst.kclist.lines.slice(),
           oneBasedIndex: inst.kclist.oneBasedIndex,
-          hasFocus: inst.kclist.hasFocus,
         }
       : null,
     parserString: inst.parserString,
@@ -135,7 +134,6 @@ export function restoreInstanceSnapshot(inst: MmfInstance, snap: InstanceSnapsho
   if (snap.kclist && inst.kclist) {
     inst.kclist.lines = snap.kclist.lines.slice();
     inst.kclist.oneBasedIndex = snap.kclist.oneBasedIndex;
-    inst.kclist.hasFocus = snap.kclist.hasFocus;
   }
 
   inst.parserString = snap.parserString;

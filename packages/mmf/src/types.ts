@@ -188,6 +188,11 @@ export interface MmfTextBlitterProps {
   margins: { left: number; top: number; right: number; bottom: number };
   horizontalAlign: "Left" | "Center" | "Right";
   verticalAlign: "Top" | "Center" | "Bottom";
+  drawVertical?: boolean;
+  variableWidth?: boolean;
+  edgeFade?: boolean;
+  balloon?: boolean;
+  animationType?: number;
 }
 
 export interface MmfListProps {
@@ -272,7 +277,11 @@ export interface MmfExpressionToken {
 export interface MmfPositionParam {
   objectInfoParent: number;
   typeParent: number;
+  flagsRaw: number;
+  directionFlag: boolean;
   actionPoint: boolean;
+  initialDirection: boolean;
+  defaultDirection: boolean;
   x: number;
   y: number;
   direction: number;

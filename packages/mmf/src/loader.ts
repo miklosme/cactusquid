@@ -1,3 +1,4 @@
+import { NotImplemented } from "./errors.ts";
 import {
   type MmfAction,
   type MmfAnimDirection,
@@ -111,13 +112,28 @@ function parseParameter(raw: Record<string, unknown>): MmfParameter {
     case 16: {
       const pos = (raw.position ?? {}) as Record<string, unknown>;
       const flags = (pos.flags ?? {}) as Record<string, unknown>;
+      const directionFlag = Boolean(flags.Direction);
+      const actionPoint = Boolean(flags.Action);
+      const initialDirection = Boolean(flags.InitialDirection);
+      const defaultDirection = Boolean(flags.DefaultDirection);
+      const flagsRaw =
+        typeof pos.flags_raw === "number"
+          ? pos.flags_raw
+          : (directionFlag ? 1 : 0) |
+            (actionPoint ? 2 : 0) |
+            (initialDirection ? 4 : 0) |
+            (defaultDirection ? 8 : 0);
       return {
         code: 16,
         codeName: "POSITION",
         position: {
           objectInfoParent: Number(pos.object_info_parent ?? 0xffff),
           typeParent: Number(pos.type_parent ?? 0),
-          actionPoint: Boolean(flags.Action),
+          flagsRaw,
+          directionFlag,
+          actionPoint,
+          initialDirection,
+          defaultDirection,
           x: Number(pos.x ?? 0),
           y: Number(pos.y ?? 0),
           direction: Number(pos.direction ?? 0),
@@ -177,7 +193,7 @@ function parseParameter(raw: Record<string, unknown>): MmfParameter {
     case 50:
       return { code: 50, codeName: "ALTERABLEVALUE", value: Number(raw.value ?? 0) };
     default:
-      return { code: -1, codeName: "UNKNOWN", rawCode: code, rawCodeName: codeName, raw };
+      throw new NotImplemented(`Event parameter code ${code} (${codeName})`);
   }
 }
 
@@ -398,6 +414,11 @@ function parseObject(raw: Record<string, unknown>): MmfObjectDef {
       },
       horizontalAlign: hAlign === "Center" || hAlign === "Right" ? hAlign : "Left",
       verticalAlign: vAlign === "Center" || vAlign === "Bottom" ? vAlign : "Top",
+      drawVertical: Boolean(tFlags.DrawVertical),
+      variableWidth: Boolean(tFlags.VariableWidth),
+      edgeFade: Boolean(tFlags.EdgeFade),
+      balloon: Boolean(tFlags.Balloon),
+      animationType: Number(d.animation_type ?? 0),
     };
   } else if (extensionName === "kclist" && ext?.decoded) {
     const d = ext.decoded as Record<string, unknown>;

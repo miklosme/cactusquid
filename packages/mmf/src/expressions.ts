@@ -240,7 +240,7 @@ export function evaluateExpression(tokens: readonly MmfExpressionToken[], ctx: E
 
   function evalPrimary(): MmfValue {
     const tok = tokens[pos];
-    if (!tok) return mmfInt(0);
+    if (!tok) throw new NotImplemented("Unexpected end of expression token stream");
 
     // Unary minus when at primary position (operators.pyx:61)
     if (tok.objectType === 0 && tok.num === 4) {
