@@ -249,6 +249,8 @@ function runCampaignBot(t: ReturnType<typeof play>, maxSteps: number) {
   let prevPlayers = -1;
   let replanAt = 0;
   let holdingX = false;
+  let proneTicks = 0;
+  let proneCooldown = 0;
   let lastPx = -1;
   let lastPy = -1;
   let stallTicks = 0;
@@ -356,7 +358,14 @@ function runCampaignBot(t: ReturnType<typeof play>, maxSteps: number) {
       if (carDodgeDir) break;
     }
 
-    if (bulletDanger && !carDodgeDir) {
+    if (proneCooldown > 0) proneCooldown--;
+    if (!bulletDanger) proneTicks = 0;
+    if (bulletDanger && !carDodgeDir && proneCooldown === 0) {
+      proneTicks++;
+      if (proneTicks >= 80) {
+        proneCooldown = 15;
+        proneTicks = 0;
+      }
       if (!holdingX) {
         t.game.keyDown(VK_X);
         holdingX = true;

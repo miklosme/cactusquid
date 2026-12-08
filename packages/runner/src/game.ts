@@ -187,8 +187,8 @@ export class Game {
   private readonly events: Map<number, PackEvent>[];
   /** For each event type, the objects that handle each subtype (own or inherited), ascending. */
   private readonly holders = new Map<number, Map<number, number[]>>();
-  /** Object pairs that can produce a collision event, each pair once, ascending. */
-  private collisionPairs: [object: number, targets: number[]][] = [];
+  /** Ordered (obj1, obj2) pairs that trigger GM 6/7 HandleCollisions. */
+  private collisionPairs: [obj1: number, obj2: number][] = [];
   private readonly compiled = new WeakMap<PackEvent, CompiledAction[]>();
   private readonly eventStack: { type: number; sub: number; owner: number }[] = [];
 
@@ -875,27 +875,21 @@ export class Game {
         add(map, e.subtype, this.family[i]!);
       }
     });
-    // Collision events are keyed by target; mirror them so each pair of objects is listed once.
-    const col = this.holders.get(EV.COLLISION) ?? new Map<number, number[]>();
-    const keys = [...col.keys()];
-    for (let i = 0; i < keys.length; i++) {
-      const target = keys[i]!;
-      if (!objects[target]) continue;
-      const list = col.get(target)!;
-      for (let j = 0; j < list.length; j++) {
-        const collider = list[j]!;
-        if (!col.has(collider)) keys.push(collider);
-        add(col, collider, this.family[target]!);
-        for (const child of this.family[target]!) {
-          if (!col.has(child)) keys.push(child);
-          add(col, child, [collider]);
-        }
+    // Game Maker 6.x / 7.0 BuildCollisionPairs (GM 6.x 0x4e8eb8, GM 7.0 0x53bf80):
+    // Flat list of (obj1, obj2) in ascending (obj1, obj2) order for every pair where obj1
+    // (or an ancestor) defines a collision event with obj2 (or an ancestor). Unlike GM 8 /
+    // OpenGMK, pairs are neither mirrored nor deduplicated (obj2 >= obj1): if both objects
+    // define collision events with each other, both (obj1, obj2) and (obj2, obj1) are listed,
+    // and HandleCollisions runs both events for each listed pair.
+    const pairs: [number, number][] = [];
+    for (let obj1 = 0; obj1 < objects.length; obj1++) {
+      if (!objects[obj1]) continue;
+      for (let obj2 = 0; obj2 < objects.length; obj2++) {
+        if (!objects[obj2]) continue;
+        if (this.findEvent(obj1, EV.COLLISION, obj2)) pairs.push([obj1, obj2]);
       }
     }
-    this.collisionPairs = [...col]
-      .map(([object, targets]): [number, number[]] => [object, targets.filter((t) => t >= object).sort((a, b) => a - b)])
-      .filter(([, targets]) => targets.length > 0)
-      .sort((a, b) => a[0] - b[0]);
+    this.collisionPairs = pairs;
     for (const map of this.holders.values()) for (const list of map.values()) list.sort((a, b) => a - b);
   }
 
@@ -1295,44 +1289,48 @@ export class Game {
     return inst && inst.isActive() && pred(inst) ? inst : undefined;
   }
 
+  /**
+   * Game Maker 6.x / 7.0 HandleCollisions (GM 6.x 0x4e9164, GM 7.0 0x53c22c):
+   * Outer loop over `collisionPairs` `(obj1, obj2)` in ascending `(obj1, obj2)` order; middle loop
+   * over active instances of exact `obj1` in insertion order; inner loop over active instances of
+   * exact `obj2` in insertion order. Runs both sides' collision events together for each overlap,
+   * with solid rollback/re-check and destroyed-source short-circuit.
+   */
   private runCollisions(): void {
-    for (const [object, targets] of this.collisionPairs) {
-      const list = this.room.byObject.get(object);
-      if (!list) continue;
-      nextInstance: for (let i = 0, n = list.length; i < n; i++) {
-        const inst = list[i]!;
-        if (!inst.isActive()) continue;
-        for (const targetObject of targets) {
-          const others = this.room.byObject.get(targetObject);
-          if (!others) continue;
-          for (let j = 0, m = others.length; j < m; j++) {
-            const target = others[j]!;
-            if (!target.isActive() || !this.overlaps(inst, target)) continue;
-            const solid = inst.solid || target.solid;
-            if (solid) {
-              for (const k of [inst, target]) {
+    for (const [obj1, obj2] of this.collisionPairs) {
+      const list1 = this.room.byObject.get(obj1);
+      if (!list1) continue;
+      for (let i = 0, n = list1.length; i < n; i++) {
+        const inst1 = list1[i];
+        if (!inst1 || !inst1.isActive()) continue;
+        const list2 = this.room.byObject.get(obj2);
+        if (!list2) continue;
+        for (let j = 0, m = list2.length; j < m; j++) {
+          const inst2 = list2[j];
+          if (!inst2 || !inst2.isActive() || !this.overlaps(inst1, inst2)) continue;
+          if (inst1.solid || inst2.solid) {
+            for (const k of [inst1, inst2]) {
+              k.x = k.xprevious;
+              k.y = k.yprevious;
+              k.bboxStale = true;
+              k.path_position = k.path_positionprevious;
+            }
+          }
+          this.runEvent(inst1, EV.COLLISION, inst2.object, inst2);
+          this.runEvent(inst2, EV.COLLISION, inst1.object, inst1);
+          if (inst1.solid || inst2.solid) {
+            this.applySpeeds(inst1);
+            this.applySpeeds(inst2);
+            if (inst1.isActive() && inst2.isActive() && this.overlaps(inst1, inst2)) {
+              for (const k of [inst1, inst2]) {
                 k.x = k.xprevious;
                 k.y = k.yprevious;
                 k.bboxStale = true;
                 k.path_position = k.path_positionprevious;
               }
             }
-            this.runEvent(inst, EV.COLLISION, targetObject, target);
-            this.runEvent(target, EV.COLLISION, object, inst);
-            if (inst.solid || target.solid) {
-              this.applySpeeds(inst);
-              this.applySpeeds(target);
-              if (inst.isActive() && target.isActive() && this.overlaps(inst, target)) {
-                for (const k of [inst, target]) {
-                  k.x = k.xprevious;
-                  k.y = k.yprevious;
-                  k.bboxStale = true;
-                  k.path_position = k.path_positionprevious;
-                }
-              }
-            }
-            if (!inst.isActive()) continue nextInstance;
           }
+          if (!inst1.isActive()) break;
         }
       }
     }

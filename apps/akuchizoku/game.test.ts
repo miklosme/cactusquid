@@ -609,4 +609,44 @@ describe("Akuchizoku", () => {
     expect(t.all("endofdemo").length).toBe(1);
     expect(t.game.ignoredErrorCount).toBe(0);
   }, { timeout: 60000 });
+
+  test("eggboss collision order (seeded state): bullet hits eggboss_bottom (#121) before eggboss_top (#122) despite top being created first", () => {
+    // In eggboss_center Create: `top = instance_create(x, y, eggboss_top)` (#122) runs before
+    // `bottom = instance_create(x, y, eggboss_bottom)` (#121), so top has the lower instance id.
+    // Neither shell defines a collision event; bullet (#4) has `collision with enemy` (#8), which
+    // destroys the bullet and decrements `other.energie` when > 0. Under GM 7.0 BuildCollisionPairs
+    // (0x53bf80, verified in akuchizoku.exe), pairs are ordered by ascending (obj1, obj2), so
+    // (bullet=4, eggboss_bottom=121) runs before (bullet=4, eggboss_top=122).
+    const t = play(1);
+    const topIdx = pack.objects.findIndex((o) => o?.name === "eggboss_top");
+    const botIdx = pack.objects.findIndex((o) => o?.name === "eggboss_bottom");
+    expect(botIdx).toBeLessThan(topIdx);
+
+    const room0Idx = pack.rooms.findIndex((r) => r?.name === "room0");
+    t.exec(`room_goto(${room0Idx});`);
+    t.steps(1);
+    t.exec(`
+      var c;
+      c = instance_create(320, 200, eggboss_center);
+      c.top.x = 320; c.top.y = 200; c.top.energie = 10;
+      c.bottom.x = 320; c.bottom.y = 200; c.bottom.energie = 10;
+      with (c) instance_destroy();
+      var b;
+      b = instance_create(320, 222, bullet);
+      b.speed = 0;
+    `);
+    const top = t.all("eggboss_top")[0]!;
+    const bot = t.all("eggboss_bottom")[0]!;
+    const bullet = t.all("bullet")[0]!;
+    expect(top.id).toBeLessThan(bot.id);
+    // Both shells overlap the bullet at their y=222 seam (row 18 of 32x32 sprites scaled 8x).
+    expect(t.game.overlaps(bullet, top)).toBe(true);
+    expect(t.game.overlaps(bullet, bot)).toBe(true);
+
+    t.steps(1);
+
+    expect(t.all("bullet").length).toBe(0);
+    expect(Number(bot.vars.energie)).toBe(9);
+    expect(Number(top.vars.energie)).toBe(10);
+  });
 });

@@ -748,6 +748,7 @@ describe("Shotgun Ninja", () => {
       moveToA(160); t.steps(35);
       shootLOS(-1); shootLOS(1);
       jumpGapA(316, 368, 48, true);
+      moveToA(340);
       for (let g = 0; g < 3; g++) {
         if (!active("enemy").some((e) => e.y < 200 && e.x > 350 && e.x < 520)) break;
         throwGre(1, 1, 55);
@@ -789,6 +790,9 @@ describe("Shotgun Ninja", () => {
     {
       jumpGapB(336, 372, 1, 32);
       jumpGapB(372, 432, 1, -1);
+      clearRow(1, 656, 440, 620, 4, 10);
+      t.steps(15);
+      clearRow(1, 656, 440, 620, 4, 10);
       jumpGapB(468, 576, 1, 24);
       jumpGapB(596, 624, 1, 20);
       jumpGapB(616, 652, 1, -1);
@@ -887,7 +891,7 @@ describe("Shotgun Ninja", () => {
       moveToB(2096);
       throwGre(1, 1, 60);
       jumpGapB(2106, 2224, 1, 48);
-      jumpGapB(2224, 2352, 1, -1);
+      jumpGapB(2224, 2340, 1, -1);
       // Hop right across col 74-76 to grab row 21 col 77-79 (aag = +6 ammo, +1 grenade), then drop into col 74-76 chute
       jumpGapB(2356, 2480, 1, 16);
       moveToB(2540);
@@ -934,6 +938,7 @@ describe("Shotgun Ninja", () => {
 
     // ===== LEVEL 7 =====
     {
+      t.steps(45);
       moveToB(838);
       chimneyClimbB(1750, 0, 944, -1, 100, () => {
         const p = one("player");

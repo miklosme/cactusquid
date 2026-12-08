@@ -18,6 +18,7 @@ import {
   VK_F4,
   VK_LEFT,
   VK_RIGHT,
+  VK_S,
   VK_SPACE,
   VK_UP,
   VK_W,
@@ -213,10 +214,68 @@ describe("cactus-arcade children (differs from standalone)", () => {
     expectLauncherResumed(launcher, gfx, host, c);
   }, 30_000);
 
-  test("agency: menuroom MAIL+MISSION, 3D startroom navigation to door into toptobottom_level, and Escape quit", () => {
+  test("agency: launcher to tower_level switch and door into village_level by input, and Escape quit", () => {
     const { launcher, gfx, host } = startLauncher(1);
     const c = selectAndLaunch(launcher, gfx, host, "agency", 1);
 
+    const faceTarget = (tx: number, ty: number, targetZdir = 0): number => {
+      const pl = c.one("player")!;
+      const desired = ((Math.atan2(pl.y - ty, tx - pl.x) * 180) / Math.PI + 360) % 360;
+      const cur = ((pl.direction % 360) + 360) % 360;
+      let diff = desired - cur;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      const zdiff = targetZdir - Number(pl.vars.zdir ?? 0);
+      c.game.mouseMoveDelta(
+        Math.max(-20, Math.min(20, -diff * 2)),
+        Math.max(-20, Math.min(20, zdiff * 5)),
+      );
+      return Math.max(Math.abs(diff), Math.abs(zdiff));
+    };
+    const steerTo = (tx: number, ty: number, roomName: string, maxSteps = 500, tol = 4, jump = false) => {
+      let jumped = false;
+      for (let i = 0; i < maxSteps && c.room() === roomName; i++) {
+        const pl = c.one("player");
+        if (!pl || Math.hypot(tx - pl.x, ty - pl.y) < tol) break;
+        const err = faceTarget(tx, ty);
+        if (err < 5) {
+          if (jump && !jumped && Number(pl.vars.z) === Number(pl.vars.zground)) {
+            c.game.keyDown(VK_SPACE);
+            jumped = true;
+          }
+          c.game.keyDown(VK_W);
+        }
+        c.game.step();
+        c.game.keyUp(VK_W);
+        c.game.keyUp(VK_SPACE);
+      }
+    };
+    const enterDoor = (maxSteps = 800) => {
+      const r0 = c.room();
+      const d = c.one("door");
+      if (!d) return;
+      for (let i = 0; i < maxSteps && c.room() === r0 && !c.game.ended; i++) {
+        const pl = c.one("player");
+        if (!pl) break;
+        if (Math.hypot(d.x - pl.x, d.y - pl.y) > 1.5) {
+          if (faceTarget(d.x, d.y) < 5) c.game.keyDown(VK_W);
+          c.game.step();
+          c.game.keyUp(VK_W);
+        } else {
+          c.game.step();
+        }
+      }
+    };
+    const visited = new Set<string>([c.room()]);
+    const waitForRoom = (target: string, maxSteps = 2500) => {
+      for (let i = 0; i < maxSteps && c.room() !== target && !c.game.ended; i++) {
+        visited.add(c.room());
+        c.game.step();
+      }
+      visited.add(c.room());
+    };
+
+    // menuroom -> startroom
     expect(c.room()).toBe("menuroom");
     c.steps(35);
     c.click(52, 32); // MAIL
@@ -225,6 +284,7 @@ describe("cactus-arcade children (differs from standalone)", () => {
     c.click(52, 68); // MISSION
     for (let i = 0; i < 800 && c.room() === "menuroom"; i++) c.game.step();
     expect(c.room()).toBe("startroom");
+    visited.add(c.room());
 
     const p = c.one("player")!;
     const x0 = p.x;
@@ -233,7 +293,6 @@ describe("cactus-arcade children (differs from standalone)", () => {
     c.steps(40);
     expect(c.gfx.totalD3dDraws).toBeGreaterThan(0);
 
-    // Mouse look + WASD movement.
     c.game.mouseMoveDelta(20, -10);
     c.game.step();
     expect(p.direction).not.toBe(dir0);
@@ -242,46 +301,185 @@ describe("cactus-arcade children (differs from standalone)", () => {
     c.game.keyUp(VK_W);
     expect(Math.hypot(p.x - x0, p.y - y0)).toBeGreaterThan(5);
 
-    // Navigate startroom to door at (384, 160) -> toptobottom_talk -> toptobottom_title -> toptobottom_level.
-    const steerTo = (tx: number, ty: number, maxSteps = 400) => {
-      for (let i = 0; i < maxSteps && c.room() === "startroom"; i++) {
+    // 1. startroom -> toptobottom_level
+    for (const [x, y] of [
+      [96, 48], [96, 160], [160, 160], [160, 224], [8, 224], [8, 8], [384, 8], [384, 160],
+    ] as const) {
+      steerTo(x, y, "startroom");
+    }
+    waitForRoom("toptobottom_level");
+    expect(c.room()).toBe("toptobottom_level");
+
+    // 2. toptobottom_level -> shortdistance_level
+    c.steps(20);
+    c.tap(VK_F1);
+    for (let i = 0; i < 300 && Number(c.one("door")?.vars.on) !== 1; i++) c.game.step();
+    steerTo(48, 120, "toptobottom_level");
+    waitForRoom("shortdistance_level");
+    expect(c.room()).toBe("shortdistance_level");
+
+    // 3. shortdistance_level -> getgun_level
+    c.steps(20);
+    const walkway: readonly [number, number][] = [
+      [368, 260], [368, 232], [368, 152], [256, 152], [256, 104], [512, 104],
+      [512, 200], [704, 200], [704, 312], [784, 312], [784, 472], [654, 472],
+    ];
+    for (const [x, y] of walkway) steerTo(x, y, "shortdistance_level");
+    for (let i = 0; i < 15; i++) { faceTarget(632, 472); c.game.step(); }
+    c.tap(VK_SPACE);
+    for (let i = 0; i < 55; i++) {
+      const pl = c.one("player")!;
+      faceTarget(632, 472);
+      if (Number(pl.vars.z) >= 31 && Math.hypot(632 - pl.x, 472 - pl.y) > 2) c.game.keyDown(VK_W);
+      c.game.step();
+      c.game.keyUp(VK_W);
+    }
+    if (Number(c.one("player")?.vars.z) < 33) {
+      c.tap(VK_SPACE);
+      for (let i = 0; i < 40; i++) {
         const pl = c.one("player")!;
-        if (Math.hypot(tx - pl.x, ty - pl.y) < 6) break;
+        faceTarget(632, 472);
+        if (Math.hypot(632 - pl.x, 472 - pl.y) > 2) c.game.keyDown(VK_W);
+        c.game.step();
+        c.game.keyUp(VK_W);
+      }
+    }
+    for (let i = 0; i < 120 && Number(c.one("door")?.vars.on) !== 1; i++) c.game.step();
+    expect(Number(c.one("door")?.vars.on)).toBe(1);
+    for (const [x, y] of [...walkway].reverse()) steerTo(x, y, "shortdistance_level");
+    steerTo(432, 304, "shortdistance_level");
+    waitForRoom("getgun_level");
+    expect(c.room()).toBe("getgun_level");
+
+    // 4. getgun_level -> shields_level
+    c.steps(20);
+    steerTo(226, 184, "getgun_level");
+    for (let i = 0; i < 1200 && Number(c.game.globals.gun) !== 1; i++) c.game.step();
+    expect(Number(c.game.globals.gun)).toBe(1);
+    steerTo(184, 184, "getgun_level");
+    for (let i = 0; i < 600 && Number(c.one("player")?.vars.z) < 382; i++) c.game.step();
+    c.game.mouseDown(MB_RIGHT);
+    c.steps(15);
+    const activatorTargets: readonly [number, number][] = [[16, 184], [184, 16], [352, 184], [184, 352]];
+    for (let round = 0; round < 3 && Number(c.one("door")?.vars.on) !== 1; round++) {
+      for (const [tx, ty] of activatorTargets) {
+        const pl = c.one("player")!;
         const desired = ((Math.atan2(pl.y - ty, tx - pl.x) * 180) / Math.PI + 360) % 360;
+        for (let k = 0; k < 25; k++) {
+          const cur = ((pl.direction % 360) + 360) % 360;
+          let diff = desired - cur;
+          if (diff > 180) diff -= 360;
+          if (diff < -180) diff += 360;
+          const zdiff = 0 - Number(pl.vars.zdir);
+          c.game.mouseMoveDelta(Math.max(-20, Math.min(20, -diff * 2)), Math.max(-20, Math.min(20, -zdiff * 2)));
+          c.game.step();
+          if (Math.abs(diff) < 1 && Math.abs(zdiff) < 1) break;
+        }
+        c.game.mouseDown(MB_LEFT);
+        c.game.step();
+        c.game.mouseUp(MB_LEFT);
+        c.steps(15);
+      }
+    }
+    c.game.mouseUp(MB_RIGHT);
+    expect(Number(c.one("door")?.vars.on)).toBe(1);
+    steerTo(212, 184, "getgun_level");
+    for (let i = 0; i < 400 && Number(c.one("player")?.vars.z) > 2; i++) c.game.step();
+    steerTo(212, 184, "getgun_level");
+    waitForRoom("shields_level");
+    expect(c.room()).toBe("shields_level");
+
+    // 5. shields_level -> tower_level
+    const sprNativeDie = c.game.constants.get("native_die");
+    const approachWaypoints: [number, number][] = [[16, 64], [288, 64], [288, 104]];
+    let wpIdx = 0;
+    let shootCd = 0;
+    let aiming = false;
+    for (let s = 0; s < 4000 && c.room() === "shields_level"; s++) {
+      const door = c.one("door");
+      if (door && Number(door.vars.on) === 1 && Number(c.one("atmosphere")?.vars.dead ?? 0) === 0) break;
+      const pl = c.one("player");
+      const curNi = c.one("nativeinvasion");
+      if (!pl || !curNi) { c.game.step(); continue; }
+      if (shootCd > 0) shootCd--;
+      const natives = c.all("angry_native").filter((n) => n.sprite_index !== sprNativeDie);
+      const nearest = natives.length > 0
+        ? natives.reduce((a, b) => (Math.hypot(a.x - pl.x, a.y - pl.y) < Math.hypot(b.x - pl.x, b.y - pl.y) ? a : b))
+        : null;
+      const nearestDist = nearest ? Math.hypot(nearest.x - pl.x, nearest.y - pl.y) : 1e9;
+      if (nearest && (nearestDist < 160 || Number(curNi.vars.start) === 1)) {
+        if (!aiming) { c.game.mouseDown(MB_RIGHT); aiming = true; }
+        const desired = ((Math.atan2(pl.y - nearest.y, nearest.x - pl.x) * 180) / Math.PI + 360) % 360;
         const cur = ((pl.direction % 360) + 360) % 360;
         let diff = desired - cur;
         if (diff > 180) diff -= 360;
         if (diff < -180) diff += 360;
-        const dx = Math.max(-20, Math.min(20, -diff * 2));
-        c.game.mouseMoveDelta(dx, 0);
-        c.game.keyDown(VK_W);
+        const zdiff = 0 - Number(pl.vars.zdir ?? 0);
+        c.game.mouseMoveDelta(Math.max(-20, Math.min(20, -diff * 2)), Math.max(-20, Math.min(20, -zdiff * 2)));
+        if (Math.abs(diff) < 3 && Math.abs(zdiff) < 3 && nearestDist < 220 && shootCd === 0) {
+          c.game.mouseDown(MB_LEFT); c.game.step(); c.game.mouseUp(MB_LEFT); shootCd = 8; continue;
+        }
+        if (nearestDist < 35 && Math.abs(diff) < 30) {
+          c.game.keyDown(VK_S); c.game.step(); c.game.keyUp(VK_S); continue;
+        }
+        c.game.step();
+      } else if (Number(curNi.vars.start) === 0) {
+        if (aiming) { c.game.mouseUp(MB_RIGHT); aiming = false; }
+        while (wpIdx < approachWaypoints.length && Math.hypot(approachWaypoints[wpIdx]![0] - pl.x, approachWaypoints[wpIdx]![1] - pl.y) < 8) wpIdx++;
+        const [tx, ty] = wpIdx < approachWaypoints.length ? approachWaypoints[wpIdx]! : [curNi.x, curNi.y];
+        if (faceTarget(tx, ty) < 5) c.game.keyDown(VK_W);
         c.game.step();
         c.game.keyUp(VK_W);
+      } else {
+        c.game.step();
       }
-    };
-    steerTo(96, 48);
-    steerTo(96, 160);
-    steerTo(160, 160);
-    steerTo(160, 224);
-    steerTo(8, 224);
-    steerTo(8, 8);
-    steerTo(384, 8);
-    steerTo(384, 160);
-
-    const visited = new Set<string>([c.room()]);
-    for (let s = 0; s < 2000 && c.room() !== "toptobottom_level"; s++) {
-      visited.add(c.room());
-      c.game.step();
     }
-    visited.add(c.room());
-    expect(visited.has("toptobottom_talk")).toBe(true);
-    expect(visited.has("toptobottom_title")).toBe(true);
-    expect(visited.has("toptobottom_level")).toBe(true);
+    if (aiming) { c.game.mouseUp(MB_RIGHT); c.steps(20); }
+    expect(Number(c.one("door")?.vars.on)).toBe(1);
+    const shieldsDoor = c.one("door")!;
+    for (const [tx, ty] of [[288, 64], [16, 64], [16, 120], [shieldsDoor.x, shieldsDoor.y]] as const) {
+      steerTo(tx, ty, "shields_level", 1200);
+    }
+    enterDoor(100);
+    waitForRoom("tower_level");
+    expect(c.room()).toBe("tower_level");
+
+    // 6. tower_level: climb all four elevators, depress the tower switch, open door, enter village_level.
+    c.steps(20);
+    steerTo(58, 160, "tower_level", 200, 2);
+    steerTo(112, 160, "tower_level", 200, 3, true);
+    for (let i = 0; i < 700 && Number(c.one("player")?.vars.z) < 405; i++) c.game.step();
+    expect(Number(c.one("player")?.vars.z)).toBeGreaterThanOrEqual(405);
+
+    steerTo(176, 160, "tower_level", 200, 3);
+    for (let i = 0; i < 700 && Number(c.one("player")?.vars.z) < 740; i++) c.game.step();
+    expect(Number(c.one("player")?.vars.z)).toBeGreaterThanOrEqual(740);
+
+    steerTo(112, 32, "tower_level", 300, 3, true);
+    for (let i = 0; i < 700 && Number(c.one("player")?.vars.z) < 940; i++) c.game.step();
+    expect(Number(c.one("player")?.vars.z)).toBeGreaterThanOrEqual(940);
+
+    steerTo(208, 32, "tower_level", 300, 3, true);
+    for (let i = 0; i < 700 && Number(c.one("player")?.vars.z) < 1150; i++) c.game.step();
+    expect(Number(c.one("player")?.vars.z)).toBeGreaterThanOrEqual(1150);
+
+    steerTo(312, 160, "tower_level", 400, 2, true);
+    const sw = c.one("switch")!;
+    expect(Number(sw.vars.z2)).toBe(1004);
+    for (let i = 0; i < 200 && Number(sw.vars.done) !== 1; i++) c.game.step();
+    expect(Number(sw.vars.done)).toBe(1);
+    expect(Number(sw.vars.z2)).toBeLessThanOrEqual(1002);
+    expect(Number(c.one("door")?.vars.on)).toBe(1);
+    enterDoor(800);
+    waitForRoom("village_level");
+    expect(c.room()).toBe("village_level");
+    expect(visited.has("village_talk")).toBe(true);
+    expect(visited.has("village_title")).toBe(true);
 
     // Quit via Escape (player calls end_game()).
     c.tap(VK_ESCAPE);
     expectLauncherResumed(launcher, gfx, host, c);
-  }, 30_000);
+  }, 60_000);
 
   test("seizure: alias+quality settings, arena WASD+mouse shooting for score, border death, and Escape quit", () => {
     const { launcher, gfx, host } = startLauncher(1);
