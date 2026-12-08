@@ -17,6 +17,8 @@ export interface EventEngineSnapshot {
   onLoopNotAlways: [boolean, number][];
 }
 
+export type PendingTransitionKind = "none" | "nextFrame" | "restartApp" | "endApp";
+
 export interface InstanceSnapshot {
   /** Index in the frame's initial creation list for same- and cross-frame restore. */
   creationIndex: number;
@@ -25,6 +27,7 @@ export interface InstanceSnapshot {
   y: number;
   visible: boolean;
   destroyed: boolean;
+  inactive: boolean;
   alterableValues: MmfValue[];
   flags: boolean[];
   active: ActiveRuntimeState | null;
@@ -57,6 +60,7 @@ export interface MmfRuntimeSnapshot {
   frameSteps: number;
   keysDown: number[];
   prevKeysDown: number[];
+  pendingTransition: PendingTransitionKind;
   rngState: number;
   layers: LayerSnapshot[];
   /** Snapshots of all non-backdrop live instances (in creation order). */
@@ -77,6 +81,7 @@ export function captureInstanceSnapshot(inst: MmfInstance, creationIndex: number
     y: inst.y,
     visible: inst.visible,
     destroyed: inst.destroyed,
+    inactive: inst.inactive,
     alterableValues: inst.alterableValues.slice(),
     flags: inst.flags.slice(),
     active: inst.active ? { ...inst.active } : null,
@@ -99,6 +104,7 @@ export function restoreInstanceSnapshot(inst: MmfInstance, snap: InstanceSnapsho
   inst.y = snap.y;
   inst.visible = snap.visible;
   inst.destroyed = snap.destroyed;
+  inst.inactive = snap.inactive;
 
   inst.alterableValues.length = snap.alterableValues.length;
   for (let i = 0; i < snap.alterableValues.length; i++) {

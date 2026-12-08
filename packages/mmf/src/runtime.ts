@@ -614,6 +614,7 @@ export class MmfRuntime {
       frameSteps: this.frameSteps,
       keysDown: [...this.keysDown],
       prevKeysDown: [...this.prevKeysDown],
+      pendingTransition: this.pendingTransition.kind,
       rngState: this.rng.getState(),
       layers: captureLayerSnapshots(this.layers),
       dynamicInstances,
@@ -674,8 +675,9 @@ export class MmfRuntime {
 
   /** Restores the runtime to a previously captured snapshot. */
   loadState(snap: MmfRuntimeSnapshot): void {
-    const crossFrame = snap.frameIndex !== this.frameIndex;
-    if (crossFrame) {
+    const needsReload =
+      snap.frameIndex !== this.frameIndex || snap.frameStartInstanceId !== this.frameStartInstanceId;
+    if (needsReload) {
       this.nextInstanceId = snap.frameStartInstanceId;
       this.loadFrame(snap.frameIndex);
     }
@@ -694,11 +696,11 @@ export class MmfRuntime {
     this.keysDown = new Set(snap.keysDown);
     this.prevKeysDown = new Set(snap.prevKeysDown);
     this.keysPressed = null;
-    this.pendingTransition = { kind: "none" };
+    this.pendingTransition = { kind: snap.pendingTransition };
     this.rng.setState(snap.rngState);
     restoreLayerSnapshots(this.layers, snap.layers);
 
-    let structuralChange = crossFrame || snap.liveCount !== this.allInstances.length;
+    let structuralChange = needsReload || snap.liveCount !== this.allInstances.length;
     for (const s of snap.dynamicInstances) {
       const inst = this.initialInstances[s.creationIndex]!;
       if (inst.destroyed !== s.destroyed || inst.layerIndex !== s.layerIndex) {

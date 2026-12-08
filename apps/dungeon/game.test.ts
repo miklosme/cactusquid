@@ -293,13 +293,16 @@ describe("Dungeon v2.00 headless port", () => {
     let frame = rt.frame;
     let steps = 0;
     let prevX: number | null = null;
+    let prevKeys: readonly number[] = [];
     let highestRoom = 0;
     let deaths = 0;
     let wallOverlaps = 0;
+    let flashPictures = 0;
     let gameAudioStartIdx = 0;
     let gameDeathSfxCount = 0;
     let preDaggerSnap: MmfRuntimeSnapshot | null = null;
     let daggerTriggerKeys: readonly number[] | null = null;
+    let postDaggerKeys: readonly number[] | null = null;
     let daggerOverlapBeforeTrigger = false;
     let endingSteps = 0;
     let endingLeftWithReturn = false;
@@ -308,15 +311,18 @@ describe("Dungeon v2.00 headless port", () => {
     outer: for (const [count, keys] of script.runs) {
       for (let i = 0; i < count; i++) {
         // Snapshot right before stepping when in Room 28's lower dagger corridor so we can
-        // counterfactually prove Event #87 (Active 20: IsOverlapping(Active 2)) caused Frame 2 -> 3.
+        // counterfactually prove Event #87 (Active 20: IsOverlapping(Active 2)) queued NextFrame
+        // on the departing Frame 2 step before Frame 3 loaded on the following step.
+        let stepSnapBefore: MmfRuntimeSnapshot | null = null;
+        let overlapBefore = false;
         if (frame === 2) {
           const pBefore = rt.getInstances(OI_PLAYER_HITBOX)[0];
           const dBefore = rt.getInstances(OI_DAGGER)[0];
           if (pBefore && dBefore && pBefore.x >= 8640 && pBefore.x < 8960 && pBefore.y >= 170) {
-            preDaggerSnap = rt.saveState();
             const ps = pBefore.getCollisionShape();
             const ds = dBefore.getCollisionShape();
-            daggerOverlapBeforeTrigger = Boolean(ps && ds && shapesCollide(ps, ds));
+            overlapBefore = Boolean(ps && ds && shapesCollide(ps, ds));
+            if (!overlapBefore) stepSnapBefore = rt.saveState();
           }
         }
 
@@ -324,18 +330,32 @@ describe("Dungeon v2.00 headless port", () => {
         rt.step(keys);
         steps++;
 
+        // Record the exact step on which Active 2 first overlaps Active 20 (departing Frame 2).
+        if (stepSnapBefore !== null && rt.frame === 2) {
+          const pAfter = rt.getInstances(OI_PLAYER_HITBOX)[0];
+          const dAfter = rt.getInstances(OI_DAGGER)[0];
+          const ps = pAfter?.getCollisionShape();
+          const ds = dAfter?.getCollisionShape();
+          if (ps && ds && shapesCollide(ps, ds)) {
+            preDaggerSnap = stepSnapBefore;
+            daggerTriggerKeys = keys;
+            daggerOverlapBeforeTrigger = overlapBefore;
+          }
+        }
+
         if (rt.frame !== frame || rt.ended) {
           const left = frame;
           if (left === 0 && rt.frame === 1) {
-            expect(keys).toContain(VK_RETURN);
+            // Return was pressed on the departing Frame 0 step; Frame 1 enters on the next step.
+            expect(prevKeys).toContain(VK_RETURN);
             seenOrder.push("title");
           }
           if (left === 1 && rt.frame === 2) {
             seenOrder.push("flash");
-            gameAudioStartIdx = audio.calls.length;
+            gameAudioStartIdx = audioIdxBeforeStep;
           }
           if (left === 2 && rt.frame === 3) {
-            daggerTriggerKeys = keys;
+            postDaggerKeys = keys;
             // Count die SFX emitted strictly during Frame 2 (Frame 3 StartOfFrame plays gameover_0 + die).
             gameDeathSfxCount = audio.calls
               .slice(gameAudioStartIdx, audioIdxBeforeStep)
@@ -343,14 +363,20 @@ describe("Dungeon v2.00 headless port", () => {
             seenOrder.push("dagger");
           }
           if (left === 3 && rt.ended) {
-            endingLeftWithReturn = keys.includes(VK_RETURN) && !keys.includes(VK_ESCAPE);
+            // Return pressed on the departing Frame 3 step queued NextFrame past the last frame,
+            // ending the application on this step without Escape.
+            endingLeftWithReturn =
+              prevKeys.includes(VK_RETURN) && !prevKeys.includes(VK_ESCAPE) && !keys.includes(VK_ESCAPE);
             seenOrder.push("ending");
           }
           frame = rt.frame;
+          prevKeys = keys;
           if (rt.ended) break outer;
         }
 
-        if (frame === 2) {
+        if (frame === 1) {
+          flashPictures++;
+        } else if (frame === 2) {
           const player = rt.getInstances(OI_PLAYER_HITBOX)[0]!;
           const deathFlash = rt.getInstances(OI_DEATH_FLASH)[0]!;
           // Death check: Active 2 Flag 2 (Event #47) and Active 8 Alt A countdown (Event #73).
@@ -393,10 +419,12 @@ describe("Dungeon v2.00 headless port", () => {
             sawEndingText = true;
           }
         }
+        prevKeys = keys;
       }
     }
 
     expect(seenOrder).toEqual(expectedUnits);
+    expect(flashPictures).toBe(26);
     expect(steps).toBe(totalScriptSteps);
     expect(deaths).toBe(0);
     expect(gameDeathSfxCount).toBe(0);
@@ -407,12 +435,13 @@ describe("Dungeon v2.00 headless port", () => {
     expect(rt.frame).toBe(3);
     expect(rt.ended).toBe(true);
 
-    // Prove Event #87 (Active 20: IsOverlapping(Active 2) -> NextFrame) fired on the exact
-    // Frame 2 -> Frame 3 step: before the step they did not overlap; with Active 20 moved out
-    // of the way, the same step stays in Frame 2 and the player's hitbox overlaps the dagger's
-    // original shape.
+    // Prove Event #87 (Active 20: IsOverlapping(Active 2) -> NextFrame) queued the transition on
+    // the exact overlap step (presenting departing Frame 2) and entered Frame 3 on the next step:
+    // with Active 20 moved out of the way, both steps stay in Frame 2 while the player overlaps
+    // the dagger's original shape.
     expect(preDaggerSnap).not.toBeNull();
     expect(daggerTriggerKeys).not.toBeNull();
+    expect(postDaggerKeys).not.toBeNull();
     expect(daggerOverlapBeforeTrigger).toBe(false);
 
     const probe = createDungeonRuntime({ seed: script.seed });
@@ -425,9 +454,13 @@ describe("Dungeon v2.00 headless port", () => {
     expect(probe.frame).toBe(2);
     const movedPlayerShape = probe.getInstances(OI_PLAYER_HITBOX)[0]!.getCollisionShape()!;
     expect(shapesCollide(movedPlayerShape, origDaggerShape)).toBe(true);
+    probe.step(postDaggerKeys!);
+    expect(probe.frame).toBe(2);
 
     probe.loadState(preDaggerSnap!);
     probe.step(daggerTriggerKeys!);
-    expect(probe.frame).toBe(3);
+    expect(probe.frame).toBe(2); // departing Frame 2 step presented on dagger touch
+    probe.step(postDaggerKeys!);
+    expect(probe.frame).toBe(3); // Frame 3 enters on the next step
   });
 });

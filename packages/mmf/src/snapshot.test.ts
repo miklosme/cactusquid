@@ -136,9 +136,13 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
     const data = loadMmfDumpFromDir(DUNGEON_DUMP);
     const rt = new MmfRuntime(data, { seed: 1 });
     rt.step([]);
-    rt.step([13]);
-    rt.step([]);
-    rt.step([13]);
+    rt.step([13]); // Frame 0 queues NextFrame, presents departing Frame 0
+    expect(rt.frame).toBe(0);
+    rt.step([]); // Enters Frame 1
+    expect(rt.frame).toBe(1);
+    rt.step([13]); // Frame 1 queues NextFrame, presents departing Frame 1
+    expect(rt.frame).toBe(1);
+    rt.step([]); // Enters Frame 2
     expect(rt.frame).toBe(2);
 
     const player = rt.getInstances(9)[0]!;
@@ -364,7 +368,9 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
     expect(rt.objects(10)).toEqual([{ x: 20, y: 10 }]);
     const afterDestroySnap = rt.saveState();
 
-    rt.step([13]);
+    rt.step([13]); // queues NextFrame, presents departing Frame 0
+    expect(rt.frame).toBe(0);
+    rt.step([]); // enters Frame 1
     expect(rt.frame).toBe(1);
 
     // Cross-frame restore to afterDestroySnap: x=10 stays destroyed, x=20 keeps its ID.
@@ -393,12 +399,15 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
 
     const capturePoints = new Set<number>([
       10, // Frame 0 (Title, during initial flash)
-      37, // Frame 1 (Intro flash)
+      36, // Frame 0 departing step (Return pressed -> pending NextFrame)
+      37, // Frame 1 step 1 (Intro flash)
+      62, // Frame 1 departing step (flash #26 -> pending NextFrame)
       80, // Frame 2 (Room 1)
       Math.floor(steps.length * 0.25),
       Math.floor(steps.length * 0.5),
       Math.floor(steps.length * 0.75),
       steps.length - 20, // Frame 3 (Ending, before final Return)
+      steps.length - 1, // Frame 3 departing step (Return pressed -> pending NextFrame to end)
     ]);
 
     const snapshots = new Map<number, MmfRuntimeSnapshot>();
@@ -449,5 +458,200 @@ describe("R2-I: complete saveState() / loadState() restoration", () => {
       expect(replayAudio.calls).toEqual(finalCalls);
       expect(replay.screenshot().data).toEqual(finalScreenshot);
     }
+  }, 30_000);
+
+  test("R3-K: restoring a same-frame snapshot after application restart restores original instance IDs", () => {
+    const data = loadMmfDumpFromDir(DUNGEON_DUMP);
+    const titleDynamicOis = [2, 3, 4, 5]; // Text Blitter, Text Blitter 2, Active (flash), Window Control
+    const readTitleIds = (rt: MmfRuntime): number[] =>
+      titleDynamicOis.flatMap((oi) => rt.getInstances(oi).map((inst) => inst.id)).sort((a, b) => a - b);
+
+    const straightAudio = new RecordingAudioPort();
+    const straight = new MmfRuntime(data, { seed: 1, audio: straightAudio });
+    straight.step([]);
+    expect(straight.frame).toBe(0);
+    const origIds = readTitleIds(straight);
+    expect(origIds).toEqual([2, 4, 5, 6]);
+    const titleSnap = straight.saveState();
+
+    // Advance straight run a few steps from the snapshot to build ground truth.
+    for (let i = 0; i < 10; i++) straight.step([]);
+    const expectedState = straight.saveState();
+    const expectedShot = straight.screenshot().data.slice();
+    const expectedCalls = straightAudio.calls.map((c) => ({ ...c }));
+
+    // Take another runtime from Title -> Flash -> Game -> Escape (RestartApplication) -> Title.
+    // The second load of Frame 0 assigns higher instance IDs (1582, 1584, 1585, 1586).
+    const replayAudio = new RecordingAudioPort();
+    const replay = new MmfRuntime(data, { seed: 1, audio: replayAudio });
+    replay.step([]);
+    replay.step([13]); // Title queues NextFrame
+    replay.step([]); // Enters Frame 1
+    replay.step([13]); // Flash queues NextFrame
+    replay.step([]); // Enters Frame 2 (creates 1572 instances)
+    expect(replay.frame).toBe(2);
+    replay.step([27]); // Escape queues RestartApplication (departing Frame 2)
+    expect(replay.frame).toBe(2);
+    replay.step([]); // Restarts into Frame 0 with new instance IDs
+    expect(replay.frame).toBe(0);
+    expect(readTitleIds(replay)).toEqual([1582, 1584, 1585, 1586]);
+
+    // Restore the earlier same-frame Frame 0 snapshot: must reload to restore original instance IDs.
+    replay.loadState(titleSnap);
+    expect(replay.frame).toBe(0);
+    expect(readTitleIds(replay)).toEqual(origIds);
+    expect(replay.saveState()).toEqual(titleSnap);
+
+    for (let i = 0; i < 10; i++) replay.step([]);
+    expect(replay.saveState()).toEqual(expectedState);
+    expect(replayAudio.calls).toEqual(expectedCalls);
+    expect(replay.screenshot().data).toEqual(expectedShot);
+  });
+
+  test("restoring a snapshot taken on the step that requested NextFrame or RestartApplication replays identically", () => {
+    const data = loadMmfDumpFromDir(DUNGEON_DUMP);
+
+    // 1. Pending NextFrame (Frame 0 -> Frame 1, and Frame 1 -> Frame 2).
+    const straightAudio = new RecordingAudioPort();
+    const straight = new MmfRuntime(data, { seed: 1, audio: straightAudio });
+    straight.step([]);
+    straight.step([13]); // Frame 0 queues NextFrame; still in Frame 0
+    expect(straight.frame).toBe(0);
+    const pendingTitleToFlash = straight.saveState();
+    expect(pendingTitleToFlash.pendingTransition).toBe("nextFrame");
+
+    // Advance straight through Frame 1 to its 26th picture (which queues NextFrame to Frame 2).
+    for (let i = 0; i < 26; i++) straight.step([]);
+    expect(straight.frame).toBe(1);
+    const pendingFlashToGame = straight.saveState();
+    expect(pendingFlashToGame.pendingTransition).toBe("nextFrame");
+
+    // Advance 5 steps into Frame 2 for ground truth.
+    for (let i = 0; i < 5; i++) straight.step([]);
+    expect(straight.frame).toBe(2);
+    const expectedGameState = straight.saveState();
+    const expectedGameCalls = straightAudio.calls.map((c) => ({ ...c }));
+    const expectedGameShot = straight.screenshot().data.slice();
+
+    // Restore pendingTitleToFlash onto a runtime polluted with a different frame/state.
+    const replayAudio = new RecordingAudioPort();
+    const replay = new MmfRuntime(data, { seed: 1, audio: replayAudio });
+    for (let i = 0; i < 40; i++) replay.step([]);
+    replay.loadState(pendingTitleToFlash);
+    expect(replay.frame).toBe(0);
+    for (let i = 0; i < 31; i++) replay.step([]);
+    expect(replay.frame).toBe(2);
+    expect(replay.saveState()).toEqual(expectedGameState);
+    expect(replayAudio.calls).toEqual(expectedGameCalls);
+    expect(replay.screenshot().data).toEqual(expectedGameShot);
+
+    // Restore pendingFlashToGame onto the Frame 2 runtime (no pending transition).
+    replay.loadState(pendingFlashToGame);
+    expect(replay.frame).toBe(1);
+    for (let i = 0; i < 5; i++) replay.step([]);
+    expect(replay.frame).toBe(2);
+    expect(replay.saveState()).toEqual(expectedGameState);
+    expect(replayAudio.calls).toEqual(expectedGameCalls);
+    expect(replay.screenshot().data).toEqual(expectedGameShot);
+
+    // 2. Pending RestartApplication (Frame 2 Escape -> Frame 0).
+    const rStraightAudio = new RecordingAudioPort();
+    const rStraight = new MmfRuntime(data, { seed: 1, audio: rStraightAudio });
+    rStraight.loadState(expectedGameState);
+    rStraight.step([27]); // Escape queues RestartApplication; still in Frame 2
+    expect(rStraight.frame).toBe(2);
+    const pendingRestart = rStraight.saveState();
+    expect(pendingRestart.pendingTransition).toBe("restartApp");
+    for (let i = 0; i < 5; i++) rStraight.step([]);
+    expect(rStraight.frame).toBe(0);
+    const expectedRestartState = rStraight.saveState();
+    const expectedRestartCalls = rStraightAudio.calls.map((c) => ({ ...c }));
+    const expectedRestartShot = rStraight.screenshot().data.slice();
+
+    // Restore pendingRestart onto a runtime that has NO pending transition in the same Frame 2.
+    const rReplayAudio = new RecordingAudioPort();
+    const rReplay = new MmfRuntime(data, { seed: 1, audio: rReplayAudio });
+    rReplay.loadState(expectedGameState);
+    rReplay.step([]);
+    rReplay.loadState(pendingRestart);
+    expect(rReplay.frame).toBe(2);
+    for (let i = 0; i < 5; i++) rReplay.step([]);
+    expect(rReplay.frame).toBe(0);
+    expect(rReplay.saveState()).toEqual(expectedRestartState);
+    expect(rReplayAudio.calls).toEqual(expectedRestartCalls);
+    expect(rReplay.screenshot().data).toEqual(expectedRestartShot);
+  });
+
+  test("restoring snapshots with a sleeping instance on either side of waking matches a straight run", () => {
+    const data = loadMmfDumpFromDir(DUNGEON_DUMP);
+    const { seed, steps } = loadPlaythroughSteps();
+    const OI_PLAYER = 9;
+    const OI_KING4 = 42; // Active 15 in Room 4: sleeps off-screen, wakes when camera snaps to x=960
+
+    const straightAudio = new RecordingAudioPort();
+    const straight = new MmfRuntime(data, { seed, audio: straightAudio });
+
+    let sleepingStep = -1;
+    let sleepingSnap: MmfRuntimeSnapshot | null = null;
+    let awakeStep = -1;
+    let awakeSnap: MmfRuntimeSnapshot | null = null;
+    let targetStep = -1;
+
+    for (let i = 0; i < steps.length; i++) {
+      straight.step(steps[i]!);
+      const stepNum = i + 1;
+      if (straight.frame !== 2) continue;
+      const p = straight.getInstances(OI_PLAYER)[0]!;
+      const king = straight.getInstances(OI_KING4)[0]!;
+
+      // Capture while still in Room 3 (Active 15 is sleeping: inactive=true, frameIndex=0).
+      if (sleepingSnap === null && p.x >= 900 && p.x < 960 && king.inactive) {
+        sleepingStep = stepNum;
+        sleepingSnap = straight.saveState();
+      }
+      // Capture shortly after Active 15 wakes in Room 4 (inactive=false, animating).
+      if (sleepingSnap !== null && awakeSnap === null && !king.inactive && king.active!.frameIndex >= 2) {
+        awakeStep = stepNum;
+        awakeSnap = straight.saveState();
+        targetStep = stepNum + 40;
+      }
+      if (targetStep !== -1 && stepNum === targetStep) break;
+    }
+
+    expect(sleepingSnap).not.toBeNull();
+    expect(awakeSnap).not.toBeNull();
+    expect(targetStep).toBeGreaterThan(awakeStep);
+
+    const expectedState = straight.saveState();
+    const expectedCalls = straightAudio.calls.map((c) => ({ ...c }));
+    const expectedShot = straight.screenshot().data.slice();
+
+    // Restore sleepingSnap onto a runtime where Active 15 is currently AWAKE (opposite sleep state).
+    const replayAudio = new RecordingAudioPort();
+    const replay = new MmfRuntime(data, { seed, audio: replayAudio });
+    replay.loadState(awakeSnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(false);
+
+    replay.loadState(sleepingSnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(true);
+    for (let i = sleepingStep; i < targetStep; i++) {
+      replay.step(steps[i]!);
+    }
+    expect(replay.saveState()).toEqual(expectedState);
+    expect(replayAudio.calls).toEqual(expectedCalls);
+    expect(replay.screenshot().data).toEqual(expectedShot);
+
+    // Restore awakeSnap onto a runtime where Active 15 is currently SLEEPING (opposite sleep state).
+    replay.loadState(sleepingSnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(true);
+
+    replay.loadState(awakeSnap!);
+    expect(replay.getInstances(OI_KING4)[0]!.inactive).toBe(false);
+    for (let i = awakeStep; i < targetStep; i++) {
+      replay.step(steps[i]!);
+    }
+    expect(replay.saveState()).toEqual(expectedState);
+    expect(replayAudio.calls).toEqual(expectedCalls);
+    expect(replay.screenshot().data).toEqual(expectedShot);
   });
 });

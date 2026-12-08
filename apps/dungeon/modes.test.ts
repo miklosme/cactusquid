@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { RecordingAudioPort, toNumber, type MmfRuntime } from "@cactusquid/mmf";
+import { RecordingAudioPort, shapesCollide, toNumber, type MmfRuntime } from "@cactusquid/mmf";
 import { createDungeonRuntime } from "./headless.ts";
 
 // Windows virtual-key codes read by Dungeon's Keyboard conditions
@@ -27,6 +27,7 @@ const OI_FLASH_CTRL = 20; // Active 8 (death flash controller)
 const OI_START_MARKER = 31; // Active 10 (initial spawn marker at (62, 47))
 const OI_SPIKE = 33; // Active 7 (13 spikes)
 const OI_COUNTER = 24; // Counter (hidden prank mode selector)
+const OI_DAGGER = 64; // Active 20 (bloody dagger goal trigger)
 
 const ROOM_WIDTH = 320;
 
@@ -55,9 +56,13 @@ function loadPlaythrough(): { seed: number; keys: number[][] } {
 function enterRoom1AtRest(options?: { seed?: number; audio?: RecordingAudioPort }): MmfRuntime {
   const rt = createDungeonRuntime({ seed: options?.seed ?? 1, audio: options?.audio });
   rt.step([]);
-  rt.step([VK_RETURN]); // Frame 0 -> Frame 1
-  rt.step([]);
-  rt.step([VK_RETURN]); // Frame 1 -> Frame 2
+  rt.step([VK_RETURN]); // Frame 0 queues NextFrame, presents departing Frame 0
+  expect(rt.frame).toBe(0);
+  rt.step([]); // Enters Frame 1 and runs its first pass
+  expect(rt.frame).toBe(1);
+  rt.step([VK_RETURN]); // Frame 1 queues NextFrame, presents departing Frame 1
+  expect(rt.frame).toBe(1);
+  rt.step([]); // Enters Frame 2 and runs its first pass
   expect(rt.frame).toBe(2);
   waitUntilAtRest(rt);
   return rt;
@@ -609,10 +614,24 @@ describe("Dungeon v2.00 prank modes (Counter 1..14 via Shift+A+R+T, Q/E)", () =>
     selectModeByKeys(rt, 13);
 
     let steps = 0;
+    let sawOverlapBeforeRestart = false;
     while (rt.frame === 2 && steps < 300) {
       rt.step([VK_LEFT]);
       steps++;
+      if (rt.frame === 2) {
+        const p = rt.getInstances(OI_PLAYER_HITBOX)[0]!;
+        const d = rt.getInstances(OI_DAGGER)[0]!;
+        const ps = p.getCollisionShape();
+        const ds = d.getCollisionShape();
+        if (ps && ds && shapesCollide(ps, ds)) {
+          sawOverlapBeforeRestart = true;
+          // Departing Frame 2 step was presented; the next step restarts into Frame 0.
+          rt.step([]);
+          break;
+        }
+      }
     }
+    expect(sawOverlapBeforeRestart).toBe(true);
     expect(steps).toBeLessThan(300);
     expect(rt.frame).toBe(0);
     expect(rt.ended).toBe(false);

@@ -16,6 +16,8 @@ const OI_PLAYER_HITBOX = 9; // Active 2 (invisible 28x32 hitbox)
 const OI_ENEMY = 18; // Active 5 (57 patrolling bats/fires)
 const OI_TITLE_BLITTER = 19; // Text Blitter (Frame 2 room title bar)
 const OI_FLASH_CTRL = 20; // Active 8 (death flash controller, img 30 palette)
+const OI_KING_ROOM4 = 42; // Active 15 (room 4 figure, 31-frame animation at speed 25)
+const OI_INTRO_FLASH = 4; // Active (Frame 1 XOR flash controller)
 
 const ROOM_WIDTH = 320;
 
@@ -36,7 +38,8 @@ function pixelAt(
 function enterRoom1AtRest(options?: { seed?: number; audio?: RecordingAudioPort }): MmfRuntime {
   const rt = createDungeonRuntime({ seed: options?.seed ?? 1, audio: options?.audio });
   rt.step([]);
-  rt.step([VK_RETURN]); // Frame 0 -> Frame 1
+  rt.step([VK_RETURN]); // Frame 0 queues NextFrame, presents departing Frame 0
+  expect(rt.frame).toBe(0);
   for (let i = 0; i < 60 && rt.frame !== 2; i++) rt.step([]);
   expect(rt.frame).toBe(2);
 
@@ -508,13 +511,21 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
     expect(audio.calls.some((c) => c.kind === "play" && c.handle === 4 && c.channel === 1)).toBe(true);
     expect(audio.calls.some((c) => c.kind === "play" && c.handle === 3 && c.channel === 3)).toBe(true);
 
-    // Frame 0 -> Frame 1 -> Frame 2: music_0 persists through Frame 1 (no stopAll), then Frame 2 starts music_2 on ch 32.
+    // Frame 0 -> Frame 1 -> Frame 2: pressing Return presents departing Frame 0; next step enters
+    // Frame 1 with music_0 persisting (no stopAll) and gameover_0 + die played; after 26 flash
+    // pictures the next step enters Frame 2 and immediately starts music_2 on ch 32.
     audio.calls.length = 0;
     rt.step([VK_RETURN]);
+    expect(rt.frame).toBe(0);
+    rt.step([]);
     expect(rt.frame).toBe(1);
+    expect(audio.calls.some((c) => c.kind === "stopAll")).toBe(false);
+    expect(audio.calls.some((c) => c.kind === "play" && c.handle === 4 && c.channel === 1)).toBe(true);
+    expect(audio.calls.some((c) => c.kind === "play" && c.handle === 3 && c.channel === 3)).toBe(true);
+
     for (let i = 0; i < 60 && rt.frame !== 2; i++) rt.step([]);
     expect(rt.frame).toBe(2);
-    rt.step([]); // ensure Frame 2 StartOfFrame has run
+    // Frame 2's StartOfFrame already ran on the entry step: music_2 is playing on ch 32 without stopAll.
     expect(audio.calls.some((c) => c.kind === "stopAll")).toBe(false);
     expect(
       audio.calls.some((c) => c.kind === "play" && c.handle === 8 && c.channel === 32 && c.loops === 0),
@@ -596,7 +607,7 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
       }
     }
     expect(rtEnd.frame).toBe(3);
-    rtEnd.step([]); // ensure Frame 3 StartOfFrame has run
+    // Frame 3's StartOfFrame already ran on the entry step.
     expect(audioEnd.calls.some((c) => c.kind === "stopAll")).toBe(false);
     expect(
       audioEnd.calls.some((c) => c.kind === "play" && c.handle === 5 && c.channel === 32 && c.loops === 0),
@@ -685,7 +696,8 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
     //   (Expected to fail until the steploop frame-transition fix lands.)
     const rt = createDungeonRuntime({ seed: 1 });
     rt.step([]);
-    rt.step([VK_RETURN]); // Frame 0 -> Frame 1
+    rt.step([VK_RETURN]); // Frame 0 queues NextFrame, presents departing Frame 0
+    expect(rt.frame).toBe(0);
     for (let i = 0; i < 60 && rt.frame !== 2; i++) rt.step([]);
     expect(rt.frame).toBe(2);
 
@@ -721,5 +733,151 @@ describe("Dungeon v2.00 fidelity against original Windows captures", () => {
       }
     }
     expect(differingPx).toBeLessThan(5000);
+  });
+
+  test("intro flash presents 26 pictures (departing frame shown on NextFrame, Room 1 on next step)", () => {
+    // Reference order (Chowdren base/common.cpp:1314-1322, base/run.cpp:231-235,263-266,712-734;
+    // Anaconda mmfparser/player/main.pyx:287-298,469-482, actions/application.py:35-39):
+    //   - On the step Return is pressed in Frame 0, Event #2 queues NextFrame and Frame 0's
+    //     departing picture is still shown (frame stays 0).
+    //   - On the next step, Frame 1 loads and runs its first pass (Event #2 plays gameover_0 + die
+    //     while Alt A = 0; Event #4 sets Alt A = 1).
+    //   - Steps 1..25 of Frame 1 present Alt A = 1..25; on step 26 Event #3 sees Alt A >= 25 and
+    //     queues NextFrame while Event #4 increments Alt A to 26 and presents flash picture #26.
+    //   - On the following step (step 27 after Frame 0's Return step), Frame 2 loads, runs
+    //     StartOfFrame + first pass, and presents Room 1's finished picture.
+    const audio = new RecordingAudioPort();
+    const rt = createDungeonRuntime({ seed: 1, audio });
+    rt.step([]);
+    expect(rt.frame).toBe(0);
+
+    // Pressing Return on Frame 0 presents Frame 0's departing picture before switching.
+    audio.calls.length = 0;
+    rt.step([VK_RETURN]);
+    expect(rt.frame).toBe(0);
+    expect(audio.calls).toEqual([]);
+
+    // Step through Frame 1: exactly 26 presented flash pictures (Alt A 1..26), each with scanlines.
+    const altASeq: number[] = [];
+    let sawFirstFlashAudio = false;
+    for (let i = 0; i < 40; i++) {
+      rt.step([]);
+      if (rt.frame !== 1) break;
+      const flash = rt.getInstances(OI_INTRO_FLASH)[0]!;
+      altASeq.push(toNumber(flash.getAlterableValue(0)));
+      if (altASeq.length === 1) {
+        sawFirstFlashAudio =
+          audio.calls.some((c) => c.kind === "play" && c.handle === 4 && c.channel === 1) &&
+          audio.calls.some((c) => c.kind === "play" && c.handle === 3 && c.channel === 3);
+      }
+      // Every presented Frame 1 picture has scanlines (odd row y=1 darker than even row y=0 by -30 on non-zero channels).
+      const shot = rt.screenshot();
+      const even = pixelAt(shot, 0, 0);
+      const odd = pixelAt(shot, 0, 1);
+      expect(odd[0]).toBe(Math.max(0, even[0] - 30));
+      expect(odd[1]).toBe(Math.max(0, even[1] - 30));
+      expect(odd[2]).toBe(Math.max(0, even[2] - 30));
+    }
+
+    expect(sawFirstFlashAudio).toBe(true);
+    expect(altASeq.length).toBe(26);
+    expect(altASeq).toEqual(Array.from({ length: 26 }, (_, i) => i + 1));
+    // The step immediately after flash picture #26 enters Frame 2 with Room 1 already initialized.
+    expect(rt.frame).toBe(2);
+    expect(rt.getInstances(OI_TITLE_BLITTER)[0]!.txtblt!.text).toBe("DUNGEON");
+    expect(rt.objects(OI_PLAYER_HITBOX)[0]).toEqual({ x: 62, y: 47 });
+
+    // Skipping Frame 1 with Return also presents the departing Frame 1 picture, then enters Frame 2 next step.
+    const rtSkip = createDungeonRuntime({ seed: 1 });
+    rtSkip.step([]);
+    rtSkip.step([VK_RETURN]);
+    expect(rtSkip.frame).toBe(0);
+    rtSkip.step([]);
+    expect(rtSkip.frame).toBe(1);
+    rtSkip.step([VK_RETURN]);
+    expect(rtSkip.frame).toBe(1);
+    rtSkip.step([]);
+    expect(rtSkip.frame).toBe(2);
+  });
+
+  test("off-screen animation: room 4's figure sleeps until room 4 appears, showing frame 0 then the 48-step held picture 20 +-2 steps later", () => {
+    // Capture measurement (vaud 17.0-22.0 s, round-3/opus/king4.txt; Chowdren converter.py:847-855,
+    // base/common.cpp:636-690):
+    //   Active 15 (#42, Room 4 at (1072, 190)) has NeverSleep=false, ManualSleep=false and no
+    //   collision events, so MMF2 puts it to sleep while outside the window inactive box (+-64/16 px).
+    //   Its 31-frame Stopped animation (speed 25 = 4 steps/frame) has frame 0 = img 75 and frames
+    //   5..16 = img 70 (12 identical frames = 48 steps held). In the original capture, room 4 first
+    //   appears with the figure on frame 0 (img 75) and enters the 48-step held picture 10 video
+    //   frames (20 +-2 game steps) later.
+    const script = JSON.parse(
+      readFileSync(resolve(import.meta.dir, "playthrough.json"), "utf8"),
+    ) as PlaythroughScript;
+    const rt = createDungeonRuntime({ seed: script.seed });
+
+    const sigs: string[] = [];
+    let entered = false;
+    let sleptBeforeRoom4 = false;
+    let entryFrameIndex = -1;
+    let entryImageHandle = -1;
+
+    outer: for (const [count, keys] of script.runs) {
+      for (let i = 0; i < count; i++) {
+        rt.step(keys);
+        if (rt.ended) break outer;
+        if (rt.frame !== 2) continue;
+
+        const p = rt.objects(OI_PLAYER_HITBOX)[0];
+        const king = rt.getInstances(OI_KING_ROOM4)[0]!;
+        if (!entered && p && p.x < 3 * ROOM_WIDTH) {
+          if (king.inactive && king.active!.frameIndex === 0) sleptBeforeRoom4 = true;
+        }
+        if (!entered && p && p.x >= 3 * ROOM_WIDTH) {
+          entered = true;
+          entryFrameIndex = king.active!.frameIndex;
+          entryImageHandle = king.getCurrentImage()!.handle;
+        }
+        if (entered) {
+          const shot = rt.screenshot();
+          let sig = "";
+          for (let y = 176; y <= 207; y++) {
+            for (let x = 104; x <= 135; x++) {
+              sig += shot.data[(y * shot.width + x) * 4]! > 200 ? "#" : ".";
+            }
+          }
+          sigs.push(sig);
+          if (sigs.length >= 140) break outer;
+        }
+      }
+    }
+
+    expect(sleptBeforeRoom4).toBe(true);
+    expect(entered).toBe(true);
+    expect(entryFrameIndex).toBe(0);
+    expect(entryImageHandle).toBe(75);
+
+    // Find the first step at which the figure's picture holds steady for at least 40 steps (48-step img 70 hold).
+    let heldStart = -1;
+    for (let i = 0; i + 40 <= sigs.length; i++) {
+      let allSame = true;
+      for (let j = 1; j < 40; j++) {
+        if (sigs[i + j] !== sigs[i]) {
+          allSame = false;
+          break;
+        }
+      }
+      if (allSame) {
+        heldStart = i;
+        break;
+      }
+    }
+    expect(heldStart).toBeGreaterThanOrEqual(18);
+    expect(heldStart).toBeLessThanOrEqual(22);
+
+    // Verify the held stretch lasts exactly 48 steps (12 frames of img 70 at 4 steps/frame).
+    let heldLen = 1;
+    while (heldStart + heldLen < sigs.length && sigs[heldStart + heldLen] === sigs[heldStart]) {
+      heldLen++;
+    }
+    expect(heldLen).toBe(48);
   });
 });
