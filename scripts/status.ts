@@ -109,7 +109,9 @@ export function evaluateGamePorted(params: {
   return { runs, ported };
 }
 
-export const STATUS_SCOPE_NOTE = `Scope: each dump runs ${SMOKE_STEPS} headless steps (seed 1) with a fixed blind key/mouse rotation — no game-specific input; does not verify later levels or browser behaviour.`;
+export const STATUS_SCOPE_NOTE =
+  `Scope: each dump runs ${SMOKE_STEPS} headless steps (seed 1) with a fixed blind key/mouse rotation — ` +
+  `no game-specific input; a clean row does not verify reaching a late room, shared files between bundle children, sound, or browser behaviour.`;
 
 export function formatTotalsLine(totals: StatusTotals): string {
   return (

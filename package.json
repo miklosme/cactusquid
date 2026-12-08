@@ -15,6 +15,7 @@
     "status": "bun scripts/status.ts",
     "shots": "bun scripts/shots.ts",
     "smoke": "bun scripts/smoke.ts",
+    "check:bundles": "bun scripts/bundle-check.ts",
     "check:gl": "bun scripts/gl-check.ts",
     "check:browser": "bun scripts/check-browser.ts",
     "test": "bun test",
