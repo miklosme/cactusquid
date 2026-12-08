@@ -135,7 +135,186 @@ describe("EVAC", () => {
     expect(sawRespawn).toBe(true);
   });
 
-  test("room sweep: every room plays 600 steps without error", () => {
+  test("full playthrough by input alone: room4 -> room0 -> room1 -> room2 -> room3 to chopper escape", () => {
+    const t = play(1);
+    const roomsVisited: string[] = [t.room()];
+    enterRoom0(t);
+    roomsVisited.push(t.room());
+
+    const hasBlockAt = (x: number, y: number) => {
+      for (const b of t.all("objBlock")) {
+        if (x >= b.x && x < b.x + 16 && y >= b.y && y < b.y + 16) return true;
+      }
+      return false;
+    };
+    const hasFireNear = (x: number, y: number, rx = 18, ry = 18) => {
+      for (const f of t.all("objFire")) {
+        if (Math.abs(f.x + 8 - x) < rx && Math.abs(f.y + 8 - y) < ry) return true;
+      }
+      return false;
+    };
+    const onLadder = (px: number, py: number) => {
+      for (const l of t.all("objLadder")) {
+        if (px >= l.x - 2 && px <= l.x + 18 && py >= l.y - 8 && py <= l.y + 16) return true;
+      }
+      return false;
+    };
+    const clearKeys = () => {
+      t.game.keyUp(VK_LEFT);
+      t.game.keyUp(VK_RIGHT);
+      t.game.keyUp(VK_UP);
+      t.game.keyUp(VK_DOWN);
+    };
+
+    interface WP {
+      x: number;
+      y: number;
+      tolX?: number;
+      tolY?: number;
+      climb?: "up" | "down";
+      jumpGap?: boolean;
+      waitOpen?: { x: number; y: number };
+    }
+
+    const routes: Record<string, WP[]> = {
+      room0: [
+        { x: 648, y: 360, tolX: 8, tolY: 20 },
+        { x: 648, y: 230, tolX: 12, climb: "up" },
+        { x: 88, y: 232, tolX: 8, tolY: 20 },
+        { x: 88, y: 102, tolX: 12, climb: "up" },
+        { x: 820, y: 104, tolX: 16, tolY: 80 },
+      ],
+      room1: [
+        // Wait at x=164 until fire burns through the floor at (88,112), opening the drop to the ladder.
+        { x: 164, y: 104, tolX: 8, tolY: 20, waitOpen: { x: 88, y: 116 } },
+        { x: 88, y: 180, tolX: 16, tolY: 40 },
+        { x: 88, y: 352, tolX: 12, climb: "down" },
+        { x: 260, y: 328, tolX: 16, tolY: 24 },
+        { x: 420, y: 312, tolX: 16, tolY: 24, jumpGap: true },
+        { x: 820, y: 312, tolX: 16, tolY: 40 },
+      ],
+      room2: [
+        { x: 748, y: 312, tolX: 8, tolY: 32, jumpGap: true },
+        { x: 748, y: 230, tolX: 12, climb: "up" },
+        { x: 152, y: 232, tolX: 8, tolY: 24 },
+        { x: 152, y: 134, tolX: 12, climb: "up" },
+        { x: 416, y: 104, tolX: 14, tolY: 20 },
+        { x: 500, y: 88, tolX: 16, tolY: 24, jumpGap: true },
+        { x: 820, y: 88, tolX: 16, tolY: 40 },
+      ],
+      room3: [
+        { x: 236, y: 88, tolX: 10, tolY: 40, jumpGap: true },
+        { x: 236, y: 38, tolX: 12, climb: "up" },
+        { x: 300, y: 40, tolX: 10, tolY: 24, jumpGap: true },
+        { x: 300, y: 124, tolX: 12, climb: "down" },
+        { x: 396, y: 128, tolX: 10, tolY: 20, jumpGap: true },
+        { x: 396, y: 38, tolX: 12, climb: "up" },
+        { x: 460, y: 40, tolX: 10, tolY: 24, jumpGap: true },
+        { x: 460, y: 228, tolX: 12, climb: "down" },
+        { x: 84, y: 232, tolX: 8, tolY: 24 },
+        { x: 84, y: 268, tolX: 8, climb: "down" },
+        { x: 432, y: 296, tolX: 8, tolY: 24, jumpGap: true },
+        { x: 432, y: 352, tolX: 12, climb: "down" },
+        { x: 744, y: 360, tolX: 16, tolY: 24 },
+      ],
+    };
+
+    const messages = new Set<string>();
+    let prevRoom = t.room();
+    let wpIdx = 0;
+    let lastX = -1;
+    let stuckSteps = 0;
+    let boardedChopper = false;
+
+    for (let s = 0; s < 5000; s++) {
+      for (const m of t.all("objMessage")) {
+        const txt = String(m.vars.my_text ?? "");
+        if (txt) messages.add(txt);
+      }
+      const r = t.room();
+      if (r !== prevRoom) {
+        roomsVisited.push(r);
+        prevRoom = r;
+        wpIdx = 0;
+        stuckSteps = 0;
+      }
+      const ch = t.all("objChopper")[0];
+      if (ch && ch.gravity > 0) {
+        boardedChopper = true;
+        break;
+      }
+      const p = t.all("objPlayer")[0];
+      expect(p).toBeDefined();
+      const wps = routes[r]!;
+      const wp = wps[wpIdx]!;
+      const tolX = wp.tolX ?? 10;
+      const tolY = wp.tolY ?? 16;
+      const reached = wp.waitOpen
+        ? !hasBlockAt(wp.waitOpen.x, wp.waitOpen.y) && !hasFireNear(wp.waitOpen.x, wp.waitOpen.y - 12, 22, 22)
+        : wp.climb === "up"
+          ? Math.abs(p!.x - wp.x) <= tolX && p!.y <= wp.y
+          : wp.climb === "down"
+            ? Math.abs(p!.x - wp.x) <= tolX && p!.y >= wp.y
+            : Math.abs(p!.x - wp.x) <= tolX && Math.abs(p!.y - wp.y) <= tolY;
+      if (reached) {
+        wpIdx++;
+        stuckSteps = 0;
+        continue;
+      }
+      clearKeys();
+      if (wp.waitOpen) {
+        if (p!.x < wp.x - 4) t.game.keyDown(VK_RIGHT);
+        else if (p!.x > wp.x + 4) t.game.keyDown(VK_LEFT);
+      } else if (wp.climb === "up") {
+        if (p!.x < wp.x - 4) t.game.keyDown(VK_RIGHT);
+        else if (p!.x > wp.x + 4) t.game.keyDown(VK_LEFT);
+        t.game.keyDown(VK_UP);
+      } else if (wp.climb === "down") {
+        if (p!.x < wp.x - 4) t.game.keyDown(VK_RIGHT);
+        else if (p!.x > wp.x + 4) t.game.keyDown(VK_LEFT);
+        t.game.keyDown(VK_DOWN);
+      } else {
+        const dir = wp.x > p!.x ? 1 : -1;
+        if (Math.abs(p!.x - wp.x) > 4) t.game.keyDown(dir > 0 ? VK_RIGHT : VK_LEFT);
+        const wallAhead = hasBlockAt(p!.x + dir * 10, p!.y) || hasBlockAt(p!.x + dir * 14, p!.y - 4);
+        const fireAhead = hasFireNear(p!.x + dir * 20, p!.y, 18, 18);
+        const groundAhead = hasBlockAt(p!.x + dir * 10, p!.y + 12);
+        const onGround = hasBlockAt(p!.x, p!.y + 10);
+        const lad = onLadder(p!.x, p!.y);
+        if (lad && Math.abs(p!.y - wp.y) > 8) {
+          if (p!.y > wp.y) t.game.keyDown(VK_UP);
+          else t.game.keyDown(VK_DOWN);
+        } else if (onGround && (wallAhead || fireAhead || (wp.jumpGap && !groundAhead) || stuckSteps > 3)) {
+          t.game.keyDown(VK_UP);
+        }
+      }
+      if (Math.abs(p!.x - lastX) < 1) stuckSteps++;
+      else stuckSteps = 0;
+      lastX = p!.x;
+      t.game.step();
+    }
+    clearKeys();
+
+    expect(roomsVisited).toEqual(["room4", "room0", "room1", "room2", "room3"]);
+    expect(boardedChopper).toBe(true);
+    expect(t.all("objPlayer").length).toBe(0);
+    expect(messages.has("OH SHIT!")).toBe(true);
+    expect(messages.has("THAT WAS CLOSE!")).toBe(true);
+    expect(messages.has("PHEW!")).toBe(true);
+    expect(messages.has("TIME TO GET#OUT OF HERE!")).toBe(true);
+
+    // Hold for >120 steps (objRestarter's wait countdown) to prove the chopper ascends offscreen
+    // and objRestarter sees objChopper.speed > 0 rather than restarting back to room0.
+    t.steps(250);
+    expect(t.room()).toBe("room3");
+    const chopper = t.all("objChopper")[0]!;
+    expect(chopper).toBeDefined();
+    expect(chopper.y).toBeLessThan(0);
+    expect(chopper.speed).toBeGreaterThanOrEqual(4);
+    expect(t.game.ignoredErrorCount).toBe(0);
+  });
+
+  test("room sweep (seeded room_goto): every room plays 600 steps without error", () => {
     // Reached by play: room4, room0, room1 (and potentially room2/room3).
     // Remaining rooms swept with room_goto after room0 initializes persistent objRestarter/objPlayer.
     for (const roomIdx of pack.roomOrder) {
